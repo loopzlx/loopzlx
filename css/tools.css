@@ -74,7 +74,7 @@ body.tools-open #preloader { display: none !important; }
 .tools-palette [data-site-palette="theme-ocean"] { --sw: #00b4d8; }
 .tools-palette [data-site-palette="theme-synthwave"] { --sw: #ff2d95; }
 .tools-palette [data-site-palette="theme-sneaker"] { --sw: #111; }
-.tools-palette [data-site-palette="theme-paper"] { --sw: #4a3728; }
+.tools-palette [data-site-palette="theme-paper"] { --sw: #e10600; }
 
 /* 首页：标题 + 卡片 */
 .tools-home {
@@ -126,7 +126,7 @@ body.tools-open #preloader { display: none !important; }
 @media (max-width: 640px) {
   .tools-top { height: auto; min-height: 56px; padding: 8px 12px; }
   .tools-brand { font-size: 13px; letter-spacing: .1em; }
-  .tools-brand small, .tools-card-ico, .tools-btn span { display: none; }
+  .tools-brand small, .tools-card-ico, .tools-btn span { display: none; }  /* 手机端 Tools 图标保持隐藏（项目约束） */
   .tools-btn { min-width: 42px; height: 42px; padding: 0 12px; justify-content: center; }
   #tools-back span { display: inline; }
   .tools-home { justify-content: flex-start; padding: 22px 14px calc(22px + env(safe-area-inset-bottom)); }

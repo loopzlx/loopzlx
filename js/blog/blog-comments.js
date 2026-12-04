@@ -1,0 +1,303 @@
+/* Blog 评论：GitHub Issues 当数据库（每篇文章一个 Issue，评论 = Issue 评论）。
+   读：匿名调用 REST API（60 次/小时，带 5 分钟会话缓存，用 vnd.github.html+json 直接拿 GitHub 渲染好的安全 HTML，再过一遍 DOMPurify）。
+   写：以访客自己的 GitHub 身份——Token 登录（fine-grained PAT）或可选的 OAuth Worker；没登录就给「在 GitHub 上评论」链接。
+   Token 只放 sessionStorage（勾选「记住」才放 localStorage），只发往 api.github.com，**不会进入存档码**。 */
+(function () {
+    'use strict';
+    var API = 'https://api.github.com';
+    var TK = 'lzx.blog.gh';            /* token 存储键 */
+    var MAXLEN = 4000, COOLDOWN = 20;  /* 字数上限 / 两次发送间隔（秒，纯前端礼貌限制，真正的限流在 GitHub） */
+    var t = function (k, v) { return window.BlogI18n.t(k, v); };
+    var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+    var safeHtml = function (h) { return window.DOMPurify ? DOMPurify.sanitize(h, { ADD_ATTR: ['target'] }) : esc(h); };
+
+    /* ---------- 存储 ---------- */
+    function getToken() { try { return sessionStorage.getItem(TK) || localStorage.getItem(TK) || ''; } catch (e) { return ''; } }
+    function setToken(tok, remember) {
+        try { sessionStorage.removeItem(TK); localStorage.removeItem(TK); (remember ? localStorage : sessionStorage).setItem(TK, tok); } catch (e) {}
+    }
+    function clearToken() { try { sessionStorage.removeItem(TK); localStorage.removeItem(TK); } catch (e) {} }
+
+    /* ---------- API ---------- */
+    function ApiError(kind, status, extra) { var e = new Error(kind); e.kind = kind; e.status = status; e.extra = extra; return e; }
+    var cache = {};
+    async function gh(path, o) {
+        o = o || {};
+        var method = o.method || 'GET', tok = getToken();
+        var key = method === 'GET' && !tok ? path + '|' + (o.html ? 'h' : '') : '';
+        if (key && cache[key] && Date.now() - cache[key].t < 300000) return cache[key].v;
+        var headers = { 'Accept': o.html ? 'application/vnd.github.full+json' : 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
+        if (tok) headers.Authorization = 'Bearer ' + tok;
+        if (o.body) headers['Content-Type'] = 'application/json';
+        var res;
+        try { res = await fetch(API + path, { method: method, headers: headers, body: o.body ? JSON.stringify(o.body) : undefined, cache: 'no-store', referrerPolicy: 'no-referrer' }); }
+        catch (e) { throw ApiError('net', 0); }
+        if (res.status === 204) return { data: null, link: '' };
+        if (!res.ok) {
+            if (res.status === 401) { clearToken(); throw ApiError('auth', 401); }
+            if (res.status === 403 || res.status === 429) {
+                var rem = res.headers.get('x-ratelimit-remaining'), reset = res.headers.get('x-ratelimit-reset');
+                if (rem === '0' || res.status === 429) throw ApiError('rate', res.status, reset ? new Date(reset * 1000) : null);
+                throw ApiError('perm', 403);
+            }
+            if (res.status === 404 || res.status === 410 || res.status === 422) throw ApiError('notfound', res.status);
+            throw ApiError('other', res.status);
+        }
+        var v = { data: await res.json(), link: res.headers.get('link') || '' };
+        if (key) cache[key] = { t: Date.now(), v: v };
+        else if (method !== 'GET') cache = {};
+        return v;
+    }
+    function lastPage(link) { var m = /[?&]page=(\d+)[^>]*>;\s*rel="last"/.exec(link || ''); return m ? +m[1] : 0; }
+    function errText(e) {
+        var k = e && e.kind;
+        if (k === 'net') return t('c.err.net');
+        if (k === 'rate') return t('c.err.rate', { t: e.extra ? e.extra.toLocaleTimeString() : '…' });
+        if (k === 'notfound') return t('c.err.repo');
+        if (k === 'auth') return t('c.err.auth');
+        if (k === 'perm') return t('c.err.perm');
+        return t('c.err.other', { x: (e && e.status) || '?' });
+    }
+    function ago(iso) {
+        var s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
+        if (s < 60) return t('time.now');
+        if (s < 3600) return t('time.m', { n: Math.floor(s / 60) });
+        if (s < 86400) return t('time.h', { n: Math.floor(s / 3600) });
+        if (s < 86400 * 30) return t('time.d', { n: Math.floor(s / 86400) });
+        return new Date(iso).toLocaleDateString(window.BlogI18n.lang === 'en' ? 'en-US' : 'zh-CN');
+    }
+
+    /* ---------- 组件 ---------- */
+    function mount(el, post, cfg, opts) {
+        var C = cfg.comments, repo = C.repo, pageSize = C.pageSize || 20;
+        var S = { issue: 0, count: 0, order: 'desc', next: 0, loading: false, me: null, replyTo: '', busy: false, seq: 0 };
+        var postUrl = location.origin + location.pathname.replace(/index\.html$/, '') + '#/post/' + post.slug;
+        var titleOf = C.titlePrefix + post.slug;
+        var issueUrl = function () { return S.issue ? 'https://github.com/' + repo + '/issues/' + S.issue : 'https://github.com/' + repo + '/issues/new?title=' + encodeURIComponent(titleOf) + '&body=' + encodeURIComponent(postUrl); };
+        var draftKey = 'lzx.blog.draft.' + post.slug;
+
+        el.innerHTML =
+            '<section class="bl-cm" aria-labelledby="bl-cm-h">' +
+            '<div class="bl-cm-head"><h2 id="bl-cm-h">' + esc(t('c.title')) + ' <small id="bl-cm-n"></small></h2>' +
+            '<div class="bl-cm-sort" role="group"><button type="button" data-o="desc" class="is-on">' + esc(t('c.sort.desc')) + '</button><button type="button" data-o="asc">' + esc(t('c.sort.asc')) + '</button></div></div>' +
+            '<div class="bl-cm-auth" id="bl-cm-auth"></div>' +
+            '<div class="bl-cm-edit" id="bl-cm-edit"></div>' +
+            '<div class="bl-cm-msg" id="bl-cm-msg" role="status" aria-live="polite"></div>' +
+            '<ol class="bl-cm-list" id="bl-cm-list"></ol>' +
+            '<button type="button" class="bl-btn bl-cm-more" id="bl-cm-more" hidden>' + esc(t('c.more')) + '</button></section>';
+        var $ = function (id) { return el.querySelector('#' + id); };
+        var listEl = $('bl-cm-list'), msgEl = $('bl-cm-msg'), moreBtn = $('bl-cm-more');
+        var say = function (txt, kind, retry) {
+            msgEl.className = 'bl-cm-msg' + (kind ? ' is-' + kind : '');
+            msgEl.innerHTML = txt ? esc(txt) + (retry ? ' <button type="button" class="bl-link" data-retry>' + esc(t('c.retry')) + '</button>' : '') + (kind === 'bad' ? ' <a class="bl-link" target="_blank" rel="noopener noreferrer" href="' + esc(issueUrl()) + '">' + esc(t('c.open')) + '</a>' : '') : '';
+            var r = msgEl.querySelector('[data-retry]'); if (r) r.onclick = retry;
+        };
+
+        /* —— 登录栏 —— */
+        function renderAuth() {
+            var a = $('bl-cm-auth'), oauth = C.oauth || {};
+            if (S.me) {
+                a.innerHTML = '<img class="bl-av" alt="" src="' + esc(S.me.avatar_url) + '&s=64" referrerpolicy="no-referrer"><span>' + esc(t('c.as', { x: S.me.login })) + '</span> <button type="button" class="bl-link" id="bl-cm-out">' + esc(t('c.logout')) + '</button>';
+                $('bl-cm-out').onclick = function () { clearToken(); S.me = null; renderAuth(); renderEditor(); renderList(true); };
+                return;
+            }
+            a.innerHTML = '<strong>' + esc(t('c.login.title')) + '</strong><div class="bl-cm-auth-btns">' +
+                (oauth.proxy && oauth.clientId ? '<button type="button" class="bl-btn bl-btn-pri" id="bl-cm-oauth"><i class="fab fa-github"></i> ' + esc(t('c.login.oauth')) + '</button>' : '') +
+                '<button type="button" class="bl-btn" id="bl-cm-tokbtn">' + esc(t('c.login.token')) + '</button>' +
+                '<a class="bl-btn" target="_blank" rel="noopener noreferrer" href="' + esc(issueUrl()) + '"><i class="fab fa-github"></i> ' + esc(t('c.login.gh')) + '</a></div>' +
+                '<form class="bl-cm-tok" id="bl-cm-tok" hidden autocomplete="off"><p>' + esc(t('c.token.help')) + ' <a class="bl-link" target="_blank" rel="noopener noreferrer" href="https://github.com/settings/personal-access-tokens/new">' + esc(t('c.token.create')) + '</a></p>' +
+                '<input type="password" id="bl-cm-tokin" placeholder="' + esc(t('c.token.ph')) + '" autocomplete="off" spellcheck="false">' +
+                '<label class="bl-chk"><input type="checkbox" id="bl-cm-rem"> ' + esc(t('c.token.remember')) + '</label>' +
+                '<button class="bl-btn bl-btn-pri" type="submit">' + esc(t('c.token.ok')) + '</button></form>';
+            var b = $('bl-cm-tokbtn'), f = $('bl-cm-tok');
+            b.onclick = function () { f.hidden = !f.hidden; if (!f.hidden) $('bl-cm-tokin').focus(); };
+            f.onsubmit = async function (ev) {
+                ev.preventDefault();
+                var tok = $('bl-cm-tokin').value.trim(); if (!tok) return;
+                setToken(tok, $('bl-cm-rem').checked);
+                try { S.me = (await gh('/user')).data; renderAuth(); renderEditor(); renderList(true); say('', ''); }
+                catch (e) { clearToken(); say(e.kind === 'auth' ? t('c.token.bad') : errText(e), 'bad'); }
+            };
+            var o = $('bl-cm-oauth');
+            if (o) o.onclick = function () { oauthPopup(oauth, function (tok) { setToken(tok, false); gh('/user').then(function (r) { S.me = r.data; renderAuth(); renderEditor(); renderList(true); }).catch(function (e) { clearToken(); say(errText(e), 'bad'); }); }); };
+        }
+        function oauthPopup(oauth, done) {
+            var origin; try { origin = new URL(oauth.proxy).origin; } catch (e) { return; }
+            var w = window.open(oauth.proxy.replace(/\/$/, '') + '/login?client_id=' + encodeURIComponent(oauth.clientId), 'lzx-gh-login', 'width=560,height=700');
+            function onMsg(ev) {
+                if (ev.origin !== origin || !ev.data || ev.data.type !== 'lzx-blog-oauth') return;
+                window.removeEventListener('message', onMsg);
+                if (ev.data.token) done(String(ev.data.token));
+                try { w && w.close(); } catch (e) {}
+            }
+            window.addEventListener('message', onMsg);
+        }
+
+        /* —— 编辑器 —— */
+        function renderEditor() {
+            var ed = $('bl-cm-edit');
+            if (!S.me) { ed.innerHTML = ''; return; }
+            var saved = ''; try { saved = localStorage.getItem(draftKey) || ''; } catch (e) {}
+            ed.innerHTML =
+                '<div class="bl-cm-tabs" role="tablist"><button type="button" role="tab" class="is-on" data-tab="w">' + esc(t('c.write')) + '</button><button type="button" role="tab" data-tab="p">' + esc(t('c.preview')) + '</button><span class="bl-cm-count" id="bl-cm-cnt"></span></div>' +
+                '<textarea id="bl-cm-ta" maxlength="' + MAXLEN + '" placeholder="' + esc(t('c.ph')) + '" rows="5"></textarea>' +
+                '<div class="bl-cm-pv bl-md" id="bl-cm-pv" hidden></div>' +
+                '<div class="bl-cm-actions"><span class="bl-cm-hint" id="bl-cm-hint"></span><button type="button" class="bl-btn bl-btn-pri" id="bl-cm-send">' + esc(t('c.submit')) + '</button></div>';
+            var ta = $('bl-cm-ta'), pv = $('bl-cm-pv'), cnt = $('bl-cm-cnt'), send = $('bl-cm-send'), hint = $('bl-cm-hint');
+            ta.value = saved;
+            var upd = function () { cnt.textContent = ta.value.length + ' / ' + MAXLEN; };
+            upd();
+            var dt = 0;
+            ta.addEventListener('input', function () {
+                upd(); clearTimeout(dt);
+                dt = setTimeout(function () { try { ta.value ? localStorage.setItem(draftKey, ta.value) : localStorage.removeItem(draftKey); hint.textContent = ta.value ? t('c.draft') : ''; } catch (e) {} }, 600);
+            });
+            ta.addEventListener('keydown', function (ev) { if ((ev.ctrlKey || ev.metaKey) && ev.key === 'Enter') { ev.preventDefault(); send.click(); } });
+            ed.querySelectorAll('[data-tab]').forEach(function (b) {
+                b.onclick = function () {
+                    var p = b.getAttribute('data-tab') === 'p';
+                    ed.querySelectorAll('[data-tab]').forEach(function (x) { x.classList.toggle('is-on', x === b); });
+                    ta.hidden = p; pv.hidden = !p;
+                    if (p) pv.innerHTML = ta.value.trim() ? safeHtml(marked.parse(ta.value, { gfm: true, breaks: true })) : '<p class="bl-muted">—</p>';
+                };
+            });
+            send.onclick = async function () {
+                var body = ta.value.trim();
+                if (!body) { say(t('c.empty'), 'bad'); return; }
+                if (body.length > MAXLEN) { say(t('c.toolong', { n: MAXLEN }), 'bad'); return; }
+                var last = 0; try { last = +localStorage.getItem('lzx.blog.lastpost') || 0; } catch (e) {}
+                var wait = Math.ceil(COOLDOWN - (Date.now() - last) / 1000);
+                if (wait > 0) { say(t('c.cooldown', { n: wait }), 'bad'); return; }
+                if (S.busy) return; S.busy = true; send.disabled = true; send.textContent = t('c.sending');
+                try {
+                    if (!S.issue) {
+                        var made = await gh('/repos/' + repo + '/issues', { method: 'POST', body: { title: titleOf, body: postUrl + '\n\n_' + post.title + '_', labels: [C.label] } });
+                        S.issue = made.data.number; try { sessionStorage.setItem('lzx.blog.issue.' + post.slug, S.issue); } catch (e) {}
+                    }
+                    await gh('/repos/' + repo + '/issues/' + S.issue + '/comments', { method: 'POST', body: { body: body } });
+                    ta.value = ''; upd(); try { localStorage.removeItem(draftKey); localStorage.setItem('lzx.blog.lastpost', String(Date.now())); } catch (e) {}
+                    S.replyTo = ''; say(t('c.posted'), 'ok'); await reload();
+                } catch (e) { say(errText(e), 'bad'); if (e.kind === 'auth') { S.me = null; renderAuth(); renderEditor(); } }
+                S.busy = false; send.disabled = false; send.textContent = t('c.submit');
+            };
+        }
+
+        /* —— 评论列表 —— */
+        var items = [];
+        function reactionBtns(c) {
+            var r = c.reactions || {};
+            return [['+1', '👍'], ['heart', '❤️'], ['laugh', '😄'], ['hooray', '🎉']].map(function (p) {
+                return '<button type="button" class="bl-react" data-react="' + p[0] + '" data-id="' + c.id + '" title="' + p[0] + '">' + p[1] + (r[p[0]] ? ' <b>' + r[p[0]] + '</b>' : '') + '</button>';
+            }).join('');
+        }
+        function renderItem(c) {
+            var u = c.user || { login: 'ghost', avatar_url: '', html_url: '#' };
+            var mine = S.me && S.me.login === u.login, owner = S.me && repo.split('/')[0].toLowerCase() === S.me.login.toLowerCase();
+            var badge = c.author_association === 'OWNER' ? '<span class="bl-badge">' + esc(t('c.badge.owner')) + '</span>' : (c.author_association === 'MEMBER' || c.author_association === 'COLLABORATOR') ? '<span class="bl-badge bl-badge-2">' + esc(t('c.badge.member')) + '</span>' : '';
+            var edited = c.updated_at !== c.created_at ? ' <em class="bl-muted">· ' + esc(t('c.edited')) + '</em>' : '';
+            return '<li class="bl-c" id="bl-c-' + c.id + '" data-id="' + c.id + '" data-login="' + esc(u.login) + '">' +
+                '<a href="' + esc(u.html_url) + '" target="_blank" rel="noopener noreferrer"><img class="bl-av" loading="lazy" alt="" src="' + esc(u.avatar_url) + '&s=80" referrerpolicy="no-referrer"></a>' +
+                '<div class="bl-c-main"><div class="bl-c-meta"><a class="bl-c-name" href="' + esc(u.html_url) + '" target="_blank" rel="noopener noreferrer">' + esc(u.login) + '</a>' + badge +
+                '<a class="bl-muted" href="' + esc(c.html_url) + '" target="_blank" rel="noopener noreferrer"><time datetime="' + esc(c.created_at) + '">' + esc(ago(c.created_at)) + '</time></a>' + edited + '</div>' +
+                '<div class="bl-md bl-c-body">' + safeHtml(c.body_html || esc(c.body || '')) + '</div>' +
+                '<div class="bl-c-act">' + reactionBtns(c) + '<span class="bl-sp"></span>' +
+                '<button type="button" class="bl-link" data-act="reply">' + esc(t('c.reply')) + '</button>' +
+                (mine ? '<button type="button" class="bl-link" data-act="edit">' + esc(t('c.edit')) + '</button>' : '') +
+                (mine || owner ? '<button type="button" class="bl-link" data-act="del">' + esc(t('c.delete')) + '</button>' : '') +
+                '<a class="bl-link" target="_blank" rel="noopener noreferrer" href="' + esc(c.html_url) + '">' + esc(t('c.report')) + '</a></div></div></li>';
+        }
+        function renderList(keepScroll) {
+            if (!items.length) { listEl.innerHTML = S.loading ? '' : '<li class="bl-muted bl-c-empty">' + esc(S.issue ? t('c.none') : (S.me ? t('c.noissue') : t('c.none'))) + '</li>'; return; }
+            listEl.innerHTML = items.map(renderItem).join('');
+        }
+        listEl.addEventListener('click', async function (ev) {
+            var li = ev.target.closest('.bl-c'); if (!li) return;
+            var id = li.getAttribute('data-id'), c = items.filter(function (x) { return String(x.id) === id; })[0];
+            var rb = ev.target.closest('[data-react]');
+            if (rb) {
+                if (!S.me) { say(t('c.login.title'), 'bad'); return; }
+                try {
+                    var r = await gh('/repos/' + repo + '/issues/comments/' + id + '/reactions', { method: 'POST', body: { content: rb.getAttribute('data-react') } });
+                    var k = rb.getAttribute('data-react'); c.reactions = c.reactions || {};
+                    if (r.data && r.data.id && r.data.created_at && Date.now() - new Date(r.data.created_at).getTime() > 5000) { await gh('/repos/' + repo + '/issues/comments/' + id + '/reactions/' + r.data.id, { method: 'DELETE' }); c.reactions[k] = Math.max(0, (c.reactions[k] || 1) - 1); }
+                    else c.reactions[k] = (c.reactions[k] || 0) + 1;
+                    li.outerHTML = renderItem(c);
+                } catch (e) { say(errText(e), 'bad'); }
+                return;
+            }
+            var act = ev.target.closest('[data-act]'); if (!act || !c) return;
+            var a = act.getAttribute('data-act');
+            if (a === 'reply') {
+                if (!S.me) { say(t('c.login.title'), 'bad'); $('bl-cm-auth').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+                var ta = $('bl-cm-ta'); if (!ta) return;
+                var q = String(c.body || '').split('\n').filter(function (l) { return !/^>/.test(l); }).join('\n').trim().slice(0, 240).split('\n').map(function (l) { return '> ' + l; }).join('\n');
+                ta.value = (ta.value ? ta.value + '\n\n' : '') + '@' + c.user.login + '\n' + q + '\n\n'; ta.hidden = false;
+                ta.dispatchEvent(new Event('input')); ta.focus(); ta.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            } else if (a === 'del') {
+                if (!confirm(t('c.confirmdel'))) return;
+                try { await gh('/repos/' + repo + '/issues/comments/' + id, { method: 'DELETE' }); say(t('c.deleted'), 'ok'); await reload(); } catch (e) { say(errText(e), 'bad'); }
+            } else if (a === 'edit') {
+                var body = li.querySelector('.bl-c-body');
+                body.innerHTML = '<textarea class="bl-cm-editta" rows="4" maxlength="' + MAXLEN + '"></textarea><div class="bl-cm-actions"><button type="button" class="bl-btn" data-x="c">' + esc(t('c.cancel')) + '</button><button type="button" class="bl-btn bl-btn-pri" data-x="s">' + esc(t('c.save')) + '</button></div>';
+                var eta = body.querySelector('textarea'); eta.value = c.body || ''; eta.focus();
+                body.querySelector('[data-x=c]').onclick = function () { li.outerHTML = renderItem(c); };
+                body.querySelector('[data-x=s]').onclick = async function () {
+                    var v = eta.value.trim(); if (!v) return;
+                    try { var r = await gh('/repos/' + repo + '/issues/comments/' + id, { method: 'PATCH', body: { body: v }, html: true }); c.body = v; c.body_html = r.data.body_html; c.updated_at = r.data.updated_at; li.outerHTML = renderItem(c); }
+                    catch (e) { say(errText(e), 'bad'); }
+                };
+            }
+        });
+
+        /* —— 加载 —— */
+        async function resolveIssue() {
+            if (S.issue) return S.issue;
+            try { S.issue = +sessionStorage.getItem('lzx.blog.issue.' + post.slug) || 0; } catch (e) {}
+            if (!S.issue && post.issue) S.issue = post.issue;
+            if (S.issue) return S.issue;
+            var q = encodeURIComponent('repo:' + repo + ' in:title "' + titleOf + '" type:issue');
+            var r = await gh('/search/issues?q=' + q + '&per_page=5');
+            var hit = (r.data.items || []).filter(function (i) { return i.title === titleOf; })[0];
+            if (hit) { S.issue = hit.number; try { sessionStorage.setItem('lzx.blog.issue.' + post.slug, S.issue); } catch (e) {} }
+            return S.issue;
+        }
+        async function loadPage(page) {
+            var r = await gh('/repos/' + repo + '/issues/' + S.issue + '/comments?per_page=' + pageSize + '&page=' + page, { html: true });
+            var arr = r.data || []; return S.order === 'desc' ? arr.slice().reverse() : arr;
+        }
+        async function reload() {
+            var my = ++S.seq; items = []; S.loading = true; S.next = 0; moreBtn.hidden = true; say(t('c.loading'), ''); renderList();
+            try {
+                await resolveIssue();
+                if (my !== S.seq) return;
+                if (!S.issue) { S.loading = false; $('bl-cm-n').textContent = ''; say('', ''); renderList(); return; }
+                var meta = await gh('/repos/' + repo + '/issues/' + S.issue);
+                S.count = meta.data.comments || 0; $('bl-cm-n').textContent = '· ' + t('c.count', { n: S.count });
+                var pages = Math.max(1, Math.ceil(S.count / pageSize));
+                S.pages = pages; S.next = S.order === 'desc' ? pages : 1;
+                if (S.count === 0) { S.loading = false; say('', ''); renderList(); return; }
+                items = await loadPage(S.next); S.next += S.order === 'desc' ? -1 : 1;
+                if (my !== S.seq) return;
+                S.loading = false; say('', ''); renderList();
+                moreBtn.hidden = !(S.order === 'desc' ? S.next >= 1 : S.next <= pages);
+            } catch (e) { S.loading = false; say(errText(e), 'bad', reload); renderList(); }
+        }
+        moreBtn.onclick = async function () {
+            moreBtn.disabled = true;
+            try { var more = await loadPage(S.next); items = items.concat(more); S.next += S.order === 'desc' ? -1 : 1; renderList(); moreBtn.hidden = !(S.order === 'desc' ? S.next >= 1 : S.next <= S.pages); }
+            catch (e) { say(errText(e), 'bad'); }
+            moreBtn.disabled = false;
+        };
+        el.querySelectorAll('.bl-cm-sort button').forEach(function (b) {
+            b.onclick = function () { S.order = b.getAttribute('data-o'); el.querySelectorAll('.bl-cm-sort button').forEach(function (x) { x.classList.toggle('is-on', x === b); }); reload(); };
+        });
+
+        /* —— 启动 —— */
+        renderAuth(); renderEditor();
+        if (getToken()) gh('/user').then(function (r) { S.me = r.data; renderAuth(); renderEditor(); renderList(); }).catch(function (e) { if (e.kind !== 'net') { renderAuth(); } });
+        reload();
+        return { reload: reload, destroy: function () { S.seq++; } };
+    }
+
+    window.BlogComments = { mount: mount, _gh: gh };
+})();

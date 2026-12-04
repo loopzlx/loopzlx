@@ -21,7 +21,7 @@
 <meta name="twitter:description" content="LOOPZLX site wiki: terminal commands, modules, save codes, offline support and build.">
 <meta name="twitter:image" content="https://loopzlx.vercel.app/assets/og-wiki.png">
 <link rel="icon" type="image/png" sizes="192x192" href="../../assets/icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/fonts.css?v=7.7.0">
 <style>
 :root {
   --bg: #f7f6fb; --panel: #ffffff; --panel2: #efedf8; --fg: #1d1a2b; --muted: #5f5a78;
@@ -186,15 +186,57 @@ footer { color: var(--muted); font-size: 13px; padding-top: 8px; max-width: 72ch
 
 a.iconbtn { text-decoration: none; display: inline-flex; align-items: center; }
 
+
+/* ---- 风格切换：data-style = classic | swiss | cyber | terminal（明暗由 data-theme 决定；cyber / terminal 固定深色） ---- */
+#stylesel { appearance: none; -webkit-appearance: none; padding-right: 11px; font-weight: 600; text-align: center; }
+:root[data-style="swiss"] { --bg: #ffffff; --panel: #ffffff; --panel2: #f2f2f2; --fg: #0a0a0a; --muted: #555555; --line: #0a0a0a; --accent: #e10600; --accent-ink: #fff; --accent-soft: #fde8e7; --code-bg: #f2f2f2; --hl: #ffe45c; --hl-ink: #000;
+  --font-body: "Inter", "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif; --font-head: "Inter", "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif; }
+@media (prefers-color-scheme: dark) { :root[data-style="swiss"]:not([data-theme="light"]) { --bg: #0a0a0a; --panel: #0a0a0a; --panel2: #1a1a1a; --fg: #f5f5f5; --muted: #a8a8a8; --line: #f5f5f5; --accent: #ff3b30; --accent-ink: #000; --accent-soft: #2b0f0e; --code-bg: #1a1a1a; } }
+:root[data-style="swiss"][data-theme="dark"] { --bg: #0a0a0a; --panel: #0a0a0a; --panel2: #1a1a1a; --fg: #f5f5f5; --muted: #a8a8a8; --line: #f5f5f5; --accent: #ff3b30; --accent-ink: #000; --accent-soft: #2b0f0e; --code-bg: #1a1a1a; }
+:root[data-style="swiss"] :is(.card, .info, .callout, .tablewrap, pre, code, kbd, .search, .iconbtn, .diagram, details.qa, .sw, .sw i, #overview, .nav, .copy, mark, h2 .tag) { border-radius: 0 !important; box-shadow: none !important; }
+:root[data-style="swiss"] .totop { border-radius: 0; box-shadow: none; }
+:root[data-style="swiss"] h1, :root[data-style="swiss"] h2, :root[data-style="swiss"] h3 { letter-spacing: -.035em; font-weight: 800; line-height: 1.04; }
+:root[data-style="swiss"] h1 { font-size: clamp(44px, 9vw, 92px); }
+:root[data-style="swiss"] #overview { background: var(--bg); border: 0; border-top: 6px solid var(--fg); padding-inline: 0; }
+:root[data-style="swiss"] #overview::before { display: none; }
+:root[data-style="swiss"] #overview h1 { background: none; color: var(--fg); -webkit-background-clip: border-box; }
+:root[data-style="swiss"] .art h2::before { width: 100%; height: 4px; top: -10px; bottom: auto; left: 0; border-radius: 0; background: var(--fg); }
+:root[data-style="swiss"] .art h2 { padding-left: 0; padding-top: 6px; margin-top: 10px; }
+:root[data-style="swiss"] .card:hover { transform: none; box-shadow: inset 0 -4px 0 var(--accent) !important; border-color: var(--accent); }
+:root[data-style="swiss"] .progress { background: var(--accent); height: 4px; }
+:root[data-style="swiss"] .brand span { color: var(--accent); }
+:root[data-style="swiss"] .nav a.on { background: var(--accent); color: var(--accent-ink); border-left-color: var(--accent); }
+:root[data-style="swiss"] th { background: var(--fg); color: var(--bg); }
+:root[data-style="swiss"] .top { backdrop-filter: none; background: var(--bg); border-bottom: 3px solid var(--fg); }
+
+:root[data-style="cyber"] { --bg: #07050f; --panel: #0e0a1c; --panel2: #161030; --fg: #ece6ff; --muted: #9d90cf; --line: #2e2358; --accent: #b86bff; --accent-ink: #12061f; --accent-soft: #231446; --good: #3dffb0; --warn: #ffb347; --code-bg: #120c26; --hl: #5b2a8a; --hl-ink: #fff; color-scheme: dark;
+  --font-head: "Orbitron", "Inter", "PingFang SC", "Microsoft YaHei", sans-serif; --font-body: "Inter", "PingFang SC", "Microsoft YaHei", sans-serif; --font-mono: "Share Tech Mono", "JetBrains Mono", monospace; }
+:root[data-style="cyber"] h1, :root[data-style="cyber"] h2 { text-transform: uppercase; letter-spacing: .06em; text-shadow: 0 0 18px color-mix(in srgb, var(--accent) 55%, transparent); }
+:root[data-style="cyber"] h1 { font-size: clamp(28px, 5vw, 42px); }
+:root[data-style="cyber"] .progress { background: linear-gradient(90deg, #b86bff, #ff4fa3); box-shadow: 0 0 10px #b86bff; }
+:root[data-style="cyber"] .card:hover { box-shadow: 0 0 22px -6px var(--accent); }
+
+:root[data-style="terminal"] { --bg: #020a04; --panel: #04120a; --panel2: #07200f; --fg: #b8ffcb; --muted: #5fbf7e; --line: #14502a; --accent: #3dff7a; --accent-ink: #012a0e; --accent-soft: #0b3a1b; --good: #3dff7a; --warn: #ffd34d; --code-bg: #031a0b; --hl: #1d6b35; --hl-ink: #eaffee; color-scheme: dark;
+  --font-body: "JetBrains Mono", ui-monospace, Menlo, Consolas, "PingFang SC", "Microsoft YaHei", monospace; --font-head: "JetBrains Mono", ui-monospace, Menlo, Consolas, "PingFang SC", "Microsoft YaHei", monospace; --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace; }
+:root[data-style="terminal"] body { font-size: 14px; }
+:root[data-style="terminal"] :is(.card, .info, .callout, .tablewrap, pre, code, kbd, .search, .iconbtn, .diagram, details.qa, .sw, #overview, .nav, .copy) { border-radius: 2px !important; }
+:root[data-style="terminal"] h2::after { content: "_"; animation: blink 1s steps(2) infinite; margin-left: 4px; }
+:root[data-style="terminal"] h1, :root[data-style="terminal"] h2, :root[data-style="terminal"] h3 { letter-spacing: 0; font-weight: 700; }
+:root[data-style="terminal"] #overview h1 { background: none; color: var(--accent); -webkit-background-clip: border-box; }
+:root[data-style="terminal"] .progress { background: var(--accent); }
+@keyframes blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { :root[data-style="terminal"] h2::after { animation: none; } }
+:root[data-style="cyber"] #themebtn, :root[data-style="terminal"] #themebtn { opacity: .35; pointer-events: none; }
 </style>
 </head>
 <body>
 <div class="progress" id="progress" aria-hidden="true"></div>
 <header class="top">
-  <a class="brand" href="../../load.html" title="Back to LOOPZLX">LOOP<span>ZLX</span><small>WIKI · v7.5.0</small></a>
+  <a class="brand" href="../../load.html" title="Back to LOOPZLX">LOOP<span>ZLX</span><small>WIKI · v7.7.0</small></a>
   <label class="search"><span aria-hidden="true">⌕</span><input id="q" type="search" placeholder="Search commands, keys, storage keys…" autocomplete="off" aria-label="Search the wiki"><kbd>/</kbd></label>
   <a class="iconbtn" id="langbtn" href="wiki.html" hreflang="zh-CN" title="切换到中文">中文</a>
   <button class="iconbtn" id="navtoggle" type="button" aria-expanded="false" aria-controls="nav">Contents</button>
+  <select class="iconbtn" id="stylesel" aria-label="Switch page style"><option value="classic">Classic</option><option value="swiss">Swiss</option><option value="cyber">Cyber</option><option value="terminal">Terminal</option></select>
   <button class="iconbtn" id="themebtn" type="button" aria-label="Toggle light / dark theme">◐</button>
 </header>
 
@@ -209,7 +251,7 @@ a.iconbtn { text-decoration: none; display: inline-flex; align-items: center; }
   <h4>Data &amp; offline</h4>
   <a href="#savecode">Save codes &amp; sharing</a><a href="#storage">Storage keys</a><a href="#offline">Offline &amp; performance</a><a href="#privacy">Privacy &amp; external services</a>
   <h4>Development</h4>
-  <a href="#dev">Build &amp; tests</a><a href="#faq">FAQ</a><a href="#changelog">Changelog</a><a href="#glossary">Glossary</a>
+  <a href="#dev">Build &amp; tests</a><a href="#faq">FAQ</a><a href="#glossary">Glossary</a>
 </nav>
 
 <main id="main">
@@ -223,12 +265,12 @@ a.iconbtn { text-decoration: none; display: inline-flex; align-items: center; }
       <dt>Backend</dt><dd>None</dd>
       <dt>Data</dt><dd>Browser localStorage</dd>
       <dt>Entry</dt><dd><code>load.html</code></dd>
-      <dt>Version</dt><dd>7.5.0</dd>
+      <dt>Version</dt><dd>7.7.0</dd>
       <dt>Modules</dt><dd>osu! · Celeste · GameHub</dd>
       <dt>Terminal commands</dt><dd>27</dd>
       <dt>Themes</dt><dd>8</dd>
       <dt>Achievements</dt><dd>18</dd>
-      <dt>Regression tests</dt><dd>14 scripts</dd>
+      <dt>Regression tests</dt><dd>32 scripts</dd>
       <dt>Offline</dt><dd>Supported</dd>
     </dl>
   </aside>
@@ -236,7 +278,7 @@ a.iconbtn { text-decoration: none; display: inline-flex; align-items: center; }
   <p>There is no server program. Pages and scripts are static files; scores, achievements, settings and custom levels live in your own browser, and you move them between devices by hand with a save code or share link.</p>
   <div class="cards">
     <a class="card" href="#osu"><b>osu! kernel</b><span>std / taiko / catch / mania, .osz import, replays with seek and speed control</span></a>
-    <a class="card" href="#celeste"><b>Celeste</b><span>Faithful feel, level editor, ghost replay, share links</span></a>
+    <a class="card" href="#celeste"><b>Celeste</b><span>Faithful feel, level editor, share links</span></a>
     <a class="card" href="#gamehub"><b>GameHub</b><span>2048, Snake and Minesweeper, with resume</span></a>
     <a class="card" href="#player"><b>Music &amp; contribution wall</b><span>Bottom player, spectrum, the GitHub wall on the home page</span></a>
     <a class="card" href="#savecode"><b>Save codes &amp; sharing</b><span>Pack, verify, merge, QR code, confirm before import</span></a>
@@ -283,7 +325,7 @@ npm run build:all      # Tailwind + icons + version + Service Worker + robots/si
   <ul>
     <li>All three modules are <b>overlays</b>: page scrolling is locked while one is open, and <kbd>Esc</kbd> or the back button closes it without navigating away.</li>
     <li>All data stays in the browser. The site's own keys start with <code>lzx.</code>; the rest are prefixed by module. See <a href="#storage">Storage keys</a> for the full list.</li>
-    <li>External dependencies (music links, Google Fonts, public GitHub info, osu! mirrors) are listed in <a href="#privacy">Privacy &amp; external services</a>. When one is unavailable the matching feature degrades and the rest keeps working.</li>
+    <li>External dependencies (music links, public GitHub info, osu! mirrors) are listed in <a href="#privacy">Privacy &amp; external services</a>. When one is unavailable the matching feature degrades and the rest keeps working.</li>
   </ul>
   <h3>Directory</h3>
   <div class="tablewrap"><table>
@@ -337,7 +379,7 @@ npm run build:all      # Tailwind + icons + version + Service Worker + robots/si
       <tr><td><code>/ls</code></td><td>List all modules</td></tr>
       <tr><td><code>/wiki</code></td><td>Open the wiki window (the 4 key does the same)</td></tr>
       <tr class="grp"><td colspan="2">Appearance &amp; effects</td></tr>
-      <tr><td><code>/theme &lt;name&gt;</code></td><td>Switch theme, e.g. <code>/theme paper</code></td></tr>
+      <tr><td><code>/theme &lt;name&gt;</code></td><td>Switch theme, e.g. <code>/theme swiss</code></td></tr>
       <tr><td><code>/lang &lt;zh|en&gt;</code></td><td>Switch language</td></tr>
       <tr><td><code>/matrix</code></td><td>Digital rain</td></tr>
       <tr><td><code>/glitch</code></td><td>Glitch filter and flicker, 3 s</td></tr>
@@ -369,7 +411,7 @@ npm run build:all      # Tailwind + icons + version + Service Worker + robots/si
 
 <section class="art" id="themes" data-title="Themes & appearance">
   <h2>Themes &amp; appearance</h2>
-  <p>There are 8 themes. Switch with <code>/theme name</code>, for example <code>/theme paper</code>, or pick and preview one in the Appearance panel. Your choice is remembered.</p>
+  <p>There are 8 themes. Switch with <code>/theme name</code>, for example <code>/theme swiss</code>, or pick and preview one in the Appearance panel. Your choice is remembered.</p>
   <div class="swatches">
     <div class="sw"><i style="background:linear-gradient(135deg,#000 50%,#8a2be2 50%)"></i><span><b>CYBER</b><small>/theme cyber</small></span></div>
     <div class="sw"><i style="background:linear-gradient(135deg,#020202 50%,#00ff41 50%)"></i><span><b>HACKER</b><small>/theme hacker</small></span></div>
@@ -377,7 +419,7 @@ npm run build:all      # Tailwind + icons + version + Service Worker + robots/si
     <div class="sw"><i style="background:linear-gradient(135deg,#1a0b0b 50%,#ff6b35 50%)"></i><span><b>SUNSET</b><small>/theme sunset</small></span></div>
     <div class="sw"><i style="background:linear-gradient(135deg,#1A1A1D 50%,#E6397C 50%)"></i><span><b>SWEET</b><small>/theme sweet-pink</small></span></div>
     <div class="sw"><i style="background:linear-gradient(135deg,#f3f4f6 50%,#111111 50%)"></i><span><b>SNEAKER</b><small>/theme sneaker</small></span></div>
-    <div class="sw"><i style="background:linear-gradient(135deg,#f4ebd9 50%,#4a3728 50%)"></i><span><b>PAPER</b><small>/theme paper</small></span></div>
+    <div class="sw"><i style="background:linear-gradient(135deg,#ffffff 50%,#e10600 50%)"></i><span><b>SWISS</b><small>/theme swiss</small></span></div>
     <div class="sw"><i style="background:linear-gradient(135deg,#0b0420 50%,#ff2d95 50%)"></i><span><b>SYNTHWAVE</b><small>/theme synthwave</small></span></div>
   </div>
   <p>The Appearance panel also has three switches:</p>
@@ -444,7 +486,6 @@ npm run build:all      # Tailwind + icons + version + Service Worker + robots/si
   <h3>Features</h3>
   <ul>
     <li><b>Personal best and splits</b>: records clear time and the split at each checkpoint (CP), stored in <code>celeste.pb.v1</code>.</li>
-    <li><b>Ghost</b>: replays your best clear as a translucent ghost you can race. Stored in <code>celeste.ghost.v1</code>.</li>
     <li><b>Level editor</b>: draw tiles, undo and redo, play-test validation (the goal must be reachable), save to a library, copy or delete. Custom levels are in <code>celeste.custom.v1</code> and the library in <code>celeste.lib.v1</code>.</li>
     <li><b>Sharing</b>: the editor can generate a share link that puts the level in the URL hash so anyone who opens it can import it. Names that come from a link are escaped before they are shown.</li>
   </ul>
@@ -493,7 +534,7 @@ npm run build:all      # Tailwind + icons + version + Service Worker + robots/si
 <section class="art" id="player" data-title="Music & contribution wall">
   <h2>Music &amp; contribution wall</h2>
   <h3>Bottom player</h3>
-  <p>Scroll down the home page and the player fades in at the bottom left. The playlist has five groups (SONGS, GAME MUSIC with Minecraft / Celeste OST / Strawberry Jam folders, PHONK, IDK and SYNTHWAVE) and 44 tracks in total, with previous / next, a volume slider and a spectrum visualiser. The playlist lives in <code>js/home/core/audio-player.js</code>; edit that config to change it.</p>
+  <p>Scroll down the home page and the player fades in at the bottom left. The playlist has five groups (SONGS, GAME MUSIC with Minecraft / Celeste OST / Strawberry Jam folders, PHONK, IDK and SYNTHWAVE) and 44 tracks in total, with previous / next, a volume slider and a spectrum visualiser. The playlist lives in <code>js/app/audio-player.js</code>; edit that config to change it.</p>
   <ul>
     <li>Music comes from external direct links (file-host parsing). If parsing fails the player tries a fallback link when the track has an <code>alt</code>.</li>
     <li>While an osu!, Celeste or GameHub overlay is open, the player and spectrum are tucked away.</li>
@@ -530,7 +571,7 @@ LZX1G = gzip compressed, LZX1R = uncompressed</pre></div>
   <ul>
     <li><b>Keep the better one</b>: for high scores and best times, the better of your local and the imported value wins; nothing is blindly overwritten.</li>
     <li><b>Whitelisted keys only</b>: any key in a code that is not on the list is ignored, and values must be strings.</li>
-    <li><b>Large optional items</b> (ticked by default): Celeste custom levels, library and ghost; osu board and replays.</li>
+    <li><b>Large optional items</b> (ticked by default): Celeste custom levels and library; osu board and replays.</li>
     <li>The music source and external API data are not part of a save.</li>
   </ul>
 </section>
@@ -542,7 +583,7 @@ LZX1G = gzip compressed, LZX1R = uncompressed</pre></div>
     <thead><tr><th>Module</th><th>Keys</th></tr></thead>
     <tbody>
       <tr><td>osu!</td><td><code>osu.best.v2</code> <code>osu.board.v1</code> <code>osu.history.v1</code> <code>osu_settings</code> <code>osu_keybinds</code> <code>osu.profile</code> <code>osu.skin</code> <code>osu_lang</code> <code>osu_local_favorites_v1</code> <code>osu_local_recent_v1</code> <code>osu.replay.v1</code>, plus suffixed <code>osu.best.v2.*</code> <code>osu.board.v1.*</code> <code>osu.history.v1.*</code></td></tr>
-      <tr><td>Celeste</td><td><code>celeste.pb.v1</code> <code>celeste.custom.v1</code> <code>celeste.lib.v1</code> <code>celeste.ghost.v1</code> <code>celeste.settings.v2</code> <code>celeste.keys.v1</code></td></tr>
+      <tr><td>Celeste</td><td><code>celeste.pb.v1</code> <code>celeste.custom.v1</code> <code>celeste.lib.v1</code> <code>celeste.settings.v2</code> <code>celeste.keys.v1</code></td></tr>
       <tr><td>GameHub</td><td><code>gh_2048_best</code> <code>gh_2048_save_v1</code> <code>gh_snake_best</code> <code>gh_snake_save_v1</code> <code>gh_mines_best</code> <code>gh_mines_save_v1</code> <code>gh_lang</code></td></tr>
       <tr><td>Site</td><td><code>lzx.ach.v1</code> <code>lzx.ach.seen</code> <code>lzx.ach.total</code> <code>lzx.theme</code> <code>theme</code> <code>lzx.motion</code> <code>lzx.lowpower</code> <code>lzx.visits</code> <code>lzx.lang</code> <code>lzx.hist</code> <code>lzx.lastview</code> <code>lzx.rememberview</code> <code>lzx.uid</code> <code>site_lang</code> <code>lang</code>, plus <code>lzx.ach.cnt.*</code></td></tr>
     </tbody>
@@ -554,7 +595,7 @@ LZX1G = gzip compressed, LZX1R = uncompressed</pre></div>
   <h2>Offline &amp; performance</h2>
   <h3>Service Worker</h3>
   <ul>
-    <li>After the first visit it precaches all 74 static files (icons and share images included), so the home page, osu!, Celeste and GameHub open without a network and icons still show. Music links and Google Fonts still need one; without the fonts the page falls back to system fonts.</li>
+    <li>After the first visit it precaches all 88 static files (icons and share images included), so the home page, osu!, Celeste and GameHub open without a network and icons still show. Music links and Google Fonts still need one; without the fonts the page falls back to system fonts.</li>
     <li>Code files (html / js / css / json) are <b>network-first</b> and fall back to the cache only when offline, so edits show up on refresh.</li>
     <li>Images and fonts are <b>cache-first</b>.</li>
     <li>The cache name is <code>lzx-v&lt;version&gt;</code>; bumping the version clears the old cache. Matching ignores the <code>?v=</code> query string.</li>
@@ -574,7 +615,7 @@ LZX1G = gzip compressed, LZX1R = uncompressed</pre></div>
   <h2>Privacy &amp; external services</h2>
   <ul>
     <li><b>No accounts, no backend, no analytics scripts.</b> Scores, achievements and settings stay in your browser.</li>
-    <li>The browser makes requests to these external addresses: music direct links, Google Fonts, public GitHub repository info (ungh.cc / api.github.com, for the "latest commit" line on the home page), and osu! beatmap mirrors (only when you search and download).</li>
+    <li>The browser makes requests to these external addresses: music direct links, public GitHub repository info (ungh.cc / api.github.com, for the "latest commit" line on the home page), and osu! beatmap mirrors (only when you search and download).</li>
     <li>When any of them is unavailable the matching feature degrades and the rest keeps working.</li>
     <li>Save codes and share links contain only whitelisted keys and no account or device identifier (<code>lzx.uid</code> is a random local visitor number).</li>
   </ul>
@@ -584,7 +625,7 @@ LZX1G = gzip compressed, LZX1R = uncompressed</pre></div>
   <h2>Build &amp; tests</h2>
   <h3>Version and domain</h3>
   <p>Edit <code>version.json</code> only:</p>
-  <div class="codewrap"><pre>{ "version": "7.5.0", "siteUrl": "https://loopzlx.github.io/" }</pre></div>
+  <div class="codewrap"><pre>{ "version": "7.7.0", "siteUrl": "https://loopzlx.github.io/" }</pre></div>
   <p>Then run <code>npm run build</code>. It unifies the <code>?v=</code> in <code>load.html</code> and the loaders, regenerates <code>sw.js</code> and the precache list, syncs og / canonical, and generates <code>robots.txt</code> and <code>sitemap.xml</code> from the domain.</p>
   <h3>Icons</h3>
   <p>Icons are inline SVG (Font Awesome Free, CC BY 4.0) and no longer hit a CDN. Markup is unchanged: <code>&lt;i class="fas fa-play"&gt;&lt;/i&gt;</code>. To add one, drop an SVG into <code>tools/icons/src/</code> and run <code>npm run build:icons</code>.</p>
@@ -593,7 +634,7 @@ LZX1G = gzip compressed, LZX1R = uncompressed</pre></div>
   <h3>Regression tests</h3>
   <div class="codewrap"><pre>bash tests/run.sh
 PORT=8771 CHROMIUM=/path/to/chrome OUT_DIR=./out bash tests/run.sh</pre></div>
-  <p>Needs python3 and playwright. It syntax-checks every JS file, then runs 14 scripts in order: smoke, shell, level editor, ghost, Celeste, real play, toolkit, replay, replay controls, share link, judgement and view memory, the wiki window, player failover, and icons and the achievement wall. Any failure makes the overall exit code non-zero.</p>
+  <p>Needs python3 and playwright. It syntax-checks every JS file, then runs 32 scripts in order: smoke, shell, level editor, Celeste, real play, toolkit, replay, replay controls, share link, judgement and view memory, the wiki window, player failover, and icons and the achievement wall. Any failure makes the overall exit code non-zero.</p>
   <p>CI is in <code>.github/workflows/test.yml</code>: every push and pull request builds, runs all regressions, and checks that generated files are committed.</p>
   <h3>Security conventions</h3>
   <ul>
@@ -617,49 +658,6 @@ PORT=8771 CHROMIUM=/path/to/chrome OUT_DIR=./out bash tests/run.sh</pre></div>
   <details class="qa"><summary>Importing a save code says the format is wrong</summary><div class="ans"><p>A code must start with <code>LZX1G-</code> or <code>LZX1R-</code> and end with an 8-character checksum, and must not be cut by line breaks or spaces. Copy it in full.</p></div></details>
 </section>
 
-<section class="art" id="changelog" data-title="Changelog">
-  <h2>Changelog <span class="tag">LATEST 7.5.0</span></h2>
-  <p>The full history is in <code>CHANGELOG.txt</code> inside the package; this lists versions since v7.0.0.</p>
-  <h3>v7.5.0</h3>
-  <ul>
-    <li>The player auto-skips and marks dead tracks; it stops after a full lap of failures.</li>
-    <li>Icons are inline SVG, with no Font Awesome CDN dependency, so they also work offline.</li>
-    <li>Redrawn share images (the old one still mentioned Market, 14 achievements and the old domain); the wikis carry og / hreflang tags.</li>
-    <li>New <code>/wiki</code> terminal command (27 in total), the 4 key opens the wiki, and the achievement wall gained filters and search.</li>
-    <li>Fixed the non-existent <code>/shake</code> in the command palette; added <code>CONTRIBUTING.txt</code>.</li>
-  </ul>
-  <h3>v7.4.0</h3>
-  <ul>
-    <li>An English version of the wiki (<code>wiki.en.html</code>, switch with EN / 中文 at the top right; the in-page window opens the version matching the site language).</li>
-    <li>A bilingual 404 page (<code>404.html</code>, shown automatically by GitHub Pages for unknown paths; language follows the site setting or the browser).</li>
-  </ul>
-  <h3>v7.3.0</h3>
-  <ul>
-    <li>The wiki now opens in an <b>in-page window</b> (an iframe layer closed with <kbd>Esc</kbd> or the ✕ at the top right, theme follows the site), and the window still offers "open in new tab". Ctrl / ⌘ + click on a link also opens a new tab.</li>
-    <li>Playlist updated to 5 groups and 44 tracks; it still lives in <code>audio-player.js</code>.</li>
-  </ul>
-  <h3>v7.2.0</h3>
-  <ul>
-    <li>The site domain is now <code>loopzlx.github.io</code> (canonical, og, robots and sitemap follow <code>version.json</code>).</li>
-    <li>This wiki ships with the site (<code>wiki.html</code>), with entries in the More menu, the mobile menu, the command palette and as the sixth Selected Works card; it is precached and in the sitemap.</li>
-    <li>A new wiki cover fills the 3×2 grid; the wiki page gained a reading progress bar, a back-to-top button and a hero header.</li>
-  </ul>
-  <h3>v7.1.0</h3>
-  <ul>
-    <li><b>Removed the Market module</b>, with its nav entries, palette item, Selected Works card, styles and tests.</li>
-    <li><code>/warp</code> and <code>/goto</code> no longer accept market; the number keys are now 1 / 2 / 3.</li>
-    <li>The "All Portals" achievement now needs osu! / gamehub / celeste opened once each; the total is still 18.</li>
-    <li>The save-code whitelist dropped <code>mk.*</code>, and the precache went from 74 to 69 files.</li>
-  </ul>
-  <h3>v7.0.0</h3>
-  <ul>
-    <li><b>Security</b>: touch-layout import no longer uses <code>new Function</code>; save-code import accepts whitelisted keys and string values only; osu! metadata, skin names, Celeste level names and diagnostics are escaped before going into HTML.</li>
-    <li><b>Fixes</b>: exported save codes used v:2 but import rejected them; docs disagreed with the code on command and theme counts; the stats panel referenced a file that did not exist.</li>
-    <li><b>Performance</b>: the background grid animates only transform; the contribution-wall snake lost its heavy throttling; Tailwind is now compiled locally.</li>
-    <li><b>New</b>: clickable Selected Works cards with new covers, low-power mode, osu! replay seek bar and speed control, save-code share links and QR codes, full-site offline precache, <code>version.json</code>, robots.txt and sitemap.xml, CI.</li>
-  </ul>
-</section>
-
 <section class="art" id="glossary" data-title="Glossary">
   <h2>Glossary</h2>
   <div class="tablewrap"><table>
@@ -669,7 +667,6 @@ PORT=8771 CHROMIUM=/path/to/chrome OUT_DIR=./out bash tests/run.sh</pre></div>
       <tr><td>warp</td><td>The site's word for "open a module"; see the <code>/warp</code> command</td></tr>
       <tr><td>fragment</td><td>An HTML file under <code>html/</code>, fetched and injected by a loader the first time a module opens</td></tr>
       <tr><td>save code</td><td>A piece of text like <code>LZX1G-…</code> that packs scores, achievements and settings</td></tr>
-      <tr><td>ghost</td><td>A translucent character in Celeste that replays your best clear</td></tr>
       <tr><td>CP</td><td>A Celeste checkpoint; split times are tracked per CP</td></tr>
       <tr><td>DemoDash</td><td>Dashing while crouched in Celeste, <kbd>X</kbd> by default</td></tr>
       <tr><td>low power</td><td>An appearance switch that stops JS-driven loop animations and disables blur</td></tr>
@@ -679,7 +676,7 @@ PORT=8771 CHROMIUM=/path/to/chrome OUT_DIR=./out bash tests/run.sh</pre></div>
 </section>
 
 <p class="empty" id="empty">No matches. Try another keyword such as a command name, a key or a storage key.</p>
-<footer>This wiki was written from the LOOPZLX v7.5.0 code. The command, theme and achievement tables are extracted directly from the source.</footer>
+<footer>This wiki was written from the LOOPZLX v7.7.0 code. The command, theme and achievement tables are extracted directly from the source.</footer>
 </main>
 </div>
 <button class="totop" id="totop" type="button" aria-label="Back to top">↑</button>
@@ -701,6 +698,21 @@ PORT=8771 CHROMIUM=/path/to/chrome OUT_DIR=./out bash tests/run.sh</pre></div>
       if (e.key === 'Escape' && tg !== 'input') { try { parent.postMessage('lzx-wiki-close', location.origin); } catch (x) {} }
     });
   }
+  /* 页面风格：classic / swiss / cyber / terminal。优先用上次选择；没选过就跟着主站主题（瑞士 / 赛博 / 终端），其余回到经典 */
+  var STYLES = ['classic', 'swiss', 'cyber', 'terminal'];
+  var ssel = document.getElementById('stylesel');
+  function siteStyle() {
+    var t = safe(function () { return localStorage.getItem('theme') || localStorage.getItem('lzx.theme') || ''; }) || '';
+    return t === 'theme-paper' ? 'swiss' : t === 'theme-hacker' ? 'terminal' : (t === 'theme-cyber' || t === 'theme-synthwave') ? 'cyber' : 'classic';
+  }
+  function setStyle(s, remember) {
+    if (STYLES.indexOf(s) < 0) s = 'classic';
+    root.setAttribute('data-style', s); if (ssel) ssel.value = s;
+    if (remember) safe(function () { localStorage.setItem('lzxwiki.style', s); });
+  }
+  setStyle(safe(function () { return localStorage.getItem('lzxwiki.style'); }) || qs.get('s') || siteStyle(), false);
+  if (ssel) ssel.addEventListener('change', function () { setStyle(ssel.value, true); });
+
   /* 明暗主题：跟随系统，点按钮可强制切换并记住 */
   var saved = safe(function () { return localStorage.getItem('lzxwiki.theme'); });
   if (!embedded && (saved === 'dark' || saved === 'light')) root.setAttribute('data-theme', saved);

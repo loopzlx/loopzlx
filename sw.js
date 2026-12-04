@@ -1,21 +1,29 @@
 /* LOOPZLX service worker —— 由 tools/build.mjs 生成，请改本模板而不是 sw.js
  * 预缓存全站静态文件（离线可用 osu / Celeste / GameHub），运行时按需补缓存。 */
-var CACHE = 'lzx-v7.6.0';
+var CACHE = 'lzx-v7.7.0';
 var CORE = [
   "./",
   "./assets/avatar.png",
+  "./assets/fonts/inter-var.woff2",
+  "./assets/fonts/jetbrains-mono-400.woff2",
+  "./assets/fonts/jetbrains-mono-500.woff2",
+  "./assets/fonts/LICENSES.txt",
+  "./assets/fonts/orbitron-var.woff2",
+  "./assets/fonts/share-tech-mono.woff2",
+  "./assets/fonts/space-grotesk-var.woff2",
   "./assets/icon-192.png",
   "./assets/icon-512.png",
   "./assets/og-wiki.png",
   "./assets/og.png",
-  "./avatar.png",
-  "./blog/admin.html",
-  "./blog/article.html",
-  "./blog/blog.css",
-  "./blog/blog.js",
+  "./blog/data/config.json",
+  "./blog/data/friends.json",
+  "./blog/data/posts.json",
+  "./blog/feed.xml",
   "./blog/index.html",
   "./CONTRIBUTING.txt",
+  "./css/blog.css",
   "./css/celeste.css",
+  "./css/fonts.css",
   "./css/gamehub.css",
   "./css/icons.css",
   "./css/osu.css",
@@ -48,6 +56,16 @@ var CORE = [
   "./img/projects/wiki-cyber.svg",
   "./img/projects/wiki-light.svg",
   "./index.html",
+  "./js/app/achievements.js",
+  "./js/app/audio-player.js",
+  "./js/app/effects.js",
+  "./js/app/main.js",
+  "./js/app/qr.js",
+  "./js/app/savecode.js",
+  "./js/blog/blog-app.js",
+  "./js/blog/blog-comments.js",
+  "./js/blog/blog-i18n.js",
+  "./js/blog/blog-theme-init.js",
   "./js/celeste/celeste-boot.js",
   "./js/celeste/celeste-core.js",
   "./js/celeste/celeste-editor.js",
@@ -61,16 +79,10 @@ var CORE = [
   "./js/gamehub/game-snake.js",
   "./js/gamehub/gamehub-core.js",
   "./js/gamehub/gamehub-i18n.js",
-  "./js/home/core/achievements.js",
-  "./js/home/core/audio-player.js",
-  "./js/home/core/celeste-loader.js",
-  "./js/home/core/gamehub-loader.js",
-  "./js/home/core/main.js",
-  "./js/home/core/osu-loader.js",
-  "./js/home/core/qr.js",
-  "./js/home/core/toolkit.js",
-  "./js/home/core/tools-loader.js",
-  "./js/home/core/ui-extras.js",
+  "./js/loaders/celeste.js",
+  "./js/loaders/gamehub.js",
+  "./js/loaders/osu.js",
+  "./js/loaders/tools.js",
   "./js/osu/osu-audio.js",
   "./js/osu/osu-beatmap.js",
   "./js/osu/osu-boot.js",
@@ -84,11 +96,14 @@ var CORE = [
   "./js/osu/osu-replay.js",
   "./js/osu/osu-settings.js",
   "./js/osu/osu-ui.js",
+  "./js/vendor/BLOG-LICENSES.txt",
+  "./js/vendor/highlight.min.js",
   "./js/vendor/JSZIP-LICENSE.txt",
   "./js/vendor/jszip.min.js",
+  "./js/vendor/marked.min.js",
+  "./js/vendor/purify.min.js",
   "./load.html",
-  "./manifest.json",
-  "./vercel.json"
+  "./manifest.json"
 ];
 
 self.addEventListener('install', function (e) {
@@ -114,7 +129,7 @@ self.addEventListener('fetch', function (e) {
 
   /* ?v= 只是破缓存用：离线匹配时忽略查询串，否则带版本号的请求永远命不中预缓存 */
   var MATCH = { ignoreSearch: true };
-  var isCode = /\.(html|js|css|json)$/.test(url.pathname) || url.pathname.slice(-1) === '/';
+  var isCode = /\.(html|js|css|json|md)$/.test(url.pathname) || url.pathname.slice(-1) === '/';
   if (isCode) {
     /* 代码走网络优先，断网回落缓存 —— 改代码能立刻生效 */
     e.respondWith(

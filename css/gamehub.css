@@ -35,27 +35,29 @@
   padding: 0 clamp(12px, 2.4vw, 34px) calc(10px + env(safe-area-inset-bottom, 0px));
 }
 
-/* 顶栏 */
+/* 顶栏（与 tools.css 同一规格：62px 高、毛玻璃、36px 按钮） */
 .gh-top {
-  height: 58px; flex: 0 0 auto;
-  display: flex; align-items: center; justify-content: space-between;
+  height: 62px; flex: 0 0 auto; margin: 0 calc(-1 * clamp(12px, 2.4vw, 34px)); padding: 0 clamp(12px, 2.6vw, 38px);
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
   border-bottom: 1px solid var(--glass-border, rgba(138,43,226,.35));
+  background: color-mix(in srgb, var(--bg-base, #050208) 72%, transparent); backdrop-filter: blur(14px);
 }
-.gh-brand { font-size: 19px; font-weight: 700; letter-spacing: .16em; color: var(--text-main, #fff); }
-.gh-brand b { color: var(--gh-accent2, #ff69b4); }
-.gh-sub { margin-left: 12px; font-size: 10px; letter-spacing: .26em; color: var(--text-muted, #a78bcc); }
+.gh-brand { font-size: 16px; font-weight: 800; letter-spacing: .17em; color: var(--text-main, #fff); white-space: nowrap; }
+.gh-brand b { color: var(--gh-accent, #8a2be2); }
+.gh-sub { margin-left: 10px; font-size: 9px; font-weight: 400; letter-spacing: .2em; color: var(--text-muted, #a78bcc); }
 .gh-top-actions { display: flex; gap: 8px; }
 
 .gh-btn {
-  padding: 9px 14px; border-radius: 9px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 36px; padding: 0 13px; border-radius: 10px;
   border: 1px solid var(--glass-border, rgba(138,43,226,.4));
-  background: color-mix(in srgb, var(--glass-bg, rgba(15,8,25,.7)) 88%, transparent);
+  background: var(--glass-bg, rgba(15,8,25,.7));
   color: var(--text-main, #fff);
-  font-size: 11px; font-weight: 700; letter-spacing: .12em;
-  transition: border-color .18s, background .18s, transform .12s;
+  font-size: 10px; font-weight: 700; line-height: 1; letter-spacing: .16em; text-transform: uppercase;
+  transition: border-color .2s, color .2s, background .2s, transform .12s;
 }
-.gh-btn:hover { border-color: var(--gh-accent2, #ff69b4); }
+.gh-btn:hover { border-color: var(--gh-accent, #8a2be2); color: var(--gh-accent, #8a2be2); background: color-mix(in srgb, var(--gh-accent, #8a2be2) 9%, var(--glass-bg, rgba(15,8,25,.7))); }
 .gh-btn:active { transform: translateY(1px); }
+.gh-btn:focus-visible, .gh-card:focus-visible { outline: 2px solid var(--gh-accent, #8a2be2); outline-offset: 2px; }
 .gh-btn[disabled] { opacity: .35; pointer-events: none; }
 
 /* 视图 */
@@ -69,35 +71,51 @@
 /* Hub 标题 */
 .gh-hero { text-align: center; margin-bottom: 4px; }
 .gh-hero h1 {
-  margin: 0; font-size: clamp(22px, 5vw, 38px); letter-spacing: .3em;
-  font-weight: 800; color: var(--text-main, #fff);
-  text-shadow: 0 0 18px color-mix(in srgb, var(--gh-accent, #8a2be2) 70%, transparent);
+  margin: 0; font-size: clamp(28px, 5.4vw, 46px); letter-spacing: .34em; padding-left: .34em;
+  font-weight: 850; color: var(--text-main, #fff);
+  text-shadow: 0 0 26px color-mix(in srgb, var(--gh-accent, #8a2be2) 50%, transparent);
 }
-.gh-hero p { margin: 8px 0 0; font-size: 10px; letter-spacing: .3em; color: var(--text-muted, #a78bcc); }
+.gh-hero p { margin: 10px 0 0; font-size: 11px; letter-spacing: .38em; color: var(--gh-accent, #8a2be2); }
 
-/* Hub 卡片 */
-.gh-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+/* Hub 卡片（与 tools-card 同一语言；osu 置顶占满一行） */
+.gh-cards { width: min(1040px, 100%); margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
 .gh-card {
-  display: flex; flex-direction: column; gap: 8px; align-items: flex-start;
-  padding: 20px; border-radius: 14px; text-align: left;
+  position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 10px; align-items: flex-start;
+  padding: 22px 20px; border-radius: 18px; text-align: left; min-height: 150px; cursor: pointer;
   border: 1px solid var(--glass-border, rgba(138,43,226,.4));
-  background: color-mix(in srgb, var(--glass-bg, rgba(15,8,25,.7)) 86%, transparent);
+  background: linear-gradient(150deg, color-mix(in srgb, var(--gh-accent, #8a2be2) 7%, var(--glass-bg, rgba(15,8,25,.7))), var(--glass-bg, rgba(15,8,25,.7)) 70%);
   color: var(--text-main, #fff);
-  transition: border-color .2s, transform .2s, box-shadow .2s;
+  transition: border-color .22s, transform .22s, box-shadow .22s;
 }
-.gh-card:hover {
-  border-color: var(--gh-accent2, #ff69b4);
-  box-shadow: 0 12px 34px rgba(0,0,0,.45);
-  transform: translateY(-2px);
+.gh-card::after {
+  content: ''; position: absolute; right: -60px; top: -60px; width: 160px; height: 160px; border-radius: 50%; pointer-events: none;
+  border: 1px solid color-mix(in srgb, var(--gh-accent, #8a2be2) 22%, transparent);
+  box-shadow: 0 0 0 20px color-mix(in srgb, var(--gh-accent, #8a2be2) 4%, transparent);
+  transition: transform .4s;
 }
-.gh-card-ico { font-size: 30px; color: var(--gh-accent2, #ff69b4); line-height: 1; }
-.gh-card-name { font-size: 16px; font-weight: 700; letter-spacing: .16em; }
-.gh-card-desc { font-size: 10px; letter-spacing: .1em; color: var(--text-muted, #a78bcc); }
+.gh-card:hover { border-color: var(--gh-accent, #8a2be2); box-shadow: 0 16px 38px color-mix(in srgb, var(--gh-accent, #8a2be2) 16%, transparent); transform: translateY(-3px); }
+.gh-card:hover::after { transform: scale(1.12); }
+.gh-card-ico {
+  display: grid; place-items: center; width: 46px; height: 46px; margin-bottom: 4px; font-size: 22px; line-height: 1; color: var(--gh-accent, #8a2be2);
+  border: 1px solid color-mix(in srgb, var(--gh-accent, #8a2be2) 40%, transparent); border-radius: 13px; background: color-mix(in srgb, var(--gh-accent, #8a2be2) 10%, transparent);
+}
+.gh-card-name { font-size: 15px; font-weight: 800; letter-spacing: .12em; }
+.gh-card-desc { font-size: 11px; line-height: 1.7; letter-spacing: .04em; color: var(--text-muted, #a78bcc); }
+.gh-card-pin {
+  position: absolute; top: 16px; right: 18px; z-index: 1; font-size: 9px; letter-spacing: .2em; color: var(--gh-accent, #8a2be2);
+  padding: 3px 8px; border: 1px solid color-mix(in srgb, var(--gh-accent, #8a2be2) 45%, transparent); border-radius: 99px;
+}
+.gh-card-osu { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 18px; min-height: 0; padding: 22px 24px;
+  background: linear-gradient(120deg, color-mix(in srgb, var(--gh-accent2, #ff69b4) 16%, var(--glass-bg, rgba(15,8,25,.7))), var(--glass-bg, rgba(15,8,25,.7)) 72%); }
+.gh-card-osu .gh-card-ico { width: 56px; height: 56px; font-size: 26px; margin: 0; flex: none; color: var(--gh-accent2, #ff69b4);
+  border-color: color-mix(in srgb, var(--gh-accent2, #ff69b4) 50%, transparent); background: color-mix(in srgb, var(--gh-accent2, #ff69b4) 12%, transparent); }
+.gh-card-osu .gh-card-txt { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.gh-card-osu .gh-card-name { font-size: 18px; }
 
 .gh-log {
-  margin-top: auto; padding: 10px 14px; border-radius: 10px; max-height: 120px; overflow: auto;
-  border: 1px solid var(--glass-border, rgba(138,43,226,.25));
-  background: rgba(0,0,0,.22);
+  width: min(1040px, 100%); margin: 0 auto; padding: 10px 14px; border-radius: 10px; max-height: 96px; overflow: auto;
+  border: 1px dashed var(--glass-border, rgba(138,43,226,.25));
+  background: color-mix(in srgb, var(--bg-base, #050208) 60%, var(--glass-bg, rgba(15,8,25,.7)));
   font-size: 10px; line-height: 1.7; letter-spacing: .06em; color: var(--text-muted, #a78bcc);
 }
 
@@ -233,10 +251,13 @@ body.gamehub-open #log-window { opacity: 0; pointer-events: none; }
 
 @media (max-width: 860px) {
   .gh-cards { grid-template-columns: 1fr; gap: 10px; }
-  .gh-card { flex-direction: row; align-items: center; padding: 14px 16px; }
-  .gh-card-ico { font-size: 22px; }
+  .gh-card { flex-direction: row; align-items: center; padding: 14px 16px; min-height: 0; gap: 14px; }
+  .gh-card-ico { width: 42px; height: 42px; margin: 0; font-size: 20px; flex: none; }
+  .gh-card-osu { padding: 16px; }
+  .gh-card-pin { top: 10px; right: 12px; }
+  #gh-hub { overflow-y: auto; touch-action: pan-y; }
   .gh-sub { display: none; }
-  .gh-top { height: 52px; }
+  .gh-top { height: 54px; }
   .gh-view { justify-content: flex-start; gap: 10px; }
   .gh-bar { flex-wrap: wrap; gap: 10px; }
   .gh-bar-actions { margin-left: 0; }
@@ -260,3 +281,11 @@ body.gamehub-open #log-window { opacity: 0; pointer-events: none; }
 .theme-paper .gh-mine,
 .theme-sneaker .gh-mine { border-color: color-mix(in srgb, var(--text-main, #000) 22%, transparent); }
 .theme-paper #gh-snake-cv, .theme-sneaker #gh-snake-cv { background: color-mix(in srgb, var(--bg-base, #f4ebd9) 88%, #fff); }
+
+/* 手机：计分条同排、扫雷大盘可横向滚动 */
+@media (max-width: 640px) {
+  .gh-bar { flex-wrap: nowrap; align-items: center; gap: 14px; }
+  .gh-bar-actions { width: auto; margin-left: auto; }
+  .gh-mines-wrap, .gh-mines-board-wrap { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
+}
+@media (max-width: 640px) { .gh-stage-mines { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; } .gh-stage-mines .gh-mines-board { margin: 0 auto; } }

@@ -1,0 +1,1 @@
+marked (MIT, markedjs.github.io) · DOMPurify (Apache-2.0 / MPL-2.0, cure53) · highlight.js (BSD-3-Clause, highlightjs.org)

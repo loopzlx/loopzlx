@@ -1,0 +1,6 @@
+{
+  "_说明": "status 为 approved 才会显示；pending 用于记录待审核。提交申请见 blog 友链页。",
+  "friends": [
+    { "name": "GitHub", "url": "https://github.com/loopzlx", "avatar": "", "description": "LOOPZLX 的 GitHub 主页 / LOOPZLX on GitHub", "status": "approved" }
+  ]
+}

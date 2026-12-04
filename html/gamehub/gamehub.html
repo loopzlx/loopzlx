@@ -1,4 +1,4 @@
-<!-- gamehub.html —— 小游戏合集片段（由 gamehub-loader.js 以覆盖层注入，不跳转页面） -->
+<!-- gamehub.html —— 小游戏合集片段（由 js/loaders/gamehub.js 以覆盖层注入，不跳转页面） -->
 <div id="gamehub-app" aria-label="GameHub">
   <div class="gh-shell">
 
@@ -20,6 +20,14 @@
         <p data-i18n="hub.hero">选择一台街机</p>
       </div>
       <div class="gh-cards">
+        <button type="button" class="gh-card gh-card-osu" data-osu-open>
+          <span class="gh-card-pin">★ PINNED</span>
+          <span class="gh-card-ico">◉</span>
+          <span class="gh-card-txt">
+            <span class="gh-card-name">osu!</span>
+            <span class="gh-card-desc" data-i18n="card.osu.desc">四模式音游内核 · 导入 .osz · 回放 / 判定 / 榜单</span>
+          </span>
+        </button>
         <button type="button" class="gh-card" data-game="g2048">
           <span class="gh-card-ico">２</span>
           <span class="gh-card-name">2048</span>

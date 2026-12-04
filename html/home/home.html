@@ -26,10 +26,9 @@
                     <span data-en="More" data-zh="更多">More</span><i class="fas fa-chevron-down"></i>
                 </button>
                 <div class="more-panel" id="more-panel">
-                    <a href="#osu" data-osu-open data-en="osu! Kernel" data-zh="osu! 内核" class="more-item"><i class="fas fa-gamepad"></i><span>osu! Kernel</span></a>
-                    <a href="#gamehub" data-gamehub-open data-en="GameHub" data-zh="游戏中心" class="more-item"><i class="fas fa-dice"></i><span>GameHub</span></a>
+                    <a href="#gamehub" data-gamehub-open data-en="GameHub · osu!" data-zh="游戏中心 · osu!" class="more-item"><i class="fas fa-dice"></i><span>GameHub · osu!</span></a>
                     <button type="button" class="more-item more-tools-button" data-tools-open><i class="fas fa-toolbox"></i><span data-en="Tools" data-zh="工具">Tools</span></button>
-                    <a href="blog/index.html" target="_blank" rel="noopener" data-en="Blog" data-zh="博客" class="more-item"><i class="fas fa-blog"></i><span>Blog</span></a>
+                    <a href="blog/index.html" data-en="Blog" data-zh="博客" class="more-item"><i class="fas fa-book"></i><span data-en="Blog" data-zh="博客">Blog</span></a>
                     <a href="html/wiki/wiki.html" target="_blank" rel="noopener" data-en="Wiki" data-zh="站点百科" class="more-item"><i class="fas fa-book"></i><span>Wiki</span></a>
                     <a href="#about" data-lzx-tool="about" data-en="About / Diag" data-zh="关于 / 自检" class="more-item"><i class="fas fa-circle-info"></i><span>About / Diag</span></a>
                 </div>
@@ -56,11 +55,9 @@
         
         
         <a href="#projects" data-nav-secondary data-en="Projects" data-zh="项目" class="text-white/70 hover:text-white py-1">Projects</a>
-        <a href="#osu" data-osu-open data-en="osu!" data-zh="osu! 音游" class="text-white/70 hover:text-white py-1">osu!</a>
-        <a href="#gamehub" data-gamehub-open data-en="GameHub" data-zh="游戏中心" class="text-white/70 hover:text-white py-1">GameHub</a>
-        <a href="#celeste" data-celeste-open data-en="Celeste" data-zh="蔚蓝" class="text-white/70 hover:text-white py-1">Celeste</a>
+        <a href="#gamehub" data-gamehub-open data-en="GameHub · osu!" data-zh="游戏中心 · osu!" class="text-white/70 hover:text-white py-1">GameHub · osu!</a>
         <button type="button" data-tools-open data-en="Tools" data-zh="工具" class="text-white/70 hover:text-white py-1 text-left">Tools</button>
-        <a href="blog/index.html" target="_blank" rel="noopener" data-en="Blog" data-zh="博客" class="text-white/70 hover:text-white py-1">Blog</a>
+        <a href="blog/index.html" data-en="Blog" data-zh="博客" class="text-white/70 hover:text-white py-1">Blog</a>
         <a href="html/wiki/wiki.html" target="_blank" rel="noopener" data-en="Wiki" data-zh="百科" class="text-white/70 hover:text-white py-1">Wiki</a>
         <div class="lang-switch font-mono self-start">
             <button type="button" class="lang-btn active" id="m-btn-en" data-lang="en">EN</button>
@@ -85,7 +82,7 @@
         <!-- 左：头像 / 名字 / 社交 / 打字机 -->
         <div class="hero-left">
             <div class="hero-id">
-                <img id="hero-avatar" src="avatar.png" alt="loopzlx avatar" class="w-20 h-20 sm:w-24 sm:h-24 rounded-full border-2 border-white/20 p-1 mx-auto reveal hover:border-[var(--primary)] transition-colors duration-300" onerror="this.style.display='none'">
+                <img id="hero-avatar" src="assets/avatar.png" alt="loopzlx avatar" class="w-20 h-20 sm:w-24 sm:h-24 rounded-full border-2 border-white/20 p-1 mx-auto reveal hover:border-[var(--primary)] transition-colors duration-300" onerror="this.style.display='none'">
                 <div class="hero-id-meta reveal">
                     <span class="hero-id-tag">PORTFOLIO<span>//</span>2026</span>
                     <span class="hero-id-role">UI · WEB · MOTION</span>
@@ -190,7 +187,7 @@
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8" id="project-grid"></div>
 </section>
 
-<!-- Tools 工具箱覆盖层（样式 css/tools.css 与脚本 js/home/core/tools-loader.js 首次打开时才加载；三个工具各自是 html/tools/ 下的独立页面，iframe 懒加载） -->
+<!-- Tools 工具箱覆盖层（样式 css/tools.css 与脚本 js/loaders/tools.js 首次打开时才加载；三个工具各自是 html/tools/ 下的独立页面，iframe 懒加载） -->
 <div id="tools-layer" aria-hidden="true" aria-label="Tools hub" role="dialog" tabindex="-1">
     <div class="tools-shell">
         <header class="tools-top">
@@ -209,7 +206,7 @@
                         <button type="button" data-site-palette="theme-ocean"><i></i><span data-en="Ocean" data-zh="深海">Ocean</span></button>
                         <button type="button" data-site-palette="theme-synthwave"><i></i><span data-en="Synth" data-zh="合成波">Synth</span></button>
                         <button type="button" data-site-palette="theme-sneaker"><i></i><span data-en="Sneaker" data-zh="浅灰">Sneaker</span></button>
-                        <button type="button" data-site-palette="theme-paper"><i></i><span data-en="Paper" data-zh="纸白">Paper</span></button>
+                        <button type="button" data-site-palette="theme-paper"><i></i><span data-en="Swiss" data-zh="瑞士">Swiss</span></button>
                     </div>
                 </div>
                 <button type="button" id="tools-close" class="tools-btn" aria-label="Close"><i class="fas fa-xmark"></i><span data-en="CLOSE" data-zh="关闭">CLOSE</span></button>
@@ -247,17 +244,17 @@
     </div>
 </div>
 
-<!-- osu! 覆盖层（片段 html/osu/osu.html 由 osu-loader.js 懒加载注入，指令栏 warp osu 可拉起） -->
+<!-- osu! 覆盖层（片段 html/osu/osu.html 由 js/loaders/osu.js 懒加载注入，指令栏 warp osu 可拉起） -->
 <div id="osu-layer" class="osu-layer" aria-hidden="true" aria-label="osu! rhythm game">
     <div id="osu-slot"></div>
 </div>
 
-<!-- GameHub 覆盖层（片段 html/gamehub/gamehub.html 由 gamehub-loader.js 懒加载注入） -->
+<!-- GameHub 覆盖层（片段 html/gamehub/gamehub.html 由 js/loaders/gamehub.js 懒加载注入） -->
 <div id="gamehub-layer" aria-hidden="true" aria-label="Game hub">
     <div id="gamehub-slot"></div>
 </div>
 
-<!-- Celeste 覆盖层（片段 html/celeste/celeste.html 由 celeste-loader.js 懒加载注入） -->
+<!-- Celeste 覆盖层（片段 html/celeste/celeste.html 由 js/loaders/celeste.js 懒加载注入） -->
 <div id="celeste-layer" aria-hidden="true" aria-label="Celeste">
     <div id="celeste-slot"></div>
 </div>
@@ -282,7 +279,7 @@
     <!-- 系统日志：终端命令行的输出区，随页面滚动，不再浮在卡片上 -->
     <div id="log-window">
         <div class="log-head">
-            <span id="kernel-ver">KERNEL_V7.6.0_OS</span>
+            <span id="kernel-ver">KERNEL_V7.7.0_OS</span>
             <span class="log-head-mid" data-en="SYSTEM OUTPUT" data-zh="系统输出">SYSTEM OUTPUT</span>
             <span id="log-mode">STABLE</span>
         </div>

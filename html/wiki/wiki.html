@@ -21,7 +21,7 @@
 <meta name="twitter:description" content="LOOPZLX 站点百科：终端命令、各模块玩法、存档码、离线与构建。">
 <meta name="twitter:image" content="https://loopzlx.vercel.app/assets/og-wiki.png">
 <link rel="icon" type="image/png" sizes="192x192" href="../../assets/icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/fonts.css?v=7.7.0">
 <style>
 :root {
   --bg: #f7f6fb; --panel: #ffffff; --panel2: #efedf8; --fg: #1d1a2b; --muted: #5f5a78;
@@ -186,15 +186,57 @@ footer { color: var(--muted); font-size: 13px; padding-top: 8px; max-width: 72ch
 
 a.iconbtn { text-decoration: none; display: inline-flex; align-items: center; }
 
+
+/* ---- 风格切换：data-style = classic | swiss | cyber | terminal（明暗由 data-theme 决定；cyber / terminal 固定深色） ---- */
+#stylesel { appearance: none; -webkit-appearance: none; padding-right: 11px; font-weight: 600; text-align: center; }
+:root[data-style="swiss"] { --bg: #ffffff; --panel: #ffffff; --panel2: #f2f2f2; --fg: #0a0a0a; --muted: #555555; --line: #0a0a0a; --accent: #e10600; --accent-ink: #fff; --accent-soft: #fde8e7; --code-bg: #f2f2f2; --hl: #ffe45c; --hl-ink: #000;
+  --font-body: "Inter", "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif; --font-head: "Inter", "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif; }
+@media (prefers-color-scheme: dark) { :root[data-style="swiss"]:not([data-theme="light"]) { --bg: #0a0a0a; --panel: #0a0a0a; --panel2: #1a1a1a; --fg: #f5f5f5; --muted: #a8a8a8; --line: #f5f5f5; --accent: #ff3b30; --accent-ink: #000; --accent-soft: #2b0f0e; --code-bg: #1a1a1a; } }
+:root[data-style="swiss"][data-theme="dark"] { --bg: #0a0a0a; --panel: #0a0a0a; --panel2: #1a1a1a; --fg: #f5f5f5; --muted: #a8a8a8; --line: #f5f5f5; --accent: #ff3b30; --accent-ink: #000; --accent-soft: #2b0f0e; --code-bg: #1a1a1a; }
+:root[data-style="swiss"] :is(.card, .info, .callout, .tablewrap, pre, code, kbd, .search, .iconbtn, .diagram, details.qa, .sw, .sw i, #overview, .nav, .copy, mark, h2 .tag) { border-radius: 0 !important; box-shadow: none !important; }
+:root[data-style="swiss"] .totop { border-radius: 0; box-shadow: none; }
+:root[data-style="swiss"] h1, :root[data-style="swiss"] h2, :root[data-style="swiss"] h3 { letter-spacing: -.035em; font-weight: 800; line-height: 1.04; }
+:root[data-style="swiss"] h1 { font-size: clamp(44px, 9vw, 92px); }
+:root[data-style="swiss"] #overview { background: var(--bg); border: 0; border-top: 6px solid var(--fg); padding-inline: 0; }
+:root[data-style="swiss"] #overview::before { display: none; }
+:root[data-style="swiss"] #overview h1 { background: none; color: var(--fg); -webkit-background-clip: border-box; }
+:root[data-style="swiss"] .art h2::before { width: 100%; height: 4px; top: -10px; bottom: auto; left: 0; border-radius: 0; background: var(--fg); }
+:root[data-style="swiss"] .art h2 { padding-left: 0; padding-top: 6px; margin-top: 10px; }
+:root[data-style="swiss"] .card:hover { transform: none; box-shadow: inset 0 -4px 0 var(--accent) !important; border-color: var(--accent); }
+:root[data-style="swiss"] .progress { background: var(--accent); height: 4px; }
+:root[data-style="swiss"] .brand span { color: var(--accent); }
+:root[data-style="swiss"] .nav a.on { background: var(--accent); color: var(--accent-ink); border-left-color: var(--accent); }
+:root[data-style="swiss"] th { background: var(--fg); color: var(--bg); }
+:root[data-style="swiss"] .top { backdrop-filter: none; background: var(--bg); border-bottom: 3px solid var(--fg); }
+
+:root[data-style="cyber"] { --bg: #07050f; --panel: #0e0a1c; --panel2: #161030; --fg: #ece6ff; --muted: #9d90cf; --line: #2e2358; --accent: #b86bff; --accent-ink: #12061f; --accent-soft: #231446; --good: #3dffb0; --warn: #ffb347; --code-bg: #120c26; --hl: #5b2a8a; --hl-ink: #fff; color-scheme: dark;
+  --font-head: "Orbitron", "Inter", "PingFang SC", "Microsoft YaHei", sans-serif; --font-body: "Inter", "PingFang SC", "Microsoft YaHei", sans-serif; --font-mono: "Share Tech Mono", "JetBrains Mono", monospace; }
+:root[data-style="cyber"] h1, :root[data-style="cyber"] h2 { text-transform: uppercase; letter-spacing: .06em; text-shadow: 0 0 18px color-mix(in srgb, var(--accent) 55%, transparent); }
+:root[data-style="cyber"] h1 { font-size: clamp(28px, 5vw, 42px); }
+:root[data-style="cyber"] .progress { background: linear-gradient(90deg, #b86bff, #ff4fa3); box-shadow: 0 0 10px #b86bff; }
+:root[data-style="cyber"] .card:hover { box-shadow: 0 0 22px -6px var(--accent); }
+
+:root[data-style="terminal"] { --bg: #020a04; --panel: #04120a; --panel2: #07200f; --fg: #b8ffcb; --muted: #5fbf7e; --line: #14502a; --accent: #3dff7a; --accent-ink: #012a0e; --accent-soft: #0b3a1b; --good: #3dff7a; --warn: #ffd34d; --code-bg: #031a0b; --hl: #1d6b35; --hl-ink: #eaffee; color-scheme: dark;
+  --font-body: "JetBrains Mono", ui-monospace, Menlo, Consolas, "PingFang SC", "Microsoft YaHei", monospace; --font-head: "JetBrains Mono", ui-monospace, Menlo, Consolas, "PingFang SC", "Microsoft YaHei", monospace; --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace; }
+:root[data-style="terminal"] body { font-size: 14px; }
+:root[data-style="terminal"] :is(.card, .info, .callout, .tablewrap, pre, code, kbd, .search, .iconbtn, .diagram, details.qa, .sw, #overview, .nav, .copy) { border-radius: 2px !important; }
+:root[data-style="terminal"] h2::after { content: "_"; animation: blink 1s steps(2) infinite; margin-left: 4px; }
+:root[data-style="terminal"] h1, :root[data-style="terminal"] h2, :root[data-style="terminal"] h3 { letter-spacing: 0; font-weight: 700; }
+:root[data-style="terminal"] #overview h1 { background: none; color: var(--accent); -webkit-background-clip: border-box; }
+:root[data-style="terminal"] .progress { background: var(--accent); }
+@keyframes blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { :root[data-style="terminal"] h2::after { animation: none; } }
+:root[data-style="cyber"] #themebtn, :root[data-style="terminal"] #themebtn { opacity: .35; pointer-events: none; }
 </style>
 </head>
 <body>
 <div class="progress" id="progress" aria-hidden="true"></div>
 <header class="top">
-  <a class="brand" href="../../load.html" title="返回 LOOPZLX 主页">LOOP<span>ZLX</span><small>WIKI · v7.5.0</small></a>
+  <a class="brand" href="../../load.html" title="返回 LOOPZLX 主页">LOOP<span>ZLX</span><small>WIKI · v7.7.0</small></a>
   <label class="search"><span aria-hidden="true">⌕</span><input id="q" type="search" placeholder="搜索命令、按键、存档键…" autocomplete="off" aria-label="搜索 Wiki"><kbd>/</kbd></label>
   <a class="iconbtn" id="langbtn" href="wiki.en.html" hreflang="en" title="Switch to English">EN</a>
   <button class="iconbtn" id="navtoggle" type="button" aria-expanded="false" aria-controls="nav">目录</button>
+  <select class="iconbtn" id="stylesel" aria-label="切换页面风格"><option value="classic">经典</option><option value="swiss">瑞士</option><option value="cyber">赛博</option><option value="terminal">终端</option></select>
   <button class="iconbtn" id="themebtn" type="button" aria-label="切换明暗主题">◐</button>
 </header>
 
@@ -209,7 +251,7 @@ a.iconbtn { text-decoration: none; display: inline-flex; align-items: center; }
   <h4>数据与离线</h4>
   <a href="#savecode">存档码与分享</a><a href="#storage">存储键一览</a><a href="#offline">离线与性能</a><a href="#privacy">隐私与外部依赖</a>
   <h4>开发</h4>
-  <a href="#dev">构建与测试</a><a href="#faq">常见问题</a><a href="#changelog">版本记录</a><a href="#glossary">术语表</a>
+  <a href="#dev">构建与测试</a><a href="#faq">常见问题</a><a href="#glossary">术语表</a>
 </nav>
 
 <main id="main">
@@ -223,12 +265,12 @@ a.iconbtn { text-decoration: none; display: inline-flex; align-items: center; }
       <dt>后端</dt><dd>无</dd>
       <dt>数据存放</dt><dd>浏览器 localStorage</dd>
       <dt>入口</dt><dd><code>load.html</code></dd>
-      <dt>版本</dt><dd>7.5.0</dd>
+      <dt>版本</dt><dd>7.7.0</dd>
       <dt>模块</dt><dd>osu! · Celeste · GameHub</dd>
       <dt>终端命令</dt><dd>27 条</dd>
       <dt>主题</dt><dd>8 套</dd>
       <dt>成就</dt><dd>18 项</dd>
-      <dt>回归测试</dt><dd>14 个脚本</dd>
+      <dt>回归测试</dt><dd>32 个脚本</dd>
       <dt>离线</dt><dd>支持</dd>
     </dl>
   </aside>
@@ -236,10 +278,10 @@ a.iconbtn { text-decoration: none; display: inline-flex; align-items: center; }
   <p>整站没有服务器程序。页面和脚本都是静态文件，成绩、成就、设置、自制关卡都保存在你自己的浏览器里，换设备时用「存档码」或分享链接手动搬运。</p>
   <div class="cards">
     <a class="card" href="#osu"><b>osu! 内核</b><span>std / taiko / catch / mania，导入 .osz，回放可拖进度和倍速</span></a>
-    <a class="card" href="#celeste"><b>Celeste 蔚蓝</b><span>手感复刻，关卡编辑器，影子回放，分享链接</span></a>
+    <a class="card" href="#celeste"><b>Celeste 蔚蓝</b><span>手感复刻，关卡编辑器，分享链接</span></a>
     <a class="card" href="#gamehub"><b>GameHub</b><span>2048、贪吃蛇、扫雷，支持续局</span></a>
     <a class="card" href="#player"><b>音乐与贡献墙</b><span>底部播放器、频谱、首页的 GitHub 贡献墙</span></a>
-    <a class="card" href="#savecode"><b>存档码与分享</b><span>打包、校验、合并，二维码，导入前先确认</span></a>
+    <a class="card" href="#savecode"><b>存档码与分享</b><span>打包、校验、合并，二维码，口令加密，文件导入，导入前先确认并可一键撤销</span></a>
     <a class="card" href="#commands"><b>终端命令</b><span>27 条命令，<kbd>⌘/Ctrl</kbd> + <kbd>K</kbd> 打开命令面板</span></a>
   </div>
   <div class="clear"></div>
@@ -337,7 +379,7 @@ npm run build:all      # Tailwind + 图标 + 版本号 + Service Worker + robots
       <tr><td><code>/ls</code></td><td>列出所有模块</td></tr>
       <tr><td><code>/wiki</code></td><td>打开站点百科窗口（也可按数字键 4）</td></tr>
       <tr class="grp"><td colspan="2">外观与效果</td></tr>
-      <tr><td><code>/theme &lt;名字&gt;</code></td><td>切换主题，如 <code>/theme paper</code></td></tr>
+      <tr><td><code>/theme &lt;名字&gt;</code></td><td>切换主题，如 <code>/theme swiss</code></td></tr>
       <tr><td><code>/lang &lt;zh|en&gt;</code></td><td>切换语言</td></tr>
       <tr><td><code>/matrix</code></td><td>数字雨</td></tr>
       <tr><td><code>/glitch</code></td><td>故障滤镜与闪烁，3 秒</td></tr>
@@ -369,7 +411,7 @@ npm run build:all      # Tailwind + 图标 + 版本号 + Service Worker + robots
 
 <section class="art" id="themes" data-title="主题与外观">
   <h2>主题与外观</h2>
-  <p>共 8 套主题。用 <code>/theme 名字</code> 切换，例如 <code>/theme paper</code>，也可以在「外观」面板里点选并预览。选择会记住。</p>
+  <p>共 8 套主题。用 <code>/theme 名字</code> 切换，例如 <code>/theme swiss</code>，也可以在「外观」面板里点选并预览。选择会记住。</p>
   <div class="swatches">
     <div class="sw"><i style="background:linear-gradient(135deg,#000 50%,#8a2be2 50%)"></i><span><b>CYBER</b> 赛博紫<small>/theme cyber</small></span></div>
     <div class="sw"><i style="background:linear-gradient(135deg,#020202 50%,#00ff41 50%)"></i><span><b>HACKER</b> 终端绿<small>/theme hacker</small></span></div>
@@ -377,7 +419,7 @@ npm run build:all      # Tailwind + 图标 + 版本号 + Service Worker + robots
     <div class="sw"><i style="background:linear-gradient(135deg,#1a0b0b 50%,#ff6b35 50%)"></i><span><b>SUNSET</b> 落日橙<small>/theme sunset</small></span></div>
     <div class="sw"><i style="background:linear-gradient(135deg,#1A1A1D 50%,#E6397C 50%)"></i><span><b>SWEET</b> 樱粉<small>/theme sweet-pink</small></span></div>
     <div class="sw"><i style="background:linear-gradient(135deg,#f3f4f6 50%,#111111 50%)"></i><span><b>SNEAKER</b> 浅灰<small>/theme sneaker</small></span></div>
-    <div class="sw"><i style="background:linear-gradient(135deg,#f4ebd9 50%,#4a3728 50%)"></i><span><b>PAPER</b> 纸白<small>/theme paper</small></span></div>
+    <div class="sw"><i style="background:linear-gradient(135deg,#ffffff 50%,#e10600 50%)"></i><span><b>SWISS</b> 瑞士<small>/theme swiss</small></span></div>
     <div class="sw"><i style="background:linear-gradient(135deg,#0b0420 50%,#ff2d95 50%)"></i><span><b>SYNTHWAVE</b> 合成波<small>/theme synthwave</small></span></div>
   </div>
   <p>外观面板里还有三个开关：</p>
@@ -444,7 +486,6 @@ npm run build:all      # Tailwind + 图标 + 版本号 + Service Worker + robots
   <h3>功能</h3>
   <ul>
     <li><b>个人最佳与分段</b>：记录通关用时和各检查点（CP）的分段，存在 <code>celeste.pb.v1</code>。</li>
-    <li><b>影子（ghost）</b>：用你最好的一次通关回放做一个半透明的影子，和它赛跑。存在 <code>celeste.ghost.v1</code>。</li>
     <li><b>关卡编辑器</b>：画格子、撤销重做、试玩校验（终点必须可达），可以存到图库，也可以复制或删除。自制关卡存在 <code>celeste.custom.v1</code>，图库在 <code>celeste.lib.v1</code>。</li>
     <li><b>分享</b>：编辑器可以生成分享链接，把关卡放进地址的 hash 里，别人打开即可导入。名字来自链接的内容都会被转义后再显示。</li>
   </ul>
@@ -493,7 +534,7 @@ npm run build:all      # Tailwind + 图标 + 版本号 + Service Worker + robots
 <section class="art" id="player" data-title="音乐与贡献墙">
   <h2>音乐与贡献墙</h2>
   <h3>底部播放器</h3>
-  <p>首页往下滑，左下角会渐变出现播放器。歌单分为 SONGS、GAME MUSIC（Minecraft、Celeste OST、Strawberry Jam 三个文件夹）、PHONK、IDK、SYNTHWAVE 五组，共 44 首，支持上一首 / 下一首、音量滑块和频谱可视化。歌单写在 <code>js/home/core/audio-player.js</code> 里，改歌单只需编辑那份配置。</p>
+  <p>首页往下滑，左下角会渐变出现播放器。歌单分为 SONGS、GAME MUSIC（Minecraft、Celeste OST、Strawberry Jam 三个文件夹）、PHONK、IDK、SYNTHWAVE 五组，共 44 首，支持上一首 / 下一首、音量滑块和频谱可视化。歌单写在 <code>js/app/audio-player.js</code> 里，改歌单只需编辑那份配置。</p>
   <ul>
     <li>音乐走外部直链（网盘解析），解析失败时会尝试备用链接（若该曲目配置了 <code>alt</code>）。</li>
     <li>打开 osu!、Celeste、GameHub 任一覆盖层时，底部播放器和频谱会收起。</li>
@@ -530,7 +571,7 @@ LZX1G = gzip 压缩，LZX1R = 未压缩</pre></div>
   <ul>
     <li><b>取更优合并</b>：最高分、最佳用时这类数据保留本机和存档里更好的一份，不是直接覆盖。</li>
     <li><b>只接受白名单键</b>：存档码里不在清单内的键一律忽略，值必须是字符串。</li>
-    <li><b>体积较大的可选项</b>（默认勾选）：Celeste 自制关卡、图库、影子，osu 榜单、回放。</li>
+    <li><b>体积较大的可选项</b>（默认勾选）：Celeste 自制关卡、图库，osu 榜单、回放。</li>
     <li>音乐源和外部接口的数据不属于存档。</li>
   </ul>
 </section>
@@ -542,7 +583,7 @@ LZX1G = gzip 压缩，LZX1R = 未压缩</pre></div>
     <thead><tr><th>模块</th><th>键</th></tr></thead>
     <tbody>
       <tr><td>osu!</td><td><code>osu.best.v2</code> <code>osu.board.v1</code> <code>osu.history.v1</code> <code>osu_settings</code> <code>osu_keybinds</code> <code>osu.profile</code> <code>osu.skin</code> <code>osu_lang</code> <code>osu_local_favorites_v1</code> <code>osu_local_recent_v1</code> <code>osu.replay.v1</code>，以及带后缀的 <code>osu.best.v2.*</code> <code>osu.board.v1.*</code> <code>osu.history.v1.*</code></td></tr>
-      <tr><td>Celeste</td><td><code>celeste.pb.v1</code> <code>celeste.custom.v1</code> <code>celeste.lib.v1</code> <code>celeste.ghost.v1</code> <code>celeste.settings.v2</code> <code>celeste.keys.v1</code></td></tr>
+      <tr><td>Celeste</td><td><code>celeste.pb.v1</code> <code>celeste.custom.v1</code> <code>celeste.lib.v1</code> <code>celeste.settings.v2</code> <code>celeste.keys.v1</code></td></tr>
       <tr><td>GameHub</td><td><code>gh_2048_best</code> <code>gh_2048_save_v1</code> <code>gh_snake_best</code> <code>gh_snake_save_v1</code> <code>gh_mines_best</code> <code>gh_mines_save_v1</code> <code>gh_lang</code></td></tr>
       <tr><td>站点</td><td><code>lzx.ach.v1</code> <code>lzx.ach.seen</code> <code>lzx.ach.total</code> <code>lzx.theme</code> <code>theme</code> <code>lzx.motion</code> <code>lzx.lowpower</code> <code>lzx.visits</code> <code>lzx.lang</code> <code>lzx.hist</code> <code>lzx.lastview</code> <code>lzx.rememberview</code> <code>lzx.uid</code> <code>site_lang</code> <code>lang</code>，以及 <code>lzx.ach.cnt.*</code></td></tr>
     </tbody>
@@ -554,7 +595,7 @@ LZX1G = gzip 压缩，LZX1R = 未压缩</pre></div>
   <h2>离线与性能</h2>
   <h3>Service Worker</h3>
   <ul>
-    <li>首次访问后预缓存全站 74 个静态文件（含图标和分享预览图），所以断网也能打开主页、osu!、Celeste、GameHub，图标也正常显示。音乐直链和 Google 字体需要联网，字体不可用时回退系统字体。</li>
+    <li>首次访问后预缓存全站 88 个静态文件（含图标和分享预览图），所以断网也能打开主页、osu!、Celeste、GameHub，图标也正常显示。音乐直链和 Google 字体需要联网，字体不可用时回退系统字体。</li>
     <li>代码文件（html / js / css / json）走<b>网络优先</b>，断网才回落到缓存，所以改了代码刷新就能看到。</li>
     <li>图片和字体走<b>缓存优先</b>。</li>
     <li>缓存名是 <code>lzx-v&lt;版本号&gt;</code>，升级版本会清掉旧缓存。匹配时忽略 <code>?v=</code> 查询串。</li>
@@ -574,7 +615,7 @@ LZX1G = gzip 压缩，LZX1R = 未压缩</pre></div>
   <h2>隐私与外部依赖</h2>
   <ul>
     <li><b>没有账号、没有后端、没有统计脚本。</b>成绩、成就、设置只在你的浏览器里。</li>
-    <li>浏览器会向这些外部地址发请求：音乐直链、Google Fonts 字体、GitHub 公开仓库信息（ungh.cc / api.github.com，用于首页「最近提交」一行）、osu! 谱面镜像站（仅在你搜索下载时）。</li>
+    <li>浏览器会向这些外部地址发请求：音乐直链（字体已本地化，不再请求 Google Fonts）、GitHub 公开仓库信息（ungh.cc / api.github.com，用于首页「最近提交」一行）、osu! 谱面镜像站（仅在你搜索下载时）。</li>
     <li>这些不可用时对应功能降级，其余部分照常使用。</li>
     <li>存档码和分享链接里只有白名单键的数据，不含账号或设备标识（<code>lzx.uid</code> 是随机生成的本地访客号）。</li>
   </ul>
@@ -584,7 +625,7 @@ LZX1G = gzip 压缩，LZX1R = 未压缩</pre></div>
   <h2>构建与测试</h2>
   <h3>版本号与域名</h3>
   <p>只改 <code>version.json</code>：</p>
-  <div class="codewrap"><pre>{ "version": "7.5.0", "siteUrl": "https://loopzlx.github.io/" }</pre></div>
+  <div class="codewrap"><pre>{ "version": "7.7.0", "siteUrl": "https://loopzlx.github.io/" }</pre></div>
   <p>再运行 <code>npm run build</code>。它会统一 <code>load.html</code> 和各 loader 里的 <code>?v=</code>、重新生成 <code>sw.js</code> 和预缓存清单、同步 og / canonical，并按域名生成 <code>robots.txt</code> 与 <code>sitemap.xml</code>。</p>
   <h3>图标</h3>
   <p>图标是内联 SVG（Font Awesome Free，CC BY 4.0），不再请求 CDN。写法仍是 <code>&lt;i class="fas fa-play"&gt;&lt;/i&gt;</code>。新增图标：把 SVG 放进 <code>tools/icons/src/</code>，运行 <code>npm run build:icons</code>。</p>
@@ -593,7 +634,7 @@ LZX1G = gzip 压缩，LZX1R = 未压缩</pre></div>
   <h3>回归测试</h3>
   <div class="codewrap"><pre>bash tests/run.sh
 PORT=8771 CHROMIUM=/path/to/chrome OUT_DIR=./out bash tests/run.sh</pre></div>
-  <p>依赖 python3 和 playwright。先对所有 JS 做语法检查，再按编号运行 14 个脚本：冒烟、外壳、关卡编辑器、影子、Celeste、实际游玩、工具箱、回放、回放控制、分享链接、判定与分区记忆、站点百科窗口、播放器失效跳转、图标与成就墙。任何一项失败，整体退出码非 0。</p>
+  <p>依赖 python3 和 playwright。先对所有 JS 做语法检查，再按编号运行 32 个脚本：冒烟、外壳、关卡编辑器、Celeste、实际游玩、工具箱、回放、回放控制、分享链接、判定与分区记忆、站点百科窗口、播放器失效跳转、图标与成就墙。任何一项失败，整体退出码非 0。</p>
   <p>CI 在 <code>.github/workflows/test.yml</code>：每次提交和 PR 自动构建并跑全部回归，并检查生成物是否已提交。</p>
   <h3>安全约定</h3>
   <ul>
@@ -617,49 +658,6 @@ PORT=8771 CHROMIUM=/path/to/chrome OUT_DIR=./out bash tests/run.sh</pre></div>
   <details class="qa"><summary>导入存档码提示格式不对</summary><div class="ans"><p>存档码必须以 <code>LZX1G-</code> 或 <code>LZX1R-</code> 开头，并以 8 位校验结尾，中间不能被换行或空格截断。复制时要完整。</p></div></details>
 </section>
 
-<section class="art" id="changelog" data-title="版本记录">
-  <h2>版本记录 <span class="tag">LATEST 7.5.0</span></h2>
-  <p>完整历史见包里的 <code>CHANGELOG.txt</code>，这里列 v7.0.0 以来的版本。</p>
-  <h3>v7.5.0</h3>
-  <ul>
-    <li>播放器失效曲目自动跳过并标记；整张歌单连续失败一圈就停。</li>
-    <li>图标改为内联 SVG，不再依赖 Font Awesome CDN，离线也能显示。</li>
-    <li>重画分享预览图（旧图还写着 Market、14 项成就和旧域名），Wiki 带上 og / hreflang 标签。</li>
-    <li>终端新增 <code>/wiki</code>（共 27 条命令），数字键 4 打开 Wiki，成就墙加筛选和搜索。</li>
-    <li>修复命令面板里不存在的 <code>/shake</code>；新增 <code>CONTRIBUTING.txt</code>。</li>
-  </ul>
-  <h3>v7.4.0</h3>
-  <ul>
-    <li>新增英文版 Wiki（<code>wiki.en.html</code>，右上角 EN / 中文 切换；页内窗口按站点当前语言打开对应版本）。</li>
-    <li>新增中英双语 404 页（<code>404.html</code>，GitHub Pages 访问错路径时自动显示，语言跟随站点设置或浏览器语言）。</li>
-  </ul>
-  <h3>v7.3.0</h3>
-  <ul>
-    <li>Wiki 改为在<b>页内窗口</b>里打开（iframe 弹层，<kbd>Esc</kbd> 或右上角 ✕ 关闭，主题跟随站点），窗口里仍可「新标签页」单独打开；按住 Ctrl / ⌘ 点链接也会新开标签。</li>
-    <li>歌单更新为 5 组 44 首，歌单仍写在 <code>audio-player.js</code> 里。</li>
-  </ul>
-  <h3>v7.2.0</h3>
-  <ul>
-    <li>站点域名改为 <code>loopzlx.github.io</code>（canonical、og、robots、sitemap 随 <code>version.json</code> 同步）。</li>
-    <li>本 Wiki 随站点发布（<code>wiki.html</code>），导航 More 菜单、手机菜单、命令面板和精选作品第 6 张卡片都有入口，已加入离线预缓存与 sitemap。</li>
-    <li>精选作品封面新增 Wiki 款，补满 3×2 网格；Wiki 页面加了阅读进度条、回到顶部按钮和头图。</li>
-  </ul>
-  <h3>v7.1.0</h3>
-  <ul>
-    <li><b>移除 Market（行情）模块</b>，连同导航入口、命令面板条目、精选作品卡片、样式和测试。</li>
-    <li><code>/warp</code> 与 <code>/goto</code> 不再接受 market；数字键改为 1 / 2 / 3。</li>
-    <li>成就「四界通游」改名「三界通游」，条件改为 osu! / gamehub / celeste 各打开一次，总数仍是 18。</li>
-    <li>存档码白名单去掉 <code>mk.*</code>，预缓存文件从 74 降到 69，回归脚本从 13 个降到 11 个（v7.2.0 新增 1 个，共 12 个）。</li>
-  </ul>
-  <h3>v7.0.0</h3>
-  <ul>
-    <li><b>安全</b>：触屏布局导入不再用 <code>new Function</code>；存档码导入只接受白名单键和字符串值；osu! 元数据、皮肤名、Celeste 关卡名、自检明细等写入 HTML 前统一转义。</li>
-    <li><b>修复</b>：存档码导出 v:2 却被导入拒绝；文档里的命令数、主题数与代码不符；统计面板引用不存在的文件。</li>
-    <li><b>性能</b>：背景网格改为只动 transform；贡献墙贪吃蛇取消过狠的节流；Tailwind 改为本地编译。</li>
-    <li><b>新增</b>：可点击的精选作品卡片和新封面、低功耗模式、osu! 回放进度条与倍速、存档码分享链接与二维码、全站离线预缓存、<code>version.json</code>、robots.txt 与 sitemap.xml、CI。</li>
-  </ul>
-</section>
-
 <section class="art" id="glossary" data-title="术语表">
   <h2>术语表</h2>
   <div class="tablewrap"><table>
@@ -669,7 +667,6 @@ PORT=8771 CHROMIUM=/path/to/chrome OUT_DIR=./out bash tests/run.sh</pre></div>
       <tr><td>warp</td><td>站内对「打开某个模块」的叫法，<code>/warp</code> 命令</td></tr>
       <tr><td>片段 fragment</td><td><code>html/</code> 下的 HTML 文件，由 loader 在首次打开时 fetch 并注入</td></tr>
       <tr><td>存档码</td><td><code>LZX1G-…</code> 这样的一段文本，打包了成绩、成就和设置</td></tr>
-      <tr><td>ghost 影子</td><td>Celeste 里按你最好通关回放出来的半透明角色</td></tr>
       <tr><td>CP</td><td>Celeste 的检查点，分段用时按 CP 统计</td></tr>
       <tr><td>DemoDash 蹲冲</td><td>Celeste 里蹲下时冲刺，默认按 <kbd>X</kbd></td></tr>
       <tr><td>低功耗</td><td>停掉 JS 驱动的循环动画并关闭毛玻璃的外观开关</td></tr>
@@ -679,7 +676,7 @@ PORT=8771 CHROMIUM=/path/to/chrome OUT_DIR=./out bash tests/run.sh</pre></div>
 </section>
 
 <p class="empty" id="empty">没有找到匹配的内容。试试换个关键词，比如命令名、按键或存储键。</p>
-<footer>本 Wiki 依据 LOOPZLX v7.5.0 的代码整理。表格中的命令、主题、成就由源码直接提取。</footer>
+<footer>本 Wiki 依据 LOOPZLX v7.7.0 的代码整理。表格中的命令、主题、成就由源码直接提取。</footer>
 </main>
 </div>
 <button class="totop" id="totop" type="button" aria-label="回到顶部">↑</button>
@@ -701,6 +698,21 @@ PORT=8771 CHROMIUM=/path/to/chrome OUT_DIR=./out bash tests/run.sh</pre></div>
       if (e.key === 'Escape' && tg !== 'input') { try { parent.postMessage('lzx-wiki-close', location.origin); } catch (x) {} }
     });
   }
+  /* 页面风格：classic / swiss / cyber / terminal。优先用上次选择；没选过就跟着主站主题（瑞士 / 赛博 / 终端），其余回到经典 */
+  var STYLES = ['classic', 'swiss', 'cyber', 'terminal'];
+  var ssel = document.getElementById('stylesel');
+  function siteStyle() {
+    var t = safe(function () { return localStorage.getItem('theme') || localStorage.getItem('lzx.theme') || ''; }) || '';
+    return t === 'theme-paper' ? 'swiss' : t === 'theme-hacker' ? 'terminal' : (t === 'theme-cyber' || t === 'theme-synthwave') ? 'cyber' : 'classic';
+  }
+  function setStyle(s, remember) {
+    if (STYLES.indexOf(s) < 0) s = 'classic';
+    root.setAttribute('data-style', s); if (ssel) ssel.value = s;
+    if (remember) safe(function () { localStorage.setItem('lzxwiki.style', s); });
+  }
+  setStyle(safe(function () { return localStorage.getItem('lzxwiki.style'); }) || qs.get('s') || siteStyle(), false);
+  if (ssel) ssel.addEventListener('change', function () { setStyle(ssel.value, true); });
+
   /* 明暗主题：跟随系统，点按钮可强制切换并记住 */
   var saved = safe(function () { return localStorage.getItem('lzxwiki.theme'); });
   if (!embedded && (saved === 'dark' || saved === 'light')) root.setAttribute('data-theme', saved);

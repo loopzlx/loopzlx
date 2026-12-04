@@ -178,7 +178,12 @@
             if (!t || !t.closest) return;
             var el = t.closest('#gamehub-app .gh-card, #gamehub-app button');
             if (!el) return;
-            /* 独立覆盖层入口（Celeste）：先关 GH 再拉那一层 */
+            /* 独立覆盖层入口（osu! / Celeste）：先关 GH 再拉那一层 */
+            if (t.closest('#gamehub-app [data-osu-open]')) {
+                if (window.GameHubWarp && window.GameHubWarp.close) window.GameHubWarp.close();
+                /* osu 的 loader 在 document 上委托 data-osu-open，冒泡后会自己拉起，这里只负责收起 GameHub */
+                return;
+            }
             if (t.closest('#gamehub-app [data-celeste-open]')) {
                 if (window.GameHubWarp && window.GameHubWarp.close) window.GameHubWarp.close();
                 if (window.CelesteWarp && window.CelesteWarp.open) {

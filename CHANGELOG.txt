@@ -1,3 +1,23 @@
+v7.7.0
+- 新增 Blog 模块（blog/）：Markdown 文章（content/blog）、分类/标签/搜索/分页、置顶、目录、代码高亮+复制、阅读时间、上一篇/下一篇、收藏（进存档码）、RSS、友链页（含 GitHub 申请入口）。
+- 评论系统：GitHub Issues 作数据库；匿名读（缓存 + 限流提示）、Token / 可选 OAuth Worker 登录、发表/回复引用/编辑/删除/表情、Markdown 预览、草稿自动保存、冷却与字数限制、新旧排序与分页、网络受限降级。
+- Blog 全站主题（含 Swiss）与中英文适配；手机端目录折叠、无横向滚动。
+- 主页「更多」菜单与手机菜单新增 Blog 入口（主页布局不变）；手机端 Tools 图标保持隐藏。
+- 新增 tools/build-blog.mjs、tests/84-blog.py、blog/README.md；Service Worker 对 .md 改为网络优先。
+
+v7.6.1 (7.6.0 之后)
+- 主题：米白 (theme-paper) 改为瑞士国际主义风格 Swiss：纯白底、黑细线、瑞士红、零圆角、Inter。
+- JS 按职责分目录改名：js/app（主站）、js/loaders（懒加载器）、js/osu、js/celeste、js/gamehub、js/vendor。
+- osu! 入口并入 GameHub，置顶大卡片；主页菜单合并为「GameHub · osu!」。
+- Tools / GameHub 顶栏、卡片、日志条统一规格。
+- 字体本地化（assets/fonts + css/fonts.css），移除 Google Fonts 与 JSZip CDN 回退；中文走系统字体。
+- 存档码：口令加密（LZX1E）、文件/拖拽/剪贴板导入、导入前自动快照 + 一键撤销。
+- 删除 Celeste 影子回放及其存档键、测试、文档。
+- Wiki：删除更新日志，新增「经典/瑞士/赛博/终端」风格切换。
+- 手机端：Celeste 竖屏布局（画面在上、按键在下）、Tools 卡片带图标、扫雷高级盘可横向滚动、GameHub 计分条同排。
+- 修复：VPN 工具 `apply is not defined`；/theme 命令支持 swiss / sweet / synthwave。
+- 清理：根目录重复 avatar.png、未使用的 qq 图标；新增 AGENTS.md。
+
 LOOPZLX 更新日志
 ================
 （v7.0.0 以前的记录是原 README 的完整内容，原样保留在本文件下半部分；当前版本的使用说明见 README.txt）

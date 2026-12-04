@@ -1,0 +1,183 @@
+/* Blog 页面：哈希路由 #/ · #/post/<slug> · #/cat/<x> · #/tag/<x> · #/search/<q> · #/friends（?p=N 分页）。纯静态，GitHub Pages 友好。 */
+(function () {
+    'use strict';
+    var I = window.BlogI18n, t = I.t;
+    var $ = function (s, r) { return (r || document).querySelector(s); };
+    var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+    var main = $('#bl-main'), CFG = null, POSTS = [], comments = null, FAV = 'lzx.blog.fav';
+
+    /* ---------- 工具 ---------- */
+    function fmtDate(d) { var x = new Date(d + 'T00:00:00'); return x.toLocaleDateString(I.lang === 'en' ? 'en-US' : 'zh-CN', { year: 'numeric', month: 'short', day: 'numeric' }); }
+    function getFav() { try { return JSON.parse(localStorage.getItem(FAV) || '[]'); } catch (e) { return []; } }
+    function setFav(a) { try { localStorage.setItem(FAV, JSON.stringify(a)); } catch (e) {} }
+    function hue(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360; return h; }
+    function slugify(s) { return String(s).toLowerCase().trim().replace(/[^\w一-鿿]+/g, '-').replace(/^-+|-+$/g, '') || 'section'; }
+    function fetchJSON(u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
+    function setTitle(s) { document.title = (s ? s + ' · ' : '') + (CFG ? CFG.title : 'LOOPZLX Blog'); }
+    function parseHash() {
+        var h = location.hash.replace(/^#\/?/, ''), qi = h.indexOf('?'), q = {};
+        if (qi >= 0) { h.slice(qi + 1).split('&').forEach(function (p) { var kv = p.split('='); q[kv[0]] = decodeURIComponent(kv[1] || ''); }); h = h.slice(0, qi); }
+        var seg = h.split('/').filter(Boolean).map(decodeURIComponent);
+        return { seg: seg, q: q };
+    }
+    function link(parts, q) { return '#/' + parts.map(encodeURIComponent).join('/') + (q && q.p > 1 ? '?p=' + q.p : ''); }
+    function cover(p) {
+        var inner = p.cover ? '<img loading="lazy" alt="" src="' + esc(p.cover) + '" onerror="this.remove()">' : '';
+        return '<div class="bl-cover" style="--h:' + hue(p.slug) + '">' + inner + '<span>' + esc(p.title.slice(0, 1)) + '</span></div>';
+    }
+    function card(p) {
+        return '<article class="bl-card' + (p.pinned ? ' is-pinned' : '') + '"><a class="bl-card-link" href="#/post/' + esc(p.slug) + '">' + cover(p) +
+            '<div class="bl-card-body"><div class="bl-meta">' + (p.pinned ? '<span class="bl-pin">' + esc(t('list.pinned')) + '</span>' : '') + (p.draft ? '<span class="bl-pin">' + esc(t('list.draft')) + '</span>' : '') +
+            '<time>' + esc(fmtDate(p.date)) + '</time><span>· ' + esc(t('post.min', { n: p.minutes })) + '</span></div>' +
+            '<h2>' + esc(p.title) + '</h2><p>' + esc(p.description) + '</p></div></a>' +
+            '<div class="bl-chips"><a class="bl-chip bl-chip-cat" href="#/cat/' + encodeURIComponent(p.category) + '">' + esc(p.category) + '</a>' +
+            p.tags.map(function (x) { return '<a class="bl-chip" href="#/tag/' + encodeURIComponent(x) + '">#' + esc(x) + '</a>'; }).join('') + '</div></article>';
+    }
+
+    /* ---------- 列表页 ---------- */
+    function renderList(route) {
+        var seg = route.seg, page = Math.max(1, +route.q.p || 1), per = CFG.perPage || 8, kind = seg[0], val = seg[1] || '';
+        var list = POSTS.slice();
+        var filterTxt = '';
+        if (kind === 'cat') { list = list.filter(function (p) { return p.category === val; }); filterTxt = t('list.filter.cat', { x: val }); }
+        else if (kind === 'tag') { list = list.filter(function (p) { return p.tags.indexOf(val) >= 0; }); filterTxt = t('list.filter.tag', { x: val }); }
+        else if (kind === 'search') {
+            var qs = val.toLowerCase().split(/\s+/).filter(Boolean);
+            list = list.filter(function (p) { var hay = (p.title + ' ' + p.description + ' ' + p.category + ' ' + p.tags.join(' ') + ' ' + p.text).toLowerCase(); return qs.every(function (w) { return hay.indexOf(w) >= 0; }); });
+            filterTxt = t('list.filter.q', { x: val });
+        }
+        var pages = Math.max(1, Math.ceil(list.length / per)); if (page > pages) page = pages;
+        var slice = list.slice((page - 1) * per, page * per);
+        var cats = {}, tags = {};
+        POSTS.forEach(function (p) { cats[p.category] = (cats[p.category] || 0) + 1; p.tags.forEach(function (x) { tags[x] = (tags[x] || 0) + 1; }); });
+        var base = kind ? [kind, val] : [];
+        var pager = pages > 1 ? '<nav class="bl-pager" aria-label="pagination">' +
+            (page > 1 ? '<a class="bl-btn" href="' + link(base, { p: page - 1 }) + '">← ' + esc(t('page.prev')) + '</a>' : '<span></span>') +
+            '<span class="bl-muted">' + esc(t('page.of', { p: page, n: pages })) + '</span>' +
+            (page < pages ? '<a class="bl-btn" href="' + link(base, { p: page + 1 }) + '">' + esc(t('page.next')) + ' →</a>' : '<span></span>') + '</nav>' : '';
+        main.innerHTML =
+            '<div class="bl-layout"><section class="bl-posts" aria-label="' + esc(t('list.title')) + '">' +
+            '<div class="bl-listhead"><h1>' + esc(filterTxt || t('list.title')) + '</h1><span class="bl-muted">' + esc(t('list.count', { n: list.length })) + '</span>' +
+            (filterTxt ? ' <a class="bl-link" href="#/">' + esc(t('list.clear')) + '</a>' : '') + '</div>' +
+            (slice.length ? '<div class="bl-grid">' + slice.map(card).join('') + '</div>' : '<p class="bl-state">' + esc(POSTS.length ? t('state.noresult') : t('state.empty')) + '</p>') + pager + '</section>' +
+            '<aside class="bl-side"><form class="bl-search" role="search" id="bl-sf"><input type="search" id="bl-q" placeholder="' + esc(t('list.search')) + '" value="' + esc(kind === 'search' ? val : '') + '" aria-label="' + esc(t('list.search')) + '"><button class="bl-btn" type="submit" aria-label="search"><i class="fas fa-magnifying-glass"></i></button></form>' +
+            '<h3>' + esc(t('list.cats')) + '</h3><ul class="bl-catlist"><li><a href="#/"' + (!kind ? ' class="is-on"' : '') + '>' + esc(t('list.all')) + ' <b>' + POSTS.length + '</b></a></li>' +
+            Object.keys(cats).sort().map(function (c) { return '<li><a href="#/cat/' + encodeURIComponent(c) + '"' + (kind === 'cat' && val === c ? ' class="is-on"' : '') + '>' + esc(c) + ' <b>' + cats[c] + '</b></a></li>'; }).join('') + '</ul>' +
+            '<h3>' + esc(t('list.tags')) + '</h3><div class="bl-chips">' + Object.keys(tags).sort().map(function (x) { return '<a class="bl-chip' + (kind === 'tag' && val === x ? ' is-on' : '') + '" href="#/tag/' + encodeURIComponent(x) + '">#' + esc(x) + '</a>'; }).join('') + '</div></aside></div>';
+        $('#bl-sf').onsubmit = function (e) { e.preventDefault(); var v = $('#bl-q').value.trim(); location.hash = v ? '#/search/' + encodeURIComponent(v) : '#/'; };
+        setTitle(filterTxt);
+    }
+
+    /* ---------- 文章页 ---------- */
+    var renderer = null;
+    function md(src) {
+        var used = {};
+        var r = new marked.Renderer();
+        r.heading = function (a, b, c) {
+            var text = typeof a === 'object' ? a.text : a, depth = typeof a === 'object' ? a.depth : b;
+            var inner = typeof a === 'object' && this.parser ? this.parser.parseInline(a.tokens) : text;
+            var id = slugify(String(text).replace(/<[^>]+>/g, '')); if (used[id]) id += '-' + (++used[id]); else used[id] = 1;
+            return '<h' + depth + ' id="' + id + '">' + inner + '<a class="bl-anchor" href="#' + id + '" aria-hidden="true" tabindex="-1" data-anchor="' + id + '">#</a></h' + depth + '>';
+        };
+        r.code = function (a, b) {
+            var code = typeof a === 'object' ? a.text : a, lang = (typeof a === 'object' ? a.lang : b) || '';
+            lang = String(lang).split(/\s/)[0]; var out;
+            try { out = lang && hljs.getLanguage(lang) ? hljs.highlight(code, { language: lang }).value : esc(code); } catch (e) { out = esc(code); }
+            return '<div class="bl-code"><div class="bl-code-bar"><span>' + esc(lang || 'text') + '</span><button type="button" data-copy>' + esc(t('code.copy')) + '</button></div><pre><code class="hljs">' + out + '</code></pre></div>';
+        };
+        r.link = function (a, b, c) {
+            var href = typeof a === 'object' ? a.href : a, title = typeof a === 'object' ? a.title : b, txt = typeof a === 'object' && this.parser ? this.parser.parseInline(a.tokens) : c;
+            var ext = /^https?:/i.test(href);
+            return '<a href="' + esc(href) + '"' + (title ? ' title="' + esc(title) + '"' : '') + (ext ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + txt + '</a>';
+        };
+        r.image = function (a, b, c) {
+            var href = typeof a === 'object' ? a.href : a, alt = typeof a === 'object' ? a.text : c;
+            return '<img loading="lazy" decoding="async" alt="' + esc(alt || '') + '" src="' + esc(href) + '" onerror="this.classList.add(\'is-broken\')">';
+        };
+        return DOMPurify.sanitize(marked.parse(src, { gfm: true, renderer: r }), { ADD_ATTR: ['target', 'loading', 'decoding', 'data-anchor', 'data-copy'], FORBID_TAGS: ['style', 'iframe', 'form'], FORBID_ATTR: ['onerror', 'onclick'] });
+    }
+    async function renderPost(slug) {
+        var i = POSTS.findIndex(function (p) { return p.slug === slug; });
+        if (i < 0) { main.innerHTML = '<p class="bl-state">' + esc(t('state.404')) + '</p><p class="bl-state"><a class="bl-btn" href="#/">' + esc(t('post.back')) + '</a></p>'; setTitle(''); return; }
+        var p = POSTS[i], prev = POSTS[i + 1], next = POSTS[i - 1];
+        main.innerHTML = '<p class="bl-state">' + esc(t('state.loading')) + '</p>';
+        var src; try { var r = await fetch('posts/' + encodeURIComponent(slug) + '.md', { cache: 'no-cache' }); if (!r.ok) throw 0; src = await r.text(); } catch (e) { main.innerHTML = '<p class="bl-state">' + esc(t('state.error')) + '</p>'; return; }
+        var html = md(src), faved = getFav().indexOf(slug) >= 0;
+        main.innerHTML =
+            '<div class="bl-layout bl-layout-post"><article class="bl-article"><a class="bl-link" href="#/">' + esc(t('post.back')) + '</a>' +
+            '<header class="bl-ahead"><div class="bl-chips"><a class="bl-chip bl-chip-cat" href="#/cat/' + encodeURIComponent(p.category) + '">' + esc(p.category) + '</a>' + p.tags.map(function (x) { return '<a class="bl-chip" href="#/tag/' + encodeURIComponent(x) + '">#' + esc(x) + '</a>'; }).join('') + '</div>' +
+            '<h1>' + esc(p.title) + '</h1><div class="bl-meta"><time>' + esc(fmtDate(p.date)) + '</time><span>· ' + esc(t('post.min', { n: p.minutes })) + '</span>' +
+            (p.updated !== p.date ? '<span>· ' + esc(t('post.updated', { d: fmtDate(p.updated) })) + '</span>' : '') + '<span>· ' + esc(t('post.lang', { x: p.lang })) + '</span></div>' +
+            '<div class="bl-actions"><button type="button" class="bl-btn" id="bl-share"><i class="fas fa-link"></i> ' + esc(t('post.share')) + '</button><button type="button" class="bl-btn' + (faved ? ' is-on' : '') + '" id="bl-fav"><i class="fas fa-star"></i> ' + esc(t(faved ? 'post.faved' : 'post.fav')) + '</button></div></header>' +
+            '<div class="bl-md" id="bl-body">' + html + '</div>' +
+            '<nav class="bl-pn" aria-label="prev next">' + (prev ? '<a href="#/post/' + esc(prev.slug) + '"><small>← ' + esc(t('post.prev')) + '</small><span>' + esc(prev.title) + '</span></a>' : '<span></span>') + (next ? '<a class="is-next" href="#/post/' + esc(next.slug) + '"><small>' + esc(t('post.next')) + ' →</small><span>' + esc(next.title) + '</span></a>' : '<span></span>') + '</nav>' +
+            '<div id="bl-comments"></div></article>' +
+            '<aside class="bl-side bl-toc-wrap"><details class="bl-toc" open><summary>' + esc(t('post.toc')) + '</summary><ul id="bl-toc"></ul></details></aside></div>';
+        setTitle(p.title);
+        var md_ = $('#bl-body'), toc = $('#bl-toc'), hs = md_.querySelectorAll('h2,h3');
+        toc.innerHTML = Array.prototype.map.call(hs, function (h) { return '<li class="l' + h.tagName.slice(1) + '"><a href="#" data-to="' + h.id + '">' + esc(h.childNodes[0].textContent) + '</a></li>'; }).join('');
+        if (!hs.length) $('.bl-toc-wrap').hidden = true;
+        if (matchMedia('(max-width: 980px)').matches) $('.bl-toc').removeAttribute('open');   /* 手机上目录默认折叠 */
+        main.onclick = function (e) {
+            var a = e.target.closest('[data-to],[data-anchor]');
+            if (a) { e.preventDefault(); var el = document.getElementById(a.getAttribute('data-to') || a.getAttribute('data-anchor')); if (el) el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); return; }
+            var cb = e.target.closest('[data-copy]');
+            if (cb) { var code = cb.closest('.bl-code').querySelector('code').innerText; navigator.clipboard && navigator.clipboard.writeText(code).then(function () { cb.textContent = t('code.copied'); setTimeout(function () { cb.textContent = t('code.copy'); }, 1400); }); }
+        };
+        $('#bl-share').onclick = function () { var b = this; navigator.clipboard && navigator.clipboard.writeText(location.href.split('#')[0] + '#/post/' + slug).then(function () { b.lastChild.textContent = ' ' + t('post.copied'); setTimeout(function () { b.lastChild.textContent = ' ' + t('post.share'); }, 1400); }); };
+        $('#bl-fav').onclick = function () {
+            var f = getFav(), k = f.indexOf(slug); if (k >= 0) f.splice(k, 1); else f.push(slug); setFav(f);
+            this.classList.toggle('is-on', k < 0); this.lastChild.textContent = ' ' + t(k < 0 ? 'post.faved' : 'post.fav');
+        };
+        if (window.BlogComments && CFG.comments && CFG.comments.repo) comments = BlogComments.mount($('#bl-comments'), p, CFG, {});
+    }
+
+    /* ---------- 友链 ---------- */
+    async function renderFriends() {
+        var data = { friends: [] }; try { data = await fetchJSON('data/friends.json'); } catch (e) {}
+        var ok = (data.friends || []).filter(function (f) { return f.status === 'approved' && /^https?:\/\//i.test(f.url); });
+        var f = CFG.friends || {}, body = '**Name**: \n**URL**: \n**Avatar**: \n**Description**: \n\n- [ ] ' + (I.lang === 'en' ? 'My site links to loopzlx' : '我的站点已添加本站链接');
+        var apply = f.applyRepo ? 'https://github.com/' + f.applyRepo + '/issues/new?labels=' + encodeURIComponent(f.applyLabel || 'friend-link') + '&title=' + encodeURIComponent('[friend] ') + '&body=' + encodeURIComponent(body) : '';
+        main.innerHTML = '<section class="bl-friends"><h1>' + esc(t('friends.title')) + '</h1>' +
+            (ok.length ? '<div class="bl-fgrid">' + ok.map(function (x) {
+                var av = x.avatar && /^https?:\/\/|^\.{0,2}\//i.test(x.avatar) ? '<img alt="" loading="lazy" referrerpolicy="no-referrer" src="' + esc(x.avatar) + '" onerror="this.remove()">' : '';
+                return '<a class="bl-friend" href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer"><span class="bl-fav" style="--h:' + hue(x.name) + '">' + av + '<b>' + esc(x.name.slice(0, 1)) + '</b></span><span><strong>' + esc(x.name) + '</strong><small>' + esc(x.description || '') + '</small></span></a>';
+            }).join('') + '</div>' : '<p class="bl-state">' + esc(t('friends.empty')) + '</p>') +
+            '<div class="bl-apply"><h2>' + esc(t('friends.apply.title')) + '</h2><p>' + esc(t('friends.apply.desc')) + '</p>' + (apply ? '<a class="bl-btn bl-btn-pri" target="_blank" rel="noopener noreferrer" href="' + esc(apply) + '"><i class="fab fa-github"></i> ' + esc(t('friends.apply.btn')) + '</a>' : '') + '</div></section>';
+        setTitle(t('friends.title'));
+    }
+
+    /* ---------- 路由 ---------- */
+    function route() {
+        if (comments && comments.destroy) comments.destroy(); comments = null; main.onclick = null;
+        var r = parseHash(), s = r.seg[0];
+        document.querySelectorAll('.bl-nav a').forEach(function (a) { a.classList.toggle('is-on', a.getAttribute('data-route') === (s === 'friends' ? 'friends' : 'list')); });
+        I.apply(document.querySelector('.bl-top'));
+        if (s === 'post' && r.seg[1]) renderPost(r.seg[1]);
+        else if (s === 'friends') renderFriends();
+        else renderList(r);
+        if (s !== 'post' || !location.hash.split('#')[2]) window.scrollTo(0, 0);
+        I.apply(document.querySelector('.bl-foot'));
+    }
+
+    /* ---------- 顶栏：主题 / 语言 / 进度条 ---------- */
+    var themeSel = $('#bl-theme');
+    function curTheme() { var m = (document.documentElement.className.match(/theme-[a-z-]+/) || [])[0]; return m || 'theme-cyber'; }
+    themeSel.value = curTheme();
+    themeSel.onchange = function () {
+        document.documentElement.className = document.documentElement.className.replace(/\btheme-[a-z-]+/g, '').trim() + ' ' + themeSel.value;
+        try { localStorage.setItem('theme', themeSel.value); } catch (e) {}
+    };
+    window.addEventListener('storage', function (e) { if (e.key === 'theme' && e.newValue) { document.documentElement.className = document.documentElement.className.replace(/\btheme-[a-z-]+/g, '').trim() + ' ' + e.newValue; themeSel.value = e.newValue; } });
+    $('#bl-lang').onclick = function () { I.set(I.lang === 'en' ? 'zh' : 'en'); route(); };
+    $('#bl-totop').onclick = function (e) { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+    var bar = $('#bl-progress');
+    window.addEventListener('scroll', function () { var h = document.documentElement.scrollHeight - innerHeight; bar.style.transform = 'scaleX(' + (h > 0 ? Math.min(1, scrollY / h) : 0) + ')'; }, { passive: true });
+
+    /* ---------- 启动 ---------- */
+    I.apply();
+    Promise.all([fetchJSON('data/config.json'), fetchJSON('data/posts.json')]).then(function (r) {
+        CFG = r[0]; POSTS = (r[1].posts || []);
+        window.addEventListener('hashchange', route); route();
+    }).catch(function () { main.innerHTML = '<p class="bl-state">' + esc(t('state.error')) + '</p>'; });
+})();

@@ -1,0 +1,7 @@
+本目录字体均来自 Fontsource（latin 子集），授权 SIL Open Font License 1.1：
+- Inter (The Inter Project Authors)              inter-var.woff2
+- Orbitron (Matt McInerney)                      orbitron-var.woff2
+- Space Grotesk (Florian Karsten)                space-grotesk-var.woff2
+- Share Tech Mono (Carrois Apostrophe)           share-tech-mono.woff2
+- JetBrains Mono (JetBrains)                     jetbrains-mono-400/500.woff2
+OFL 1.1 全文: https://openfontlicense.org

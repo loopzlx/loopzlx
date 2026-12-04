@@ -1,0 +1,14 @@
+/* fonts.css —— 本地字体（latin 子集 woff2，均为 SIL OFL 1.1 授权，见 assets/fonts/LICENSES.txt）
+   中文不打包（体积太大）：'Noto Sans SC' 这个名字在这里映射到系统自带的中文无衬线字体，
+   站点里已有的 font-family 写法不用改，也不再请求 Google Fonts。 */
+@font-face { font-family: 'Inter'; font-weight: 100 900; font-style: normal; font-display: swap; src: url('../assets/fonts/inter-var.woff2') format('woff2'); }
+@font-face { font-family: 'Orbitron'; font-weight: 400 900; font-style: normal; font-display: swap; src: url('../assets/fonts/orbitron-var.woff2') format('woff2'); }
+@font-face { font-family: 'Space Grotesk'; font-weight: 300 700; font-style: normal; font-display: swap; src: url('../assets/fonts/space-grotesk-var.woff2') format('woff2'); }
+@font-face { font-family: 'Share Tech Mono'; font-weight: 400; font-style: normal; font-display: swap; src: url('../assets/fonts/share-tech-mono.woff2') format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-weight: 400; font-style: normal; font-display: swap; src: url('../assets/fonts/jetbrains-mono-400.woff2') format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-weight: 500 700; font-style: normal; font-display: swap; src: url('../assets/fonts/jetbrains-mono-500.woff2') format('woff2'); }
+@font-face {
+  font-family: 'Noto Sans SC'; font-weight: 100 900; font-style: normal; font-display: swap;
+  unicode-range: U+2E80-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF, U+3000-303F;
+  src: local('PingFang SC'), local('Hiragino Sans GB'), local('Microsoft YaHei'), local('Noto Sans CJK SC'), local('Noto Sans SC'), local('Source Han Sans SC'), local('WenQuanYi Micro Hei'), local('Droid Sans Fallback');
+}

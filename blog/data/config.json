@@ -1,0 +1,12 @@
+{
+  "title": "LOOPZLX Blog",
+  "perPage": 8,
+  "comments": {
+    "repo": "loopzlx/loopzlx-blog-comments",
+    "label": "blog-comment",
+    "titlePrefix": "[blog] ",
+    "pageSize": 20,
+    "oauth": { "clientId": "", "proxy": "" }
+  },
+  "friends": { "applyRepo": "loopzlx/loopzlx-blog-comments", "applyLabel": "friend-link" }
+}

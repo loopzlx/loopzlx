@@ -26,7 +26,7 @@ self.addEventListener('fetch', function (e) {
 
   /* ?v= 只是破缓存用：离线匹配时忽略查询串，否则带版本号的请求永远命不中预缓存 */
   var MATCH = { ignoreSearch: true };
-  var isCode = /\.(html|js|css|json)$/.test(url.pathname) || url.pathname.slice(-1) === '/';
+  var isCode = /\.(html|js|css|json|md)$/.test(url.pathname) || url.pathname.slice(-1) === '/';
   if (isCode) {
     /* 代码走网络优先，断网回落缓存 —— 改代码能立刻生效 */
     e.respondWith(

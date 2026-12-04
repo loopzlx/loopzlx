@@ -1,1 +1,47 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LOOPZLX // BLOG</title><link rel="stylesheet" href="../css/style.css?v=7.6.0"><link rel="stylesheet" href="blog.css"></head><body class="blog-shell"><header class="blog-nav"><a class="brand" href="../load.html">LOOPZLX</a><nav><a href="../load.html">HOME</a><a href="index.html">BLOG</a><a href="admin.html">ADMIN</a><button id="lang">EN / 中文</button></nav></header><main class="blog-wrap"><section class="hero"><p class="eyebrow">PERSONAL TECH JOURNAL</p><h1>LOOPZLX <span>BLOG</span></h1><p data-i18n="intro">技术记录、开发日志与灵感归档。</p></section><section class="filters"><input id="search" placeholder="搜索文章 / Search posts"><select id="category"><option value="">全部分类 / All categories</option></select></section><section id="posts" class="post-grid"></section><p id="empty" class="muted" hidden>暂无文章。可以进入 Admin 创建文章。</p></main><footer>LOOPZLX · BLOG SYSTEM</footer><script src="blog.js"></script></body></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://api.github.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>LOOPZLX Blog</title>
+<meta name="description" content="LOOPZLX Blog — Markdown articles, GitHub Issues comments, friends.">
+<link rel="alternate" type="application/rss+xml" title="LOOPZLX Blog" href="feed.xml">
+<link rel="icon" href="../assets/avatar.png">
+<script src="../js/blog/blog-theme-init.js"></script>
+<link rel="stylesheet" href="../css/fonts.css">
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/icons.css">
+<link rel="stylesheet" href="../css/blog.css">
+</head>
+<body>
+<div class="bl-progress" id="bl-progress" aria-hidden="true"></div>
+<header class="bl-top">
+  <a class="bl-brand" href="#/" aria-label="Blog home">LOOPZLX<b>/</b>BLOG</a>
+  <nav class="bl-nav" aria-label="Blog">
+    <a href="#/" data-route="list" data-i18n="nav.posts">文章</a>
+    <a href="#/friends" data-route="friends" data-i18n="nav.friends">友链</a>
+    <a href="feed.xml" data-i18n="nav.rss">RSS</a>
+  </nav>
+  <div class="bl-tools">
+    <label class="bl-select" title="Theme"><i class="fas fa-palette" aria-hidden="true"></i>
+      <select id="bl-theme" aria-label="Theme">
+        <option value="theme-cyber">Cyber</option><option value="theme-hacker">Hacker</option><option value="theme-sweet-pink">Sweet</option>
+        <option value="theme-sunset">Sunset</option><option value="theme-ocean">Ocean</option><option value="theme-synthwave">Synthwave</option>
+        <option value="theme-sneaker">Sneaker</option><option value="theme-paper">Swiss</option>
+      </select></label>
+    <button type="button" class="bl-btn" id="bl-lang" aria-label="Language">EN</button>
+    <a class="bl-btn" href="../load.html" data-i18n="nav.home">← 主页</a>
+  </div>
+</header>
+<main class="bl-main" id="bl-main" tabindex="-1"><p class="bl-state" data-i18n="state.loading">加载中…</p></main>
+<footer class="bl-foot"><span>© LOOPZLX</span><span data-i18n="foot.note">静态站 · 评论由 GitHub Issues 提供</span><a href="#" id="bl-totop" data-i18n="foot.top">回到顶部 ↑</a></footer>
+<noscript><p class="bl-state">需要启用 JavaScript / JavaScript required.</p></noscript>
+<script src="../js/vendor/marked.min.js"></script>
+<script src="../js/vendor/purify.min.js"></script>
+<script src="../js/vendor/highlight.min.js"></script>
+<script src="../js/blog/blog-i18n.js"></script>
+<script src="../js/blog/blog-comments.js"></script>
+<script src="../js/blog/blog-app.js"></script>
+</body>
+</html>

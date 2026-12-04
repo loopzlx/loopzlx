@@ -1,0 +1,64 @@
+{
+ "generated": "2026-12-04",
+ "posts": [
+  {
+   "slug": "hello-loopzlx",
+   "title": "你好，LOOPZLX Blog",
+   "description": "Blog 上线了：Markdown 写文章、GitHub Issues 做评论，主题和中英文都跟着全站走。",
+   "date": "2026-12-05",
+   "updated": "2026-12-05",
+   "category": "站务",
+   "tags": [
+    "LOOPZLX",
+    "Blog"
+   ],
+   "cover": "",
+   "pinned": true,
+   "lang": "zh-CN",
+   "draft": false,
+   "minutes": 1,
+   "issue": 1,
+   "text": "这是 loopzlx 的 blog。它是一个 纯静态 的独立页面，和主页、gamehub、tools 互不干扰。 它是怎么工作的 文章是仓库里 下的 markdown 文件。 运行 生成索引和正文，推送即发布。 评论存放在 github issues：每篇文章对应一个 issue，评论就是 issue 评论。 主题与语言 右上角可以切换全站主题（含 swiss 瑞士风格 ）和中英文，blog 会即时跟随。 想评论？滚到文章底部，用 github 账号登录即可。"
+  },
+  {
+   "slug": "github-issues-comments",
+   "title": "评论系统：用 GitHub Issues 当数据库",
+   "description": "不需要后端也不需要数据库：读评论匿名可读，写评论用 GitHub 账号，管理靠 GitHub 自带的审核工具。",
+   "date": "2026-12-04",
+   "updated": "2026-12-04",
+   "category": "开发",
+   "tags": [
+    "GitHub",
+    "Comments",
+    "设计笔记"
+   ],
+   "cover": "",
+   "pinned": false,
+   "lang": "zh-CN",
+   "draft": false,
+   "minutes": 1,
+   "issue": 2,
+   "text": "设计取舍 需求 做法 读评论 直接调用 github rest api，匿名可读（每小时 60 次，带缓存） 写评论 登录后以你自己的 github 身份发表 审核/删除/锁帖 在 github 上完成，仓库管理员拥有全部权限 垃圾评论 github 自带举报与屏蔽；前端有长度与冷却限制 登录方式 1. token 登录 ：在 github 创建一个只对评论仓库有 issues 读写 权限的 fine grained token，粘贴即可。token 只保存在你的浏览器里，只发往 。 2. oauth 登录 （可选）：部署 这个小 worker 后，会出现「使用 github 登录」按钮。client secret 只存在 worker 的环境变量里。 3. 不登录 ：随时可以点「在 github 上评论」，跳转到对应 issue 页面。 已知限制 评论依赖 github 的可访问性。如果访客网络无法访问 github，评论区会显示提示，文章阅读不受影响。"
+  },
+  {
+   "slug": "swiss-theme-notes",
+   "title": "Swiss theme notes",
+   "description": "How the Swiss (International Typographic Style) theme is built on CSS variables, and how Blog follows every theme.",
+   "date": "2026-12-03",
+   "updated": "2026-12-03",
+   "category": "Design",
+   "tags": [
+    "Design",
+    "Theme",
+    "Swiss"
+   ],
+   "cover": "",
+   "pinned": false,
+   "lang": "en-US",
+   "draft": false,
+   "minutes": 1,
+   "issue": 3,
+   "text": "one rule: no hard coded colours every component reads , , , and friends. switching theme just swaps those variables, so blog gets all eight themes for free. what makes it swiss a white ground, black text and a single red accent. 1px black rules instead of shadows; zero border radius. inter in tight, heavy headlines."
+  }
+ ]
+}

@@ -3,20 +3,14 @@
     'use strict';
     var Celeste = window.Celeste;
     var C = Celeste.C;
+    try { localStorage.removeItem('celeste.ghost.v1'); } catch (e) {}   /* 旧版影子数据已废弃 */
 
     var LIGHT_THEMES = ['theme-paper', 'theme-sneaker', 'theme-sunset'];
-
-    var GHOST_KEY = 'celeste.ghost.v1';
-    function ghostLoad() { try { return JSON.parse(localStorage.getItem(GHOST_KEY) || '{}') || {}; } catch (e) { return {}; } }
-    function ghostSave(o) { try { localStorage.setItem(GHOST_KEY, JSON.stringify(o)); } catch (e) {} }
 
     function App() {
         this.level = null;
         this.player = null;
-        this.rec = [];            /* 本次跑的轨迹，用于生成影子 */
         this.splits = [];         /* 检查点分段计时 */
-        this.ghost = null;        /* 上一 PB 的影子 */
-        this.ghostIdx = 0;
         this.particles = null;
         this.renderer = null;
         this.ui = null;
@@ -59,7 +53,6 @@
         this.setThemeByDom();
         this.appEl = document.getElementById('celeste-app');
         this.bindKeys();
-        this.loadGhost((data && data.name) || 'LEVEL');
         this.renderer.snapCam(this.player, this.level.map);
         this.resize();
         window.addEventListener('resize', this.resize.bind(this));
@@ -79,7 +72,16 @@
         canvas.style.width = w + 'px';
         canvas.style.height = h + 'px';
         var frame = canvas.parentElement;
-        if (frame) { frame.style.width = w + 'px'; frame.style.height = h + 'px'; }
+        /* 竖屏手机：画面贴顶铺满宽度，下方整块留给虚拟按键（pad 覆盖整个 frame） */
+        var portrait = availH > availW * 1.25 && availW < 700;
+        if (portrait) {
+            var pf = availW / C.VW;
+            w = Math.round(C.VW * pf); h = Math.round(C.VH * pf);
+            canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+            if (frame) { frame.style.width = availW + 'px'; frame.style.height = availH + 'px'; frame.setAttribute('data-portrait', '1'); }
+            return;
+        }
+        if (frame) { frame.removeAttribute('data-portrait'); frame.style.width = w + 'px'; frame.style.height = h + 'px'; }
     };
 
     App.prototype.setThemeByDom = function () {
@@ -136,10 +138,7 @@
         var subEl = document.querySelector('#celeste-app .cl-sub');
         if (subEl) subEl.textContent = this.levelName + ' · 手感复刻';
         this.finishedOnce = null;
-        this.rec = [];
-        this.ghostIdx = 0;
         this.splits = [];
-        this.loadGhost((data && data.name) || 'LEVEL');
         this.deadHold = 0; this.flash = 0; this.acc = 0; this.paused = false;
         if (this.ui) { this.ui.showPause(false); this.ui.overEl.hidden = true; }
         if (this.renderer) this.renderer.snapCam(this.player, this.level.map);
@@ -154,26 +153,13 @@
         this.deadHold = 0;
         this.flash = 0;
         this.finishedOnce = null;              /* 否则重玩一次不会再弹通关面板 */
-        this.rec = [];
-        this.ghostIdx = 0;
         this.splits = [];
         this.acc = 0;
         if (this.input) { this.input.beginFrame(); this.input.beginFrame(); }
         this.paused = false;
         if (this.ui) { this.ui.showPause(false); this.ui.overEl.hidden = true; }
         this.renderer.snapCam(this.player, this.level.map);
-        this.loadGhost((this.level.data && this.level.data.name) || this.levelName || 'LEVEL');
         this.log('CELESTE · 关卡重置');
-    };
-
-    App.prototype.loadGhost = function (name) {
-        this.ghost = null;
-        this.ghostIdx = 0;
-        var gs = ghostLoad();
-        var g = gs[name];
-        if (!g || !g.f || g.f.length < 10) return;
-        this.ghost = { name: name, t: g.t, d: g.d || 0, f: g.f };
-        this.log('CELESTE · 影子已载入 ' + Celeste.fmtTime(g.t) + '（与最佳成绩同步跑）');
     };
 
     App.prototype.togglePause = function () {
@@ -304,23 +290,11 @@
                     ' · 死亡 ' + this.level.deaths + ' · 草莓 ' + this.level.berriesGot + '/' + this.level.berries.length);
                 if (isPB) {
                     this.log('CELESTE · 新纪录 ' + Celeste.fmtTime(this.level.time));
-                    /* 存这次的轨迹当影子（只留最佳） */
-                    if (this.rec && this.rec.length > 10) {
-                        var gs = ghostLoad();
-                        gs[lvName] = { t: this.level.time, d: this.level.deaths, f: this.rec.slice(0, 60 * 60 * 5) };
-                        ghostSave(gs);
-                    }
                 }
                 if (this.ui && this.ui.refreshLevelPane) this.ui.refreshLevelPane();
             }
             return;
         }
-
-        /* 轨迹录制（逻辑帧 = 60fps），用于最佳成绩影子回放 */
-        if (this.rec.length < 60 * 60 * 5) {
-            this.rec.push([Math.round(pl.x * 2) / 2, Math.round(pl.y * 2) / 2, pl.facing > 0 ? 1 : 0]);
-        }
-        if (this.ghost) this.ghostIdx++;
 
         var wasGround = pl.onGround;
         var wasDashing = pl.state === 'dash';
@@ -362,34 +336,6 @@
         var r = this.renderer, lv = this.level, pl = this.player;
         r.draw(lv, pl, this.particles, { shake: this.deadHold > 0 ? 0.6 : 0 });
         if (this.flash > 0) r.flash(r.ctx, Math.max(0, this.flash) * 0.55);
-        this.drawGhost();
-    };
-
-    App.prototype.drawGhost = function () {
-        var g = this.ghost;
-        if (!g || !g.f || !g.f.length) return;
-        var i = Math.min(this.ghostIdx, g.f.length - 1);
-        var a = g.f[i], b = g.f[Math.min(i + 1, g.f.length - 1)];
-        if (!a) return;
-        /* 两帧之间线性插值，避免 60fps 影子看起来一顿一顿 */
-        var k = 0; /* 逻辑帧与绘制帧 1:1，直接取值 */
-        var ctx = this.renderer.ctx, cam = this.renderer.cam;
-        var px = a[0] - cam.x, py = a[1] - cam.y;
-        ctx.save();
-        ctx.globalAlpha = 0.34;
-        ctx.fillStyle = '#69e6ff';
-        ctx.fillRect(Math.round(px), Math.round(py), 8, 11);
-        ctx.globalAlpha = 0.5;
-        ctx.fillStyle = '#b9f4ff';
-        ctx.fillRect(Math.round(px) + (a[2] ? 5 : 1), Math.round(py) - 1, 4, 3);
-        ctx.globalAlpha = 0.16;
-        ctx.fillStyle = '#69e6ff';
-        for (var t = 1; t <= 4; t++) {
-            var q = g.f[Math.max(0, i - t * 3)];
-            if (!q) break;
-            ctx.fillRect(Math.round(q[0] - cam.x), Math.round(q[1] - cam.y), 8, 11);
-        }
-        ctx.restore();
     };
 
     Celeste.App = App;

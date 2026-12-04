@@ -450,3 +450,10 @@ body.celeste-open #preloader { display: none; }
 
 /* Touch D-pad improvements */
 .cl-pad-btn[data-k=left],.cl-pad-btn[data-k=right],.cl-pad-btn[data-k=up],.cl-pad-btn[data-k=down]{font-size:clamp(16px,3.4vmin,24px);font-weight:900;background:rgba(80,55,120,.38);border-color:rgba(220,205,255,.42);border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.2)}.cl-pad-btn[data-k=left].hot,.cl-pad-btn[data-k=right].hot,.cl-pad-btn[data-k=up].hot,.cl-pad-btn[data-k=down].hot{background:rgba(165,108,255,.76)}@media(hover:none) and (pointer:coarse){.cl-pad-btn{font-size:clamp(10px,2.6vmin,15px);border-radius:13px}.cl-pad-btn[data-k=jump]{font-size:clamp(12px,3vmin,17px)}.cl-pad{padding-bottom:env(safe-area-inset-bottom,0px)}}
+
+/* 竖屏手机：画面在上，按键区在下 */
+.cl-frame[data-portrait="1"] { background: transparent; box-shadow: none; }
+.cl-frame[data-portrait="1"] #cl-canvas { margin: 0 auto; box-shadow: 0 0 0 1px var(--glass-border, rgba(255,255,255,.12)); }
+.cl-frame[data-portrait="1"] .cl-vignette { display: none; }
+.cl-frame[data-portrait="1"] .cl-pad-btn:not(.cl-stick) { max-height: 88px; max-width: 96px; border-radius: 18px; }
+.cl-frame[data-portrait="1"] .cl-pad-btn[data-k="jump"] { max-height: 112px; max-width: 112px; }

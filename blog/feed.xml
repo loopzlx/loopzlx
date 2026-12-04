@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>LOOPZLX Blog</title><link>https://loopzlx.vercel.app/blog/</link><description>LOOPZLX Blog</description>
+<item><title>你好，LOOPZLX Blog</title><link>https://loopzlx.vercel.app/blog/#/post/hello-loopzlx</link><guid isPermaLink="false">lzx-blog-hello-loopzlx</guid><pubDate>Sat, 05 Dec 2026 00:00:00 GMT</pubDate><description>Blog 上线了：Markdown 写文章、GitHub Issues 做评论，主题和中英文都跟着全站走。</description></item>
+<item><title>评论系统：用 GitHub Issues 当数据库</title><link>https://loopzlx.vercel.app/blog/#/post/github-issues-comments</link><guid isPermaLink="false">lzx-blog-github-issues-comments</guid><pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate><description>不需要后端也不需要数据库：读评论匿名可读，写评论用 GitHub 账号，管理靠 GitHub 自带的审核工具。</description></item>
+<item><title>Swiss theme notes</title><link>https://loopzlx.vercel.app/blog/#/post/swiss-theme-notes</link><guid isPermaLink="false">lzx-blog-swiss-theme-notes</guid><pubDate>Thu, 03 Dec 2026 00:00:00 GMT</pubDate><description>How the Swiss (International Typographic Style) theme is built on CSS variables, and how Blog follows every theme.</description></item>
+</channel></rss>
