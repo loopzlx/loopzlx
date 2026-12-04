@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://loopzlx.github.io/sitemap.xml
+Sitemap: https://loopzlx.vercel.app/sitemap.xml

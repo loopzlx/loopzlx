@@ -87,7 +87,8 @@ var CORE = [
   "./js/vendor/JSZIP-LICENSE.txt",
   "./js/vendor/jszip.min.js",
   "./load.html",
-  "./manifest.json"
+  "./manifest.json",
+  "./vercel.json"
 ];
 
 self.addEventListener('install', function (e) {
