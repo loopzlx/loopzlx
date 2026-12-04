@@ -31,6 +31,32 @@ if command -v node >/dev/null 2>&1; then
   echo "── node --check js/**"
   while IFS= read -r f; do node --check "$f" || { echo "SYNTAX ERROR: $f"; fail=1; }; done < <(find "$ROOT/js" "$ROOT/sw.js" -name '*.js')
 fi
+if command -v node >/dev/null 2>&1; then
+  echo "── osu accuracy mode regression"
+  node "$ROOT/tests/osu-accuracy-modes.js" || { echo "   ✗ osu accuracy mode test failed"; fail=1; }
+  echo "── osu rank rules regression"
+  node "$ROOT/tests/osu-rank-rules.js" || { echo "   ✗ osu rank rules test failed"; fail=1; }
+  echo "── osu mania hold-tail regression"
+  node "$ROOT/tests/osu-mania-hold-tail.js" || { echo "   ✗ osu mania hold-tail test failed"; fail=1; }
+  echo "── osu mania chord regression"
+  node "$ROOT/tests/osu-mania-chords.js" || { echo "   ✗ osu mania chord test failed"; fail=1; }
+  echo "── osu taiko big-note regression"
+  node "$ROOT/tests/osu-taiko-big-notes.js" || { echo "   ✗ osu taiko big-note test failed"; fail=1; }
+  echo "── osu catch hyperdash regression"
+  node "$ROOT/tests/osu-catch-hyperdash.js" || { echo "   ✗ osu catch hyperdash test failed"; fail=1; }
+  echo "── osu catch stream / banana rain regression"
+  node "$ROOT/tests/osu-catch-streams.js" || { echo "   ✗ osu catch stream test failed"; fail=1; }
+  echo "── osu catch framerate cadence regression"
+  node "$ROOT/tests/osu-catch-framerate.js" || { echo "   ✗ osu catch framerate test failed"; fail=1; }
+  echo "── osu catch judgement boundary regression"
+  node "$ROOT/tests/osu-catch-boundaries.js" || { echo "   ✗ osu catch boundary test failed"; fail=1; }
+  echo "── osu clock fallback regression"
+  node "$ROOT/tests/osu-clock-fallback.js" || { echo "   ✗ osu clock fallback test failed"; fail=1; }
+  echo "── osu std fidelity (CS/AR/HR/stacking/combo)"
+  node "$ROOT/tests/osu-std-fidelity.js" || { echo "   ✗ osu std fidelity test failed"; fail=1; }
+  echo "── osu replay clock regression"
+  node "$ROOT/tests/osu-replay-clock.js" || { echo "   ✗ osu replay clock test failed"; fail=1; }
+fi
 
 for f in "$ROOT"/tests/*.py; do
   echo "── $(basename "$f")"
@@ -42,3 +68,4 @@ done
 echo
 if [ "$fail" = "0" ]; then echo "[run] all passed."; else echo "[run] some checks FAILED."; fi
 exit "$fail"
+

@@ -1,0 +1,21 @@
+/* Slider event regression tests. Run: node tests/osu-slider-events.js */
+const assert = require('node:assert/strict');
+global.window = { Osu: { S: {}, util: {}, modes: {} } };
+require('../js/osu/osu-mode-standard.js');
+const M = window.Osu.modes.std;
+const one = M.build({objects:[{type:'slider',time:2,endTime:4,x:0,y:0,endX:100,endY:0,length:100,slides:1,tickDistance:25,path:{length:100,points:[{x:0,y:0},{x:100,y:0}],cumulative:[0,100]}}]})[0];
+assert.equal(one.events.filter(e=>e.type==='tick').length,3,'ticks at 25, 50, 75; endpoint excluded');
+assert.equal(one.events.filter(e=>e.type==='repeat').length,0,'single-span slider has no repeat event');
+assert.deepEqual(one.events.filter(e=>e.type!=='tail').map(e=>Math.round(e.time*1000)),[2500,3000,3500]);
+const two = M.build({objects:[{type:'slider',time:1,endTime:5,x:0,y:0,endX:100,endY:0,length:100,slides:2,tickDistance:25,path:{length:100,points:[{x:0,y:0},{x:100,y:0}],cumulative:[0,100]}}]})[0];
+assert.equal(two.events.filter(e=>e.type==='tick').length,6);
+assert.equal(two.events.filter(e=>e.type==='repeat').length,1);
+assert.ok(two.events.every((e,i,a)=>!i||a[i-1].time<=e.time),'events sorted by timestamp');
+assert.equal(two.events.find(e=>e.type==='repeat').progress,0.5);
+console.log('PASS: STD slider tick spacing, endpoint exclusion, repeat events and timing');
+assert.equal(one.events.at(-1).type,'tail','tail is an explicit final judgement event');
+assert.equal(one.events.at(-1).progress,1,'tail occurs at slider progress 1');
+assert.equal(one.events.at(-1).time,4,'tail is scheduled at endTime');
+assert.equal(two.events.at(-1).type,'tail','repeating slider has one final tail event');
+assert.equal(two.events.filter(e=>e.type==='tail').length,1,'tail event must not duplicate');
+console.log('PASS: slider tail event scheduling');

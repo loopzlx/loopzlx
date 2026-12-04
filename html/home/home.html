@@ -28,7 +28,9 @@
                 <div class="more-panel" id="more-panel">
                     <a href="#osu" data-osu-open data-en="osu! Kernel" data-zh="osu! 内核" class="more-item"><i class="fas fa-gamepad"></i><span>osu! Kernel</span></a>
                     <a href="#gamehub" data-gamehub-open data-en="GameHub" data-zh="游戏中心" class="more-item"><i class="fas fa-dice"></i><span>GameHub</span></a>
-                    <a href="wiki.html" target="_blank" rel="noopener" data-en="Wiki" data-zh="站点百科" class="more-item"><i class="fas fa-book"></i><span>Wiki</span></a>
+                    <button type="button" class="more-item more-tools-button" data-tools-open><i class="fas fa-toolbox"></i><span data-en="Tools" data-zh="工具">Tools</span></button>
+                    <a href="blog/index.html" target="_blank" rel="noopener" data-en="Blog" data-zh="博客" class="more-item"><i class="fas fa-blog"></i><span>Blog</span></a>
+                    <a href="html/wiki/wiki.html" target="_blank" rel="noopener" data-en="Wiki" data-zh="站点百科" class="more-item"><i class="fas fa-book"></i><span>Wiki</span></a>
                     <a href="#about" data-lzx-tool="about" data-en="About / Diag" data-zh="关于 / 自检" class="more-item"><i class="fas fa-circle-info"></i><span>About / Diag</span></a>
                 </div>
             </div>
@@ -57,7 +59,9 @@
         <a href="#osu" data-osu-open data-en="osu!" data-zh="osu! 音游" class="text-white/70 hover:text-white py-1">osu!</a>
         <a href="#gamehub" data-gamehub-open data-en="GameHub" data-zh="游戏中心" class="text-white/70 hover:text-white py-1">GameHub</a>
         <a href="#celeste" data-celeste-open data-en="Celeste" data-zh="蔚蓝" class="text-white/70 hover:text-white py-1">Celeste</a>
-        <a href="wiki.html" target="_blank" rel="noopener" data-en="Wiki" data-zh="百科" class="text-white/70 hover:text-white py-1">Wiki</a>
+        <button type="button" data-tools-open data-en="Tools" data-zh="工具" class="text-white/70 hover:text-white py-1 text-left">Tools</button>
+        <a href="blog/index.html" target="_blank" rel="noopener" data-en="Blog" data-zh="博客" class="text-white/70 hover:text-white py-1">Blog</a>
+        <a href="html/wiki/wiki.html" target="_blank" rel="noopener" data-en="Wiki" data-zh="百科" class="text-white/70 hover:text-white py-1">Wiki</a>
         <div class="lang-switch font-mono self-start">
             <button type="button" class="lang-btn active" id="m-btn-en" data-lang="en">EN</button>
             <span class="text-gray-700">/</span>
@@ -90,10 +94,11 @@
             </div>
             <h1 class="text-4xl sm:text-6xl md:text-7xl font-black mb-4 sm:mb-5 text-white tracking-tighter uppercase reveal glitch-text" data-text=">loopzlx_"><span class="h1-mark">&gt;</span>loopzlx<span class="h1-caret">_</span></h1>
             <div class="hero-social flex gap-5 sm:gap-8 mb-6 sm:mb-8 justify-center reveal">
-                <a href="https://github.com/loopzlx" target="_blank" rel="noopener" class="social-link text-xl sm:text-2xl" title="GitHub"><i class="fab fa-github"></i></a>
-                <a href="https://youtube.com/@loopelzeta?si=bzGWMIR7JFG1kxIH" target="_blank" rel="noopener" class="social-link text-xl sm:text-2xl" title="YouTube"><i class="fab fa-youtube"></i></a>
-                <a href="https://space.bilibili.com/3546616348806078" target="_blank" rel="noopener" class="social-link text-xl sm:text-2xl" title="Bilibili"><i class="fa-brands fa-bilibili"></i></a>
-                <a href="https://qm.qq.com/q/shpXHNfIpa" target="_blank" rel="noopener" class="social-link text-xl sm:text-2xl" title="QQ Group"><i class="fab fa-qq"></i></a>
+                <a href="https://github.com/loopzlx" target="_blank" rel="noopener noreferrer" class="social-link text-xl sm:text-2xl" title="GitHub" aria-label="GitHub"><i class="fab fa-github"></i></a>
+                <a href="https://x.com/LoopelZ" target="_blank" rel="noopener noreferrer" class="social-link text-xl sm:text-2xl" title="X / @LoopelZ" aria-label="X"><i class="fab fa-x-twitter"></i></a>
+                <a href="https://youtube.com/@loopelzeta?si=bzGWMIR7JFG1kxIH" target="_blank" rel="noopener noreferrer" class="social-link text-xl sm:text-2xl" title="YouTube" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+                <a href="https://space.bilibili.com/3546616348806078" target="_blank" rel="noopener noreferrer" class="social-link text-xl sm:text-2xl" title="Bilibili" aria-label="Bilibili"><i class="fa-brands fa-bilibili"></i></a>
+                <a href="https://bsky.app/profile/loopelx.bsky.social" target="_blank" rel="noopener noreferrer" class="social-link text-xl sm:text-2xl" title="Bluesky" aria-label="Bluesky"><i class="fab fa-bluesky"></i></a>
             </div>
             <a href="https://github.com/sponsors/loopzlx" target="_blank" rel="noopener" class="hero-sponsor reveal">
                 <i class="fas fa-heart"></i><span data-en="Sponsor this" data-zh="赞助支持">Sponsor this</span>
@@ -185,6 +190,63 @@
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8" id="project-grid"></div>
 </section>
 
+<!-- Tools 工具箱覆盖层（样式 css/tools.css 与脚本 js/home/core/tools-loader.js 首次打开时才加载；三个工具各自是 html/tools/ 下的独立页面，iframe 懒加载） -->
+<div id="tools-layer" aria-hidden="true" aria-label="Tools hub" role="dialog" tabindex="-1">
+    <div class="tools-shell">
+        <header class="tools-top">
+            <div class="tools-top-left">
+                <button type="button" id="tools-back" class="tools-btn" hidden><i class="fas fa-arrow-left"></i><span data-en="ALL TOOLS" data-zh="全部工具">ALL TOOLS</span></button>
+                <div class="tools-brand"><i class="fas fa-toolbox"></i><span><b>TOOL</b>BOX</span><small data-en="LOOPZLX · UTILITY HUB" data-zh="LOOPZLX · 工具中心">LOOPZLX · UTILITY HUB</small></div>
+            </div>
+            <div class="tools-top-actions">
+                <div class="tools-palette-wrap">
+                    <button type="button" id="tools-theme" class="tools-btn" aria-expanded="false" aria-controls="tools-palette" title="Theme"><i class="fas fa-palette"></i><span data-en="THEME" data-zh="主题">THEME</span></button>
+                    <div id="tools-palette" class="tools-palette" hidden>
+                        <button type="button" data-site-palette="theme-cyber"><i></i><span data-en="Cyber" data-zh="赛博">Cyber</span></button>
+                        <button type="button" data-site-palette="theme-hacker"><i></i><span data-en="Hacker" data-zh="终端绿">Hacker</span></button>
+                        <button type="button" data-site-palette="theme-sweet-pink"><i></i><span data-en="Sweet" data-zh="樱粉">Sweet</span></button>
+                        <button type="button" data-site-palette="theme-sunset"><i></i><span data-en="Sunset" data-zh="落日">Sunset</span></button>
+                        <button type="button" data-site-palette="theme-ocean"><i></i><span data-en="Ocean" data-zh="深海">Ocean</span></button>
+                        <button type="button" data-site-palette="theme-synthwave"><i></i><span data-en="Synth" data-zh="合成波">Synth</span></button>
+                        <button type="button" data-site-palette="theme-sneaker"><i></i><span data-en="Sneaker" data-zh="浅灰">Sneaker</span></button>
+                        <button type="button" data-site-palette="theme-paper"><i></i><span data-en="Paper" data-zh="纸白">Paper</span></button>
+                    </div>
+                </div>
+                <button type="button" id="tools-close" class="tools-btn" aria-label="Close"><i class="fas fa-xmark"></i><span data-en="CLOSE" data-zh="关闭">CLOSE</span></button>
+            </div>
+        </header>
+
+        <div id="tools-home" class="tools-home">
+            <div class="tools-hero"><h1 data-en="TOOLS" data-zh="工具箱">TOOLS</h1><p data-en="SELECT A UTILITY" data-zh="选择一项工具">SELECT A UTILITY</p></div>
+            <div class="tools-cards">
+                <button type="button" class="tools-card" data-tool="vpn">
+                    <span class="tools-card-ico"><i class="fas fa-network"></i></span>
+                    <span class="tools-card-name" data-en="VPN NODE MANAGER" data-zh="VPN 节点管理器">VPN NODE MANAGER</span>
+                    <span class="tools-card-desc" data-en="Inspect subscriptions · filter nodes · test latency · export YAML" data-zh="解析订阅 · 筛选节点 · 测试延迟 · 导出 YAML">Inspect subscriptions · filter nodes · test latency · export YAML</span>
+                    <span class="tools-card-status"><i></i><span data-en="READY" data-zh="就绪">READY</span></span>
+                </button>
+                <button type="button" class="tools-card" data-tool="suite">
+                    <span class="tools-card-ico"><i class="fas fa-sliders"></i></span>
+                    <span class="tools-card-name" data-en="UTILITY SUITE" data-zh="综合工具箱">UTILITY SUITE</span>
+                    <span class="tools-card-desc" data-en="Developer · Network · Files · Security · QR &amp; Clipboard" data-zh="开发者 · 网络 · 文件 · 安全 · 二维码与剪贴板">Developer · Network · Files · Security · QR &amp; Clipboard</span>
+                    <span class="tools-card-status"><i></i><span data-en="NEW" data-zh="新增">NEW</span></span>
+                </button>
+                <button type="button" class="tools-card" data-tool="share">
+                    <span class="tools-card-ico"><i class="fas fa-lan-share"></i></span>
+                    <span class="tools-card-name" data-en="LAN SHARE" data-zh="局域网分享">LAN SHARE</span>
+                    <span class="tools-card-desc" data-en="Peer-to-peer file transfer · WebRTC · No file server" data-zh="设备直连传文件 · WebRTC · 不经过文件服务器">Peer-to-peer file transfer · WebRTC · No file server</span>
+                    <span class="tools-card-status"><i></i><span data-en="BETA" data-zh="测试版">BETA</span></span>
+                </button>
+            </div>
+            <div class="tools-log" aria-live="polite"><span>[TOOLS]</span> <span data-en="3 utilities available · Runs locally in your browser" data-zh="3 项工具可用 · 在浏览器本地运行">3 utilities available · Runs locally in your browser</span></div>
+        </div>
+
+        <section class="tools-view" data-view="vpn" hidden><iframe id="vpn-frame" title="VPN Node Manager" data-src="html/tools/vpn-node-manager.html" src="about:blank"></iframe></section>
+        <section class="tools-view" data-view="suite" hidden><iframe id="suite-frame" title="Utility Suite" data-src="html/tools/toolkit.html" src="about:blank"></iframe></section>
+        <section class="tools-view" data-view="share" hidden><iframe id="share-frame" title="LAN Share" data-src="html/tools/lan-share.html" src="about:blank"></iframe></section>
+    </div>
+</div>
+
 <!-- osu! 覆盖层（片段 html/osu/osu.html 由 osu-loader.js 懒加载注入，指令栏 warp osu 可拉起） -->
 <div id="osu-layer" class="osu-layer" aria-hidden="true" aria-label="osu! rhythm game">
     <div id="osu-slot"></div>
@@ -220,7 +282,7 @@
     <!-- 系统日志：终端命令行的输出区，随页面滚动，不再浮在卡片上 -->
     <div id="log-window">
         <div class="log-head">
-            <span id="kernel-ver">KERNEL_V7.3.0_OS</span>
+            <span id="kernel-ver">KERNEL_V7.6.0_OS</span>
             <span class="log-head-mid" data-en="SYSTEM OUTPUT" data-zh="系统输出">SYSTEM OUTPUT</span>
             <span id="log-mode">STABLE</span>
         </div>
@@ -231,7 +293,19 @@
 <!-- 页面收尾：满宽巨型字标 -->
 <section id="wordmark" aria-hidden="true"><span>loopzlx</span></section>
 
-<footer class="py-12 md:py-20 text-center text-[10px] tracking-[0.6em] md:tracking-[1em] uppercase">© 2026 loopzlx</footer>
+<footer class="site-footer">
+    <div class="footer-social-wrap">
+        <div class="footer-social-head"><span data-en="SOCIAL LINKS" data-zh="社交主页">SOCIAL LINKS</span><small>LOOPZLX // CONNECT</small></div>
+        <nav class="footer-socials" aria-label="Social accounts">
+            <a href="https://github.com/loopzlx" target="_blank" rel="noopener noreferrer"><i class="fab fa-github"></i><span>GitHub</span><em>↗</em></a>
+            <a href="https://x.com/LoopelZ" target="_blank" rel="noopener noreferrer"><i class="fab fa-x-twitter"></i><span>X</span><em>↗</em></a>
+            <a href="https://youtube.com/@loopelzeta?si=bzGWMIR7JFG1kxIH" target="_blank" rel="noopener noreferrer"><i class="fab fa-youtube"></i><span>YouTube</span><em>↗</em></a>
+            <a href="https://space.bilibili.com/3546616348806078" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-bilibili"></i><span>Bilibili</span><em>↗</em></a>
+            <a href="https://bsky.app/profile/loopelx.bsky.social" target="_blank" rel="noopener noreferrer"><i class="fab fa-bluesky"></i><span>Bluesky</span><em>↗</em></a>
+        </nav>
+    </div>
+    <div class="footer-copy">© 2026 LOOPZLX <span>//</span> <span data-en="ALL SYSTEMS ONLINE" data-zh="系统运行正常">ALL SYSTEMS ONLINE</span></div>
+</footer>
 
 <!-- 播放器 & 歌单 -->
 <div class="audio-player-wrapper" id="audio-wrapper">

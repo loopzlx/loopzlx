@@ -81,7 +81,7 @@ var OSU = window.Osu = window.Osu || {};
     S.bpm = chart.bpm || 0;
 
     S.combo = 0; S.maxCombo = 0; S.score = 0; S.judged = 0; S.counts = {};
-    S.comboParams = 0; S.accSum = 0; S.vSum = 0;
+    S.comboParams = 0; S.accSum = 0; S.vSum = 0; S.scoreV1 = 0; S.scoreCatchBonus = 0; S.catchBonusCounts = {};
     S.maxComboParams = OSU.maxComboParams(Math.max(1, Math.round(OSU.totalObjects())));
     S.countdown = 0;
     S.hitErrors = []; S.health = 70; S.displayHealth = 70; S.failed = false; S.paused = false;
@@ -146,9 +146,15 @@ var OSU = window.Osu = window.Osu || {};
       }
       S.songTime = raw + (S.clockSkew || 0);
     } else {
-      /* 音频上下文未运行（浏览器策略 / 暂停后残留）：用墙钟继续，谱面照常走 */
-      var dt = S.lastFrame ? Math.min(0.05, (performance.now() - S.lastFrame) / 1000) : 0;
-      S.songTime = (S.songTime || 0) + dt * speed;
+      /* 音频上下文未运行：墙钟回退使用绝对锚点，而非每次调用累加。
+         G.songTime 可能在一帧内被 HUD / 输入多次读取；增量累加会重复计时。 */
+      var wallNow = performance.now();
+      if (S.clockMode !== 'wall' || typeof S.wallClockAnchor !== 'number') {
+        S.wallClockAnchor = wallNow;
+        S.wallSongAnchor = S.songTime || 0;
+      }
+      var elapsed = Math.max(0, (wallNow - S.wallClockAnchor) / 1000);
+      S.songTime = S.wallSongAnchor + elapsed * speed;
       S.clockMode = 'wall';
     }
     return S.songTime;
@@ -175,6 +181,8 @@ var OSU = window.Osu = window.Osu || {};
     if (!S.running || S.paused) return;
     if (document.hidden) {            /* 后台标签页不推谱面，省电；回来不跳时间 */
       S.fpsLastFrameAt = 0;
+      /* Do not accumulate a giant movement delta while the tab is backgrounded. */
+      S.lastFrame = performance.now();
       var hid = S.loopId;
       requestAnimationFrame(function () { if (S.loopId === hid) G.loop(); });
       return;
@@ -192,7 +200,9 @@ var OSU = window.Osu = window.Osu || {};
       fpsLastRenderAt = now;
     }
 
-    var dt = S.lastFrame ? Math.min(0.05, (now - S.lastFrame) / 1000) : 0.016;
+    /* Use elapsed wall time for movement, capped only against long stalls. A 50ms cap
+       caused catch movement to lose distance below ~20fps and drift from song time. */
+    var dt = S.lastFrame ? Math.min(0.25, Math.max(0, (now - S.lastFrame) / 1000)) : 0.016;
 
     S.songTime = G.songTime();
     S.lastFrame = now;
@@ -460,6 +470,11 @@ var OSU = window.Osu = window.Osu || {};
       S.paused = false;
       OSU.audio.resume();
       S.lastFrame = performance.now();
+      /* 暂停倒计时期间不应计入墙钟回退；重新锚定冻结的谱面时间。 */
+      if (S.clockMode === 'wall') {
+        S.wallClockAnchor = S.lastFrame;
+        S.wallSongAnchor = S.songTime || 0;
+      }
       /* 音频/墙钟在暂停期间都没走，切回音频时钟时由 clockSkew 自动吸收偏差 */
       requestAnimationFrame(G.loop);
     }, 1000);

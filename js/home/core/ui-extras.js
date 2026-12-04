@@ -398,6 +398,7 @@
 
         var T = zh ? {
             title: '成就墙', titleSub: 'ACHIEVEMENTS',
+            all: '全部 ', search: '搜索成就…',
             unlocked: '已解锁 ', locked: '待解锁 ',
             secOn: '已解锁 / UNLOCKED', secOff: '待解锁 / LOCKED',
             allClear: 'ALL CLEAR',
@@ -406,6 +407,7 @@
             close: '关闭'
         } : {
             title: 'ACHIEVEMENTS', titleSub: 'ACHIEVEMENT WALL',
+            all: 'ALL ', search: 'Search achievements…',
             unlocked: 'UNLOCKED ', locked: 'LOCKED ',
             secOn: 'UNLOCKED', secOff: 'LOCKED',
             allClear: 'ALL CLEAR',
@@ -428,8 +430,10 @@
                 '<button class="lzx-aw-x" aria-label="' + T.close + '">×</button>' +
               '</div>' +
               '<div class="lzx-aw-sum">' +
-                '<span class="on">' + T.unlocked + done.length + '</span>' +
-                '<span>' + T.locked + todo.length + '</span>' +
+                '<button type="button" class="lzx-aw-chip" data-f="all" aria-pressed="true">' + T.all + total + '</button>' +
+                '<button type="button" class="lzx-aw-chip on" data-f="on" aria-pressed="false">' + T.unlocked + done.length + '</button>' +
+                '<button type="button" class="lzx-aw-chip" data-f="off" aria-pressed="false">' + T.locked + todo.length + '</button>' +
+                '<input type="search" class="lzx-aw-q" placeholder="' + T.search + '" aria-label="' + T.search + '" autocomplete="off">' +
                 '<em>' + (n === total ? T.allClear : Math.round(pct * 100) + '% COMPLETE') + '</em>' +
               '</div>' +
               (done.length ? '<div class="lzx-aw-sec">' + T.secOn + '</div><div class="lzx-aw-grid">' + done.map(card).join('') + '</div>' : '') +
@@ -437,6 +441,31 @@
               '<div class="lzx-aw-foot">' + (n === total ? T.footDone : T.footTodo) + '</div>' +
             '</div>';
         wallLang = zh ? 'zh' : 'en';
+
+        /* 筛选：全部 / 已解锁 / 待解锁 + 关键字（只切换显示，不重绘，所以输入不会丢焦点） */
+        var curF = 'all';
+        var qEl = wall.querySelector('.lzx-aw-q');
+        function applyFilter() {
+            var q = (qEl && qEl.value || '').trim().toLowerCase();
+            wall.querySelectorAll('.lzx-aw-item').forEach(function (el) {
+                var okState = curF === 'all' || (curF === 'on') === el.classList.contains('on');
+                var okText = !q || el.textContent.toLowerCase().indexOf(q) >= 0;
+                el.hidden = !(okState && okText);
+            });
+            wall.querySelectorAll('.lzx-aw-grid').forEach(function (g) {
+                var any = g.querySelector('.lzx-aw-item:not([hidden])');
+                g.hidden = !any;
+                if (g.previousElementSibling && g.previousElementSibling.classList.contains('lzx-aw-sec')) g.previousElementSibling.hidden = !any;
+            });
+        }
+        wall.querySelectorAll('.lzx-aw-chip').forEach(function (c) {
+            c.addEventListener('click', function () {
+                curF = c.getAttribute('data-f');
+                wall.querySelectorAll('.lzx-aw-chip').forEach(function (x) { x.setAttribute('aria-pressed', x === c ? 'true' : 'false'); });
+                applyFilter();
+            });
+        });
+        if (qEl) qEl.addEventListener('input', applyFilter);
     }
 
     /* ---------------- 5. PWA ---------------- */

@@ -60,7 +60,7 @@ window.CyberAudioPlayer = (function () {
                         { title: "Passionfruit Pantheon (Apotheosis Mix)", artist: "Celeste Strawberry", src: "https://lz.qaiu.top/parser?url=https://wwatu.lanzouv.com/izBjC4hkujpg&pwd=hou3" },
                         { title: "Starfruit Supernova", artist: "Celeste Strawberry", src: "https://lz.qaiu.top/parser?url=https://wwatu.lanzouv.com/iTYGD4hkug1e&pwd=bt09" },
                         { title: "Passionfruit Pantheon", artist: "Celeste Strawberry", src: "https://lz.qaiu.top/parser?url=https://wwatu.lanzouv.com/iOyRZ4hkufeb&pwd=49ts" },
-                        { title: "A Walk Down Strawberry Lane", artist: "Celeste Strawberry", src: "https://lz.qaiu.top/parser?url=https://wwatu.lanzouv.com/iWpUm4hku1cf&pwd=2hee" }
+                        { title: "A Walk Down Strawberry Lane", artist: "Celeste Strawberry", src: "https://lz.qaiu.top/parser?url=https://wwatu.lanzouv.com/ipWjZ4hkue9a&pwd=5jgy" }
                     ]
                 }
             ]
@@ -68,7 +68,7 @@ window.CyberAudioPlayer = (function () {
         {
             name: "PHONK",
             tracks: [
-                { title: "Eyes In This Feeling", artist: "", src: "https://lz.qaiu.top/parser?url=https://wwatu.lanzouv.com/i8byd4gvqevi&pwd=btan", alt: "https://pdf3.webgetstore.com/5f131a8410bf79bbea17c2c30d0bc38d/6b0184b3/2026/11/21/52e92962f9aa03a0869bb7c44e534b24.mp3", duration: "03:24" },
+                { title: "Eyes In This Feeling", artist: "Eric_Enyou", src: "https://lz.qaiu.top/parser?url=https://wwatu.lanzouv.com/i8byd4gvqevi&pwd=btan", alt: "https://pdf3.webgetstore.com/5f131a8410bf79bbea17c2c30d0bc38d/6b0184b3/2026/11/21/52e92962f9aa03a0869bb7c44e534b24.mp3", duration: "03:24" },
                 { title: "In Your Heart", artist: "", src: "https://lz.qaiu.top/parser?url=https://wwatu.lanzouv.com/ibkAe4gv3hif&pwd=fbwf", alt: "https://pdf3.webgetstore.com/33710d196c190c8a5442c39fc76a04b7/6b018512/2026/11/21/bbc2c49a8e4618d6920511496b375bc0.flac", duration: "02:50" }
             ]
         },
@@ -246,37 +246,98 @@ window.CyberAudioPlayer = (function () {
                 });
             }
 
-            // 报错处理：单曲失效自动顺延下一首，避免停在 FAILED 上没声音
-            /* 音源失效就地标记，不再自动跳到下一首（要跳由用户自己选） */
+            /* 音源失效处理：解析直链失败 → 试 alt 备用直链 → 仍失败则标记「失效」并（在用户想播放时）自动顺延到下一首可用曲目；
+               整张歌单连续失败一圈就停下，避免空转。attempt 编号用来忽略同一次失败触发的重复回调（error 事件 + play() reject）。 */
+            let shuffleOn = false;
+            let repeatMode = 0; // 0 off / 1 all / 2 one
             let altTried = -1;
-            const markOffline = () => {
-                /* 先试一次备用直链（蓝奏云解析偶尔抽风，直链还能用） */
+            let attempt = 0;
+            let wantPlay = false;      // 用户当前是否希望在播放（点了播放 / 选了曲目 / 自动连播）
+            let failStreak = 0;        // 连续失败的曲目数
+            const deadTracks = new Set();
+            const setDead = (i, on) => {
+                if (on) deadTracks.add(i); else deadTracks.delete(i);
+                document.querySelectorAll('.playlist-item').forEach((el) => {
+                    if (parseInt(el.dataset.index, 10) === i) el.classList.toggle('dead', on);
+                });
+            };
+            const nextAlive = () => {
+                if (shuffleOn && allTracks.length > 1) {
+                    for (let k = 0; k < 12; k++) { const r = Math.floor(Math.random() * allTracks.length); if (r !== currentTrackIndex && !deadTracks.has(r)) return r; }
+                }
+                for (let k = 1; k <= allTracks.length; k++) {
+                    const i = (currentTrackIndex + k) % allTracks.length;
+                    if (i !== currentTrackIndex && !deadTracks.has(i)) return i;
+                }
+                return -1;
+            };
+            const markOffline = (at) => {
+                if (at !== undefined && at !== attempt) return;     // 过期的失败回调
                 const t = allTracks[currentTrackIndex];
                 if (t && t.alt && altTried !== currentTrackIndex) {
                     altTried = currentTrackIndex;
+                    attempt++;
                     logFunc('Audio: parser failed, falling back to direct link');
                     audio.src = t.alt;
-                    audio.play().catch(() => { });
+                    const at2 = attempt;
+                    audio.play().catch((e) => onPlayFail(e, at2));
                     return;
                 }
-                if (cont) cont.classList.add('no-signal');
-                if (cont) cont.classList.remove('playing');
-                logFunc('Warning: Audio source offline — playback stopped');
-                if (trackNameLabel) trackNameLabel.textContent = 'OFFLINE';
+                attempt++;                                           // 本曲已定性为失效，后续重复回调一律忽略
+                setDead(currentTrackIndex, true);
+                failStreak++;
+                if (cont) { cont.classList.add('no-signal'); cont.classList.remove('playing'); }
                 if (playIcon) playIcon.className = 'fas fa-exclamation-triangle';
+                const next = (wantPlay && failStreak < allTracks.length) ? nextAlive() : -1;
+                if (next >= 0) {
+                    logFunc('Warning: track unavailable — skipping to next');
+                    if (trackNameLabel) trackNameLabel.textContent = 'SKIP › ' + allTracks[next].title;
+                    setTimeout(() => { if (wantPlay) loadTrack(next, true); }, 700);
+                } else {
+                    wantPlay = false;
+                    logFunc('Warning: Audio source offline — playback stopped');
+                    if (trackNameLabel) trackNameLabel.textContent = 'OFFLINE';
+                }
             };
 
-            audio.addEventListener('error', markOffline);
+            /* play() 被拒的原因不同：AbortError = 被新的加载打断（忽略）；NotAllowedError = 浏览器拦了自动播放（不是曲目失效，回到暂停态等用户点播放）；其余才算音源失效 */
+            const onPlayFail = (e, at) => {
+                if (at !== undefined && at !== attempt) return;
+                const n = e && e.name;
+                if (n === 'AbortError') return;
+                if (n === 'NotAllowedError') {
+                    wantPlay = false;
+                    if (playIcon) playIcon.className = 'fas fa-play';
+                    if (cont) { cont.classList.remove('playing'); cont.classList.remove('buffering'); }
+                    logFunc('Playback: blocked by browser — press play');
+                    return;
+                }
+                markOffline(at);
+            };
+            audio.addEventListener('error', () => markOffline());
+            audio.addEventListener('waiting', () => { if (wantPlay && cont) cont.classList.add('buffering'); });
+            audio.addEventListener('stalled', () => { if (wantPlay && cont) cont.classList.add('buffering'); });
+            audio.addEventListener('canplay', () => { if (cont) cont.classList.remove('buffering'); });
+            audio.addEventListener('playing', () => {
+                failStreak = 0;
+                if (cont) cont.classList.remove('buffering');
+                if (deadTracks.has(currentTrackIndex)) setDead(currentTrackIndex, false);
+            });
 
             // 切换歌曲
-            function loadTrack(index, autoPlay = true) {
+            function loadTrack(index, autoPlay = true, fromBack) {
                 if (index < 0 || index >= allTracks.length) return;
+                if (!fromBack && index !== currentTrackIndex) { history.push(currentTrackIndex); if (history.length > 50) history.shift(); }
                 currentTrackIndex = index;
+                savePrefs();
+                updateMediaSession();
                 altTried = -1;
+                attempt++;
+                if (autoPlay) wantPlay = true;
                 const track = allTracks[index];
                 
                 // 清除错误状态
-                if (cont) cont.classList.remove('no-signal');
+                if (cont) { cont.classList.remove('no-signal'); cont.classList.toggle('buffering', !!autoPlay); }
                 if (playIcon) playIcon.className = 'fas fa-play';
                 
                 audio.src = track.src;
@@ -301,28 +362,52 @@ window.CyberAudioPlayer = (function () {
                 });
 
                 if (autoPlay) {
+                    const at = attempt;
                     audio.play().then(() => {
+                        if (at !== attempt) return;
                         if (playIcon) playIcon.className = 'fas fa-pause';
                         if (cont) cont.classList.add('playing'); 
-                    }).catch(() => markOffline());
+                    }).catch((e) => onPlayFail(e, at));
                 }
             }
 
-            loadTrack(0, false);
+            /* 上次的音量 / 随机 / 循环 / 曲目（localStorage lzx.player） */
+            const prefs = (function () { try { return JSON.parse(localStorage.getItem('lzx.player') || '{}') || {}; } catch (e) { return {}; } })();
+            function savePrefs() {
+                try { localStorage.setItem('lzx.player', JSON.stringify({ vol: audio.volume, shuffle: shuffleOn, repeat: repeatMode, idx: currentTrackIndex })); } catch (e) {}
+            }
+            const history = [];     // 随机播放时「上一首」要回到真正放过的那首
+            function updateMediaSession() {
+                if (!('mediaSession' in navigator) || typeof MediaMetadata === 'undefined') return;
+                const t = allTracks[currentTrackIndex] || {};
+                try { navigator.mediaSession.metadata = new MediaMetadata({ title: t.title || '', artist: t.artist || 'LOOPZLX', album: 'LOOPZLX' }); } catch (e) {}
+            }
+            loadTrack(Number.isInteger(prefs.idx) && prefs.idx >= 0 && prefs.idx < allTracks.length ? prefs.idx : 0, false);
 
             // 播放暂停
             playBtn.addEventListener('click', () => {
+                if (wantPlay) {            // 正在播放 / 正在自动顺延：再点一次就是「停」，并取消待执行的顺延
+                    wantPlay = false; attempt++;
+                    audio.pause();
+                    if (playIcon) playIcon.className = 'fas fa-play';
+                    if (cont) { cont.classList.remove('playing'); cont.classList.remove('no-signal'); }
+                    return;
+                }
                 if (cont && cont.classList.contains('no-signal')) {
                     loadTrack(currentTrackIndex, true);
                     return;
                 }
                 
                 if (audio.paused) {
+                    wantPlay = true;
+                    const at = attempt;
                     audio.play().then(() => {
+                        if (at !== attempt) return;
                         if (playIcon) playIcon.className = 'fas fa-pause';
                         if (cont) cont.classList.add('playing');
-                    }).catch(() => markOffline());
+                    }).catch((e) => onPlayFail(e, at));
                 } else {
+                    wantPlay = false;
                     audio.pause();
                     if (playIcon) playIcon.className = 'fas fa-play';
                     if (cont) cont.classList.remove('playing');
@@ -343,8 +428,6 @@ window.CyberAudioPlayer = (function () {
             }
 
             /* ---- v5.0 播放控制：随机 / 循环 / 上一首下一首 / 音量 ---- */
-            let shuffleOn = false;
-            let repeatMode = 0; // 0 off / 1 all / 2 one
 
             function stepIndex(dir) {
                 if (shuffleOn && allTracks.length > 1) {
@@ -352,19 +435,25 @@ window.CyberAudioPlayer = (function () {
                     while (r === currentTrackIndex) r = Math.floor(Math.random() * allTracks.length);
                     return r;
                 }
+                for (let k = 1; k <= allTracks.length; k++) {
+                    const i = (currentTrackIndex + dir * k + allTracks.length * k) % allTracks.length;
+                    if (!deadTracks.has(i)) return i;
+                }
                 return (currentTrackIndex + dir + allTracks.length) % allTracks.length;
             }
 
             audio.addEventListener('ended', () => {
                 if (repeatMode === 2) {
                     audio.currentTime = 0;
-                    audio.play().catch(() => markOffline());
+                    const at = attempt;
+                    audio.play().catch((e) => onPlayFail(e, at));
                     return;
                 }
                 if (repeatMode === 0 && !shuffleOn && currentTrackIndex === allTracks.length - 1) {
                     if (playIcon) playIcon.className = 'fas fa-play';
                     if (cont) cont.classList.remove('playing');
                     logFunc('Playback: end of playlist');
+                    wantPlay = false;
                     return;
                 }
                 loadTrack(stepIndex(1), true);
@@ -378,17 +467,21 @@ window.CyberAudioPlayer = (function () {
             const volPop = document.getElementById('vol-pop');
             const volRange = document.getElementById('vol-range');
 
-            if (prevBtn) prevBtn.addEventListener('click', () => loadTrack(stepIndex(-1), true));
+            const goPrev = () => {
+                if (audio.currentTime > 3) { audio.currentTime = 0; return; }      // 播过 3 秒：先回到开头，和常见播放器一致
+                if (history.length) loadTrack(history.pop(), true, true); else loadTrack(stepIndex(-1), true);
+            };
+            if (prevBtn) prevBtn.addEventListener('click', goPrev);
             if (nextBtn) nextBtn.addEventListener('click', () => loadTrack(stepIndex(1), true));
             if (shufBtn) shufBtn.addEventListener('click', () => {
                 shuffleOn = !shuffleOn;
-                shufBtn.classList.toggle('on', shuffleOn);
+                shufBtn.classList.toggle('on', shuffleOn); savePrefs();
                 logFunc('Playback: shuffle ' + (shuffleOn ? 'on' : 'off'));
             });
             if (repBtn) repBtn.addEventListener('click', () => {
                 repeatMode = (repeatMode + 1) % 3;
                 const names = ['off', 'all', 'one'];
-                repBtn.classList.toggle('on', repeatMode !== 0);
+                repBtn.classList.toggle('on', repeatMode !== 0); savePrefs();
                 repBtn.title = ['循环：关', '循环：全部', '循环：单曲'][repeatMode];
                 logFunc('Playback: repeat ' + names[repeatMode]);
             });
@@ -403,7 +496,7 @@ window.CyberAudioPlayer = (function () {
             if (volRange) {
                 audio.volume = parseFloat(volRange.value) || 1;
                 volRange.addEventListener('input', () => {
-                    audio.volume = Math.max(0, Math.min(1, parseFloat(volRange.value) || 0));
+                    audio.volume = Math.max(0, Math.min(1, parseFloat(volRange.value) || 0)); savePrefs();
                     if (volBtn) {
                         const ic = volBtn.querySelector('i');
                         if (ic) ic.className = 'fas ' + (audio.volume === 0 ? 'fa-volume-xmark' : audio.volume < 0.5 ? 'fa-volume-low' : 'fa-volume-high');
@@ -411,10 +504,29 @@ window.CyberAudioPlayer = (function () {
                 });
             }
 
+            /* 恢复上次的随机 / 循环 / 音量 */
+            if (prefs.shuffle && shufBtn) { shuffleOn = true; shufBtn.classList.add('on'); }
+            if (prefs.repeat > 0 && repBtn) { repeatMode = prefs.repeat | 0; repBtn.classList.add('on'); repBtn.title = ['循环：关', '循环：全部', '循环：单曲'][repeatMode]; }
+            if (typeof prefs.vol === 'number' && volRange) {
+                audio.volume = Math.max(0, Math.min(1, prefs.vol)); volRange.value = String(audio.volume);
+                const ic = volBtn && volBtn.querySelector('i');
+                if (ic) ic.className = 'fas ' + (audio.volume === 0 ? 'fa-volume-xmark' : audio.volume < 0.5 ? 'fa-volume-low' : 'fa-volume-high');
+            }
+            /* 系统媒体键 / 锁屏控制 */
+            if ('mediaSession' in navigator) {
+                const ms = navigator.mediaSession, set = (a, f) => { try { ms.setActionHandler(a, f); } catch (e) {} };
+                set('play', () => { if (!wantPlay) playBtn.click(); });
+                set('pause', () => { if (wantPlay) playBtn.click(); });
+                set('previoustrack', goPrev);
+                set('nexttrack', () => loadTrack(stepIndex(1), true));
+                set('seekto', (d) => { if (d && isFinite(audio.duration) && typeof d.seekTime === 'number') audio.currentTime = d.seekTime; });
+            }
+            updateMediaSession();
+
             /* 对外 API：终端/外部可控制播放 */
             const api = this;
             api.next = () => loadTrack(stepIndex(1), true);
-            api.prev = () => loadTrack(stepIndex(-1), true);
+            api.prev = goPrev;
             api.toggleShuffle = () => { if (shufBtn) shufBtn.click(); return shuffleOn; };
             api.cycleRepeat = () => { if (repBtn) repBtn.click(); return repeatMode; };
             api.setVolume = (v) => {
@@ -435,12 +547,16 @@ window.CyberAudioPlayer = (function () {
             // 进度条逻辑
             audio.addEventListener('loadedmetadata', () => {
                 if (totalTimeEl) totalTimeEl.textContent = formatTime(audio.duration);
+                if (progressCont && isFinite(audio.duration)) progressCont.setAttribute('aria-valuemax', String(Math.round(audio.duration)));
             });
 
             audio.addEventListener('timeupdate', () => {
                 if (progressBg && progressBg.classList.contains('dragging')) return; 
                 
-                const percent = (audio.currentTime / audio.duration) * 100;
+                const d = audio.duration;
+                if (!isFinite(d) || d <= 0) { if (currentTimeEl) currentTimeEl.textContent = formatTime(audio.currentTime); return; }
+                const percent = (audio.currentTime / d) * 100;
+                if (progressCont) { progressCont.setAttribute('aria-valuenow', String(Math.round(audio.currentTime))); progressCont.setAttribute('aria-valuetext', formatTime(audio.currentTime) + ' / ' + formatTime(d)); }
                 if (progressFill) progressFill.style.width = `${percent}%`;
                 if (progressHandle) progressHandle.style.left = `${percent}%`;
                 if (currentTimeEl) currentTimeEl.textContent = formatTime(audio.currentTime);
@@ -448,45 +564,45 @@ window.CyberAudioPlayer = (function () {
 
             let isDragging = false;
 
-            function updateSeek(e) {
-                if (!isDragging || !progressBg) return;
-                const rect = progressBg.getBoundingClientRect();
-                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-                let percent = (clientX - rect.left) / rect.width;
-                percent = Math.max(0, Math.min(1, percent)); 
-
-                if (progressFill) progressFill.style.width = `${percent * 100}%`;
-                if (progressHandle) progressHandle.style.left = `${percent * 100}%`;
-                if (currentTimeEl && audio.duration) currentTimeEl.textContent = formatTime(percent * audio.duration);
-            }
-
-            if (progressBg) {
-                const startDrag = (e) => {
-                    isDragging = true;
-                    progressBg.classList.add('dragging');
-                    updateSeek(e);
+            /* 进度条：Pointer Events（鼠标 / 触屏 / 笔统一，拖出条外也不丢），键盘 ← → ±5 秒、Home / End */
+            const progressCont = document.getElementById('progress-container');
+            if (progressCont) {
+                progressCont.setAttribute('role', 'slider');
+                progressCont.setAttribute('tabindex', '0');
+                progressCont.setAttribute('aria-label', 'Seek');
+                progressCont.setAttribute('aria-valuemin', '0');
+                progressCont.setAttribute('aria-valuenow', '0');
+                progressCont.style.touchAction = 'none';
+                const pctOf = (e) => { const r = progressBg.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); };
+                const paint = (pct) => {
+                    if (progressFill) progressFill.style.width = (pct * 100) + '%';
+                    if (progressHandle) progressHandle.style.left = (pct * 100) + '%';
+                    if (currentTimeEl && isFinite(audio.duration)) currentTimeEl.textContent = formatTime(pct * audio.duration);
                 };
-                const onDrag = (e) => {
-                    if (isDragging) { e.preventDefault(); updateSeek(e); }
-                };
-                const endDrag = (e) => {
+                progressCont.addEventListener('pointerdown', (e) => {
+                    if (e.button !== undefined && e.button !== 0) return;
+                    isDragging = true; progressBg.classList.add('dragging');
+                    try { progressCont.setPointerCapture(e.pointerId); } catch (err) {}
+                    paint(pctOf(e));
+                });
+                progressCont.addEventListener('pointermove', (e) => { if (isDragging) paint(pctOf(e)); });
+                const end = (e) => {
                     if (!isDragging) return;
-                    isDragging = false;
-                    progressBg.classList.remove('dragging');
-                    const rect = progressBg.getBoundingClientRect();
-                    const clientX = e.changedTouches ? e.changedTouches[0].clientX : e.clientX;
-                    let percent = (clientX - rect.left) / rect.width;
-                    percent = Math.max(0, Math.min(1, percent));
-                    if (audio.duration && !isNaN(audio.duration)) {
-                        audio.currentTime = percent * audio.duration;
-                    }
+                    isDragging = false; progressBg.classList.remove('dragging');
+                    if (e.type === 'pointercancel') return;
+                    if (isFinite(audio.duration) && audio.duration > 0) audio.currentTime = pctOf(e) * audio.duration;
                 };
-                progressBg.addEventListener('mousedown', startDrag);
-                document.addEventListener('mousemove', onDrag);
-                document.addEventListener('mouseup', endDrag);
-                progressBg.addEventListener('touchstart', startDrag, { passive: false });
-                document.addEventListener('touchmove', onDrag, { passive: false });
-                document.addEventListener('touchend', endDrag);
+                progressCont.addEventListener('pointerup', end);
+                progressCont.addEventListener('pointercancel', end);
+                progressCont.addEventListener('keydown', (e) => {
+                    if (!isFinite(audio.duration)) return;
+                    const k = e.key; let t = null;
+                    if (k === 'ArrowRight' || k === 'ArrowUp') t = audio.currentTime + 5;
+                    else if (k === 'ArrowLeft' || k === 'ArrowDown') t = audio.currentTime - 5;
+                    else if (k === 'Home') t = 0; else if (k === 'End') t = audio.duration - 0.5;
+                    if (t === null) return;
+                    e.preventDefault(); audio.currentTime = Math.max(0, Math.min(audio.duration, t));
+                });
             }
 
             // 面板控制
@@ -497,6 +613,11 @@ window.CyberAudioPlayer = (function () {
             if (trackNameLabel) trackNameLabel.addEventListener('click', togglePlaylist);
             if (closePlaylistBtn) closePlaylistBtn.addEventListener('click', () => { if (playlistPanel) playlistPanel.classList.remove('show'); });
 
+            document.addEventListener('keydown', (e) => {
+                if (e.key !== 'Escape') return;
+                if (playlistPanel && playlistPanel.classList.contains('show')) playlistPanel.classList.remove('show');
+                if (volPop) volPop.classList.remove('show');
+            });
             document.addEventListener('click', (e) => {
                 const wrapper = document.getElementById('audio-wrapper');
                 if (playlistPanel && playlistPanel.classList.contains('show') && wrapper && !wrapper.contains(e.target)) {

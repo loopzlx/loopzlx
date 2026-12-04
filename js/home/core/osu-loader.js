@@ -11,7 +11,7 @@
         'osu-mode-mania.js', 'osu-mode-taiko.js', 'osu-mode-catch.js', 'osu-mode-standard.js',
         'osu-replay.js', 'osu-game.js', 'osu-ui.js', 'osu-boot.js'
     ];
-    var JSZIP = ['https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js', 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js', 'https://fastly.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js'];
+    var JSZIP = ['js/vendor/jszip.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js', 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js', 'https://fastly.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js'];
 
     var loaded = false;     // 片段 + 脚本是否已就绪
     var busy = false;       // 正在加载
@@ -22,7 +22,7 @@
     function loadScript(src) {
         return new Promise(function (resolve, reject) {
             var s = document.createElement('script');
-            s.src = src + '?v=7.3.0';  /* 版本号：避免浏览器拿旧的缓存脚本 */
+            s.src = src + '?v=7.6.0';  /* 版本号：避免浏览器拿旧的缓存脚本 */
             s.async = false;
             s.onload = function () { resolve(); };
             s.onerror = function () { reject(new Error('script fail: ' + src)); };
@@ -37,7 +37,7 @@
         if (document.querySelector('link[data-osu-css]')) return;
         var l = document.createElement('link');
         l.rel = 'stylesheet';
-        l.href = CSS_PATH + '?v=7.3.0';
+        l.href = CSS_PATH + '?v=7.6.0';
         l.setAttribute('data-osu-css', '1');
         document.head.appendChild(l);
     }
@@ -65,6 +65,8 @@
           .then(function () {
               if (window.OsuApp && window.OsuApp.boot) window.OsuApp.boot();
               loaded = true;
+              /* 空闲时把 JSZip（本地 97KB）先载入，第一次导入 .osz 就不用再等 */
+              setTimeout(function () { ensureZip().catch(function () {}); }, 1500);
           });
     }
 

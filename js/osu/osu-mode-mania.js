@@ -117,12 +117,15 @@ var OSU = window.Osu = window.Osu || {};
         var n = snap[i];
         if (!n.holding) continue;
         var p = M.hitPoint(n);
-        if (t < n.endTime - U.win('MISS') / 1000) {
+        var tailDiff = (t - n.endTime) * 1000;
+        var tailJudge = U.judge(tailDiff);
+        if (tailJudge === 'MISS' || Math.abs(tailDiff) > U.win('MEH')) {
           n.holding = false; n.judged = true; n.broken = true;
           OSU.addMiss(p.x, p.y, true);
         } else {
           n.holding = false; n.judged = true; n.fadeOut = t;
-          OSU.addHit('PERFECT', p.x, p.y);
+          OSU.addHit(tailJudge, p.x, p.y);
+          OSU.recordHit(tailDiff);
         }
       }
       holds[lane] = [];

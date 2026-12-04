@@ -21,6 +21,7 @@ function patch(file, fn) {
 patch('load.html', (s) => s.replace(/\?v=[0-9.]+/g, '?v=' + VERSION));
 patch('js/home/core/osu-loader.js', (s) => s.replace(/\?v=[0-9.]+/g, '?v=' + VERSION));
 patch('js/home/core/gamehub-loader.js', (s) => s.replace(/\?v=[0-9.]+/g, '?v=' + VERSION));
+patch('js/home/core/tools-loader.js', (s) => s.replace(/\?v=[0-9.]+/g, '?v=' + VERSION));
 patch('js/home/core/celeste-loader.js', (s) => s.replace(/var VER = '\?v=[0-9.]+'/, "var VER = '?v=" + VERSION + "'"));
 patch('html/home/home.html', (s) => s.replace(/KERNEL_V[0-9.]+_OS/, 'KERNEL_V' + VERSION + '_OS'));
 patch('package.json', (s) => s.replace(/("version":\s*")[0-9.]+(")/, '$1' + VERSION + '$2'));
@@ -34,6 +35,15 @@ for (const f of ['index.html', 'load.html']) {
     .replace(/(<meta (?:property="og:image"|name="twitter:image") content=")[^"]*(")/g, '$1' + SITE + 'assets/og.png$2')
     .replace(/\d+ 项成就/g, achCount + ' 项成就'));
 }
+/* Wiki（单文件，中 / 英）：canonical / og / hreflang 跟着域名走 */
+for (const f of ['html/wiki/wiki.html', 'html/wiki/wiki.en.html']) {
+  patch(f, (s) => s
+    .replace(/(<meta property="og:url" content=")[^"]*(")/, '$1' + SITE + f + '$2')
+    .replace(/(<link rel="canonical" href=")[^"]*(")/, '$1' + SITE + f + '$2')
+    .replace(/(<link rel="alternate" hreflang="zh-CN" href=")[^"]*(")/, '$1' + SITE + 'html/wiki/wiki.html$2')
+    .replace(/(<link rel="alternate" hreflang="en" href=")[^"]*(")/, '$1' + SITE + 'html/wiki/wiki.en.html$2')
+    .replace(/(<meta (?:property="og:image"|name="twitter:image") content=")[^"]*(")/g, '$1' + SITE + 'assets/og-wiki.png$2'));
+}
 function writeIfChanged(file, text) {
   const p = path.join(ROOT, file);
   if (!fs.existsSync(p) || fs.readFileSync(p, 'utf8') !== text) { fs.writeFileSync(p, text); changed.push(file); }
@@ -42,15 +52,16 @@ writeIfChanged('robots.txt', 'User-agent: *\nAllow: /\n\nSitemap: ' + SITE + 'si
 writeIfChanged('sitemap.xml',
   '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   '  <url><loc>' + SITE + '</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>\n' +
-  '  <url><loc>' + SITE + 'wiki.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>\n</urlset>\n');
+  '  <url><loc>' + SITE + 'html/wiki/wiki.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>\n' +
+  '  <url><loc>' + SITE + 'html/wiki/wiki.en.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>\n</urlset>\n');
 
 /* 2) 预缓存清单：全站静态文件（不含测试 / 工具 / 文档 / 构建产物） */
 const skipDir = new Set(['node_modules', 'tests', 'tools', '.git', '.github']);
-const skipFile = new Set(['sw.js', 'version.json', 'robots.txt', 'sitemap.xml', 'package.json', 'package-lock.json', 'README.txt', 'FIXES.txt', 'CHANGELOG.txt', '.gitignore']);
+const skipFile = new Set(['404.html', 'sw.js', 'version.json', 'robots.txt', 'sitemap.xml', 'package.json', 'package-lock.json', 'README.txt', 'FIXES.txt', 'CHANGELOG.txt', '.gitignore']);
 const core = ['./'];
 (function walk(dir) {
   for (const f of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
-    if (skipDir.has(f.name)) continue;
+    if (dir === ROOT && skipDir.has(f.name)) continue;
     const p = path.join(dir, f.name);
     if (f.isDirectory()) walk(p);
     else if (!skipFile.has(f.name) && !f.name.endsWith('.md')) core.push('./' + path.relative(ROOT, p).split(path.sep).join('/'));

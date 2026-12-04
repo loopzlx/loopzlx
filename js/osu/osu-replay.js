@@ -121,12 +121,14 @@ var OSU = window.Osu = window.Osu || {};
     if (best && bestD < 0.3) { best.judged = true; best.judgeKey = res; }
   }
 
-  R.tick = function (t) {
+  R.tick = function (t, drainAll) {
     var r = S.replay;
     if (!r) return;
     updateBar(false);
-    var guard = 0;
-    while (r.i < r.ev.length && r.ev[r.i][0] <= t && guard++ < 200) {
+    var guard = 0, limit = drainAll ? 6000 : 200;
+    /* Normal frames stay bounded; seek reconstruction must consume every event up to target.
+       Saved recordings are capped at 6000 events, so this synchronous drain is finite. */
+    while (r.i < r.ev.length && r.ev[r.i][0] <= t && guard++ < limit) {
       var e = r.ev[r.i++];
       var res = CODE[e[1]] || 'PERFECT';
       if (e[1] >= 5) {
@@ -146,13 +148,19 @@ var OSU = window.Osu = window.Osu || {};
   var RATES = [0.5, 1, 1.5, 2, 4];
   var bar = null, dragging = false, lastBarAt = 0;
 
-  /* 回放自己的时钟：真实流逝时间 × 谱面变速 × 回放倍速；单次最多推进 0.1s，切后台回来不跳 */
+  /* 回放时钟：正常掉帧按实际流逝推进；后台/长停顿不把休眠时间灌进回放。 */
   R.clock = function () {
     var r = S.replay;
     if (!r) return S.songTime || 0;
     var now = performance.now();
-    var dt = r.lastPerf ? Math.min(0.1, (now - r.lastPerf) / 1000) : 0;
+    var dt = 0;
+    if (r.lastPerf) {
+      var elapsed = Math.max(0, (now - r.lastPerf) / 1000);
+      /* >500ms 视为后台暂停或页面挂起，恢复时只重锚，不跳播。 */
+      dt = elapsed <= 0.5 ? elapsed : 0;
+    }
     r.lastPerf = now;
+    if (document.hidden) return r.t;
     if (!r.hold && !dragging) r.t += dt * (S.speed || 1) * (r.rate || 1);
     return r.t;
   };
@@ -179,7 +187,7 @@ var OSU = window.Osu = window.Osu || {};
       if (!R.play(idx, keep)) return;
       var n = S.replay;
       n.t = tgt; S.songTime = tgt;
-      R.tick(tgt);
+      R.tick(tgt, true);
     } finally { quiet(false); }
     if (OSU.resetFx) OSU.resetFx();
     S.displayHealth = S.health;

@@ -7,6 +7,63 @@ var OSU = window.Osu = window.Osu || {};
 
   var B = OSU.bm = {};
 
+  function dist(a, b) { return Math.hypot(b.x - a.x, b.y - a.y); }
+  function sliderPath(type, points, wantedLength) {
+    var src = points && points.length ? points : [{ x: 0, y: 0 }];
+    var raw = [];
+    function push(p) { if (!raw.length || dist(raw[raw.length - 1], p) > 0.01) raw.push({ x: p.x, y: p.y }); }
+    if (type === 'L' || src.length < 3) {
+      src.forEach(push);
+    } else if (type === 'P' && src.length === 3) {
+      var a=src[0], b=src[1], c=src[2], d=2*(a.x*(b.y-c.y)+b.x*(c.y-a.y)+c.x*(a.y-b.y));
+      if (Math.abs(d) < 1e-5) src.forEach(push);
+      else {
+        var ux=((a.x*a.x+a.y*a.y)*(b.y-c.y)+(b.x*b.x+b.y*b.y)*(c.y-a.y)+(c.x*c.x+c.y*c.y)*(a.y-b.y))/d;
+        var uy=((a.x*a.x+a.y*a.y)*(c.x-b.x)+(b.x*b.x+b.y*b.y)*(a.x-c.x)+(c.x*c.x+c.y*c.y)*(b.x-a.x))/d;
+        var r=Math.hypot(a.x-ux,a.y-uy), ang=[Math.atan2(a.y-uy,a.x-ux),Math.atan2(b.y-uy,b.x-ux),Math.atan2(c.y-uy,c.x-ux)];
+        var ccw=(ang[1]-ang[0]+Math.PI*2)%(Math.PI*2), ccwEnd=(ang[2]-ang[0]+Math.PI*2)%(Math.PI*2);
+        var throughMid=ccw <= ccwEnd;
+        var sweep=throughMid?ccwEnd:ccwEnd-2*Math.PI;
+        for(var j=0;j<=48;j++){var t=j/48, q=ang[0]+sweep*t; push({x:ux+r*Math.cos(q),y:uy+r*Math.sin(q)});}
+      }
+    } else if (type === 'C') {
+      for (var i=0;i<src.length;i++) {
+        var p0=src[Math.max(0,i-1)], p1=src[i], p2=src[Math.min(src.length-1,i+1)], p3=src[Math.min(src.length-1,i+2)];
+        if (i===src.length-1) { push(p1); continue; }
+        for(var k=0;k<12;k++){var t=k/12,t2=t*t,t3=t2*t;var xx=.5*(2*p1.x+(-p0.x+p2.x)*t+(2*p0.x-5*p1.x+4*p2.x-p3.x)*t2+(-p0.x+3*p1.x-3*p2.x+p3.x)*t3);var yy=.5*(2*p1.y+(-p0.y+p2.y)*t+(2*p0.y-5*p1.y+4*p2.y-p3.y)*t2+(-p0.y+3*p1.y-3*p2.y+p3.y)*t3);push({x:xx,y:yy});}
+      }
+      push(src[src.length-1]);
+    } else {
+      /* Bezier: repeated control points split into independent segments */
+      var seg=[], groups=[];
+      src.forEach(function(pt){ if(seg.length && dist(seg[seg.length-1],pt)<0.01){groups.push(seg);seg=[pt];}else seg.push(pt); });
+      if(seg.length) groups.push(seg);
+      groups.forEach(function(g){
+        var n=g.length-1;
+        for(var step=0;step<=Math.max(12,n*12);step++){
+          var t=step/Math.max(12,n*12), work=g.map(function(q){return {x:q.x,y:q.y};});
+          for(var level=n;level>0;level--) for(var z=0;z<level;z++){work[z].x=work[z].x*(1-t)+work[z+1].x*t;work[z].y=work[z].y*(1-t)+work[z+1].y*t;}
+          push(work[0]);
+        }
+      });
+    }
+    if(raw.length<2) raw=[{x:src[0].x,y:src[0].y},{x:src[0].x,y:src[0].y}];
+    var lengths=[0], total=0; for(var q=1;q<raw.length;q++){total+=dist(raw[q-1],raw[q]);lengths.push(total);}
+    wantedLength=Math.max(0,wantedLength||total); var clipped=[];
+    for(var r=0;r<raw.length;r++){if(lengths[r]<=wantedLength) clipped.push(raw[r]);else {var prev=r-1, f=(wantedLength-lengths[prev])/Math.max(.001,lengths[r]-lengths[prev]);clipped.push({x:raw[prev].x+(raw[r].x-raw[prev].x)*f,y:raw[prev].y+(raw[r].y-raw[prev].y)*f});break;}}
+    if(total<wantedLength && raw.length){var last=raw[raw.length-1], prev=raw[raw.length-2], l=Math.max(.001,dist(prev,last)); clipped.push({x:last.x+(last.x-prev.x)/l*(wantedLength-total),y:last.y+(last.y-prev.y)/l*(wantedLength-total)});}
+    if(clipped.length<2) clipped.push(clipped[0]);
+    var cumulative=[0], len=0;for(var m=1;m<clipped.length;m++){len+=dist(clipped[m-1],clipped[m]);cumulative.push(len);}
+    return {points:clipped,length:len,cumulative:cumulative};
+  }
+  function sliderPoint(path, progress) {
+    if(!path || !path.points || path.points.length<2) return {x:0,y:0};
+    var target=path.length*Math.max(0,Math.min(1,progress)), arr=path.cumulative, i=1;
+    while(i<arr.length && arr[i]<target) i++;
+    var a=path.points[i-1],b=path.points[Math.min(i,path.points.length-1)],f=(target-arr[i-1])/Math.max(.001,arr[i]-arr[i-1]);
+    return {x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f};
+  }
+
   /* ---------------- .osu 文本解析 ---------------- */
   B.parseOsu = function (text, fallbackVersion) {
     function meta(key) {
@@ -22,19 +79,12 @@ var OSU = window.Osu = window.Osu || {};
     var mode = ['std', 'taiko', 'catch', 'mania'][modeNum] || 'std';
     var cs = num('CircleSize', 4);
 
-    /* BPM：取第一条非继承绿线的 beatLength */
-    var bpm = 0;
-    var tp = text.split('[TimingPoints]')[1];
-    if (tp) {
-      tp = tp.split('[')[0];
-      var lines = tp.split('\n');
-      for (var i = 0; i < lines.length; i++) {
-        var p = lines[i].split(',');
-        if (p.length < 2) continue;
-        var beat = parseFloat(p[1]);
-        if (isFinite(beat) && beat > 0) { bpm = Math.round(60000 / beat); break; }
-      }
-    }
+    /* TimingPoints：保留红线 BPM 与绿线 Slider Velocity；动态按物件时间取值 */
+    var timingPoints=[], bpm=0, sliderMultiplier=num('SliderMultiplier',1.4), tickRate=num('SliderTickRate',1);
+    var tp=text.split('[TimingPoints]')[1];
+    if(tp){tp=tp.split('[')[0];tp.split('\n').forEach(function(line){var p=line.trim().split(',');if(p.length<2)return;var t=parseFloat(p[0]),beat=parseFloat(p[1]),sv=1;if(p.length>7){var uninherited=parseInt(p[7],10);if(uninherited===0 && beat<0)sv=Math.max(.1,Math.min(10,100/Math.abs(beat)));}if(isFinite(t)&&isFinite(beat)&&beat!==0){timingPoints.push({time:t,beatLength:beat,sv:sv,uninherited:parseInt(p[7]||'1',10)!==0});if(!bpm&&beat>0)bpm=Math.round(60000/beat);}});}
+    timingPoints.sort(function(a,b){return a.time-b.time;});
+    function timingAt(ms){var active={beatLength:60000/(bpm||120),sv:1};for(var ti=0;ti<timingPoints.length&&timingPoints[ti].time<=ms;ti++){var tp0=timingPoints[ti];if(tp0.uninherited)active.beatLength=tp0.beatLength;else active.sv=tp0.sv;}return active;}
 
     /* 背景图 */
     var bgName = null;
@@ -43,6 +93,17 @@ var OSU = window.Osu = window.Osu || {};
       ev = ev.split('[')[0];
       var m = ev.match(/^\s*0\s*,\s*0\s*,\s*"([^"]+)"/m);
       if (m) bgName = m[1];
+    }
+
+    /* [Colours]：Combo1..8 : r,g,b（没有就用站点主题色） */
+    var comboColours = [];
+    var cm = text.split('[Colours]')[1];
+    if (cm) {
+      cm.split('[')[0].split('\n').forEach(function (ln) {
+        var m = ln.match(/^\s*Combo(\d+)\s*:\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+        if (m) comboColours[parseInt(m[1], 10) - 1] = '#' + [m[2], m[3], m[4]].map(function (v) { return ('0' + Math.min(255, +v).toString(16)).slice(-2); }).join('');
+      });
+      comboColours = comboColours.filter(Boolean);
     }
 
     /* 物件 */
@@ -58,7 +119,7 @@ var OSU = window.Osu = window.Osu || {};
       var x = parseInt(q[0], 10), y = parseInt(q[1], 10), time = parseInt(q[2], 10), type = parseInt(q[3], 10);
       if (!isFinite(x) || !isFinite(time)) continue;
       var hs = parseInt(q[4], 10) || 0;
-      var obj = { x: x, y: y, time: time / 1000, hitSound: hs, type: 'circle' };
+      var obj = { x: x, y: y, time: time / 1000, hitSound: hs, type: 'circle', newCombo: !!(type & 4), comboSkip: (type >> 4) & 7 };
 
       if (type & 128) {                     /* mania hold */
         obj.type = 'hold';
@@ -70,20 +131,16 @@ var OSU = window.Osu = window.Osu || {};
         var slides = parseInt(q[6], 10) || 1;
         var length = parseFloat(q[7]) || 0;
         var beatMs = isFinite(bpm) && bpm > 0 ? 60000 / bpm : 500;
-        var pts = [];
-        var cs2 = curve.split('|');
-        for (var ci = 1; ci < cs2.length; ci++) {
-          var xy = cs2[ci].split(':');
-          if (xy.length >= 2) pts.push({ x: parseFloat(xy[0]), y: parseFloat(xy[1]) });
-        }
-        obj.endX = pts.length ? pts[pts.length - 1].x : x;
-        obj.endY = pts.length ? pts[pts.length - 1].y : y;
-        obj.pts = pts;
-        obj.slides = slides;
-        obj.length = length;
-        /* 近似：滑块总时长 = (length/100 拍) × 单拍毫秒 × 折返次数 */
-        var durMs = (length / 100) * beatMs * (slides || 1);
-        obj.endTime = obj.time + Math.max(0.2, durMs / 1000);
+        var pts = [{x:x,y:y}], cs2 = curve.split('|'), curveType=(cs2[0]||'B').toUpperCase();
+        for (var ci = 1; ci < cs2.length; ci++) { var xy=cs2[ci].split(':');if(xy.length>=2){var px=parseFloat(xy[0]),py=parseFloat(xy[1]);if(isFinite(px)&&isFinite(py))pts.push({x:px,y:py});} }
+        var timing=timingAt(time), beatMs=timing.beatLength>0?timing.beatLength:500, sv=timing.sv||1;
+        var path=sliderPath(curveType,pts,length), endpoint=sliderPoint(path,1);
+        obj.endX=endpoint.x;obj.endY=endpoint.y;obj.pts=pts;obj.curveType=curveType;obj.path=path;
+        obj.slides=slides;obj.length=length;obj.sliderVelocity=sv;obj.tickRate=tickRate;
+        obj.tickDistance=100*sliderMultiplier*sv/Math.max(.1,tickRate);
+        /* osu slider duration: pixel length / velocity × beat duration × repeat count */
+        var durMs=(length/(100*sliderMultiplier*sv))*beatMs*(slides||1);
+        obj.endTime=obj.time+Math.max(.02,durMs/1000);
       } else if (type & 8) {                /* spinner */
         obj.type = 'spinner';
         var endT2 = parseInt((q[5] || '').split(':')[0], 10) / 1000;
@@ -97,8 +154,11 @@ var OSU = window.Osu = window.Osu || {};
     objects.sort(function (a, c) { return a.time - c.time; });
 
     return {
-      mode: mode, cs: cs, bpm: bpm,
+      mode: mode, cs: cs, bpm: bpm, sliderMultiplier: sliderMultiplier, sliderTickRate: tickRate, timingPoints: timingPoints,
       od: num('OverallDifficulty', 5),
+      ar: num('ApproachRate', num('OverallDifficulty', 5)),     /* 老格式没有 AR 行时 AR = OD */
+      stackLeniency: num('StackLeniency', 0.7),
+      colours: comboColours,
       hp: num('HPDrainRate', 5),
       title: meta('Title') || 'Untitled',
       artist: meta('Artist') || 'Unknown',
@@ -132,33 +192,46 @@ var OSU = window.Osu = window.Osu || {};
       if (!window.JSZip) {
         if (!window.OsuLoadZip) { reject(new Error('JSZip 未加载')); return; }
         window.OsuLoadZip().then(function () {
-          window.OsuBeatmap.readOsz(file, onProgress).then(resolve, reject);
+          B.readOsz(file, onProgress).then(resolve, reject);
         }, function () { reject(new Error('JSZip 加载失败')); });
         return;
       }
       JSZip.loadAsync(file).then(function (zip) {
-        var osuEntries = [], audioEntry = null, bgEntry = null;
+        var osuEntries = [], byName = Object.create(null), firstAudio = null, firstBg = null;
         var names = Object.keys(zip.files);
         for (var i = 0; i < names.length; i++) {
-          var n = names[i];
-          if (/\.osu$/i.test(n) && !zip.files[n].dir) osuEntries.push(zip.files[n]);
-          if (/\.(mp3|ogg|wav)$/i.test(n)) audioEntry = audioEntry || zip.files[n];
-          if (/\.(jpg|jpeg|png)$/i.test(n)) bgEntry = bgEntry || zip.files[n];
+          var n = names[i], ent = zip.files[n];
+          if (ent.dir) continue;
+          byName[n.replace(/\\/g, '/').toLowerCase()] = ent;
+          if (/\.osu$/i.test(n)) osuEntries.push(ent);
+          else if (/\.(mp3|ogg|wav)$/i.test(n)) firstAudio = firstAudio || ent;
+          else if (/\.(jpg|jpeg|png)$/i.test(n)) firstBg = firstBg || ent;
         }
         if (!osuEntries.length) { reject(new Error('.osz 内没有 .osu 文件')); return; }
-        /* 一个 .osz 里常有多张难度（Easy/Normal/Hard…），全部读出来 */
-        return Promise.all([
-          Promise.all(osuEntries.map(function (e) {
-            return e.async('text').then(function (txt) { return { text: txt, name: e.name }; });
-          })),
-          audioEntry ? audioEntry.async('blob') : Promise.resolve(null),
-          bgEntry ? bgEntry.async('blob') : Promise.resolve(null)
-        ]).then(function (arr) {
-          resolve({
-            osuText: arr[0][0] ? arr[0][0].text : '',
-            osuTexts: arr[0].map(function (x) { return x.text; }),
-            osuNames: arr[0].map(function (x) { return x.name; }),
-            audioBlob: arr[1], bgBlob: arr[2], zipName: file.name
+        var total = osuEntries.length + 2, done = 0;
+        function tick() { if (onProgress) try { onProgress(++done / total); } catch (e) {} }
+        /* 先读出所有难度文本（很小），再按谱面里声明的 AudioFilename / 背景图名精确取一个文件：
+           以前是“包里第一个 mp3/wav / 第一张图”，既慢（可能把大图、hitsound 都解出来）也可能取错 */
+        return Promise.all(osuEntries.map(function (e) {
+          return e.async('text').then(function (txt) { tick(); return { text: txt, name: e.name }; });
+        })).then(function (maps) {
+          var head = maps[0].text, am = head.match(/^\s*AudioFilename\s*:\s*(.+?)\s*$/mi);
+          var bm = head.match(/^\s*0\s*,\s*0\s*,\s*"([^"]+)"/m);
+          function pick(name, fallback) {
+            if (name) { var hit = byName[String(name).replace(/\\/g, '/').toLowerCase()]; if (hit) return hit; }
+            return fallback;
+          }
+          var audioEntry = pick(am && am[1], firstAudio), bgEntry = pick(bm && bm[1], firstBg);
+          return Promise.all([
+            audioEntry ? audioEntry.async('blob').then(function (b) { tick(); return b; }) : (tick(), null),
+            bgEntry ? bgEntry.async('blob').then(function (b) { tick(); return b; }) : (tick(), null)
+          ]).then(function (ab) {
+            resolve({
+              osuText: maps[0].text,
+              osuTexts: maps.map(function (x) { return x.text; }),
+              osuNames: maps.map(function (x) { return x.name; }),
+              audioBlob: ab[0], bgBlob: ab[1], zipName: file.name
+            });
           });
         });
       }).catch(reject);

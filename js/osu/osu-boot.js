@@ -54,7 +54,7 @@ var OSU = window.Osu = window.Osu || {};
   /* ---------------- 键位映射 ---------------- */
   var KB = {
     mania: null,        // 用 S.keys（可自定义）
-    taiko: ['KeyZ', 'KeyF', 'ArrowLeft', 'Space', 'KeyX', 'KeyJ', 'ArrowRight', 'KeyD'],
+    taiko: ['KeyZ', 'KeyX', 'KeyC', 'KeyV', 'KeyF', 'KeyJ', 'ArrowLeft', 'ArrowRight'],
     catch: ['ArrowLeft', 'ArrowRight', 'KeyA', 'KeyD'],
     std: ['KeyZ', 'KeyX', 'Space', 'KeyF', 'KeyJ']
   };
@@ -81,13 +81,12 @@ var OSU = window.Osu = window.Osu || {};
       return -1;
     }
     if (S.mode === 'taiko') {
-      /* lane 0 = don，lane 1 = kat；自定义键位优先，默认键位同时可用 */
-      if (uk && uk.taiko) {
-        if (uk.taiko[0] === code) return 0;
-        if (uk.taiko[1] === code) return 1;
-      }
+      /* 四侧输入：Z/C=左/右 DON，X/V=左/右 KAT；旧的两键自定义仍兼容。 */
+      if (uk && uk.taiko) { for (var ti = 0; ti < uk.taiko.length; ti++) if (uk.taiko[ti] === code) return ti; }
       if (code === 'KeyZ' || code === 'KeyF' || code === 'ArrowLeft' || code === 'Space') return 0;
       if (code === 'KeyX' || code === 'KeyJ' || code === 'ArrowRight' || code === 'KeyD') return 1;
+      if (code === 'KeyC') return 2;
+      if (code === 'KeyV') return 3;
       return -1;
     }
     return -1;
@@ -140,15 +139,15 @@ var OSU = window.Osu = window.Osu || {};
       I.pointer(p.x, p.y);
     });
     cv.addEventListener('pointerdown', function (e) {
-      e.preventDefault();
+      e.preventDefault(); S.cursor.down=true;
       var p = pos(e);
       I.pointer(p.x, p.y);
       if (S.mode === 'std') I.tap();
       else if (S.mode === 'catch') { /* 盘子跟随光标，无需点击 */ }
       else I.press(0, false);
     });
-    cv.addEventListener('pointerup', function () { I.release(0); });
-    cv.addEventListener('pointerleave', function () { I.release(0); });
+    cv.addEventListener('pointerup', function () { S.cursor.down=false; I.release(0); });
+    cv.addEventListener('pointerleave', function () { S.cursor.down=false; I.release(0); });
   }
 
   /* ---------------- 初始化 ---------------- */

@@ -1,0 +1,16 @@
+const assert = require('node:assert/strict');
+const fs = require('fs'); const vm = require('vm');
+const events=[];
+const S={notes:[],keys:[],labels:[],held:[],mode:'mania'};
+const U={clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),win:(k)=>({PERFECT:35,GREAT:80,GOOD:120,OK:160,MEH:200,MISS:250}[k]||250),judge:(d)=>{const a=Math.abs(d);return a<=35?'PERFECT':a<=80?'GREAT':a<=120?'GOOD':a<=160?'OK':a<=200?'MEH':'MISS';},bisect:()=>0,rgba:()=>'',};
+const O={S,util:U,modes:{},settings:{num:()=>4},store:{load:()=>({})},addHit:(r)=>events.push(['hit',r]),addMiss:(x,y,b)=>events.push(['miss',!!b]),recordHit:d=>events.push(['offset',d]),pal:()=>({primary:'#a',secondary:'#b',text:'#c',light:false}),};
+const ctx={window:{Osu:O},Math,console};vm.runInNewContext(fs.readFileSync('js/osu/osu-mode-mania.js','utf8'),ctx);
+const M=O.modes.mania; M.setCols(4); S.notes=[{lane:0,time:1,endTime:2,type:'hold',headJudged:false,holding:false,judged:false}];
+M.press(0,1); events.length=0; M.release(0,1.65); assert(events.some(e=>e[0]==='miss'&&e[1]===true),'release before tail timing window must break');
+assert(!events.some(e=>e[0]==='hit'&&e[1]==='PERFECT'),'early release must not award perfect tail');
+events.length=0; S.notes=[{lane:1,time:1,endTime:2,type:'hold',headJudged:false,holding:false,judged:false}]; M.press(1,1); events.length=0; M.release(1,2.02);
+assert(events.some(e=>e[0]==='hit'&&e[1]==='PERFECT'),'release within perfect tail window should perfect');
+assert(events.some(e=>e[0]==='offset'&&Math.abs(e[1]-20)<0.1),'tail offset should be recorded');
+events.length=0; S.notes=[{lane:2,time:1,endTime:2,type:'hold',headJudged:false,holding:false,judged:false}]; M.press(2,1); events.length=0; M.release(2,2.11);
+assert(events.some(e=>e[0]==='hit'&&e[1]==='GOOD'),'tail timing should use normal judgement windows');
+console.log('PASS: Mania hold tail timing, break handling, offset recording');

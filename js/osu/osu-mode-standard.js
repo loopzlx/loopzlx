@@ -11,6 +11,89 @@ var OSU = window.Osu = window.Osu || {};
   var spinCount = 0, spinCur = null;
   var rings = [];   /* 命中涟漪（osu 的 hit explosion 简化版） */
 
+
+  /* ---------------- 原版难度换算 ----------------
+     CS → 半径（osu! 像素，512×384 场地）：54.4 − 4.48·CS
+     AR → 预显示时间 preempt（毫秒）：<5 → 1200+600·(5−AR)/5；=5 → 1200；>5 → 1200−750·(AR−5)/5
+     HR：CS×1.3、AR×1.4（封顶 10）并上下翻转；EZ：CS×0.5、AR×0.5 */
+  function difficulty(chart, mods) {
+    mods = mods || {};
+    var cs = chart.cs == null ? 4 : chart.cs, ar = chart.ar == null ? (chart.od == null ? 5 : chart.od) : chart.ar;
+    if (mods.HR) { cs = Math.min(10, cs * 1.3); ar = Math.min(10, ar * 1.4); }
+    if (mods.EZ) { cs *= 0.5; ar *= 0.5; }
+    var pre = ar < 5 ? 1200 + 600 * (5 - ar) / 5 : ar > 5 ? 1200 - 750 * (ar - 5) / 5 : 1200;
+    return { cs: cs, ar: ar, preempt: pre / 1000, radius: 54.4 - 4.48 * cs };
+  }
+
+  /* 堆叠（stacking）：与 osu!lazer 的 applyStacking 同一套规则——重叠物件按时间倒序成链，每层向左上偏 6.4·scale 像素 */
+  var STACK_DIST = 3;
+  function endPos(o) { return o.type === 'slider' ? { x: o.ex, y: o.ey } : { x: o.x, y: o.y }; }
+  function endT(o) { return o.type === 'circle' ? o.time : (o.endTime || o.time); }
+  function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+  function applyStacking(objs, preempt, leniency, cs) {
+    var thr = preempt / 1000 * (leniency == null ? 0.7 : leniency), h = [], i, n;
+    for (i = 0; i < objs.length; i++) h[i] = 0;
+    for (i = objs.length - 1; i > 0; i--) {
+      n = i; var oi = objs[i], ci = i;
+      if (h[i] !== 0 || oi.type === 'spinner') continue;
+      if (oi.type === 'circle') {
+        while (--n >= 0) {
+          var on = objs[n];
+          if (on.type === 'spinner') continue;
+          if (oi.time - endT(on) > thr) break;
+          if (on.type === 'slider' && dist(endPos(on), oi) < STACK_DIST) {
+            var off = h[ci] - h[n] + 1;
+            for (var j = n + 1; j <= i; j++) if (dist(endPos(on), objs[j]) < STACK_DIST) h[j] -= off;
+            break;
+          }
+          if (dist(on, oi) < STACK_DIST) { h[n] = h[ci] + 1; oi = on; ci = n; }
+        }
+      } else if (oi.type === 'slider') {
+        while (--n >= 0) {
+          var on2 = objs[n];
+          if (on2.type === 'spinner') continue;
+          if (oi.time - endT(on2) > thr) break;
+          if (dist(endPos(on2), oi) < STACK_DIST) { h[n] = h[ci] + 1; oi = on2; ci = n; }
+        }
+      }
+    }
+    var scale = (1 - 0.7 * (cs - 5) / 5) / 2, step = scale * -6.4;
+    return { heights: h, offset: step };
+  }
+  function shiftObj(o, dx, dy) {
+    if (!dx && !dy) return;
+    o.x += dx; o.y += dy;
+    if (o.type === 'slider') {
+      o.ex += dx; o.ey += dy;
+      if (o.path && o.path.points) o.path = { length: o.path.length, cumulative: o.path.cumulative, points: o.path.points.map(function (q) { return { x: q.x + dx, y: q.y + dy }; }) };
+    }
+  }
+  function flipObj(o) {
+    if (o.type === 'spinner') return;
+    o.y = 384 - o.y;
+    if (o.type === 'slider') {
+      o.ey = 384 - o.ey;
+      if (o.path && o.path.points) o.path = { length: o.path.length, cumulative: o.path.cumulative, points: o.path.points.map(function (q) { return { x: q.x, y: 384 - q.y }; }) };
+    }
+  }
+
+  /* 圆体淡入（lazer：400ms × min(1, preempt/450)）；HD：淡入 40% preempt，随后 30% preempt 内淡出，且不画接近圈 */
+  function bodyAlpha(dt, pre) {
+    var fi = (S.mods && S.mods.HD) ? pre * 0.4 : 0.4 * Math.min(1, pre / 0.45);
+    var a = Math.max(0, Math.min(1, (pre - dt) / fi));
+    if (S.mods && S.mods.HD) a *= 1 - Math.max(0, Math.min(1, (pre - fi - dt) / (pre * 0.3)));
+    return a;
+  }
+  function comboNumber(ctx, x, y, rad, idx, pal) {
+    if (!idx) return;
+    ctx.save();
+    ctx.font = '700 ' + Math.round(rad * 0.82) + 'px "Share Tech Mono", monospace';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = Math.max(2, rad * 0.09); ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.fillStyle = '#fff';
+    ctx.strokeText(String(idx), x, y + rad * 0.04); ctx.fillText(String(idx), x, y + rad * 0.04);
+    ctx.restore();
+  }
+
   var M = OSU.modes.std = {
     id: 'std',
     canvas: { w: 860, h: 520 },
@@ -20,22 +103,45 @@ var OSU = window.Osu = window.Osu || {};
     build: function (chart) {
       S.keys = M.keys; S.labels = M.labels; S.held = [false];
       spinCount = 0; spinCur = null;
-      var out = [], seq = 0;
+      var out = [], seq = 0, colorIdx = -1, first = true;
+      var df = M.diff = difficulty(chart, S.mods);
       for (var i = 0; i < chart.objects.length; i++) {
         var o = chart.objects[i];
-        seq = seq >= 9 ? 1 : seq + 1;
+        /* combo 序号：每个 New Combo 重置为 1，否则 +1；combo 颜色按 New Combo（含 combo skip）轮换 */
+        if (o.type !== 'spinner') {
+          if (o.newCombo || first) { seq = 1; colorIdx += 1 + (o.comboSkip || 0); } else seq++;
+          first = false;
+        } else { seq = 0; first = false; colorIdx += 1 + (o.comboSkip || 0); }
+        var cc = chart.colours && chart.colours.length ? chart.colours[((colorIdx % chart.colours.length) + chart.colours.length) % chart.colours.length] : null;
         if (o.type === 'circle') {
-          out.push({ time: o.time, x: o.x, y: o.y, type: 'circle', weight: 1, idx: seq });
+          out.push({ time: o.time, x: o.x, y: o.y, type: 'circle', weight: 1, idx: seq, color: cc });
         } else if (o.type === 'spinner') {
-          out.push({ time: o.time, endTime: Math.max(o.endTime, o.time + 0.6), type: 'spinner', weight: 1, spins: 0 });
+          out.push({ time: o.time, endTime: Math.max(o.endTime, o.time + 0.6), type: 'spinner', weight: 1, spins: 0, rotation: 0, lastAngle: null, active: false, bonusRotations: 0, peakSpeed: 0 });
         } else {
           out.push({
             time: o.time, endTime: Math.max(o.endTime, o.time + 0.2),
-            x: o.x, y: o.y, ex: o.endX == null ? o.x : o.endX, ey: o.endY == null ? o.y : o.endY,
-            type: 'slider', weight: 1, ticks: 0, ticksDone: 0, holding: false
+            x: o.x, y: o.y, ex: (o.slides||1)%2===0 ? o.x : (o.endX == null ? o.x : o.endX), ey: (o.slides||1)%2===0 ? o.y : (o.endY == null ? o.y : o.endY), path: o.path || null, slides: o.slides || 1, tickDistance: o.tickDistance || 0,
+            type: 'slider', weight: 1, events: [], eventIndex: 0, holding: false, idx: seq, color: cc
           });
+          var plen=(o.path&&o.path.length)||o.length||0, td=Math.max(1,o.tickDistance||30), slides=Math.max(1,o.slides||1), ev=[];
+          /* Build per-span tick events in distance space; repeat endpoints are separate combo events. */
+          for(var span=0;span<slides;span++){
+            for(var d=td;d<plen-10;d+=td){
+              var frac=(span+d/plen)/slides;
+              ev.push({time:o.time+(out[out.length-1].endTime-o.time)*frac,progress:frac,type:'tick'});
+            }
+            if(span<slides-1){var rf=(span+1)/slides;ev.push({time:o.time+(out[out.length-1].endTime-o.time)*rf,progress:rf,type:'repeat'});}
+          }
+          /* Tail is an explicit event; it is judged once at the scheduled end, not by early cleanup. */
+          ev.push({time:out[out.length-1].endTime,progress:1,type:'tail'});
+          ev.sort(function(a,b){return a.time-b.time||(a.type==='tail'?1:-1);});
+          out[out.length-1].events=ev;
         }
       }
+      /* HR 上下翻转 → 堆叠偏移（顺序与 osu! 一致：先 mod 几何，再 stacking） */
+      if (S.mods && S.mods.HR) out.forEach(flipObj);
+      var st = applyStacking(out, df.preempt * 1000, chart.stackLeniency, df.cs);
+      for (var si = 0; si < out.length; si++) if (st.heights[si]) shiftObj(out[si], st.heights[si] * st.offset, st.heights[si] * st.offset);
       return out;
     },
 
@@ -56,7 +162,10 @@ var OSU = window.Osu = window.Osu || {};
 
     mx: function (x) { return OX + x * SCALE; },
     my: function (y) { return OY + y * SCALE; },
-    radius: function () { return (58 - 3.2 * (S.cs || 4)) * SCALE; },
+    radius: function () { return (M.diff ? M.diff.radius : 54.4 - 4.48 * (S.cs || 4)) * SCALE; },
+    difficulty: difficulty, applyStacking: applyStacking,
+    /* 接近圈时间（秒）：由 AR 决定；设置里的「流速」仍可整体缩放（100 = 原版） */
+    preempt: function () { return (M.diff ? M.diff.preempt : APPROACH) * (100 / Math.max(60, (OSU.settings ? OSU.settings.num('scroll', 100) : 100))); },
 
     hitPoint: function (n) {
       var l = M.lastLayout || { w: M.canvas.w, h: M.canvas.h };
@@ -69,6 +178,18 @@ var OSU = window.Osu = window.Osu || {};
     distTo: function (n) {
       return Math.hypot(S.cursor.x - M.mx(n.x), S.cursor.y - M.my(n.y));
     },
+    pathPoint: function (n, progress) {
+      var path=n.path, points=path&&path.points, cumulative=path&&path.cumulative;
+      if(!points||points.length<2)return {x:U.lerp(n.x,n.ex,progress),y:U.lerp(n.y,n.ey,progress)};
+      var target=path.length*U.clamp(progress,0,1), idx=1;
+      while(idx<cumulative.length&&cumulative[idx]<target)idx++;
+      var a=points[idx-1],b=points[Math.min(idx,points.length-1)],f=(target-cumulative[idx-1])/Math.max(.001,cumulative[idx]-cumulative[idx-1]);
+      return {x:U.lerp(a.x,b.x,f),y:U.lerp(a.y,b.y,f)};
+    },
+    sliderProgress: function (n,t) {
+      var duration=Math.max(.001,n.endTime-n.time), p=U.clamp((t-n.time)/duration,0,1), slides=Math.max(1,n.slides||1), phase=p*slides, rev=Math.min(slides-1,Math.floor(phase));
+      var local=p>=1?1:phase-rev; return rev%2?1-local:local;
+    },
 
     press: function (lane, t) {
       var rad = M.radius();
@@ -78,8 +199,8 @@ var OSU = window.Osu = window.Osu || {};
         if (n.type !== 'spinner' || n.judged) continue;
         if (t >= n.time - U.win('MEH') / 1000 && t <= n.endTime) {
           if (!n.spinStart) n.spinStart = t;
-          n.spins++;
-          OSU.audio.sliderTick();
+          n.active = true;
+          n.lastAngle = Math.atan2(S.cursor.y - M.lastLayout.h / 2, S.cursor.x - M.lastLayout.w / 2);
           return;
         }
       }
@@ -104,7 +225,7 @@ var OSU = window.Osu = window.Osu || {};
       if (best.type === 'slider') {
         best.holding = true;
         best.headJudged = true;
-        best.ticks = Math.max(2, Math.round((best.endTime - best.time) / 0.2));
+        best.ticks=Math.max(1,Math.round((best.path&&best.path.length||best.length||100)/Math.max(1,best.tickDistance||30))*Math.max(1,best.slides||1));
         best.ticksDone = 0;
         best.hitAt = t;
         OSU.addHit(res, p.x, p.y);
@@ -121,17 +242,14 @@ var OSU = window.Osu = window.Osu || {};
 
     /* 松手即结束当前滑条：按松手位置判尾（osu 里松手就不再跟随，尾判按距离） */
     release: function () {
-      for (var i = 0; i < S.notes.length; i++) {
-        var n = S.notes[i];
-        if (n.type !== 'slider' || !n.holding) continue;
-        M.endSlider(n);
-        return;
-      }
+      /* Slider must continue to its scheduled tail; releasing early is a tracking break, not an early tail judgement. */
+      for (var i=0;i<S.notes.length;i++) { var n=S.notes[i]; if(n.type==='slider'&&n.holding){n.released=true;return;} }
     },
 
     endSlider: function (n) {
       n.holding = false;
       n.judged = true;
+      if(n.tailJudged)return; n.tailJudged=true;
       var rad = M.radius();
       var ex = M.mx(n.ex), ey = M.my(n.ey);
       /* Auto：滑条尾判直接满档，不按光标距离降级 */
@@ -157,17 +275,15 @@ var OSU = window.Osu = window.Osu || {};
         } else if (n.type === 'slider') {
           if (!n.holding && t >= n.time) {
             n.holding = true; n.headJudged = true;
-            n.ticks = Math.max(2, Math.round((n.endTime - n.time) / 0.12));
-            n.ticksDone = 0;
+            n.eventIndex = 0;
             p = M.hitPoint(n);
             S.cursor.x = p.x; S.cursor.y = p.y;
             OSU.addHit('PERFECT', p.x, p.y);
             M.ring(p.x, p.y);
           }
           if (n.holding) {
-            var f = U.clamp((t - n.time) / (n.endTime - n.time), 0, 1);
-            S.cursor.x = M.mx(U.lerp(n.x, n.ex, f));
-            S.cursor.y = M.my(U.lerp(n.y, n.ey, f));
+            var f=M.sliderProgress(n,t), sp=M.pathPoint(n,f);
+            S.cursor.x=M.mx(sp.x); S.cursor.y=M.my(sp.y);
           }
         } else if (n.type === 'spinner' && t >= n.time - 0.1) {
           S.cursor.x = M.lastLayout.w / 2; S.cursor.y = M.lastLayout.h / 2;
@@ -180,7 +296,7 @@ var OSU = window.Osu = window.Osu || {};
       var rad = M.radius();
       for (var i = 0; i < S.notes.length; i++) {
         var n = S.notes[i];
-        if (n.time > t + 1.4) break;
+        if (n.time > t + Math.max(1.4, M.preempt())) break;
         if (n.judged) continue;
         var p = M.hitPoint(n);
         if (n.type === 'circle') {
@@ -189,24 +305,54 @@ var OSU = window.Osu = window.Osu || {};
           if (!n.holding) {
             if (t > n.time + mw) { n.judged = true; OSU.addMiss(p.x, p.y); }
           } else {
-            /* 光标跟随：按距离累计 tick */
-            var f = U.clamp((t - n.time) / (n.endTime - n.time), 0, 1);
-            var cx = M.mx(U.lerp(n.x, n.ex, f)), cy = M.my(U.lerp(n.y, n.ey, f));
-            var need = Math.floor(f * n.ticks);
-            while (n.ticksDone < need) {
-              n.ticksDone++;
-              var dd = Math.hypot(S.cursor.x - cx, S.cursor.y - cy);
-              /* Auto 模式下滑条 tick 一律满档（与 autoPlay 的 PERFECT 对齐），不按距离降级 */
-              if (S.mods.AT || dd < rad) { OSU.addHit(S.mods.AT ? 'PERFECT' : 'GREAT', cx, cy); OSU.audio.sliderTick(); }
-              else OSU.addMiss(cx, cy);
+            /* 判定按真实距离事件排程：每段 Tick + Repeat，末端 Tail 独立判定。 */
+            while(n.eventIndex<n.events.length&&n.events[n.eventIndex].time<=t){
+              var ev=n.events[n.eventIndex++], ep=M.pathPoint(n,M.sliderProgress(n,ev.progress)), cx=M.mx(ep.x), cy=M.my(ep.y);
+              var dd=Math.hypot(S.cursor.x-cx,S.cursor.y-cy), held=!!S.cursor.down||!!(S.held&&S.held.some(function(v){return v;}));
+              var tracked=!!S.mods.AT||(held&&dd<rad*1.25);
+              if(ev.type==='tail'){
+                n.tailJudged=true; n.holding=false; n.judged=true;
+                if(tracked){OSU.addHit(S.mods.AT?'PERFECT':'GREAT',cx,cy);M.ring(cx,cy);}
+                else OSU.addMiss(cx,cy,true);
+              }else{
+                if(tracked){OSU.addHit(S.mods.AT?'PERFECT':'GREAT',cx,cy);OSU.audio.sliderTick();if(ev.type==='tick')n.ticksDone=(n.ticksDone||0)+1;else n.repeatsDone=(n.repeatsDone||0)+1;}
+                else{OSU.addMiss(cx,cy,true);n.breaks=(n.breaks||0)+1;}
+              }
             }
-            if (t >= n.endTime) M.endSlider(n);
+            if (t >= n.endTime && !n.tailJudged) M.endSlider(n);
           }
         } else if (n.type === 'spinner') {
+          var cx = M.lastLayout.w / 2, cy = M.lastLayout.h / 2;
+          var duration = Math.max(.6, n.endTime - n.time);
+          /* Spinner rotation is measured from cursor angular movement around the playfield centre. */
+          if (t >= n.time && t <= n.endTime && S.cursor.down) {
+            var dx = S.cursor.x - cx, dy = S.cursor.y - cy;
+            if (Math.hypot(dx, dy) >= Math.max(18, rad * .45)) {
+              var angle = Math.atan2(dy, dx);
+              if (n.lastAngle != null) {
+                var delta = angle - n.lastAngle;
+                while (delta > Math.PI) delta -= Math.PI * 2;
+                while (delta < -Math.PI) delta += Math.PI * 2;
+                /* Ignore abrupt cursor teleportation, but retain ordinary fast circular movement. */
+                if (Math.abs(delta) <= Math.PI * .82) {
+                  n.rotation += Math.abs(delta);
+                  n.spins = n.rotation / (Math.PI * 2);
+                  var instant = Math.abs(delta) / Math.max(.001, (t - (n.lastMoveTime || t - .016)));
+                  n.peakSpeed = Math.max(n.peakSpeed || 0, instant);
+                }
+              }
+              n.lastAngle = angle; n.lastMoveTime = t; n.active = true;
+            }
+          } else if (!S.cursor.down) { n.lastAngle = null; }
+          var required = duration * (1.8 + Math.max(0, (S.od || 5) - 5) * .045);
+          required = Math.max(1.15, required);
+          n.requiredSpins = required;
+          n.bonusRotations = Math.max(0, Math.floor(n.spins - required));
           if (t > n.endTime) {
             n.judged = true;
-            if (S.mods.AT || n.spins >= 4) OSU.addHit('PERFECT', p.x, p.y);
-            else if (n.spins >= 1) OSU.addHit('GOOD', p.x, p.y);
+            var ratio = n.spins / required;
+            if (S.mods.AT || ratio >= 1) OSU.addHit('PERFECT', p.x, p.y);
+            else if (ratio >= .55) OSU.addHit('GOOD', p.x, p.y);
             else OSU.addMiss(p.x, p.y);
           }
         }
@@ -217,17 +363,19 @@ var OSU = window.Osu = window.Osu || {};
       M.layout(l);
       var pal = OSU.pal();
       var rad = M.radius();
-      var ar = APPROACH * (100 / Math.max(60, (OSU.settings ? OSU.settings.num('scroll', 100) : 100)));
+      var ar = M.preempt();
       /* osu 皮肤的描边都是"白圈打底"，浅色主题反过来用深墨 */
       var ring = 'rgba(255,255,255,.95)';
       var ringDark = 'rgba(0,0,0,.34)';
 
       /* 只画时间窗内的音符（import 大谱面时避免每帧遍历几千个） */
       var from = OSU.util.bisect(S.notes, t - 0.45);
-      for (var i = from; i < S.notes.length; i++) {
+      var end = from;
+      while (end < S.notes.length && S.notes[end].time - t <= ar) end++;
+      /* 倒序绘制：越早的物件越靠上（原版的叠放顺序，堆叠时 1 号压在 2 号上面） */
+      for (var i = end - 1; i >= from; i--) {
         var n = S.notes[i];
         var dt = n.time - t;
-        if (dt > ar) break;
 
         if (n.type === 'circle') {
           /* 命中后 0.2s 内做一个放大 + 淡出的收尾（原版点了就是"啪"地消失） */
@@ -244,73 +392,73 @@ var OSU = window.Osu = window.Osu || {};
           }
           if (dt < -0.35) continue;
           var x = M.mx(n.x), y = M.my(n.y);
-          var a = U.clamp(1 - dt / ar, 0.18, 1);
-          /* 外圈：从 3 倍半径向内收到圆边缘（osu 的 approach circle 行为） */
-          var cr = rad * (1 + 2 * U.clamp(dt / ar, 0, 1));
+          var a = U.clamp(1 - dt / ar, 0.18, 1), bodyA = bodyAlpha(dt, ar), body = n.color || pal.primary;
+          /* 外圈：原版 approach circle 从 4 倍半径收到圆边缘 */
+          var cr = rad * (1 + 3 * U.clamp(dt / ar, 0, 1));
 
+          ctx.globalAlpha = bodyA;
           ctx.beginPath(); ctx.arc(x, y, rad, 0, 6.283);
-          ctx.fillStyle = U.rgba(pal.primary, .58); ctx.fill();
+          ctx.fillStyle = U.rgba(body, .58); ctx.fill();
           /* osu 的 hitcircle 是"白圈 + 一点暗底"，两个主题下都能看清 */
           ctx.strokeStyle = ringDark; ctx.lineWidth = 5; ctx.stroke();
           ctx.strokeStyle = ring; ctx.lineWidth = 3; ctx.stroke();
 
           ctx.beginPath(); ctx.arc(x, y, rad * .62, 0, 6.283);
           ctx.strokeStyle = U.rgba(pal.secondary, .55); ctx.lineWidth = 1.5; ctx.stroke();
+          comboNumber(ctx, x, y, rad, n.idx, pal);
 
-          ctx.globalAlpha = a;
-          ctx.beginPath(); ctx.arc(x, y, cr, 0, 6.283);
-          ctx.strokeStyle = pal.text; ctx.lineWidth = 2.5; ctx.stroke();
+          if (!S.mods.HD) {
+            ctx.globalAlpha = a;
+            ctx.beginPath(); ctx.arc(x, y, cr, 0, 6.283);
+            ctx.strokeStyle = pal.text; ctx.lineWidth = 2.5; ctx.stroke();
+          }
           ctx.globalAlpha = 1;
-
-          /* 原版圆圈里不放编号，这里只留一个淡淡的中心点 */
-          ctx.beginPath(); ctx.arc(x, y, rad * .16, 0, 6.283);
-          ctx.fillStyle = U.rgba(pal.text, .55); ctx.fill();
         } else if (n.type === 'slider') {
           if (n.judged || dt < -0.35) continue;
           var x1 = M.mx(n.x), y1 = M.my(n.y), x2 = M.mx(n.ex), y2 = M.my(n.ey);
           var ang = Math.atan2(y2 - y1, x2 - x1);
-          var tr = rad * 0.46;
+          var tr = rad * 0.8;     /* 原版滑条轨道宽度 = 圆直径 */
+          var sa = n.holding ? 1 : bodyAlpha(dt, ar), sbody = n.color || pal.primary;
+          ctx.globalAlpha = sa;
           /* 轨道：外描边 + 内层，接近 osu 的细长滑条 */
           ctx.strokeStyle = ringDark; ctx.lineWidth = tr * 2.5;
           ctx.lineCap = 'round';
-          ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
-          ctx.strokeStyle = ring; ctx.lineWidth = tr * 2.2;
-          ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
-          ctx.strokeStyle = U.rgba(pal.secondary, .9); ctx.lineWidth = tr * 1.9;
-          ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
-          ctx.strokeStyle = U.rgba(pal.primary, n.holding ? .8 : .6); ctx.lineWidth = tr * 1.4;
-          ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+          function strokePath(){ctx.beginPath();var pts=n.path&&n.path.points;if(pts&&pts.length){ctx.moveTo(M.mx(pts[0].x),M.my(pts[0].y));for(var pi=1;pi<pts.length;pi++)ctx.lineTo(M.mx(pts[pi].x),M.my(pts[pi].y));}else{ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);}ctx.stroke();}
+          strokePath();
+          ctx.strokeStyle=ring;ctx.lineWidth=tr*2.2;strokePath();
+          ctx.strokeStyle=U.rgba(pal.secondary,.9);ctx.lineWidth=tr*1.9;strokePath();
+          ctx.strokeStyle=U.rgba(sbody,n.holding?.8:.6);ctx.lineWidth=tr*1.4;strokePath();
           /* 已跟随的进度用亮色盖一层，滑条走到哪儿一眼能看出来 */
           if (n.holding) {
-            var pr = U.clamp((t - n.time) / Math.max(.001, n.endTime - n.time), 0, 1);
+            var pr=M.sliderProgress(n,t);
             ctx.strokeStyle = U.rgba('#ffffff', .55); ctx.lineWidth = tr * .9;
-            ctx.beginPath(); ctx.moveTo(x1, y1);
-            ctx.lineTo(U.lerp(x1, x2, pr), U.lerp(y1, y2, pr)); ctx.stroke();
+            ctx.beginPath();var pp=n.path&&n.path.points;if(pp&&pp.length){var progressLen=n.path.length*pr,accLen=0;ctx.moveTo(M.mx(pp[0].x),M.my(pp[0].y));for(var qi=1;qi<pp.length;qi++){var segLen=Math.hypot(pp[qi].x-pp[qi-1].x,pp[qi].y-pp[qi-1].y);if(accLen+segLen<=progressLen){ctx.lineTo(M.mx(pp[qi].x),M.my(pp[qi].y));accLen+=segLen;}else{var qf=U.clamp((progressLen-accLen)/Math.max(.001,segLen),0,1);ctx.lineTo(M.mx(U.lerp(pp[qi-1].x,pp[qi].x,qf)),M.my(U.lerp(pp[qi-1].y,pp[qi].y,qf)));break;}}}else{ctx.moveTo(x1,y1);ctx.lineTo(U.lerp(x1,x2,pr),U.lerp(y1,y2,pr));}ctx.stroke();
           }
 
           /* 头 */
-          ctx.beginPath(); ctx.arc(x1, y1, rad * .8, 0, 6.283);
-          ctx.fillStyle = U.rgba(pal.primary, .5); ctx.fill();
-          ctx.strokeStyle = ringDark; ctx.lineWidth = 4.4; ctx.stroke();
-          ctx.strokeStyle = ring; ctx.lineWidth = 2.6; ctx.stroke();
+          ctx.beginPath(); ctx.arc(x1, y1, rad, 0, 6.283);
+          ctx.fillStyle = U.rgba(sbody, .62); ctx.fill();
+          ctx.strokeStyle = ringDark; ctx.lineWidth = 5; ctx.stroke();
+          ctx.strokeStyle = ring; ctx.lineWidth = 3; ctx.stroke();
+          if (!n.holding) comboNumber(ctx, x1, y1, rad, n.idx, pal);
           /* 尾：同色描边，收成一个圆头 */
           ctx.beginPath(); ctx.arc(x2, y2, rad * .62, 0, 6.283);
           ctx.fillStyle = U.rgba(pal.secondary, .55); ctx.fill();
           ctx.strokeStyle = ringDark; ctx.lineWidth = 4; ctx.stroke();
           ctx.strokeStyle = ring; ctx.lineWidth = 2.4; ctx.stroke();
 
+          ctx.globalAlpha = 1;
           /* 接近环也画在滑条头 */
-          if (!n.holding) {
+          if (!n.holding && !S.mods.HD) {
             ctx.globalAlpha = U.clamp(1 - dt / ar, .2, 1);
-            ctx.beginPath(); ctx.arc(x1, y1, rad * (1 + 2 * U.clamp(dt / ar, 0, 1)), 0, 6.283);
+            ctx.beginPath(); ctx.arc(x1, y1, rad * (1 + 3 * U.clamp(dt / ar, 0, 1)), 0, 6.283);
             ctx.strokeStyle = ring; ctx.lineWidth = 2.2; ctx.stroke();
             ctx.globalAlpha = 1;
           }
 
           /* 滑条球（跟随时） */
           if (n.holding) {
-            var f = U.clamp((t - n.time) / (n.endTime - n.time), 0, 1);
-            var bx = U.lerp(x1, x2, f), by = U.lerp(y1, y2, f);
+            var f=M.sliderProgress(n,t),bp=M.pathPoint(n,f),bx=M.mx(bp.x),by=M.my(bp.y);
             ctx.beginPath(); ctx.arc(bx, by, rad * .34, 0, 6.283);
             ctx.fillStyle = '#fff'; ctx.fill();
             ctx.strokeStyle = U.rgba(pal.secondary, .8); ctx.lineWidth = 2; ctx.stroke();
@@ -333,7 +481,7 @@ var OSU = window.Osu = window.Osu || {};
             ctx.font = '700 15px "Share Tech Mono", monospace';
             ctx.textAlign = 'center';
             /* 旋转进度：按需要圈数（4 圈算满）画一段填充弧，跟上手了会有反馈 */
-            var spinProg = U.clamp((n.spins || 0) / 4, 0, 1);
+            var spinProg = U.clamp((n.spins || 0) / Math.max(1, n.requiredSpins || 1), 0, 1);
             if (spinProg > 0.02) {
               ctx.save();
               ctx.beginPath();
@@ -350,7 +498,7 @@ var OSU = window.Osu = window.Osu || {};
               ctx.stroke();
               ctx.restore();
             }
-            ctx.fillText('SPIN  ' + n.spins, cx, cy - rad * 2.7);
+            ctx.fillText('SPIN  ' + (n.spins || 0).toFixed(1) + ' / ' + (n.requiredSpins || 0).toFixed(1), cx, cy - rad * 2.7);
         }
       }
 

@@ -24,8 +24,8 @@ var OSU = window.Osu = window.Osu || {};
     id: 'taiko',
     canvas: { w: 860, h: 520 },
     /* lane 0 = don（红），lane 1 = kat（蓝）；与 osu taiko 的双色键一致 */
-    keys: ['KeyZ', 'KeyX'],
-    labels: ['DON', 'KAT'],
+    keys: ['KeyZ', 'KeyX', 'KeyC', 'KeyV'],
+    labels: ['DON-L', 'KAT-L', 'DON-R', 'KAT-R'],
 
     build: function (chart) {
       S.keys = M.keys; S.labels = M.labels; S.held = [false, false];
@@ -33,8 +33,9 @@ var OSU = window.Osu = window.Osu || {};
       for (var i = 0; i < chart.objects.length; i++) {
         var o = chart.objects[i];
         var kat = (o.hitSound & 10) !== 0;   // whistle(2) / clap(8) → kat
+        var big = (o.hitSound & 4) !== 0; // finish → big note
         if (o.type === 'circle') {
-          out.push({ time: o.time, kat: kat, type: 'hit', weight: 1 });
+          out.push({ time: o.time, kat: kat, big: big, type: 'hit', weight: 1, bigFirst: null });
         } else {
           out.push({ time: o.time, endTime: o.endTime, kat: kat, type: 'roll', weight: 1, hits: 0 });
         }
@@ -50,18 +51,19 @@ var OSU = window.Osu = window.Osu || {};
     flash: function (isKat) { if (isKat) M.flashKat = performance.now(); else M.flashDon = performance.now(); },
 
     press: function (lane, t) {
+      var color = (lane === 1 || lane === 3) ? 1 : 0;
       /* 进行中的 drumroll：取最近的一段记一次命中，但不再 return —— 滚奏期间照样能打普通音符 */
       var targetRoll = null, rollGap = 1e9;
       for (var r = 0; r < S.notes.length; r++) {
         var rn = S.notes[r];
-        if (rn.type !== 'roll' || rn.judged) continue;
+        if (rn.type !== 'roll' || rn.judged || ((rn.kat ? 1 : 0) !== color)) continue;
         if (rn.time > t + 0.4) break;
         if (t >= rn.time - 0.08 && t <= rn.endTime) {
           var gap = Math.abs(t - rn.time);
           if (gap < rollGap) { rollGap = gap; targetRoll = rn; }
         }
       }
-      if (targetRoll) rollHit(targetRoll, t, true);
+      if (targetRoll && ((targetRoll.kat ? 1 : 0) === color)) rollHit(targetRoll, t, true);
 
       var best = null, bd = 1e9;
       for (var i = 0; i < S.notes.length; i++) {
@@ -69,6 +71,7 @@ var OSU = window.Osu = window.Osu || {};
         if (n.judged || n.type !== 'hit') continue;
         if (n.time < t - 0.7) continue;
         if (n.time > t + 0.7) break;
+        if ((n.kat ? 1 : 0) !== color) continue;
         var d = Math.abs(t - n.time);
         if (d < bd) { bd = d; best = n; }
       }
@@ -76,16 +79,16 @@ var OSU = window.Osu = window.Osu || {};
       var diffMs = (t - best.time) * 1000;
       var res = U.judge(diffMs);
       if (res === 'MISS') return;
-
-      /* 颜色必须对：don 键打 don、kat 键打 kat，打错按 miss（osu 的错色行为） */
-      var want = lane === 1 ? 1 : 0;
-      if ((best.kat ? 1 : 0) !== want) {
-        best.judged = true;
-        var pm = M.hitPoint(best);
-        OSU.addMiss(pm.x, pm.y);
-        return;
+      if (best.big) {
+        /* Finish 大音符需左右两侧同色键在 100ms 内都击中；单击暂存，不误算成绩。 */
+        var side = (lane >= 2) ? 1 : 0;
+        if (best.bigFirst == null) { best.bigFirst = { side: side, time: t, diff: diffMs }; return; }
+        if (best.bigFirst.side === side || Math.abs(t - best.bigFirst.time) > 0.10) {
+          best.bigFirst = { side: side, time: t, diff: diffMs }; return;
+        }
+        diffMs = (best.bigFirst.diff + diffMs) / 2;
+        res = U.judge(diffMs);
       }
-
       best.judged = true;
       var p = M.hitPoint(best);
       OSU.addHit(res, p.x, p.y);

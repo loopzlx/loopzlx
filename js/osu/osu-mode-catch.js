@@ -11,6 +11,8 @@ var OSU = window.Osu = window.Osu || {};
   var TRAVEL = 0.86;       // 判定线位置（相对高）
 
   var kbLeft = false, kbRight = false;
+  var dashActive = false, dashDir = 0;
+  var BASE_SPEED = 1.55, HYPERDASH_SPEED = 2.65, HYPERDASH_DISTANCE = 0.34;
 
   var M = OSU.modes.catch = {
     id: 'catch',
@@ -28,7 +30,13 @@ var OSU = window.Osu = window.Osu || {};
         if (o.type === 'circle') {
           out.push({ time: o.time, x: U.clamp(nx, 0.02, 0.98), type: 'fruit', weight: 1, ci: ci++ });
         } else if (o.type === 'spinner') {
-          out.push({ time: o.time, x: 0.5, type: 'fruit', weight: 1, banana: true, ci: ci++ });
+          /* Catch spinner = banana rain: create a timed cluster, rather than a single banana. */
+          var bananaEnd = Math.max(o.time + 0.08, o.endTime || (o.time + 2));
+          var bananaStep = 0.12, bananaCount = Math.max(2, Math.floor((bananaEnd - o.time) / bananaStep));
+          for (var bi = 0; bi <= bananaCount; bi++) {
+            var bt = Math.min(bananaEnd, o.time + bi * bananaStep);
+            out.push({ time: bt, x: U.clamp(0.12 + ((bi * 0.6180339887) % 0.76), 0.04, 0.96), type: 'fruit', weight: 1, banana: true, ci: ci++ });
+          }
         } else {
           var ex = (o.endX == null ? o.x : o.endX) / 512;
           var dur = Math.max(0.12, o.endTime - o.time);
@@ -38,8 +46,9 @@ var OSU = window.Osu = window.Osu || {};
             out.push({
               time: o.time + dur * f,
               x: U.clamp(U.lerp(nx, ex, f), 0.02, 0.98),
-              type: k === 0 || k === steps ? 'fruit' : 'drop',
-              weight: k === 0 ? 1 : 0.35,
+              type: k === 0 || k === steps ? 'fruit' : (k % 2 ? 'drop' : 'tiny'),
+              stream: true,
+              weight: k === 0 || k === steps ? 1 : (k % 2 ? 0.35 : 0.08),
               ci: k === 0 ? ci++ : (k === steps ? ci++ : -1)
             });
           }
@@ -48,7 +57,7 @@ var OSU = window.Osu = window.Osu || {};
       return out;
     },
 
-    reset: function () { S.plateX = 0.5; kbLeft = kbRight = false; },
+    reset: function () { S.plateX = 0.5; kbLeft = kbRight = false; dashActive = false; dashDir = 0; M.missAt = 0; },
 
     press: function (lane) {
       if (lane === 0) kbLeft = true;
@@ -60,11 +69,41 @@ var OSU = window.Osu = window.Osu || {};
     },
 
     tick: function (dt) {
-      var v = 1.55 * dt;
-      if (kbLeft) S.plateX -= v;
-      if (kbRight) S.plateX += v;
-      S.plateX = U.clamp(S.plateX, 0.02, 0.98);
+      M.moveByTime(dt);
     },
+
+    /* Deterministic time-based movement: equal elapsed time yields equal distance
+       regardless of render cadence. */
+    moveByTime: function (dt) {
+      dt = Math.max(0, Math.min(0.25, Number(dt) || 0));
+      var dir = (kbRight ? 1 : 0) - (kbLeft ? 1 : 0);
+      var target = M.nearestTarget(S.songTime || 0, 0.62);
+      var distance = target ? Math.abs(target.x - S.plateX) : 0;
+      var aligned = !!(dir && target && Math.sign(target.x - S.plateX) === dir);
+      /* Integrate the Hyperdash threshold crossing inside this frame. Sampling
+         only once per frame made acceleration last longer at low frame rates. */
+      var dashTime = aligned && distance > HYPERDASH_DISTANCE
+        ? Math.min(dt, (distance - HYPERDASH_DISTANCE) / HYPERDASH_SPEED) : 0;
+      var baseTime = dt - dashTime;
+      S.plateX += dir * (HYPERDASH_SPEED * dashTime + BASE_SPEED * baseTime);
+      S.plateX = U.clamp(S.plateX, 0.02, 0.98);
+      dashActive = !!(aligned && distance > HYPERDASH_DISTANCE && dashTime > 0);
+      dashDir = dashActive ? dir : 0;
+    },
+
+    /* Hyperdash：朝近期水果方向移动且距离较远时加速；不改变自动/鼠标控制。 */
+    nearestTarget: function (t, horizon) {
+      var best = null, bestDt = Infinity;
+      for (var i = 0; i < S.notes.length; i++) {
+        var n = S.notes[i];
+        if (n.judged || n.type === 'drop' || n.time < t - 0.08) continue;
+        var d = n.time - t;
+        if (d <= horizon && d < bestDt) { best = n; bestDt = d; }
+        if (d > horizon && best) break;
+      }
+      return best;
+    },
+    isHyperdash: function () { return dashActive; },
 
     isAuto: function () { return false; },
 
@@ -89,11 +128,24 @@ var OSU = window.Osu = window.Osu || {};
     /* 单音符判定（按当前接盘位置分档） */
     judgeOne: function (n) {
       n.judged = true;
+      /* Catch specials: bananas award bonus only; tiny droplets are combo/accuracy-neutral. */
+      if (n.banana) { if (OSU.addCatchBonus) OSU.addCatchBonus(1000, 'banana'); return; }
       var d = Math.abs(S.plateX - n.x);
+      var plateHalf = PLATE_W * 0.5;
+      /* Use the catcher half-width plus fruit radius for physical overlap; tiers are
+         measured against the catcher center to avoid the previous oversized GOOD zone. */
+      var fruitRadius = 17 / (M.lastLayout && M.lastLayout.w || M.canvas.w);
+      var overlapLimit = plateHalf + fruitRadius;
+      /* Droplets are score-only objects: catcher overlap collects them, misses are neutral. */
+      if (n.type === 'drop' || n.type === 'tiny') {
+        var specialRadius = n.type === 'tiny' ? plateHalf * 0.72 + (4 / (M.lastLayout && M.lastLayout.w || M.canvas.w)) : overlapLimit;
+        if (d <= specialRadius && OSU.addCatchBonus) OSU.addCatchBonus(n.type === 'tiny' ? 10 : 10, n.type);
+        return;
+      }
       var p = M.hitPoint(n);
-      if (d <= PLATE_W * 0.55) { OSU.addHit('PERFECT', p.x, p.y); OSU.audio.catchFruit(1); }
-      else if (d <= PLATE_W * 0.95) { OSU.addHit('GREAT', p.x, p.y); OSU.audio.catchFruit(0); }
-      else if (d <= PLATE_W * 1.5) { OSU.addHit('GOOD', p.x, p.y); }
+      if (d <= plateHalf * 0.55) { OSU.addHit('PERFECT', p.x, p.y); OSU.audio.catchFruit(1); }
+      else if (d <= plateHalf * 0.95) { OSU.addHit('GREAT', p.x, p.y); OSU.audio.catchFruit(0); }
+      else if (d <= overlapLimit) { OSU.addHit('GOOD', p.x, p.y); }
       else { OSU.addMiss(p.x, p.y); M.missAt = performance.now(); }
     },
 
@@ -141,9 +193,9 @@ var OSU = window.Osu = window.Osu || {};
         var y = jy - (n.time - t) * pps;
         if (y > l.h + 30) continue;
         var x = n.x * l.w;
-        var rad = n.type === 'drop' ? 11 : 17;
+        var rad = n.banana ? 9 : (n.type === 'tiny' ? 4 : (n.type === 'drop' ? 10 : 17));
         var CI = ['#ff4d6d', '#ff9f43', '#ffe14d', '#5ddc7b', '#4db8ff', '#c266ff'];
-        var hue = n.banana ? '#ffd24d' : (n.type === 'drop' ? '#9ce8ff' : CI[(n.ci || 0) % CI.length]);
+        var hue = n.banana ? '#ffd24d' : (n.type === 'tiny' ? '#e5fbff' : (n.type === 'drop' ? '#9ce8ff' : CI[(n.ci || 0) % CI.length]));
         ctx.save();
         ctx.shadowColor = hue; ctx.shadowBlur = 14;
         ctx.beginPath(); ctx.arc(x, y, rad, 0, 6.283);
@@ -163,8 +215,12 @@ var OSU = window.Osu = window.Osu || {};
       ctx.save();
       var missAge = (performance.now() - (M.missAt || 0)) / 380;
       var hot = missAge >= 0 && missAge < 1;
-      ctx.shadowColor = hot ? '#ff3355' : pal.primary;
-      ctx.shadowBlur = 18;
+      ctx.shadowColor = hot ? '#ff3355' : (dashActive ? '#ffffff' : pal.primary);
+      ctx.shadowBlur = dashActive ? 26 : 18;
+      if (dashActive) {
+        ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(px - dashDir * pw * .65, py - 8); ctx.lineTo(px - dashDir * pw * 1.25, py - 8); ctx.stroke();
+      }
       var pg = ctx.createLinearGradient(0, py - 14, 0, py + 8);
       pg.addColorStop(0, hot ? 'rgba(255,90,110,.95)' : U.rgba(pal.secondary, .95));
       pg.addColorStop(1, hot ? 'rgba(240,40,70,.95)' : U.rgba(pal.primary, .95));
@@ -188,7 +244,7 @@ var OSU = window.Osu = window.Osu || {};
       ctx.textAlign = 'center';
       ctx.font = '600 12px "Share Tech Mono", monospace';
       ctx.fillStyle = U.rgba(pal.text, .4);
-      ctx.fillText('← → ARROWS  /  MOUSE', l.w / 2, l.h - 6);
+      ctx.fillText(dashActive ? 'HYPERDASH  ×1.7' : '← → ARROWS  /  MOUSE', l.w / 2, l.h - 6);
       ctx.textAlign = 'left';
     },
 

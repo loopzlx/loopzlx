@@ -450,8 +450,8 @@ var OSU = window.Osu = window.Osu || {};
       }
       UI.bindPads();
     } else if (modeKey === 'taiko') {
-      /* DON / KAT 两个键，和 osu taiko 的双色键一致 */
-      [['DON', 'Z', 0, 'don'], ['KAT', 'X', 1, 'kat']].forEach(function (cfg) {
+      /* 四个鼓面输入；同色左右同时击打 Finish 大音符。 */
+      [['DON-L', 'Z', 0, 'don'], ['KAT-L', 'X', 1, 'kat'], ['DON-R', 'C', 2, 'don'], ['KAT-R', 'V', 3, 'kat']].forEach(function (cfg) {
         var b = document.createElement('div');
         b.className = 'osu-pad osu-pad-' + cfg[3];
         b.dataset.lane = cfg[2];
@@ -729,10 +729,10 @@ var OSU = window.Osu = window.Osu || {};
     g.beginPath(); g.arc(930, 268, 118, 0, Math.PI * 2); g.stroke();
 
     var rows = [
-      ['SCORE', U.fmt(S.score)],
+      ['SIM SCORE', U.fmt(S.score)],
       ['ACCURACY', acc.toFixed(2) + '%'],
       ['MAX COMBO', String(S.maxCombo) + 'x'],
-      ['PP', String(OSU.pp(c)) + ' EST']
+      ['ROUGH PP', String(OSU.pp(c)) + ' EST']
     ];
     rows.forEach(function (r, i) {
       var y = 372 + i * 58;
@@ -744,7 +744,7 @@ var OSU = window.Osu = window.Osu || {};
 
     g.fillStyle = 'rgba(255,255,255,.34)'; g.font = '400 18px ui-monospace, monospace';
     g.fillText('mods ' + ((typeof modIds === 'function' ? modIds().join('') : '') || 'NM') +
-      '  ·  ' + new Date().toLocaleString(), 64, 596);
+      '  ·  SIMULATED SCORE / ROUGH PP (NOT OFFICIAL) · ' + new Date().toLocaleString(), 64, 596);
 
     try {
       var a = document.createElement('a');
@@ -827,6 +827,15 @@ var OSU = window.Osu = window.Osu || {};
     });
     return Promise.all(tasks).then(function () {
       UI.loading(false);
+      /* 解码整首歌很吃 CPU：导入时不做，只在空闲时给最后选中的那一首预解码，其余留到开始游玩 */
+      var sel = selected;
+      if (sel && sel.audioBlob && !sel.bufferRef) {
+        var idle = window.requestIdleCallback || function (f) { return setTimeout(f, 400); };
+        idle(function () {
+          if (sel.bufferRef) return;
+          OSU.audio.decode(sel.audioBlob).then(function (buf) { sel.bufferRef = buf; }).catch(function () {});
+        });
+      }
       if (imported) UI.toast('导入完成 · ' + imported + ' 个谱面集' + (errors.length ? ' · ' + errors.length + ' 个失败' : ''));
       else UI.toast(errors.join(' / ') || '没有可导入的有效谱面');
       if (errors.length) OSU.log('IMPORT WARN // ' + errors.join(' | '));
@@ -854,7 +863,6 @@ var OSU = window.Osu = window.Osu || {};
         var item = UI.addChart(charts, audioBlob, bgBlob, bgUrl, name);
         imported++;
         if (window.LZXAch) window.LZXAch.unlock('osu-import');
-        if (audioBlob) OSU.audio.decode(audioBlob).then(function (buf) { item.bufferRef = buf; charts.forEach(function (c) { c.song = { bufferRef: buf }; }); }).catch(function () {});
         UI.setBrowsedMode(mode); selected = item; if (pendingSelectVersion) { var pv = pendingSelectVersion; pendingSelectVersion = null; var pi = charts.findIndex(function (cc) { return cc.version === pv; }); if (pi >= 0) selected.dl = pi; } UI.showView('select');
         if (window.OSU && OSU.i18n) OSU.i18n.apply();
       });

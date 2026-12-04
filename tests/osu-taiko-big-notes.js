@@ -1,0 +1,17 @@
+const assert = require('node:assert/strict');
+const fs = require('fs'); const vm = require('vm');
+const hitResults=[], missCount=0, errors=[];
+const S={notes:[],keys:[],labels:[],held:[false,false,false,false],mode:'taiko',combo:0};
+const U={win:()=>136,judge:(d)=>Math.abs(d)<=16?'PERFECT':Math.abs(d)<=49?'GREAT':Math.abs(d)<=82?'GOOD':Math.abs(d)<=112?'OK':Math.abs(d)<=136?'MEH':'MISS',rgba:()=>'',clamp:(v,a,b)=>Math.max(a,Math.min(b,v))};
+const audio={don(){},kat(){}};
+const O={S,util:U,modes:{},audio,addHit:(r)=>hitResults.push(r),addMiss:()=>errors.push('miss'),recordHit:d=>errors.push(d),pal:()=>({light:false,primary:'#fff',text:'#fff'})};
+vm.runInNewContext(fs.readFileSync('js/osu/osu-mode-taiko.js','utf8'),{window:{Osu:O},Math,performance:{now:()=>1000},console});
+const M=O.modes.taiko;
+const built=M.build({objects:[{time:1,type:'circle',hitSound:4},{time:2,type:'circle',hitSound:6},{time:3,type:'circle',hitSound:0}]});
+assert.equal(built[0].big,true,'finish bit should mark a big note'); assert.equal(built[1].kat,true); assert.equal(built[1].big,true);
+S.notes=built;
+M.press(0,1); assert.ok(!S.notes[0].judged,'first side should only stage big note');
+M.press(2,1.04); assert.equal(S.notes[0].judged,true,'opposite side within 100ms completes big note'); assert.equal(hitResults.length,1);
+M.press(1,2); M.press(3,2.04); assert.equal(S.notes[1].judged,true,'KAT big note should pair KAT sides'); assert.equal(hitResults.length,2);
+M.press(0,3); assert.equal(S.notes[2].judged,true,'ordinary note remains single-hit'); assert.equal(hitResults.length,3);
+console.log('PASS: Taiko finish big notes require same-colour opposite sides; normal notes stay single-hit');

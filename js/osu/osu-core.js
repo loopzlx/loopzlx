@@ -290,13 +290,16 @@ var OSU = window.Osu = window.Osu || {};
      两个分量都按「全谱」归一，所以分数从 0 随判定累积，SS 恰好 1,000,000。
      之前的 accPart 用「已判定部分的准确率」（开局就是 100%），一进图分数直接 80 万、
      打一个 miss 又断崖式掉，和官方行为不符。 */
+  OSU.scoreMode = function () { return (localStorage.getItem('osu_score_mode') || 'v2').toLowerCase() === 'v1' ? 'v1' : 'v2'; };
+  OSU.setScoreMode = function (mode) { localStorage.setItem('osu_score_mode', mode === 'v1' ? 'v1' : 'v2'); S.score = OSU.scoreNow(); return OSU.scoreMode(); };
   OSU.scoreNow = function () {
+    if (OSU.scoreMode() === 'v1') return Math.round((S.scoreV1 || 0) + (S.scoreCatchBonus || 0));
     var total = OSU.totalObjects ? Math.max(1, OSU.totalObjects()) : 1;
     var cSum = S.comboParams || 0;
     var maxCP = S.maxComboParams || 1;
     var comboPart = 200000 * Math.min(1, cSum / maxCP);
     var accPart = 800000 * Math.min(1, (S.accSum || 0) / total);
-    return Math.round((comboPart + accPart) * OSU.modMult());
+    return Math.round((comboPart + accPart) * OSU.modMult() + (S.scoreCatchBonus || 0));
   };
 
   /* 星级：没有真实的 strain 计算，用密度/od/长度做近似（也用于 pp 基准） */
@@ -352,6 +355,16 @@ var OSU = window.Osu = window.Osu || {};
     return C.STD_MAP[res] || res;
   };
 
+  /* Catch bonus score: banana rain and tiny droplets do not alter combo or accuracy. */
+  OSU.addCatchBonus = function (points, kind) {
+    if (S.mode !== 'catch') return;
+    points = Math.max(0, Math.floor(Number(points) || 0));
+    S.scoreCatchBonus = (S.scoreCatchBonus || 0) + points;
+    S.catchBonusCounts = S.catchBonusCounts || {};
+    S.catchBonusCounts[kind || 'bonus'] = (S.catchBonusCounts[kind || 'bonus'] || 0) + 1;
+    S.score = OSU.scoreNow();
+  };
+
   OSU.addHit = function (res, x, y) {
     res = OSU.normJudge(res);
     var j = U.judgeOf(res);
@@ -361,6 +374,10 @@ var OSU = window.Osu = window.Osu || {};
     S.judged++;
     var hwv = OSU.weightOf(j.key);
     S.comboParams = (S.comboParams || 0) + hwv * 320 * comboF(S.combo);
+    /* V1-style base judgement + combo bonus. Approximation; special slider/spinner bonuses not yet modeled. */
+    var baseV1 = j.v || (j.key === 'GREAT' ? 300 : j.key === 'OK' ? 100 : 50);
+    var diffMult = Math.max(0.1, (S.cs || 4) + (S.hp || 5) + (S.od || 5));
+    S.scoreV1 = (S.scoreV1 || 0) + Math.round(baseV1 * (1 + Math.max(0, S.combo - 1) * diffMult / 100) * OSU.modMult());
     S.accSum = (S.accSum || 0) + hwv;
     S.score = OSU.scoreNow();
     S.health = U.clamp(S.health + j.hp, 0, 100);
@@ -376,7 +393,8 @@ var OSU = window.Osu = window.Osu || {};
   OSU.addMiss = function (x, y, isBreak) {
     S.combo = 0;
     S.counts[isBreak ? 'BREAK' : 'MISS'] = (S.counts[isBreak ? 'BREAK' : 'MISS'] || 0) + 1;
-    S.judged++;
+    /* Slider break 只断 combo/扣血，不作为 accuracy 的一个 Miss 判定。 */
+    if (!isBreak) S.judged++;
     /* 扣血量随谱面的 HP drain 走：HP5 约 -5，HP10 约 -8 */
     var drain = 2.4 + (S.hp || 5) * 0.55;
     S.health = U.clamp(S.health - (isBreak ? 2 : drain), 0, 100);
@@ -389,18 +407,31 @@ var OSU = window.Osu = window.Osu || {};
   };
 
   /* 准确率按 osu! 的 300/100/50 权重：300=1、100=1/3、50=1/6、25=1/12，Miss=0 */
+  /* Accuracy 权重按模式区分：std/catch 与 taiko 使用 300 基准，mania 使用 320 基准。
+     旧实现把 taiko 也套进 320 分母，导致全 GREAT 只有 93.75% 的明显错误。 */
+  OSU.accWeightOf = function (key) {
+    if (OSU.usesStdJudge() || S.mode === 'taiko') {
+      return ({ GREAT: 1, OK: 1 / 3, MEH: 1 / 6 })[key] || 0;
+    }
+    return ({ PERFECT: 1, GREAT: 300 / 320, GOOD: 200 / 320, OK: 100 / 320, MEH: 50 / 320 })[key] || 0;
+  };
   OSU.acc = function () {
     var num = 0;
-    var w = OSU.usesStdJudge()
-      ? { GREAT: 1, OK: 1 / 3, MEH: 1 / 6 }
-      : { PERFECT: 1, GREAT: 300 / 320, GOOD: 200 / 320, OK: 100 / 320, MEH: 50 / 320 };
-    for (var k in S.counts) if (w[k] && S.counts[k]) num += S.counts[k] * w[k];
+    for (var k in S.counts) if (S.counts[k]) num += S.counts[k] * OSU.accWeightOf(k);
     return S.judged > 0 ? num / S.judged * 100 : 100;
   };
+  /* Rank 模拟规则：除 accuracy 外，加入失误与低判定限制。
+     仍非官方完整 rank 算法（mods、各模式特殊对象及具体规则尚未完全复刻）。 */
   OSU.rankOf = function (acc, failed) {
-    if (failed) return 'F';
-    if (acc >= 99.5) return 'SS';
-    if (acc >= 95) return 'S';
+    if (failed || S.failed) return 'F';
+    acc = U.clamp(Number(acc) || 0, 0, 100);
+    var c = S.counts || {}, total = Math.max(1, S.judged || OSU.totalObjects && OSU.totalObjects() || 1);
+    var misses = (c.MISS || 0) + (S.mode === 'catch' ? (c.BREAK || 0) : 0);
+    var meh = c.MEH || 0;
+    var missRate = misses / total, mehRate = meh / total;
+    if (acc >= 100 && misses === 0 && (c.BREAK || 0) === 0 && meh === 0) return 'SS';
+    /* S：高准确率且失误/最低判定比例很低；各模式通过 accWeightOf 采用不同基准。 */
+    if (acc >= 95 && missRate <= 0.01 && mehRate <= 0.01) return 'S';
     if (acc >= 90) return 'A';
     if (acc >= 80) return 'B';
     if (acc >= 70) return 'C';

@@ -90,7 +90,7 @@ var OSUS = window.Osu = window.Osu || {};
     9: ['KeyA', 'KeyS', 'KeyD', 'KeyF', 'Space', 'KeyJ', 'KeyK', 'KeyL', 'Semicolon'],
     10: ['KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyG', 'KeyH', 'KeyJ', 'KeyK', 'KeyL', 'Semicolon']
   };
-  var KB_DEF = { taiko: ['KeyZ', 'KeyX'], std: ['KeyZ', 'KeyX'] };
+  var KB_DEF = { taiko: ['KeyZ', 'KeyX', 'KeyC', 'KeyV'], std: ['KeyZ', 'KeyX'] };
 
   function kbLoad() {
     var kb = null;
@@ -99,7 +99,7 @@ var OSUS = window.Osu = window.Osu || {};
     for (var n = 1; n <= 10; n++) {
       if (!kb[n] || kb[n].length !== n) kb[n] = MANIA_DEF[n].slice();
     }
-    if (!kb.taiko || kb.taiko.length !== 2) kb.taiko = KB_DEF.taiko.slice();
+    if (!kb.taiko || kb.taiko.length !== 4) { var oldTaiko = kb.taiko; kb.taiko = KB_DEF.taiko.slice(); if (oldTaiko && oldTaiko.length === 2) { kb.taiko[0] = oldTaiko[0]; kb.taiko[1] = oldTaiko[1]; } }
     if (!kb.std || kb.std.length !== 2) kb.std = KB_DEF.std.slice();
     return kb;
   }
@@ -304,7 +304,7 @@ var OSUS = window.Osu = window.Osu || {};
 
     var groups = [
       { k: 'mania', n: K, name: 'osu!mania ' + K + 'K', keys: kb[K], hint: '点击按钮再按键即可重绑' },
-      { k: 'taiko', name: 'osu!taiko', keys: kb.taiko, hint: 'DON / KAT' },
+      { k: 'taiko', name: 'osu!taiko', keys: kb.taiko, hint: 'DON-L / KAT-L / DON-R / KAT-R（大音符需左右同色键）' },
       { k: 'std', name: 'osu!std', keys: kb.std, hint: '左右键（也可用鼠标）' }
     ];
 
@@ -325,7 +325,7 @@ var OSUS = window.Osu = window.Osu || {};
       page.appendChild(row);
     });
 
-    var resetRow = rowBox('重置键位', '恢复为 mania D F J K / taiko Z X');
+    var resetRow = rowBox('重置键位', '恢复为 mania D F J K / taiko Z X C V');
     var rb = el('button', 'osu-btn', 'RESET KEYS');
     rb.type = 'button';
     rb.addEventListener('click', function () {
@@ -349,6 +349,16 @@ var OSUS = window.Osu = window.Osu || {};
     e.preventDefault();
     e.stopPropagation();
     var kb = kbLoad();
+    var groupKeys = capture.group === 'mania' ? kb[capture.n] : kb[capture.group];
+    /* 同一模式同一组内禁止重复绑定：laneOf() 只能解析一个 lane，重复键会让另一列永远无法独立输入。 */
+    var duplicateLane = groupKeys && groupKeys.some(function (code, index) { return index !== capture.lane && code === e.code; });
+    if (duplicateLane) {
+      capture.btn.textContent = keyLabel(groupKeys[capture.lane]);
+      capture.btn.classList.remove('is-capturing');
+      if (OSUS.ui && OSUS.ui.toast) OSUS.ui.toast('该按键已绑定其他轨道，请使用不同按键');
+      capture = null;
+      return;
+    }
     if (capture.group === 'mania') kb[capture.n][capture.lane] = e.code;
     else kb[capture.group][capture.lane] = e.code;
     kbSave(kb);
@@ -365,6 +375,7 @@ var OSUS = window.Osu = window.Osu || {};
 
     if (tab === 'general') {
       addProfile(page);
+      addAction(page, '计分系统 / Score Mode', 'V1 连击加成计分（本项目近似）；V2 当前归一化分数模型。', OSUS.scoreMode && OSUS.scoreMode() === 'v1' ? '切换至 ScoreV2' : '切换至 ScoreV1', function () { if (OSUS.setScoreMode) OSUS.setScoreMode(OSUS.scoreMode() === 'v1' ? 'v2' : 'v1'); render(); });
       addToggle(page, 'judgeText', '显示判定文字', 'PERFECT / GREAT / MISS 等弹字');
       addToggle(page, 'showFps', '显示帧率', '游玩界面右下角显示实时 FPS');
       addToggle(page, 'hitLight', '命中光效', '打击时的粒子与扩散环');
@@ -467,7 +478,7 @@ var OSUS = window.Osu = window.Osu || {};
     '退出 osu!': 'Exit osu!', '卸载覆盖层回到主页（等同顶栏 HOME）': 'unload the overlay back to home',
     '清除缓存歌曲': 'Clear cached songs', '删除全部已导入的谱面（含音频与背景），此操作不可恢复；内置演示谱不受影响': 'delete every imported beatmap (audio + background). cannot be undone; demos stay',
     'MANIA 键位': 'MANIA keys', '点击按钮再按键即可重绑': 'click a key then press the new one',
-    '重置键位': 'Reset keybinds', '恢复为 mania D F J K / taiko Z X': 'back to mania D F J K / taiko Z X',
+    '重置键位': 'Reset keybinds', '恢复为 mania D F J K / taiko Z X C V': 'back to mania D F J K / taiko Z X',
     '设置与键位保存在 localStorage（osu_settings / osu_keybinds）；导入的谱面和音频已存进浏览器 IndexedDB，刷新、重开站点都还在，可在选曲页逐张删除，或在这里一键清空。':
       'Settings and keybinds live in localStorage (osu_settings / osu_keybinds). Imported beatmaps and audio are stored in IndexedDB, so they survive reloads — delete them one by one in the song list or wipe everything here.',
     '警告：将清除所有导入歌曲与音频缓存，且无法恢复（演示谱保留）': 'WARNING: this wipes all imported songs and audio cache permanently (demos are kept)',

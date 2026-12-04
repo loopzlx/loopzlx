@@ -69,7 +69,7 @@
 
     /* act: 点击卡片时的动作（打开覆盖层 / 聚焦终端 / 滚动到贡献墙）；封面在 img/projects/ */
     const projectList = [
-        { cat: 'dev', act: 'terminal', title: 'Cyber Terminal', en: 'CLI Portfolio · 26 commands', zh: '终端作品集 · 26 条命令',
+        { cat: 'dev', act: 'terminal', title: 'Cyber Terminal', en: 'CLI Portfolio · 27 commands', zh: '终端作品集 · 27 条命令',
           imgCyber: 'img/projects/cyber-terminal-cyber.svg', imgSneaker: 'img/projects/cyber-terminal-light.svg' },
         { cat: 'dev', act: 'osu', title: 'osu! Kernel', en: 'Four-mode rhythm game, .osz import', zh: '四模式音游 · 支持导入 .osz',
           imgCyber: 'img/projects/osu-kernel-cyber.svg', imgSneaker: 'img/projects/osu-kernel-light.svg' },
@@ -90,7 +90,7 @@
             const w = document.createElement('div');
             w.className = 'lzx-wiki'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', 'LOOPZLX Wiki');
             w.innerHTML = '<div class="lzx-wiki-box"><div class="lzx-wiki-bar"><b>WIKI</b><span></span>' +
-                '<a class="lzx-wiki-ext" href="wiki.html" target="_blank" rel="noopener">新标签页 ↗</a>' +
+                '<a class="lzx-wiki-ext" href="html/wiki/wiki.html" target="_blank" rel="noopener">新标签页 ↗</a>' +
                 '<button type="button" class="lzx-wiki-x" aria-label="关闭">✕</button></div>' +
                 '<iframe class="lzx-wiki-frame" title="LOOPZLX Wiki" loading="lazy"></iframe></div>';
             document.body.appendChild(w);
@@ -100,7 +100,11 @@
         }
         const light = /theme-(sneaker|paper)/.test(document.documentElement.className);
         const f = wikiWin.querySelector('iframe');
-        const url = 'wiki.html?embed=1&t=' + (light ? 'light' : 'dark');
+        const page = currentLang === 'zh' ? 'html/wiki/wiki.html' : 'html/wiki/wiki.en.html';
+        const url = page + '?embed=1&t=' + (light ? 'light' : 'dark');
+        const ext = wikiWin.querySelector('.lzx-wiki-ext');
+        ext.setAttribute('href', page); ext.textContent = currentLang === 'zh' ? '新标签页 ↗' : 'New tab ↗';
+        wikiWin.querySelector('.lzx-wiki-x').setAttribute('aria-label', currentLang === 'zh' ? '关闭' : 'Close');
         if (f.getAttribute('src') !== url) f.setAttribute('src', url);
         wikiWin.classList.add('open'); document.body.classList.add('wiki-open');
         wikiWin.querySelector('.lzx-wiki-x').focus();
@@ -110,7 +114,7 @@
         wikiWin.classList.remove('open'); document.body.classList.remove('wiki-open');
     }
     document.addEventListener('click', e => {
-        const a = e.target && e.target.closest && e.target.closest('a[href="wiki.html"]');
+        const a = e.target && e.target.closest && e.target.closest('a[href="html/wiki/wiki.html"]');
         if (!a || a.closest('.lzx-wiki') || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
         e.preventDefault(); openWiki();
     });
@@ -183,6 +187,7 @@
         if (!config[lang] || (lang === currentLang && !force)) return;
         currentLang = lang;
         try { localStorage.setItem('lzx.lang', lang); } catch (e) {}
+        window.dispatchEvent(new CustomEvent('lzx-language-change', { detail: { lang } }));
         document.documentElement.lang = (lang === 'zh') ? 'zh-CN' : 'en';
         applyPageMeta(lang);
         const els = document.querySelectorAll('[data-en], [data-en-ph], #about-quote');
@@ -543,6 +548,7 @@
             if (echoTimer) clearTimeout(echoTimer);
             echoTimer = setTimeout(() => { document.querySelectorAll('h1, h2, .glass-card').forEach(el => { el.style.textShadow = ''; }); echoTimer = null; }, 10000);
         },
+        '/wiki': () => { addLog('Opening wiki…'); openWiki(); },
         '/vibrate': () => {
             document.body.style.animation = 'shake .2s infinite';
             if (vibrateTimer) clearTimeout(vibrateTimer);
@@ -823,8 +829,8 @@
         '/matrix': '数字雨',
         '/glitch': '画面故障',
         '/gravity': '重力失效',
-        '/shake': '屏幕震动',
-        '/vibrate': '手机震动（支持的设备）',
+        '/vibrate': '屏幕震动',
+        '/wiki': '打开站点百科（中 / 英）',
         '/echo': '回显一段文字',
         '/help': '列出全部命令',
         '/binary': '文字转二进制',
@@ -922,7 +928,7 @@
             ['/', '把焦点跳到终端输入框'],
             ['↑ / ↓', '终端里翻命令历史'],
             ['Tab', '补全命令'],
-            ['1 / 2 / 3', '快速打开 osu! / gamehub / celeste'],
+            ['1 / 2 / 3 / 4', '快速打开 osu! / gamehub / celeste / Wiki'],
             ['Esc', '关闭当前面板']
         ];
         const wrap = document.createElement('div');
@@ -947,8 +953,10 @@
             }
             const anyOverlay = document.body.classList.contains('osu-open') ||
                 document.body.classList.contains('gamehub-open') ||
-                document.body.classList.contains('celeste-open');
+                document.body.classList.contains('celeste-open') ||
+                document.body.classList.contains('wiki-open');
             if (anyOverlay) return;
+            if (e.key === '4' && !e.ctrlKey && !e.metaKey && !e.altKey) { openWiki(); return; }
             if (map[e.key] && !e.ctrlKey && !e.metaKey && !e.altKey) {
                 commands['/warp'](map[e.key]);
             }
@@ -1183,6 +1191,18 @@
             forget: function () { try { localStorage.removeItem(VIEW_KEY); } catch (e) {} }
         };
         restore();
+    })();
+
+
+    // Synthwave cursor polish (desktop only; touch devices retain native input affordances).
+    (function initSynthCursor(){
+        if (!window.matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+        const cur=document.createElement('div'); cur.id='lzx-synth-cursor'; cur.setAttribute('aria-hidden','true'); document.body.appendChild(cur);
+        let raf=0,x=0,y=0; function move(e){x=e.clientX;y=e.clientY;if(!raf)raf=requestAnimationFrame(()=>{cur.style.left=x+'px';cur.style.top=y+'px';cur.classList.add('visible');raf=0;});}
+        document.addEventListener('pointermove',move,{passive:true});document.addEventListener('pointerleave',()=>cur.classList.remove('visible'));document.addEventListener('pointerenter',()=>cur.classList.add('visible'));
+        document.addEventListener('pointerdown',()=>cur.classList.add('down'));document.addEventListener('pointerup',()=>cur.classList.remove('down'));
+        document.addEventListener('mouseover',e=>{if(e.target.closest('a,button,input,select,textarea,[role=button],.project-item,.filter-btn'))cur.classList.add('hover');});document.addEventListener('mouseout',e=>{if(e.target.closest('a,button,input,select,textarea,[role=button],.project-item,.filter-btn'))cur.classList.remove('hover');});
+        const themeObs=new MutationObserver(()=>{cur.style.display=document.documentElement.classList.contains('theme-synthwave')?'block':'none';});themeObs.observe(document.documentElement,{attributes:true,attributeFilter:['class']});cur.style.display=document.documentElement.classList.contains('theme-synthwave')?'block':'none';
     })();
 
     if (document.readyState === 'loading') {

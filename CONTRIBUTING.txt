@@ -1,0 +1,46 @@
+LOOPZLX 开发指南（给以后的自己）
+================================
+
+一、日常流程
+  1. 本地预览      python3 -m http.server 8770   → http://localhost:8770/load.html（不能 file:// 打开）
+  2. 改完代码      npm run build:all          Tailwind 编译 + 版本号 + Service Worker + sitemap（只想统一版本号就 npm run build）
+  3. 跑回归        bash tests/run.sh          14 个 Playwright 脚本，任何一项失败整体非 0
+  4. 提交          生成物（css/tailwind.local.css、css/icons.css、sw.js、robots.txt、sitemap.xml）要一起提交，CI 会检查
+  版本号与域名只改 version.json。
+
+二、目录速查
+  index.html / load.html     开机动画 / 外壳（样式、主页、各模块 loader 的加载链都在 load.html 里）
+  html/<模块>/               各覆盖层的 HTML 片段，首次打开时由 loader fetch 注入
+  js/home/core/              主页与站点级功能；*-loader.js 是各模块的懒加载控制器
+  js/<模块>/ css/<模块>.css   模块自己的脚本与样式
+  tools/                     build.mjs（版本 / SW / sitemap）、build-tailwind.mjs、build-icons.mjs、sw.template.js
+  tools/icons/src/           图标 SVG（Font Awesome Free，CC BY 4.0）→ css/icons.css，见 tools/icons/README.txt
+  html/wiki/wiki.html / wiki.en.html   站点百科（单文件，中 / 英），从 wiki 源文件生成，更新后记得同步两份
+  404.html                   404 页（不进预缓存）
+  assets/og.png og-wiki.png  分享预览图（1200×630），改了数字（命令数、成就数）要重画
+
+三、怎么新增一个模块（以 foo 为例，照着 GameHub 抄最快）
+  1. 片段与资源    html/foo/foo.html、css/foo.css、js/foo/*.js
+  2. loader        复制 js/home/core/gamehub-loader.js → foo-loader.js：改 APP_ROOT / CSS_PATH / SCRIPTS、#foo-layer / #foo-slot、
+                   body 的 foo-open 类，对外暴露 window.FooWarp = { open, close, toggle, isOpen }；
+                   点击带 data-foo-open 的元素会打开
+  3. 主页 HTML     html/home/home.html：加 #foo-layer 和 #foo-slot（参考 #gamehub-layer），在 More 菜单 / 手机菜单加入口
+  4. 加载链        load.html：在 celeste-loader 之后接着加载 foo-loader.js（照现有的 onload 链写）
+  5. 接线          js/home/core/main.js
+                   · /warp 与 /goto 的 target 分支、PALETTE_DESC、数字键 map、记住分区的 openers、精选作品 PROJECT_ACTIONS
+                   · 任何「有没有覆盖层打开」的判断里加上 foo-open（anyOverlay）
+                   js/home/core/ui-extras.js 的 OVERLAY 数组；toolkit.js 里两处模块列表（自检与可访问性扫描）
+  6. 成就          js/home/core/achievements.js：all-warp 的条件与说明，新成就写在 DEFS 里（需要 zh / en / desc / descEn）
+  7. 存档          用到的 localStorage 键必须加进 js/home/core/toolkit.js 的 KEYS 白名单，否则存档码不会带上它
+  8. 构建          tools/build.mjs：为 foo-loader.js 加一行 ?v= 统一；然后 npm run build:all
+  9. 测试与文档    tests/ 里加一个脚本（抄 tests/20-shell.py）；更新 README.txt、CHANGELOG.txt、两份 Wiki 与 og 图
+
+四、安全约定（不要破）
+  · 来自存档码、分享链接、导入文件、外部接口的字符串，写入 innerHTML 前必须转义（各文件里的 esc()），能用 textContent 就用。
+  · 不对导入内容使用 eval / new Function。
+  · 存档码导入只收白名单键、字符串值；分享链接只预填，不自动写入。
+
+五、已知取舍
+  · 音乐用外部网盘解析直链（js/home/core/audio-player.js），会过期；播放器有 alt 备用直链和「失效自动跳下一首」，但链接本身要你自己更新。
+  · Google Fonts 仍是外部加载（字体不可用时回退系统字体）；图标已内联，不再依赖 CDN。
+  · CI（.github/workflows/test.yml）只在 GitHub 上跑，本地没法验证；推送后到 Actions 页面确认是绿的。

@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LOOPZLX Wiki</title>
+<meta name="description" content="LOOPZLX site wiki: terminal commands, modules, save codes, offline support and build.">
+<link rel="canonical" href="https://loopzlx.github.io/html/wiki/wiki.en.html">
+<link rel="alternate" hreflang="zh-CN" href="https://loopzlx.github.io/html/wiki/wiki.html">
+<link rel="alternate" hreflang="en" href="https://loopzlx.github.io/html/wiki/wiki.en.html">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://loopzlx.github.io/html/wiki/wiki.en.html">
+<meta property="og:site_name" content="LOOPZLX">
+<meta property="og:title" content="LOOPZLX Wiki">
+<meta property="og:description" content="LOOPZLX site wiki: terminal commands, modules, save codes, offline support and build.">
+<meta property="og:image" content="https://loopzlx.github.io/assets/og-wiki.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="LOOPZLX Wiki">
+<meta name="twitter:description" content="LOOPZLX site wiki: terminal commands, modules, save codes, offline support and build.">
+<meta name="twitter:image" content="https://loopzlx.github.io/assets/og-wiki.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../../assets/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f7f6fb; --panel: #ffffff; --panel2: #efedf8; --fg: #1d1a2b; --muted: #5f5a78;
+  --line: #dcd8ec; --accent: #6d28d9; --accent-ink: #ffffff; --accent-soft: #ece4fb;
+  --good: #0f7a4d; --warn: #9a5b00; --code-bg: #f0eef9; --hl: #fff0a8; --hl-ink: #3a2f00;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-head: "Space Grotesk", "Inter", system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f0d18; --panel: #171428; --panel2: #1f1b36; --fg: #e9e6f7; --muted: #a29cc0;
+  --line: #2f2a4d; --accent: #a78bfa; --accent-ink: #14102a; --accent-soft: #2a2250;
+  --good: #4ade9b; --warn: #f2b45a; --code-bg: #1b1730; --hl: #5a4a00; --hl-ink: #fff3b8; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0f0d18; --panel: #171428; --panel2: #1f1b36; --fg: #e9e6f7; --muted: #a29cc0;
+  --line: #2f2a4d; --accent: #a78bfa; --accent-ink: #14102a; --accent-soft: #2a2250;
+  --good: #4ade9b; --warn: #f2b45a; --code-bg: #1b1730; --hl: #5a4a00; --hl-ink: #fff3b8; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+body { background: var(--bg); color: var(--fg); font: 15px/1.75 var(--font-body); margin: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 56px; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--bg); }
+a { color: var(--accent); text-underline-offset: 3px; }
+code, kbd, pre { font-family: var(--font-mono); }
+code { background: var(--code-bg); padding: .12em .4em; border-radius: 4px; font-size: .88em; overflow-wrap: anywhere; }
+kbd { background: var(--panel); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: .08em .45em; font-size: .85em; white-space: nowrap; }
+mark { background: var(--hl); color: var(--hl-ink); border-radius: 3px; padding: 0 .1em; }
+
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--bg); border-bottom: 1px solid var(--line);
+  display: flex; align-items: center; gap: 12px; padding-block: 10px; margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); padding-inline: max(16px, env(safe-area-inset-left, 0px)); }
+.brand { font: 700 18px/1 var(--font-head); letter-spacing: .04em; white-space: nowrap; }
+.brand span { color: var(--accent); }
+.brand small { font: 500 11px var(--font-mono); color: var(--muted); letter-spacing: .08em; margin-left: 8px; }
+.search { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 9px; padding: 0 12px; }
+.search:focus-within { border-color: var(--accent); outline: 2px solid var(--accent-soft); }
+.search input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--fg); font: inherit; padding: 9px 0; outline: none; }
+.search kbd { color: var(--muted); }
+.iconbtn { background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 9px; padding: 8px 11px; font: 600 13px var(--font-body); cursor: pointer; white-space: nowrap; }
+.iconbtn:hover { border-color: var(--accent); }
+.iconbtn:focus-visible, .nav a:focus-visible, summary:focus-visible, .copy:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#navtoggle { display: none; }
+
+.wrap { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 40px; padding-top: 28px; }
+.nav { position: sticky; top: calc(64px + env(safe-area-inset-top, 0px)); align-self: start; max-height: calc(100vh - 84px); overflow: auto; padding-right: 4px; font-size: 14px; }
+.nav h4 { font: 600 11px var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 18px 0 6px; }
+.nav h4:first-child { margin-top: 0; }
+.nav a { display: block; padding: 5px 10px; border-left: 2px solid var(--line); color: var(--muted); text-decoration: none; }
+.nav a:hover { color: var(--fg); border-left-color: var(--accent); }
+.nav a.on { color: var(--accent); border-left-color: var(--accent); font-weight: 600; background: var(--accent-soft); }
+.nav a[hidden] { display: none; }
+
+main { min-width: 0; }
+.art { padding-bottom: 36px; margin-bottom: 36px; border-bottom: 1px solid var(--line); }
+.art:last-of-type { border-bottom: 0; }
+h1, h2, h3 { font-family: var(--font-head); text-wrap: balance; line-height: 1.25; }
+h1 { font-size: clamp(30px, 5vw, 44px); margin: 0 0 12px; letter-spacing: -.01em; }
+h2 { font-size: 26px; margin: 0 0 14px; letter-spacing: -.005em; }
+h2 .tag { font: 500 11px var(--font-mono); letter-spacing: .12em; color: var(--accent); background: var(--accent-soft); border-radius: 5px; padding: 3px 8px; vertical-align: middle; margin-left: 10px; }
+h3 { font-size: 17px; margin: 26px 0 8px; }
+p { margin: 0 0 14px; max-width: 72ch; }
+ul, ol { padding-left: 1.3em; margin: 0 0 14px; max-width: 76ch; }
+li { margin: 4px 0; }
+.lead { font-size: 17px; color: var(--muted); max-width: 66ch; }
+
+.info { float: right; width: 270px; margin: 4px 0 16px 28px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; font-size: 13.5px; }
+.info h5 { margin: 0 0 8px; font: 600 11px var(--font-mono); letter-spacing: .14em; color: var(--accent); text-transform: uppercase; }
+.info dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; }
+.info dt { color: var(--muted); } .info dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.clear { clear: both; }
+
+.callout { border: 1px solid var(--line); border-left: 4px solid var(--accent); background: var(--panel); border-radius: 8px; padding: 12px 16px; margin: 16px 0; max-width: 76ch; }
+.callout.warn { border-left-color: var(--warn); }
+.callout.good { border-left-color: var(--good); }
+.callout b:first-child { display: block; font: 600 12px var(--font-mono); letter-spacing: .1em; margin-bottom: 4px; }
+.callout p:last-child { margin-bottom: 0; }
+
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; margin: 14px 0 18px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 9px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { background: var(--panel2); font: 600 12px var(--font-mono); letter-spacing: .08em; color: var(--muted); white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td:first-child { white-space: nowrap; }
+tr[hidden] { display: none; }
+.grp td { background: var(--panel2); font: 600 12px var(--font-mono); letter-spacing: .1em; color: var(--accent); white-space: normal; }
+
+.codewrap { position: relative; margin: 12px 0 18px; max-width: 76ch; }
+pre { margin: 0; background: var(--code-bg); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 13px; line-height: 1.6; }
+.copy { position: absolute; top: 8px; right: 8px; font: 600 11px var(--font-mono); background: var(--panel); color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 3px 8px; cursor: pointer; }
+.copy:hover { color: var(--accent); border-color: var(--accent); }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; margin: 16px 0 6px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; text-decoration: none; color: inherit; display: block; }
+.card:hover { border-color: var(--accent); }
+.card b { display: block; font: 600 15px var(--font-head); color: var(--fg); margin-bottom: 4px; }
+.card span { font-size: 13px; color: var(--muted); line-height: 1.55; display: block; }
+
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; margin: 14px 0; }
+.sw { display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; font-size: 13.5px; }
+.sw i { width: 22px; height: 22px; border-radius: 6px; flex: none; border: 1px solid var(--line); }
+.sw small { display: block; color: var(--muted); font: 11px var(--font-mono); }
+
+.diagram { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); padding: 12px; margin: 14px 0 18px; }
+.diagram svg { display: block; min-width: 640px; width: 100%; height: auto; }
+.diagram text { font-family: var(--font-mono); fill: var(--fg); }
+.diagram .box { fill: var(--panel2); stroke: var(--line); stroke-width: 1.2; }
+.diagram .hot { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.4; }
+.diagram .sub { fill: var(--muted); }
+.diagram .arr { stroke: var(--muted); stroke-width: 1.4; fill: none; }
+.diagram .arrh { fill: var(--muted); }
+
+details.qa { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); margin: 10px 0; max-width: 76ch; }
+details.qa summary { cursor: pointer; padding: 12px 16px; font-weight: 600; list-style: none; display: flex; gap: 10px; justify-content: space-between; }
+details.qa summary::after { content: "+"; color: var(--accent); font: 600 18px/1 var(--font-mono); }
+details.qa[open] summary::after { content: "–"; }
+details.qa summary::-webkit-details-marker { display: none; }
+details.qa .ans { padding: 0 16px 8px; color: var(--fg); }
+details.qa .ans p { margin-bottom: 10px; }
+
+.empty { display: none; padding: 40px 0; color: var(--muted); }
+.empty.show { display: block; }
+footer { color: var(--muted); font-size: 13px; padding-top: 8px; max-width: 72ch; }
+
+@media (max-width: 900px) {
+  .wrap { grid-template-columns: minmax(0, 1fr); gap: 0; padding-top: 18px; }
+  #navtoggle { display: inline-block; }
+  .brand small { display: none; }
+  .search kbd { display: none; }
+  .nav { display: none; position: static; max-height: none; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 22px; }
+  .nav.open { display: block; }
+  .info { float: none; width: auto; margin: 0 0 18px; }
+  h2 { font-size: 23px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* ---- polish ---- */
+.top { backdrop-filter: saturate(1.4) blur(10px); background: color-mix(in srgb, var(--bg) 88%, transparent); }
+.brand { color: inherit; text-decoration: none; }
+.brand:hover span { text-shadow: 0 0 14px var(--accent); }
+.progress { position: fixed; top: env(safe-area-inset-top, 0px); left: 0; height: 2px; width: 100%; z-index: 40; background: linear-gradient(90deg, var(--accent), #ec4899); transform-origin: 0 50%; transform: scaleX(0); pointer-events: none; }
+#overview { position: relative; padding: 26px 26px 30px; margin-bottom: 40px; border: 1px solid var(--line); border-radius: 18px; overflow: hidden;
+  background: radial-gradient(520px 260px at 92% -10%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%),
+              linear-gradient(var(--panel), var(--panel)); }
+#overview::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+  background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 36px 36px; -webkit-mask-image: linear-gradient(120deg, transparent 40%, #000); mask-image: linear-gradient(120deg, transparent 40%, #000); }
+#overview > * { position: relative; }
+#overview h1 { background: linear-gradient(100deg, var(--fg) 30%, var(--accent)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.art h2 { position: relative; padding-left: 14px; }
+.art h2::before { content: ""; position: absolute; left: 0; top: .18em; bottom: .18em; width: 4px; border-radius: 4px; background: linear-gradient(var(--accent), #ec4899); }
+.card { transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease; }
+.card:hover { transform: translateY(-3px); border-color: var(--accent); box-shadow: 0 10px 28px -14px var(--accent); }
+.nav a { transition: background .15s, color .15s, border-color .15s; }
+.totop { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: max(16px, env(safe-area-inset-bottom, 0px)); z-index: 25; width: 42px; height: 42px; border-radius: 50%;
+  border: 1px solid var(--line); background: var(--panel); color: var(--accent); font: 700 18px var(--font-body); cursor: pointer; opacity: 0; visibility: hidden; transform: translateY(8px);
+  transition: opacity .2s, transform .2s, visibility .2s; box-shadow: 0 6px 20px -8px rgba(0,0,0,.4); }
+.totop.show { opacity: 1; visibility: visible; transform: none; }
+.totop:hover { border-color: var(--accent); }
+@media (max-width: 900px) { #overview { padding: 18px 16px 22px; border-radius: 14px; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .card, .totop, .nav a { transition: none; } }
+.embed .totop { bottom: 16px; }
+
+a.iconbtn { text-decoration: none; display: inline-flex; align-items: center; }
+
+</style>
+</head>
+<body>
+<div class="progress" id="progress" aria-hidden="true"></div>
+<header class="top">
+  <a class="brand" href="../../load.html" title="Back to LOOPZLX">LOOP<span>ZLX</span><small>WIKI · v7.5.0</small></a>
+  <label class="search"><span aria-hidden="true">⌕</span><input id="q" type="search" placeholder="Search commands, keys, storage keys…" autocomplete="off" aria-label="Search the wiki"><kbd>/</kbd></label>
+  <a class="iconbtn" id="langbtn" href="wiki.html" hreflang="zh-CN" title="切换到中文">中文</a>
+  <button class="iconbtn" id="navtoggle" type="button" aria-expanded="false" aria-controls="nav">Contents</button>
+  <button class="iconbtn" id="themebtn" type="button" aria-label="Toggle light / dark theme">◐</button>
+</header>
+
+<div class="wrap">
+<nav class="nav" id="nav" aria-label="Contents">
+  <h4>Start</h4>
+  <a href="#overview">Overview</a><a href="#quickstart">Quick start</a><a href="#architecture">Architecture</a>
+  <h4>Home page</h4>
+  <a href="#terminal">Terminal &amp; shortcuts</a><a href="#commands">Command table</a><a href="#themes">Themes &amp; appearance</a>
+  <h4>Modules</h4>
+  <a href="#osu">osu! kernel</a><a href="#celeste">Celeste</a><a href="#gamehub">GameHub</a><a href="#achievements">Achievements</a><a href="#player">Music &amp; contribution wall</a>
+  <h4>Data &amp; offline</h4>
+  <a href="#savecode">Save codes &amp; sharing</a><a href="#storage">Storage keys</a><a href="#offline">Offline &amp; performance</a><a href="#privacy">Privacy &amp; external services</a>
+  <h4>Development</h4>
+  <a href="#dev">Build &amp; tests</a><a href="#faq">FAQ</a><a href="#changelog">Changelog</a><a href="#glossary">Glossary</a>
+</nav>
+
+<main id="main">
+
+<section class="art" id="overview" data-title="Overview">
+  <h1>LOOPZLX</h1>
+  <aside class="info" aria-label="At a glance">
+    <h5>AT A GLANCE</h5>
+    <dl>
+      <dt>Type</dt><dd>Static PWA</dd>
+      <dt>Backend</dt><dd>None</dd>
+      <dt>Data</dt><dd>Browser localStorage</dd>
+      <dt>Entry</dt><dd><code>load.html</code></dd>
+      <dt>Version</dt><dd>7.5.0</dd>
+      <dt>Modules</dt><dd>osu! · Celeste · GameHub</dd>
+      <dt>Terminal commands</dt><dd>27</dd>
+      <dt>Themes</dt><dd>8</dd>
+      <dt>Achievements</dt><dd>18</dd>
+      <dt>Regression tests</dt><dd>14 scripts</dd>
+      <dt>Offline</dt><dd>Supported</dd>
+    </dl>
+  </aside>
+  <p class="lead">A personal homepage in a cyber-terminal style. The front page is a terminal you can type commands into, and it hides a four-mode osu! rhythm game, a Celeste-style platformer with a level editor, three small games, and a save tool that moves your progress to another device.</p>
+  <p>There is no server program. Pages and scripts are static files; scores, achievements, settings and custom levels live in your own browser, and you move them between devices by hand with a save code or share link.</p>
+  <div class="cards">
+    <a class="card" href="#osu"><b>osu! kernel</b><span>std / taiko / catch / mania, .osz import, replays with seek and speed control</span></a>
+    <a class="card" href="#celeste"><b>Celeste</b><span>Faithful feel, level editor, ghost replay, share links</span></a>
+    <a class="card" href="#gamehub"><b>GameHub</b><span>2048, Snake and Minesweeper, with resume</span></a>
+    <a class="card" href="#player"><b>Music &amp; contribution wall</b><span>Bottom player, spectrum, the GitHub wall on the home page</span></a>
+    <a class="card" href="#savecode"><b>Save codes &amp; sharing</b><span>Pack, verify, merge, QR code, confirm before import</span></a>
+    <a class="card" href="#commands"><b>Terminal commands</b><span>27 commands; <kbd>⌘/Ctrl</kbd> + <kbd>K</kbd> opens the palette</span></a>
+  </div>
+  <div class="clear"></div>
+</section>
+
+<section class="art" id="quickstart" data-title="Quick start">
+  <h2>Quick start</h2>
+  <h3>Preview locally</h3>
+  <p>You need an http server. Double-clicking <code>index.html</code> does not work, because the browser blocks the page from reading its module fragments over <code>file://</code>.</p>
+  <div class="codewrap"><pre>cd loopzlx
+python3 -m http.server 8770
+# open http://localhost:8770/load.html</pre></div>
+  <h3>Deploy</h3>
+  <p>Upload the whole folder to any static host (GitHub Pages, Cloudflare Pages, Netlify, Nginx). Node is not needed on the server; the generated files are already in the package.</p>
+  <h3>After changing code</h3>
+  <div class="codewrap"><pre>npm install            # only for Tailwind; the site itself does not need it
+npm run build:all      # Tailwind + icons + version + Service Worker + robots/sitemap</pre></div>
+  <div class="callout warn"><b>Note</b><p>If styles are missing, the page is blank or a module will not open, first check that you did not open it over <code>file://</code>, then check that <code>css/tailwind.local.css</code> exists.</p></div>
+</section>
+
+<section class="art" id="architecture" data-title="Architecture">
+  <h2>Architecture</h2>
+  <p>The whole site has one real page shell, <code>load.html</code>. The boot animation redirects to it; it loads the styles and the home page, and only fetches a module's fragment and scripts the first time you open that module.</p>
+  <div class="diagram" role="img" aria-label="Load flow: index.html goes to load.html, which loads the home page and core scripts and lazy-loads osu, GameHub and Celeste on first open; all data is written to localStorage">
+    <svg viewBox="0 0 760 310" xmlns="http://www.w3.org/2000/svg">
+      <defs><marker id="ah" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" class="arrh"/></marker></defs>
+      <rect class="box" x="20" y="20" width="170" height="60" rx="10"/><text x="105" y="47" text-anchor="middle" font-size="14" font-weight="600">index.html</text><text class="sub" x="105" y="66" text-anchor="middle" font-size="11">boot animation</text>
+      <path class="arr" d="M190 50 H248" marker-end="url(#ah)"/>
+      <rect class="hot" x="250" y="20" width="200" height="60" rx="10"/><text x="350" y="47" text-anchor="middle" font-size="14" font-weight="600">load.html</text><text class="sub" x="350" y="66" text-anchor="middle" font-size="11">shell · styles · scheduler</text>
+      <path class="arr" d="M450 50 H508" marker-end="url(#ah)"/>
+      <rect class="box" x="510" y="20" width="230" height="60" rx="10"/><text x="625" y="44" text-anchor="middle" font-size="13" font-weight="600">home.html + core/*.js</text><text class="sub" x="625" y="64" text-anchor="middle" font-size="11">home · terminal · player · toolkit</text>
+      <path class="arr" d="M350 80 V112 M130 112 H570 M130 112 V148 M350 112 V148 M570 112 V148" marker-end="url(#ah)"/>
+      <text class="sub" x="440" y="104" text-anchor="middle" font-size="11">fetch fragment + script on first open</text>
+      <rect class="box" x="30" y="150" width="200" height="64" rx="10"/><text x="130" y="178" text-anchor="middle" font-size="13" font-weight="600">osu!</text><text class="sub" x="130" y="198" text-anchor="middle" font-size="10.5">osu-loader.js</text>
+      <rect class="box" x="250" y="150" width="200" height="64" rx="10"/><text x="350" y="178" text-anchor="middle" font-size="13" font-weight="600">GameHub</text><text class="sub" x="350" y="198" text-anchor="middle" font-size="10.5">gamehub-loader.js</text>
+      <rect class="box" x="470" y="150" width="200" height="64" rx="10"/><text x="570" y="178" text-anchor="middle" font-size="13" font-weight="600">Celeste</text><text class="sub" x="570" y="198" text-anchor="middle" font-size="10.5">celeste-loader.js</text>
+      <path class="arr" d="M350 214 V250" marker-end="url(#ah)"/>
+      <rect class="hot" x="20" y="252" width="720" height="44" rx="10"/><text x="380" y="279" text-anchor="middle" font-size="12.5" font-weight="600">localStorage · lzx.* / osu.* / celeste.* / gh_*</text>
+    </svg>
+  </div>
+  <ul>
+    <li>All three modules are <b>overlays</b>: page scrolling is locked while one is open, and <kbd>Esc</kbd> or the back button closes it without navigating away.</li>
+    <li>All data stays in the browser. The site's own keys start with <code>lzx.</code>; the rest are prefixed by module. See <a href="#storage">Storage keys</a> for the full list.</li>
+    <li>External dependencies (music links, Google Fonts, public GitHub info, osu! mirrors) are listed in <a href="#privacy">Privacy &amp; external services</a>. When one is unavailable the matching feature degrades and the rest keeps working.</li>
+  </ul>
+  <h3>Directory</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Path</th><th>Contents</th></tr></thead>
+    <tbody>
+      <tr><td><code>index.html</code> / <code>load.html</code></td><td>Boot animation / shell</td></tr>
+      <tr><td><code>html/</code></td><td>HTML fragments for the home page and each overlay</td></tr>
+      <tr><td><code>css/</code></td><td><code>style.css</code> is the site stylesheet; <code>tailwind.local.css</code> is generated by Tailwind and <code>icons.css</code> from the icon SVGs (do not edit either by hand); osu / celeste / gamehub have their own styles</td></tr>
+      <tr><td><code>js/home/core/</code></td><td>Home page, terminal, save toolkit, achievements, player, module loaders, QR generator</td></tr>
+      <tr><td><code>js/osu/</code> <code>js/celeste/</code> <code>js/gamehub/</code></td><td>The three game modules</td></tr>
+      <tr><td><code>img/projects/</code></td><td>"Selected Works" covers (SVG, one set per light / dark theme)</td></tr>
+      <tr><td><code>tools/</code></td><td><code>build.mjs</code> (version and Service Worker), <code>build-tailwind.mjs</code>, <code>build-icons.mjs</code>, <code>sw.template.js</code>; <code>tools/icons/src/</code> holds the icon SVGs</td></tr>
+      <tr><td><code>assets/</code></td><td>Avatar, PWA icons and share images (<code>og.png</code>, <code>og-wiki.png</code>, 1200×630)</td></tr>
+      <tr><td><code>CONTRIBUTING.txt</code></td><td>Dev workflow and the "add a module" checklist</td></tr>
+      <tr><td><code>tests/</code></td><td>Playwright regression scripts; <code>run.sh</code> runs them in numeric order</td></tr>
+      <tr><td><code>version.json</code></td><td>Version and site domain, the single source of truth</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="art" id="terminal" data-title="Terminal & shortcuts">
+  <h2>Terminal &amp; shortcuts</h2>
+  <p>The input box in the middle of the home page is the terminal. Anything starting with <code>/</code> runs as a command; any other text is broadcast across the page as a danmaku message. Use <kbd>↑</kbd> <kbd>↓</kbd> for history and <kbd>Tab</kbd> to complete.</p>
+  <p>Screen-effect commands (<code>/gravity</code>, <code>/glitch</code>, …) revert on their own after a few seconds, or immediately with <code>/exit</code>.</p>
+  <h3>Shortcuts</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Key</th><th>Action</th></tr></thead>
+    <tbody>
+      <tr><td><kbd>⌘ / Ctrl</kbd> + <kbd>K</kbd></td><td>Command palette (all commands and modules)</td></tr>
+      <tr><td><kbd>?</kbd></td><td>Shortcut cheat sheet</td></tr>
+      <tr><td><kbd>/</kbd></td><td>Focus the terminal input</td></tr>
+      <tr><td><kbd>↑</kbd> / <kbd>↓</kbd></td><td>Command history in the terminal</td></tr>
+      <tr><td><kbd>Tab</kbd></td><td>Complete a command</td></tr>
+      <tr><td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></td><td>Open osu! / gamehub / celeste / this wiki</td></tr>
+      <tr><td><kbd>Esc</kbd></td><td>Close the current panel</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Selected Works</h3>
+  <p>"Selected Works" on the home page is six clickable cards. They focus the terminal, open osu!, Celeste or GameHub, open this wiki in an in-page window, or scroll to the contribution wall. Cards also work from the keyboard with <kbd>Enter</kbd> / <kbd>Space</kbd>.</p>
+</section>
+
+<section class="art" id="commands" data-title="Command table">
+  <h2>Command table <span class="tag">27 COMMANDS</span></h2>
+  <p><code>/help</code> in the input box also lists every command. Angle brackets mark arguments.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr class="grp"><td colspan="2">Navigation</td></tr>
+      <tr><td><code>/warp &lt;osu|gamehub|celeste&gt;</code></td><td>Open that module</td></tr>
+      <tr><td><code>/goto &lt;osu|gamehub|celeste|home&gt;</code></td><td>Jump to a module or back home (game = gamehub)</td></tr>
+      <tr><td><code>/ls</code></td><td>List all modules</td></tr>
+      <tr><td><code>/wiki</code></td><td>Open the wiki window (the 4 key does the same)</td></tr>
+      <tr class="grp"><td colspan="2">Appearance &amp; effects</td></tr>
+      <tr><td><code>/theme &lt;name&gt;</code></td><td>Switch theme, e.g. <code>/theme paper</code></td></tr>
+      <tr><td><code>/lang &lt;zh|en&gt;</code></td><td>Switch language</td></tr>
+      <tr><td><code>/matrix</code></td><td>Digital rain</td></tr>
+      <tr><td><code>/glitch</code></td><td>Glitch filter and flicker, 3 s</td></tr>
+      <tr><td><code>/gravity</code></td><td>Page elements scatter, 5 s</td></tr>
+      <tr><td><code>/vibrate</code></td><td>Screen shake, 3 s</td></tr>
+      <tr><td><code>/exit</code></td><td>Reset all effects at once</td></tr>
+      <tr class="grp"><td colspan="2">Info</td></tr>
+      <tr><td><code>/help</code></td><td>List every command</td></tr>
+      <tr><td><code>/whoami</code></td><td>Your visitor uid and visit count</td></tr>
+      <tr><td><code>/date</code></td><td>Current date and time</td></tr>
+      <tr><td><code>/uptime</code></td><td>Time on the site this session</td></tr>
+      <tr><td><code>/stats</code></td><td>List local best / record data</td></tr>
+      <tr><td><code>/pb</code></td><td>Personal bests for each game</td></tr>
+      <tr><td><code>/ach</code></td><td>Achievement progress</td></tr>
+      <tr><td><code>/about</code></td><td>About panel (includes the toolkit)</td></tr>
+      <tr><td><code>/diag</code></td><td>Environment self-check</td></tr>
+      <tr class="grp"><td colspan="2">Save</td></tr>
+      <tr><td><code>/save</code></td><td>Export a save code</td></tr>
+      <tr><td><code>/load</code></td><td>Import a save code (verify, then merge)</td></tr>
+      <tr><td><code>/reset-ach yes</code></td><td>Clear achievements; the word yes is required</td></tr>
+      <tr class="grp"><td colspan="2">Other</td></tr>
+      <tr><td><code>/echo &lt;text&gt;</code></td><td>Echo effect on the text, 10 s</td></tr>
+      <tr><td><code>/binary</code></td><td>Replace page text with binary digits</td></tr>
+      <tr><td><code>/clear</code></td><td>Clear the terminal log</td></tr>
+      <tr><td><code>/coffee</code></td><td>ASCII coffee</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="art" id="themes" data-title="Themes & appearance">
+  <h2>Themes &amp; appearance</h2>
+  <p>There are 8 themes. Switch with <code>/theme name</code>, for example <code>/theme paper</code>, or pick and preview one in the Appearance panel. Your choice is remembered.</p>
+  <div class="swatches">
+    <div class="sw"><i style="background:linear-gradient(135deg,#000 50%,#8a2be2 50%)"></i><span><b>CYBER</b><small>/theme cyber</small></span></div>
+    <div class="sw"><i style="background:linear-gradient(135deg,#020202 50%,#00ff41 50%)"></i><span><b>HACKER</b><small>/theme hacker</small></span></div>
+    <div class="sw"><i style="background:linear-gradient(135deg,#0a192f 50%,#00b4d8 50%)"></i><span><b>OCEAN</b><small>/theme ocean</small></span></div>
+    <div class="sw"><i style="background:linear-gradient(135deg,#1a0b0b 50%,#ff6b35 50%)"></i><span><b>SUNSET</b><small>/theme sunset</small></span></div>
+    <div class="sw"><i style="background:linear-gradient(135deg,#1A1A1D 50%,#E6397C 50%)"></i><span><b>SWEET</b><small>/theme sweet-pink</small></span></div>
+    <div class="sw"><i style="background:linear-gradient(135deg,#f3f4f6 50%,#111111 50%)"></i><span><b>SNEAKER</b><small>/theme sneaker</small></span></div>
+    <div class="sw"><i style="background:linear-gradient(135deg,#f4ebd9 50%,#4a3728 50%)"></i><span><b>PAPER</b><small>/theme paper</small></span></div>
+    <div class="sw"><i style="background:linear-gradient(135deg,#0b0420 50%,#ff2d95 50%)"></i><span><b>SYNTHWAVE</b><small>/theme synthwave</small></span></div>
+  </div>
+  <p>The Appearance panel also has three switches:</p>
+  <ul>
+    <li><b>MOTION</b>: shortens CSS animations to reduce motion.</li>
+    <li><b>LOW POWER</b>: stops the JS-driven loops (digital rain, the contribution-wall snake, the spectrum) and turns off blur and CSS animation. Stored in <code>lzx.lowpower</code> and synced with save codes. If you never set it, it turns on automatically only when the system's data-saver mode is on.</li>
+    <li><b>RESUME</b>: remembers which module was open and returns to it after a refresh.</li>
+  </ul>
+</section>
+
+<section class="art" id="osu" data-title="osu! kernel">
+  <h2>osu! kernel <span class="tag">OVERLAY</span></h2>
+  <p>Four modes: <b>std</b> (circles), <b>taiko</b> (drums), <b>catch</b> (fruit) and <b>mania</b> (falling keys, 1K to 10K). Open with <code>/warp osu</code> or the <kbd>1</kbd> key.</p>
+  <h3>Importing beatmaps</h3>
+  <ul>
+    <li>Click IMPORT at the top right and pick a <code>.osu</code> or <code>.osz</code> file.</li>
+    <li>Or search and download from a mirror on the download page. If every mirror is down you will see "mirrors unreachable".</li>
+    <li>Your library, favourites and recent plays are stored locally and can be restored from a save code (the osu library is counted per set).</li>
+  </ul>
+  <h3>Default keys</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Mode</th><th>Keys</th></tr></thead>
+    <tbody>
+      <tr><td>std / taiko</td><td><kbd>Z</kbd> <kbd>X</kbd></td></tr>
+      <tr><td>catch</td><td><kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd></td></tr>
+      <tr><td>mania 4K</td><td><kbd>D</kbd> <kbd>F</kbd> <kbd>J</kbd> <kbd>K</kbd></td></tr>
+      <tr><td>mania 7K</td><td><kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>Space</kbd> <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd></td></tr>
+      <tr><td>mania 1K, 2K, 3K, 5K, 6K, 8K to 10K</td><td>View and change them on the key-binding page in settings; each column count has its own set (<code>osu_keybinds</code>)</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Results and scores</h3>
+  <p>The results screen shows your best score on the map, the local top 5 and the last 5 plays (with rank and mods). Personal bests are stored in <code>osu.best.v2</code> and the board in <code>osu.board.v1</code>.</p>
+  <h3>Replays</h3>
+  <p>Every play records its judgements, and the REPLAY button on the results screen plays it back. The replay bar offers:</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Control</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td>Pause / resume</td><td>Button at the left of the bar</td></tr>
+      <tr><td>Seek bar</td><td>Drag to any time; score, combo and judgements are recomputed up to that moment</td></tr>
+      <tr><td>Speed</td><td>0.5× / 1× / 1.5× / 2× / 4×</td></tr>
+      <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Back / forward 5 seconds</td></tr>
+    </tbody>
+  </table></div>
+  <p>Keyboard input is ignored by the game during a replay. Replay data lives in <code>osu.replay.v1</code>, one of the large optional items in a save code.</p>
+  <h3>Settings</h3>
+  <p>Settings cover volume mix, key bindings, skins and multiple profiles. All of it is stored locally and can be synced with a save code.</p>
+</section>
+
+<section class="art" id="celeste" data-title="Celeste">
+  <h2>Celeste <span class="tag">OVERLAY</span></h2>
+  <p>A platformer rewritten to match the feel of Player.cs, with a level editor. Open with <code>/warp celeste</code> or the <kbd>3</kbd> key.</p>
+  <h3>Default keys (two per action, rebindable in settings)</h3>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Action</th><th>Keys</th></tr></thead>
+    <tbody>
+      <tr><td>Move / up / down (crouch)</td><td><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> or <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></td></tr>
+      <tr><td>Jump</td><td><kbd>Space</kbd> or <kbd>K</kbd></td></tr>
+      <tr><td>Dash</td><td><kbd>Z</kbd> or <kbd>J</kbd></td></tr>
+      <tr><td>Grab</td><td><kbd>Shift</kbd> (left) or <kbd>L</kbd></td></tr>
+      <tr><td>DemoDash</td><td><kbd>X</kbd></td></tr>
+    </tbody>
+  </table></div>
+  <p>Touch devices get a virtual joystick and buttons with an adjustable layout.</p>
+  <h3>Features</h3>
+  <ul>
+    <li><b>Personal best and splits</b>: records clear time and the split at each checkpoint (CP), stored in <code>celeste.pb.v1</code>.</li>
+    <li><b>Ghost</b>: replays your best clear as a translucent ghost you can race. Stored in <code>celeste.ghost.v1</code>.</li>
+    <li><b>Level editor</b>: draw tiles, undo and redo, play-test validation (the goal must be reachable), save to a library, copy or delete. Custom levels are in <code>celeste.custom.v1</code> and the library in <code>celeste.lib.v1</code>.</li>
+    <li><b>Sharing</b>: the editor can generate a share link that puts the level in the URL hash so anyone who opens it can import it. Names that come from a link are escaped before they are shown.</li>
+  </ul>
+</section>
+
+<section class="art" id="gamehub" data-title="GameHub">
+  <h2>GameHub <span class="tag">OVERLAY</span></h2>
+  <p>Three small games: <b>2048</b>, <b>Snake</b> and <b>Minesweeper</b>. Open with <code>/warp gamehub</code> or the <kbd>2</kbd> key.</p>
+  <ul>
+    <li>Each game keeps a personal best (<code>gh_2048_best</code>, <code>gh_snake_best</code>, <code>gh_mines_best</code>).</li>
+    <li>Resume is supported: leaving mid-game saves the position (<code>gh_2048_save_v1</code>, <code>gh_snake_save_v1</code>, <code>gh_mines_save_v1</code>) so you can continue next time.</li>
+    <li>The language is stored separately in <code>gh_lang</code>.</li>
+    <li>Related achievements: reach the 2048 tile, win Minesweeper, reach 20 and 50 points in Snake.</li>
+  </ul>
+  <div class="callout"><b>The snake on the home page</b><p>The snake that wanders through the contribution wall is home-page decoration, not the GameHub game. It stops in low-power mode.</p></div>
+</section>
+
+<section class="art" id="achievements" data-title="Achievements">
+  <h2>Achievements <span class="tag">18 TOTAL</span></h2>
+  <p>A toast appears at the top right when one unlocks. The trophy button in the top bar opens the achievement wall, which can be filtered by All / Unlocked / Locked and searched by keyword. Use <code>/ach</code> to see progress and <code>/reset-ach yes</code> to reset. Progress is stored in <code>lzx.ach.v1</code> and synced with save codes.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Name</th><th>Chinese name</th><th>Condition</th></tr></thead>
+    <tbody>
+      <tr><td><b>First Jump</b></td><td>初次跃迁</td><td>Open any overlay</td></tr>
+      <tr><td><b>All Portals</b></td><td>三界通游</td><td>Visit osu! / gamehub / celeste at least once each</td></tr>
+      <tr><td><b>Summit</b></td><td>登顶</td><td>Clear Celeste</td></tr>
+      <tr><td><b>Deathless</b></td><td>无伤登顶</td><td>Clear Celeste with zero deaths</td></tr>
+      <tr><td><b>Berry Picker</b></td><td>贪吃</td><td>Collect every berry in a single run</td></tr>
+      <tr><td><b>Level Maker</b></td><td>造物主</td><td>Build your own Celeste level and clear it</td></tr>
+      <tr><td><b>S Rank</b></td><td>S 级演奏</td><td>Get an S rank in any osu! mode</td></tr>
+      <tr><td><b>SS Rank</b></td><td>完美节拍</td><td>Get SS or SS+ in osu!</td></tr>
+      <tr><td><b>Bring Your Own</b></td><td>自带谱面</td><td>Import your own .osu / .osz beatmap</td></tr>
+      <tr><td><b>2048</b></td><td>2048</td><td>Merge your way up to the 2048 tile</td></tr>
+      <tr><td><b>Sweeper</b></td><td>扫雷老兵</td><td>Win a game of minesweeper</td></tr>
+      <tr><td><b>Long Snake</b></td><td>长蛇</td><td>Reach 20 points in snake</td></tr>
+      <tr><td><b>Terminal Regular</b></td><td>终端常客</td><td>Run 10 commands in the terminal</td></tr>
+      <tr><td><b>Night Owl</b></td><td>夜猫子</td><td>Be on the site between midnight and 5 AM</td></tr>
+      <tr><td><b>All Modes</b></td><td>全模式玩家</td><td>Play all four osu! modes</td></tr>
+      <tr><td><b>Rhythm Regular</b></td><td>节奏常客</td><td>Finish 10 osu! plays</td></tr>
+      <tr><td><b>Snake Master</b></td><td>蛇王</td><td>Reach 50 points in snake</td></tr>
+      <tr><td><b>Explorer</b></td><td>探索者</td><td>Explore every featured section</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="art" id="player" data-title="Music & contribution wall">
+  <h2>Music &amp; contribution wall</h2>
+  <h3>Bottom player</h3>
+  <p>Scroll down the home page and the player fades in at the bottom left. The playlist has five groups (SONGS, GAME MUSIC with Minecraft / Celeste OST / Strawberry Jam folders, PHONK, IDK and SYNTHWAVE) and 44 tracks in total, with previous / next, a volume slider and a spectrum visualiser. The playlist lives in <code>js/home/core/audio-player.js</code>; edit that config to change it.</p>
+  <ul>
+    <li>Music comes from external direct links (file-host parsing). If parsing fails the player tries a fallback link when the track has an <code>alt</code>.</li>
+    <li>While an osu!, Celeste or GameHub overlay is open, the player and spectrum are tucked away.</li>
+    <li>The spectrum stops refreshing in low-power mode.</li>
+    <li><b>Auto-skip of dead tracks</b>: a track whose parsed link and fallback both fail is marked "OFFLINE" and struck through, and while playing the player moves on to the next working track; if a whole lap of the playlist fails it stops. Press play again to stop manually; clicking a dead track retries it.</li>
+  </ul>
+  <h3>GitHub contribution wall</h3>
+  <p>The right column of the home page has a GitHub contribution wall with a decorative snake wandering across it. It is not the GameHub game and does not score. It runs at full speed on desktop, is capped at 30 fps on touch devices and small screens, and stops in low-power mode.</p>
+  <h3>Other home page elements</h3>
+  <ul>
+    <li><b>Typewriter title</b> and the digital-rain background (<code>/matrix</code>).</li>
+    <li><b>Stack Mix</b>: language share computed from the site's own files.</li>
+    <li><b>Skill radar</b>: Code / Design / Motion / Flow / Visual / Logic.</li>
+    <li>Danmaku: text typed into the terminal without a leading <code>/</code> floats across the screen.</li>
+  </ul>
+</section>
+
+<section class="art" id="savecode" data-title="Save codes & sharing">
+  <h2>Save codes &amp; sharing</h2>
+  <p>Data only exists in your browser, so moving to another device is manual. The toolkit (open it with <code>/about</code> or <code>/save</code>) packs scores, achievements, settings and custom levels into one piece of text.</p>
+  <h3>Export and import</h3>
+  <ol>
+    <li>Old device: run <code>/save</code>, choose what to pack, then copy the code or download it as a file.</li>
+    <li>New device: run <code>/load</code>, paste the code, click Verify, then Import and merge.</li>
+    <li>A confirmation lists how many items will be written and how many better local records will be kept. It takes effect after a refresh.</li>
+  </ol>
+  <h3>Share link and QR code</h3>
+  <p>The export panel can build a link like <code>https://your-domain/load.html#lzx=…</code> and show a QR code you can scan with a phone camera. Opening a link only pre-fills and validates the code; it <b>never applies it automatically</b>, you have to confirm.</p>
+  <h3>Format</h3>
+  <div class="codewrap"><pre>LZX1G-&lt;base64url data&gt;-&lt;8 hex checksum&gt;
+LZX1G = gzip compressed, LZX1R = uncompressed</pre></div>
+  <p>A wrong checksum, wrong prefix, or a version newer than this site supports is rejected before import.</p>
+  <h3>Merge rules and scope</h3>
+  <ul>
+    <li><b>Keep the better one</b>: for high scores and best times, the better of your local and the imported value wins; nothing is blindly overwritten.</li>
+    <li><b>Whitelisted keys only</b>: any key in a code that is not on the list is ignored, and values must be strings.</li>
+    <li><b>Large optional items</b> (ticked by default): Celeste custom levels, library and ghost; osu board and replays.</li>
+    <li>The music source and external API data are not part of a save.</li>
+  </ul>
+</section>
+
+<section class="art" id="storage" data-title="Storage keys">
+  <h2>Storage keys</h2>
+  <p>These are the keys a save code packs, grouped by module. Other keys (such as temporary probe keys) are not included.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Module</th><th>Keys</th></tr></thead>
+    <tbody>
+      <tr><td>osu!</td><td><code>osu.best.v2</code> <code>osu.board.v1</code> <code>osu.history.v1</code> <code>osu_settings</code> <code>osu_keybinds</code> <code>osu.profile</code> <code>osu.skin</code> <code>osu_lang</code> <code>osu_local_favorites_v1</code> <code>osu_local_recent_v1</code> <code>osu.replay.v1</code>, plus suffixed <code>osu.best.v2.*</code> <code>osu.board.v1.*</code> <code>osu.history.v1.*</code></td></tr>
+      <tr><td>Celeste</td><td><code>celeste.pb.v1</code> <code>celeste.custom.v1</code> <code>celeste.lib.v1</code> <code>celeste.ghost.v1</code> <code>celeste.settings.v2</code> <code>celeste.keys.v1</code></td></tr>
+      <tr><td>GameHub</td><td><code>gh_2048_best</code> <code>gh_2048_save_v1</code> <code>gh_snake_best</code> <code>gh_snake_save_v1</code> <code>gh_mines_best</code> <code>gh_mines_save_v1</code> <code>gh_lang</code></td></tr>
+      <tr><td>Site</td><td><code>lzx.ach.v1</code> <code>lzx.ach.seen</code> <code>lzx.ach.total</code> <code>lzx.theme</code> <code>theme</code> <code>lzx.motion</code> <code>lzx.lowpower</code> <code>lzx.visits</code> <code>lzx.lang</code> <code>lzx.hist</code> <code>lzx.lastview</code> <code>lzx.rememberview</code> <code>lzx.uid</code> <code>site_lang</code> <code>lang</code>, plus <code>lzx.ach.cnt.*</code></td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout warn"><b>Clearing the cache loses data</b><p>Clearing site data, switching browsers or using a private window makes this data disappear. Export a save code first for scores you care about.</p></div>
+</section>
+
+<section class="art" id="offline" data-title="Offline & performance">
+  <h2>Offline &amp; performance</h2>
+  <h3>Service Worker</h3>
+  <ul>
+    <li>After the first visit it precaches all 74 static files (icons and share images included), so the home page, osu!, Celeste and GameHub open without a network and icons still show. Music links and Google Fonts still need one; without the fonts the page falls back to system fonts.</li>
+    <li>Code files (html / js / css / json) are <b>network-first</b> and fall back to the cache only when offline, so edits show up on refresh.</li>
+    <li>Images and fonts are <b>cache-first</b>.</li>
+    <li>The cache name is <code>lzx-v&lt;version&gt;</code>; bumping the version clears the old cache. Matching ignores the <code>?v=</code> query string.</li>
+    <li>Cross-origin requests (music, CDN) are not cached.</li>
+  </ul>
+  <h3>Performance</h3>
+  <ul>
+    <li>The background perspective grid animates with <code>transform</code> only, so it never triggers repaints.</li>
+    <li>The contribution-wall snake runs at full speed on desktop, is capped at 30 fps on touch and small screens, and drops to a very low refresh rate when idle.</li>
+    <li><code>backdrop-filter</code> is removed on phones.</li>
+    <li>Animation loops of the page underneath pause while an overlay is open.</li>
+    <li>If it still stutters, turn on <b>LOW POWER</b> in the Appearance panel.</li>
+  </ul>
+</section>
+
+<section class="art" id="privacy" data-title="Privacy & external services">
+  <h2>Privacy &amp; external services</h2>
+  <ul>
+    <li><b>No accounts, no backend, no analytics scripts.</b> Scores, achievements and settings stay in your browser.</li>
+    <li>The browser makes requests to these external addresses: music direct links, Google Fonts, public GitHub repository info (ungh.cc / api.github.com, for the "latest commit" line on the home page), and osu! beatmap mirrors (only when you search and download).</li>
+    <li>When any of them is unavailable the matching feature degrades and the rest keeps working.</li>
+    <li>Save codes and share links contain only whitelisted keys and no account or device identifier (<code>lzx.uid</code> is a random local visitor number).</li>
+  </ul>
+</section>
+
+<section class="art" id="dev" data-title="Build & tests">
+  <h2>Build &amp; tests</h2>
+  <h3>Version and domain</h3>
+  <p>Edit <code>version.json</code> only:</p>
+  <div class="codewrap"><pre>{ "version": "7.5.0", "siteUrl": "https://loopzlx.github.io/" }</pre></div>
+  <p>Then run <code>npm run build</code>. It unifies the <code>?v=</code> in <code>load.html</code> and the loaders, regenerates <code>sw.js</code> and the precache list, syncs og / canonical, and generates <code>robots.txt</code> and <code>sitemap.xml</code> from the domain.</p>
+  <h3>Icons</h3>
+  <p>Icons are inline SVG (Font Awesome Free, CC BY 4.0) and no longer hit a CDN. Markup is unchanged: <code>&lt;i class="fas fa-play"&gt;&lt;/i&gt;</code>. To add one, drop an SVG into <code>tools/icons/src/</code> and run <code>npm run build:icons</code>.</p>
+  <h3>Tailwind</h3>
+  <p>The site no longer uses the CDN build of Tailwind. After adding or changing Tailwind classes in html / js, run <code>npm run build:css</code> to regenerate <code>css/tailwind.local.css</code>.</p>
+  <h3>Regression tests</h3>
+  <div class="codewrap"><pre>bash tests/run.sh
+PORT=8771 CHROMIUM=/path/to/chrome OUT_DIR=./out bash tests/run.sh</pre></div>
+  <p>Needs python3 and playwright. It syntax-checks every JS file, then runs 14 scripts in order: smoke, shell, level editor, ghost, Celeste, real play, toolkit, replay, replay controls, share link, judgement and view memory, the wiki window, player failover, and icons and the achievement wall. Any failure makes the overall exit code non-zero.</p>
+  <p>CI is in <code>.github/workflows/test.yml</code>: every push and pull request builds, runs all regressions, and checks that generated files are committed.</p>
+  <h3>Security conventions</h3>
+  <ul>
+    <li>Strings from save codes, share links, imported files (.osz and so on) or external APIs must be escaped before going into <code>innerHTML</code> (the <code>esc()</code> helper in each file). Prefer <code>textContent</code> where possible.</li>
+    <li>Never run imported content with <code>eval</code> or <code>new Function</code>.</li>
+    <li>Save-code import accepts whitelisted keys only, and share links only pre-fill, never auto-apply.</li>
+  </ul>
+</section>
+
+<section class="art" id="faq" data-title="FAQ">
+  <h2>FAQ</h2>
+  <details class="qa"><summary>Double-clicking index.html shows a blank page or missing modules</summary><div class="ans"><p>The page uses fetch to read its fragments, and browsers block reads over <code>file://</code>. Open it through an http server such as <code>python3 -m http.server</code>.</p></div></details>
+  <details class="qa"><summary>The page has no styling and the layout is broken</summary><div class="ans"><p>Check that <code>css/tailwind.local.css</code> exists and is linked from <code>load.html</code>. If it is missing, run <code>npm run build:css</code>.</p></div></details>
+  <details class="qa"><summary>I changed code but a refresh still shows the old version</summary><div class="ans"><p>Code files are network-first, so a refresh normally picks them up. If not, unregister the Service Worker and clear site data in the browser's Application dev-tools tab, or raise the version in <code>version.json</code> and rebuild.</p></div></details>
+  <details class="qa"><summary>Where did the Market feed go?</summary><div class="ans"><p>It was removed in v7.1.0. The nav, palette and Selected Works entries are gone and <code>/warp market</code> no longer works. <code>mk.*</code> data in old save codes is ignored on import.</p></div></details>
+  <details class="qa"><summary>Music will not play or the player reports a parse failure</summary><div class="ans"><p>Music uses external direct links; when parsing fails the player falls back to the direct link and retries. A dead link is a problem with the external source and does not affect anything else.</p></div></details>
+  <details class="qa"><summary>My scores are gone on a new device</summary><div class="ans"><p>The data only exists in the original browser. Export a save code with <code>/save</code> on the old device and import it with <code>/load</code> on the new one. See <a href="#savecode">Save codes &amp; sharing</a>.</p></div></details>
+  <details class="qa"><summary>What does the 4 key do now?</summary><div class="ans"><p><kbd>1</kbd> osu!, <kbd>2</kbd> gamehub, <kbd>3</kbd> celeste, <kbd>4</kbd> opens this wiki (before v7.1.0 it opened celeste; the keys were renumbered when Market was removed).</p></div></details>
+  <details class="qa"><summary>Icons show up as solid squares</summary><div class="ans"><p><code>css/icons.css</code> is missing or not linked, or the page uses an icon it does not contain. Run <code>npm run build:icons</code>; see <code>tools/icons/README.txt</code> for adding icons.</p></div></details>
+  <details class="qa"><summary>I want to turn off all animation to save power</summary><div class="ans"><p>Open the Appearance panel and turn on <b>LOW POWER</b>. It stops the digital rain, the contribution-wall snake and the spectrum, and disables blur and CSS animation.</p></div></details>
+  <details class="qa"><summary>Importing a save code says the format is wrong</summary><div class="ans"><p>A code must start with <code>LZX1G-</code> or <code>LZX1R-</code> and end with an 8-character checksum, and must not be cut by line breaks or spaces. Copy it in full.</p></div></details>
+</section>
+
+<section class="art" id="changelog" data-title="Changelog">
+  <h2>Changelog <span class="tag">LATEST 7.5.0</span></h2>
+  <p>The full history is in <code>CHANGELOG.txt</code> inside the package; this lists versions since v7.0.0.</p>
+  <h3>v7.5.0</h3>
+  <ul>
+    <li>The player auto-skips and marks dead tracks; it stops after a full lap of failures.</li>
+    <li>Icons are inline SVG, with no Font Awesome CDN dependency, so they also work offline.</li>
+    <li>Redrawn share images (the old one still mentioned Market, 14 achievements and the old domain); the wikis carry og / hreflang tags.</li>
+    <li>New <code>/wiki</code> terminal command (27 in total), the 4 key opens the wiki, and the achievement wall gained filters and search.</li>
+    <li>Fixed the non-existent <code>/shake</code> in the command palette; added <code>CONTRIBUTING.txt</code>.</li>
+  </ul>
+  <h3>v7.4.0</h3>
+  <ul>
+    <li>An English version of the wiki (<code>wiki.en.html</code>, switch with EN / 中文 at the top right; the in-page window opens the version matching the site language).</li>
+    <li>A bilingual 404 page (<code>404.html</code>, shown automatically by GitHub Pages for unknown paths; language follows the site setting or the browser).</li>
+  </ul>
+  <h3>v7.3.0</h3>
+  <ul>
+    <li>The wiki now opens in an <b>in-page window</b> (an iframe layer closed with <kbd>Esc</kbd> or the ✕ at the top right, theme follows the site), and the window still offers "open in new tab". Ctrl / ⌘ + click on a link also opens a new tab.</li>
+    <li>Playlist updated to 5 groups and 44 tracks; it still lives in <code>audio-player.js</code>.</li>
+  </ul>
+  <h3>v7.2.0</h3>
+  <ul>
+    <li>The site domain is now <code>loopzlx.github.io</code> (canonical, og, robots and sitemap follow <code>version.json</code>).</li>
+    <li>This wiki ships with the site (<code>wiki.html</code>), with entries in the More menu, the mobile menu, the command palette and as the sixth Selected Works card; it is precached and in the sitemap.</li>
+    <li>A new wiki cover fills the 3×2 grid; the wiki page gained a reading progress bar, a back-to-top button and a hero header.</li>
+  </ul>
+  <h3>v7.1.0</h3>
+  <ul>
+    <li><b>Removed the Market module</b>, with its nav entries, palette item, Selected Works card, styles and tests.</li>
+    <li><code>/warp</code> and <code>/goto</code> no longer accept market; the number keys are now 1 / 2 / 3.</li>
+    <li>The "All Portals" achievement now needs osu! / gamehub / celeste opened once each; the total is still 18.</li>
+    <li>The save-code whitelist dropped <code>mk.*</code>, and the precache went from 74 to 69 files.</li>
+  </ul>
+  <h3>v7.0.0</h3>
+  <ul>
+    <li><b>Security</b>: touch-layout import no longer uses <code>new Function</code>; save-code import accepts whitelisted keys and string values only; osu! metadata, skin names, Celeste level names and diagnostics are escaped before going into HTML.</li>
+    <li><b>Fixes</b>: exported save codes used v:2 but import rejected them; docs disagreed with the code on command and theme counts; the stats panel referenced a file that did not exist.</li>
+    <li><b>Performance</b>: the background grid animates only transform; the contribution-wall snake lost its heavy throttling; Tailwind is now compiled locally.</li>
+    <li><b>New</b>: clickable Selected Works cards with new covers, low-power mode, osu! replay seek bar and speed control, save-code share links and QR codes, full-site offline precache, <code>version.json</code>, robots.txt and sitemap.xml, CI.</li>
+  </ul>
+</section>
+
+<section class="art" id="glossary" data-title="Glossary">
+  <h2>Glossary</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Term</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td>overlay</td><td>osu!, Celeste and GameHub cover the home page as full-screen layers without navigating away</td></tr>
+      <tr><td>warp</td><td>The site's word for "open a module"; see the <code>/warp</code> command</td></tr>
+      <tr><td>fragment</td><td>An HTML file under <code>html/</code>, fetched and injected by a loader the first time a module opens</td></tr>
+      <tr><td>save code</td><td>A piece of text like <code>LZX1G-…</code> that packs scores, achievements and settings</td></tr>
+      <tr><td>ghost</td><td>A translucent character in Celeste that replays your best clear</td></tr>
+      <tr><td>CP</td><td>A Celeste checkpoint; split times are tracked per CP</td></tr>
+      <tr><td>DemoDash</td><td>Dashing while crouched in Celeste, <kbd>X</kbd> by default</td></tr>
+      <tr><td>low power</td><td>An appearance switch that stops JS-driven loop animations and disables blur</td></tr>
+      <tr><td>precache</td><td>The list of static files the Service Worker caches in one go when it installs</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<p class="empty" id="empty">No matches. Try another keyword such as a command name, a key or a storage key.</p>
+<footer>This wiki was written from the LOOPZLX v7.5.0 code. The command, theme and achievement tables are extracted directly from the source.</footer>
+</main>
+</div>
+<button class="totop" id="totop" type="button" aria-label="Back to top">↑</button>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  function safe(fn) { try { return fn(); } catch (e) { return null; } }
+
+  /* 嵌入模式：被主站的页内窗口加载（?embed=1&t=light|dark）。主题跟随主站，Esc 通知外层关闭，标题链接不再跳走 */
+  var qs = new URLSearchParams(location.search), embedded = qs.get('embed') === '1';
+  if (embedded) {
+    root.classList.add('embed');
+    var lb = document.getElementById('langbtn'); if (lb) lb.setAttribute('href', lb.getAttribute('href') + location.search);
+    var bl = document.querySelector('.brand'); if (bl) { bl.setAttribute('href', '#overview'); bl.removeAttribute('title'); }
+    var t0 = qs.get('t'); if (t0 === 'light' || t0 === 'dark') root.setAttribute('data-theme', t0);
+    document.addEventListener('keydown', function (e) {
+      var tg = (e.target.tagName || '').toLowerCase();
+      if (e.key === 'Escape' && tg !== 'input') { try { parent.postMessage('lzx-wiki-close', location.origin); } catch (x) {} }
+    });
+  }
+  /* 明暗主题：跟随系统，点按钮可强制切换并记住 */
+  var saved = safe(function () { return localStorage.getItem('lzxwiki.theme'); });
+  if (!embedded && (saved === 'dark' || saved === 'light')) root.setAttribute('data-theme', saved);
+  document.getElementById('themebtn').addEventListener('click', function () {
+    var cur = root.getAttribute('data-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    var next = cur === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    safe(function () { localStorage.setItem('lzxwiki.theme', next); });
+  });
+
+  /* 手机端目录开关 */
+  var nav = document.getElementById('nav'), tog = document.getElementById('navtoggle');
+  tog.addEventListener('click', function () { var o = nav.classList.toggle('open'); tog.setAttribute('aria-expanded', o); });
+  nav.addEventListener('click', function (e) { if (e.target.tagName === 'A') { nav.classList.remove('open'); tog.setAttribute('aria-expanded', 'false'); } });
+
+  /* 代码块复制按钮（文案跟随页面语言） */
+  var EN = /^en/i.test(root.lang), L_COPY = EN ? 'Copy' : '复制', L_DONE = EN ? 'Copied' : '已复制', L_SEL = EN ? 'Selected' : '已选中';
+  Array.prototype.forEach.call(document.querySelectorAll('.codewrap'), function (w) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'copy'; b.textContent = L_COPY;
+    b.addEventListener('click', function () {
+      var t = w.querySelector('pre').innerText;
+      var done = function () { b.textContent = L_DONE; setTimeout(function () { b.textContent = L_COPY; }, 1400); };
+      var fallback = function () { var r = document.createRange(); r.selectNodeContents(w.querySelector('pre')); var s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = L_SEL; setTimeout(function () { b.textContent = L_COPY; }, 1400); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, fallback); else fallback();
+    });
+    w.appendChild(b);
+  });
+
+  /* 搜索：隐藏不含关键词的章节；含关键词的章节里，只要有表格行命中就只留命中的行 */
+  var secs = Array.prototype.slice.call(document.querySelectorAll('.art'));
+  var links = {}; Array.prototype.forEach.call(nav.querySelectorAll('a'), function (a) { links[a.getAttribute('href').slice(1)] = a; });
+  var texts = secs.map(function (s) { return s.textContent.toLowerCase(); });
+  var input = document.getElementById('q'), empty = document.getElementById('empty');
+  function run() {
+    var q = input.value.trim().toLowerCase(), shown = 0;
+    secs.forEach(function (s, i) {
+      var rows = Array.prototype.slice.call(s.querySelectorAll('tbody tr'));
+      var hit = !q || texts[i].indexOf(q) >= 0;
+      s.hidden = !hit; if (hit) shown++;
+      if (links[s.id]) links[s.id].hidden = !hit;
+      var any = q && rows.some(function (r) { return !r.classList.contains('grp') && r.textContent.toLowerCase().indexOf(q) >= 0; });
+      rows.forEach(function (r) {
+        if (!q || !any) r.hidden = false;
+        else r.hidden = r.classList.contains('grp') || r.textContent.toLowerCase().indexOf(q) < 0;
+      });
+    });
+    empty.classList.toggle('show', !!q && shown === 0);
+  }
+  input.addEventListener('input', run);
+  document.addEventListener('keydown', function (e) {
+    var tag = (e.target.tagName || '').toLowerCase();
+    if (e.key === '/' && tag !== 'input' && tag !== 'textarea') { e.preventDefault(); input.focus(); input.select(); }
+    else if (e.key === 'Escape' && document.activeElement === input) { input.value = ''; run(); input.blur(); }
+  });
+
+  /* 当前章节高亮 */
+  if ('IntersectionObserver' in window) {
+    var cur = null;
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        if (cur) cur.classList.remove('on');
+        cur = links[en.target.id]; if (cur) cur.classList.add('on');
+      });
+    }, { rootMargin: '-80px 0px -65% 0px', threshold: 0 });
+    secs.forEach(function (s) { io.observe(s); });
+  }
+
+  /* 阅读进度条 + 回到顶部 */
+  var bar = document.getElementById('progress'), top = document.getElementById('totop'), tick = false;
+  function onScroll() {
+    tick = false;
+    var h = document.documentElement, max = h.scrollHeight - h.clientHeight;
+    bar.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, h.scrollTop / max) : 0) + ')';
+    top.classList.toggle('show', h.scrollTop > 600);
+  }
+  addEventListener('scroll', function () { if (!tick) { tick = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  top.addEventListener('click', function () { scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
+  onScroll();
+})();
+
+</script>
+</body>
+</html>

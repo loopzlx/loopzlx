@@ -1,22 +1,36 @@
 /* LOOPZLX service worker —— 由 tools/build.mjs 生成，请改本模板而不是 sw.js
  * 预缓存全站静态文件（离线可用 osu / Celeste / GameHub），运行时按需补缓存。 */
-var CACHE = 'lzx-v7.3.0';
+var CACHE = 'lzx-v7.6.0';
 var CORE = [
   "./",
   "./assets/avatar.png",
   "./assets/icon-192.png",
   "./assets/icon-512.png",
+  "./assets/og-wiki.png",
   "./assets/og.png",
   "./avatar.png",
+  "./blog/admin.html",
+  "./blog/article.html",
+  "./blog/blog.css",
+  "./blog/blog.js",
+  "./blog/index.html",
+  "./CONTRIBUTING.txt",
   "./css/celeste.css",
   "./css/gamehub.css",
+  "./css/icons.css",
   "./css/osu.css",
   "./css/style.css",
   "./css/tailwind.local.css",
+  "./css/tools.css",
   "./html/celeste/celeste.html",
   "./html/gamehub/gamehub.html",
   "./html/home/home.html",
   "./html/osu/osu.html",
+  "./html/tools/lan-share.html",
+  "./html/tools/toolkit.html",
+  "./html/tools/vpn-node-manager.html",
+  "./html/wiki/wiki.en.html",
+  "./html/wiki/wiki.html",
   "./img/osu/mode-catch.jpg",
   "./img/osu/mode-mania.jpg",
   "./img/osu/mode-std.jpg",
@@ -55,6 +69,7 @@ var CORE = [
   "./js/home/core/osu-loader.js",
   "./js/home/core/qr.js",
   "./js/home/core/toolkit.js",
+  "./js/home/core/tools-loader.js",
   "./js/home/core/ui-extras.js",
   "./js/osu/osu-audio.js",
   "./js/osu/osu-beatmap.js",
@@ -69,9 +84,10 @@ var CORE = [
   "./js/osu/osu-replay.js",
   "./js/osu/osu-settings.js",
   "./js/osu/osu-ui.js",
+  "./js/vendor/JSZIP-LICENSE.txt",
+  "./js/vendor/jszip.min.js",
   "./load.html",
-  "./manifest.json",
-  "./wiki.html"
+  "./manifest.json"
 ];
 
 self.addEventListener('install', function (e) {

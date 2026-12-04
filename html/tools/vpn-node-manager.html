@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VPN Node Manager · LOOPZLX</title><link rel="stylesheet" href="../../css/style.css">
+<style>
+:root{color-scheme:dark;--bg:var(--site-bg,#070611);--card:color-mix(in srgb,var(--site-glass,rgba(255,255,255,.03)) 70%,var(--bg));--muted:var(--site-muted,#9c8ab5);--accent:var(--site-primary,#a855f7);--line:var(--site-border,rgba(255,255,255,.12));--text:var(--site-text,#eee);--site-primary:var(--primary);--site-secondary:var(--secondary);--site-bg:var(--bg-base);--site-text:var(--text-main);--site-muted:var(--text-muted);--site-glass:var(--glass-bg);--site-border:var(--glass-border);--site-grid:var(--grid-color)}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(140deg,#0b1020,#10182b);color:var(--text);font:15px system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1100px;margin:auto;padding:24px 16px}h1{margin:0 0 8px;font-size:26px}p{color:var(--muted);line-height:1.55}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
+textarea,input,select,button{font:inherit;color:inherit;background:#0e1628;border:1px solid var(--line);border-radius:10px;padding:10px}
+textarea{width:100%;min-height:150px;resize:vertical}input[type=file]{max-width:100%}button{cursor:pointer;background:#1b2c4b}button:hover{border-color:var(--accent)}.primary{background:#2a65bd;border-color:#2a65bd}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1;min-width:130px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.stat{background:#0e1628;padding:12px;border-radius:12px}.stat b{display:block;font-size:23px}.stat span{color:var(--muted)}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted)}.tablewrap{overflow:auto}.pill{padding:3px 8px;border-radius:20px;background:#27344d;font-size:12px}.ok{color:#72e0a6}.bad{color:#ff8585}.warn{color:#ffc86d}.small{font-size:12px;color:var(--muted)}.hidden{display:none}
+</style><style>/* Parent site stylesheet supplies palette tokens; VPN controls inherit them. */
+body{background:linear-gradient(145deg,color-mix(in srgb,var(--site-primary) 7%,var(--site-bg)),var(--site-bg));color:var(--site-text)}main{max-width:1240px;padding:clamp(14px,3vw,34px)}h1{font-size:clamp(24px,4vw,38px);letter-spacing:.04em;text-shadow:0 0 20px color-mix(in srgb,var(--site-primary) 24%,transparent)}.card{background:color-mix(in srgb,var(--site-glass) 72%,var(--site-bg));border-color:var(--site-border);box-shadow:0 0 18px color-mix(in srgb,var(--site-primary) 5%,transparent)}textarea,input,select,button{background:color-mix(in srgb,var(--site-glass) 80%,var(--site-bg));border-color:var(--site-border);color:var(--site-text)}button:hover{border-color:var(--site-primary);box-shadow:0 0 12px color-mix(in srgb,var(--site-primary) 16%,transparent)}.primary{background:var(--site-primary);border-color:var(--site-primary);color:var(--site-bg)}.stat{background:color-mix(in srgb,var(--site-bg) 85%,var(--site-primary));border:1px solid var(--site-border)}.stat b{color:var(--site-secondary)}th{color:var(--site-secondary)}.topbar{background:color-mix(in srgb,var(--site-bg) 86%,var(--site-primary));border-color:var(--site-border)}.brand{color:var(--site-primary)}.brand span{color:var(--site-secondary)}.lang button.active{border-color:var(--site-primary);background:color-mix(in srgb,var(--site-primary) 15%,transparent)}.back{color:var(--site-secondary)}html[data-site-theme="theme-sneaker"],html[data-site-theme="theme-paper"]{color-scheme:light}
+html[data-site-theme="theme-sneaker"] textarea,html[data-site-theme="theme-paper"] textarea,html[data-site-theme="theme-sneaker"] input,html[data-site-theme="theme-paper"] input,html[data-site-theme="theme-sneaker"] select,html[data-site-theme="theme-paper"] select{background:color-mix(in srgb,white 80%,var(--site-primary));color:var(--site-text)}
+</style>
+
+<style id="vpn-ui-refresh">
+:root{--vpn-radius:18px;--vpn-shadow:0 16px 42px color-mix(in srgb,var(--site-primary) 9%,transparent);--vpn-soft:color-mix(in srgb,var(--site-primary) 7%,var(--site-bg));}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(ellipse at 8% 0%,color-mix(in srgb,var(--site-primary) 11%,transparent),transparent 36%),var(--site-bg);}
+main{max-width:1320px;padding:clamp(14px,3vw,38px);}
+.topbar{display:flex;align-items:center;gap:14px;padding:12px 15px;margin:0 0 24px;border:1px solid var(--site-border);border-radius:16px;background:color-mix(in srgb,var(--site-bg) 82%,var(--site-primary));backdrop-filter:blur(16px);box-shadow:var(--vpn-shadow);}
+.back{display:inline-flex;align-items:center;gap:7px;text-decoration:none;font-weight:700;color:var(--site-primary);padding:8px 10px;border-radius:10px;background:var(--vpn-soft);}
+.brand{font-weight:850;letter-spacing:.12em;font-size:12px;color:var(--site-text);margin-right:auto}.brand span{color:var(--site-primary)}
+.lang{display:flex;gap:4px;padding:4px;border:1px solid var(--site-border);border-radius:12px;background:var(--vpn-soft)}.lang button{padding:7px 10px;border:0;background:transparent;border-radius:8px;font-size:12px;font-weight:750}.lang button.active{background:var(--site-primary);color:var(--site-bg);box-shadow:0 4px 14px color-mix(in srgb,var(--site-primary) 28%,transparent)}
+h1{margin:0;font-size:clamp(26px,4vw,40px);font-weight:850;letter-spacing:-.035em;line-height:1.1;text-shadow:none}
+main>p:first-of-type{margin:10px 0 22px;max-width:760px;font-size:14px}
+.card{position:relative;overflow:hidden;margin:16px 0;padding:clamp(14px,2vw,22px);border-radius:var(--vpn-radius);background:linear-gradient(150deg,color-mix(in srgb,var(--site-glass) 84%,var(--site-bg)),color-mix(in srgb,var(--site-primary) 3%,var(--site-bg)));border:1px solid var(--site-border);box-shadow:var(--vpn-shadow);}
+.card h3{display:flex;align-items:center;gap:10px;margin:0 0 16px;font-size:15px;font-weight:800;letter-spacing:.025em;color:var(--site-text)}
+.card h3:before{content:"";width:5px;height:18px;border-radius:8px;background:var(--site-primary);box-shadow:0 0 14px color-mix(in srgb,var(--site-primary) 45%,transparent)}
+.row{gap:12px}.row>*{min-width:min(180px,100%)}
+label{display:flex;flex-direction:column;gap:7px;font-size:12px;font-weight:700;color:var(--site-muted)}
+textarea,input,select,button{border-radius:12px;transition:border-color .18s,background .18s,box-shadow .18s,transform .18s;font-size:14px;}
+textarea{min-height:180px;padding:14px;line-height:1.6;background:color-mix(in srgb,var(--site-bg) 88%,var(--site-primary));border-color:var(--site-border)}
+input,select{width:100%;padding:11px 12px;background:color-mix(in srgb,var(--site-bg) 88%,var(--site-primary));}
+button{font-weight:750;padding:10px 14px;background:color-mix(in srgb,var(--site-primary) 8%,var(--site-bg));border:1px solid var(--site-border);color:var(--site-text)}
+button:hover{transform:translateY(-1px);border-color:var(--site-primary);box-shadow:0 8px 20px color-mix(in srgb,var(--site-primary) 14%,transparent)}button:active{transform:translateY(0)}
+.primary{background:var(--site-primary);color:var(--site-bg);font-weight:850;border-color:var(--site-primary)}
+.small{font-size:12px;line-height:1.65;margin-top:10px}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 16px}.stat{padding:16px;border-radius:14px;background:var(--vpn-soft);border:1px solid var(--site-border)}.stat b{font-size:clamp(20px,3vw,28px);font-weight:850;color:var(--site-primary);letter-spacing:-.03em}.stat span{font-size:12px;font-weight:700;letter-spacing:.05em;color:var(--site-muted)}
+.tablewrap{border:1px solid var(--site-border);border-radius:14px;background:color-mix(in srgb,var(--site-bg) 84%,var(--site-primary));}table{min-width:720px}th,td{padding:12px 13px;border-bottom:1px solid var(--site-border)}th{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--site-muted)}tbody tr:hover{background:color-mix(in srgb,var(--site-primary) 5%,transparent)}
+.pill{border:1px solid var(--site-border);background:var(--vpn-soft);color:var(--site-text)}
+.ok{color:#22c983}.bad{color:#ff667d}.warn{color:#e6a93e}
+#exportPreview{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px}
+:focus-visible{outline:2px solid var(--site-primary);outline-offset:2px}
+@media(max-width:720px){.topbar{flex-wrap:wrap;padding:10px}.brand{order:3;width:100%;margin:0}.lang{margin-left:auto}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.row>*{min-width:100%;}.card{border-radius:15px}.back{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;scroll-behavior:auto!important}}
+</style>
+
+</head>
+<body><main>
+<div class="topbar"><a class="back" href="../../load.html">← LOOPZLX</a><div class="brand" data-en="VPN NODE MANAGER" data-zh="VPN 节点管理器">VPN <span>NODE</span> MANAGER</div><div class="lang"><button id="lang-en" class="active">EN</button><button id="lang-zh">中文</button></div></div>
+<h1>VPN 节点筛选器</h1>
+<p>本地解析、去重、筛选并导出 Mihomo / Clash Meta YAML。节点内容仅在当前浏览器处理。</p>
+<div class="card">
+<h3>① 导入节点</h3>
+<textarea id="input" placeholder="粘贴节点链接 / 订阅文本，一行一个&#10;支持 ss://、vmess://、vless://、trojan://、hysteria2://、hy2://、tuic://"></textarea>
+<div class="row" style="margin-top:10px"><input id="file" type="file" accept=".txt,.yaml,.yml,.conf,.json"><button id="parse" class="primary">解析并筛选</button><button id="clear">清空</button></div>
+<div class="small">提示：订阅地址请先在浏览器或其他客户端获取文本后粘贴；直接抓取订阅会受到 CORS 限制。</div>
+</div>
+<div class="card">
+<h3>② 筛选参数</h3>
+<div class="row">
+<label>最大延迟（ms）<input id="maxdelay" type="number" value="1500" min="100"></label>
+<label>测速超时（ms）<input id="timeout" type="number" value="5000" min="1000"></label>
+<label>并发数<input id="concurrency" type="number" value="5" min="1" max="30"></label>
+<label>测速 URL<input id="testurl" value="https://www.gstatic.com/generate_204"></label>
+</div>
+<div class="row" style="margin-top:10px">
+<label>本机 Mihomo API<input id="api" value="http://127.0.0.1:9090"></label>
+<label>API 密钥（可选）<input id="secret" type="password" placeholder="secret"></label>
+<button id="test" class="primary">真实测速（Mihomo API）</button>
+</div>
+<p class="small">真实测速需要本机 Mihomo 已运行、开启 REST API（默认 9090）并允许此页面跨域访问。浏览器无法直接测试 VPN 节点，若 API/CORS 不通会标为“无法测试”，不会冒充可用。</p>
+</div>
+<div class="card">
+<h3>③ 结果</h3><div class="stats">
+<div class="stat"><b id="total">0</b><span>已解析</span></div><div class="stat"><b id="valid">0</b><span>格式有效</span></div><div class="stat"><b id="alive">0</b><span>测速通过</span></div><div class="stat"><b id="dupes">0</b><span>重复已移除</span></div>
+</div>
+<div class="row" style="margin:12px 0"><button id="detectCountry">自动检测国家/地区</button><button id="sortCountry">按国家排序并编号</button><button id="previewYaml">实时预览/校验 YAML</button><button id="exportAll">导出全部有效节点 YAML</button><button id="exportPass" class="primary">导出测速通过节点 YAML</button><button id="exportCsv">导出 CSV</button></div>
+<div class="tablewrap"><table><thead><tr><th>名称</th><th>国家/地区</th><th>协议</th><th>格式</th><th>测速</th><th>延迟</th><th>备注</th></tr></thead><tbody id="tbody"></tbody></table></div>
+</div>
+<div class="card" id="exportPreviewCard" style="display:none"><h3>YAML 预览与校验</h3><div id="yamlValidation" class="small"></div><p class="small">手机浏览器可能阻止自动下载。可复制下方 YAML，粘贴到文本编辑器并保存为 .yaml 文件。</p><textarea id="exportPreview" spellcheck="false" style="min-height:260px"></textarea><div class="row"><button id="copyYaml" class="primary">复制 YAML</button><button id="downloadPreview">再次下载</button></div></div>
+<div class="card"><h3>④ YAML 导出设置</h3><div class="row">
+<label>代理组名称<input id="group" value="节点选择"></label>
+<label>测速组名称<input id="urlgroup" value="自动测速"></label>
+<label>测速间隔（秒）<input id="interval" type="number" value="300"></label>
+</div></div>
+</main>
+<script>
+const $=id=>document.getElementById(id); let nodes=[],dupes=0;
+function b64decode(s){s=s.trim().replace(/-/g,'+').replace(/_/g,'/');try{return decodeURIComponent(escape(atob(s)))}catch(e){try{return atob(s)}catch(_){return ''}}}
+function decodeSubscription(text){let t=text.trim();if(!t)return '';if(!/^[a-z][a-z0-9+.-]*:\/\//im.test(t)&&!/^proxies\s*:/m.test(t)){let d=b64decode(t);if(d&&(/:\/\/|proxies\s*:/.test(d)))t=d;}return t}
+function parseUri(line){
+ line=line.trim();if(!line||line.startsWith('#'))return null;
+ try{
+  if(line.startsWith('vmess://')){let j=JSON.parse(b64decode(line.slice(8)));if(!j.add||!j.port||!j.id)throw Error('字段缺失');return {name:j.ps||j.name||`${j.add}:${j.port}`,type:'vmess',raw:line,valid:true,format:'uri',remark:'参数检查通过'}}
+  let u=new URL(line),type=u.protocol.slice(0,-1).toLowerCase(),supported=['ss','vless','trojan','hysteria2','hy2','tuic','socks','http'];
+  if(!supported.includes(type))return null;
+  let name=decodeURIComponent(u.hash.slice(1))||`${type}-${u.hostname}:${u.port}`;
+  let valid=!!u.hostname&&!!u.port;
+  if(['vless','trojan','hysteria2','hy2'].includes(type))valid=valid&&!!u.username;
+  if(type==='tuic')valid=valid&&!!u.username&&!!u.password;
+  if(type==='ss')valid=valid&&!!(u.username||u.password);
+  return {name,type:type==='hy2'?'hysteria2':type,raw:line,valid,format:'uri',remark:valid?'参数检查通过':'必填参数缺失'};
+ }catch(e){return {name:line.slice(0,50),type:'未知',raw:line,valid:false,format:'uri',remark:'解析错误：'+e.message}}
+}
+function scalar(v){v=v.trim();if(v.startsWith('"')||v.startsWith("'")){try{return JSON.parse(v)}catch(e){return v.slice(1,-1)}}if(v==='true')return true;if(v==='false')return false;if(/^-?\d+(\.\d+)?$/.test(v))return Number(v);return v}
+function parseYamlNodes(text){
+ const lines=text.split(/\r?\n/),out=[];let inProxies=false,current=null;
+ for(let line of lines){
+  if(/^proxies\s*:\s*$/.test(line.trim())){inProxies=true;continue}
+  if(inProxies && /^[^\s#][^:]*:\s*$/.test(line)&&!line.trim().startsWith('-')){inProxies=false}
+  if(!inProxies)continue;
+  let m=line.match(/^\s*-\s*name\s*:\s*(.+)$/);if(m){if(current)out.push(current);current={name:String(scalar(m[1])),obj:{}};continue}
+  if(!current)continue;
+  m=line.match(/^\s+([A-Za-z0-9_-]+)\s*:\s*(.*?)\s*$/);if(m){let key=m[1],value=m[2];if(value!=='')current.obj[key]=scalar(value)}
+ }
+ if(current)out.push(current);
+ return out.map(x=>{
+  let o=x.obj,type=String(o.type||'').toLowerCase(),valid=!!o.server&&!!o.port;
+  if(type==='vmess'||type==='vless')valid=valid&&!!o.uuid;
+  if(type==='trojan'||type==='hysteria2'||type==='snell')valid=valid&&!!o.password;
+  if(type==='ss')valid=valid&&!!o.cipher&&!!o.password;
+  if(type==='tuic')valid=valid&&!!o.uuid&&!!o.password;
+  let supported=['ss','vmess','vless','trojan','hysteria2','tuic','socks5','http','snell'].includes(type);
+  return {name:x.name||`${type}-${o.server}:${o.port}`,type,rawObj:o,raw:'',valid:valid&&supported,format:'yaml',remark:supported?(valid?'字段检查通过':'必填字段缺失'):'不支持的协议'};
+ })
+}
+function parseAll(){
+ let content=decodeSubscription($('input').value),uriNodes=[],yamlNodes=[];
+ for(const l of content.split(/\r?\n/)){let n=parseUri(l);if(n)uriNodes.push(n)}
+ yamlNodes=parseYamlNodes(content);
+ let parsed=[...yamlNodes,...uriNodes];let seen=new Set();dupes=0;nodes=[];
+ for(let n of parsed){let key=n.format==='yaml'?JSON.stringify(n.rawObj):n.raw;if(seen.has(key)){dupes++;continue}seen.add(key);nodes.push(n)}
+ render();
+}
+function render(){ $('total').textContent=nodes.length;$('valid').textContent=nodes.filter(n=>n.valid).length;$('alive').textContent=nodes.filter(n=>n.status==='pass').length;$('dupes').textContent=dupes;
+ $('tbody').innerHTML=nodes.map(n=>`<tr><td>${esc(n.name)}</td><td>${esc(n.country||'未检测')}</td><td>${esc(n.type)}</td><td>${n.valid?'<span class="ok">有效</span>':'<span class="bad">无效</span>'}</td><td>${n.status==='pass'?'<span class="ok">通过</span>':n.status==='fail'?'<span class="bad">失败</span>':n.status==='error'?'<span class="warn">无法测试</span>':'—'}</td><td>${n.delay??'—'}</td><td>${esc(n.remark||'')}</td></tr>`).join('')}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('parse').onclick=parseAll;$('clear').onclick=()=>{$('input').value='';nodes=[];dupes=0;render()};
+$('file').onchange=async e=>{let f=e.target.files[0];if(f)$('input').value=await f.text()};
+
+const countryNames={US:'美国',CA:'加拿大',GB:'英国',UK:'英国',DE:'德国',FR:'法国',NL:'荷兰',SE:'瑞典',NO:'挪威',FI:'芬兰',DK:'丹麦',CH:'瑞士',AT:'奥地利',BE:'比利时',ES:'西班牙',IT:'意大利',PT:'葡萄牙',PL:'波兰',CZ:'捷克',RO:'罗马尼亚',RU:'俄罗斯',UA:'乌克兰',TR:'土耳其',JP:'日本',KR:'韩国',SG:'新加坡',HK:'香港',TW:'台湾',MO:'澳门',CN:'中国',IN:'印度',ID:'印尼',MY:'马来西亚',TH:'泰国',VN:'越南',PH:'菲律宾',AU:'澳大利亚',NZ:'新西兰',AE:'阿联酋',IL:'以色列',BR:'巴西',AR:'阿根廷',MX:'墨西哥',CL:'智利',ZA:'南非'};
+const flagFor=cc=>cc&&cc.length===2?String.fromCodePoint(...cc.toUpperCase().split('').map(c=>127397+c.charCodeAt(0))):'🌐';
+function countryFromName(name){let s=String(name).toLowerCase();const rules=[['🇺🇸','美国','usa','united states','US'],['🇯🇵','日本','japan','JP'],['🇸🇬','新加坡','singapore','SG'],['🇭🇰','香港','hong kong','HK'],['🇹🇼','台湾','台灣','taiwan','TW'],['🇰🇷','韩国','韓國','south korea','korea','KR'],['🇬🇧','英国','英國','britain','united kingdom','UK','GB'],['🇩🇪','德国','德國','germany','DE'],['🇫🇷','法国','法國','france','FR'],['🇳🇱','荷兰','荷蘭','netherlands','NL'],['🇨🇦','加拿大','canada','CA'],['🇦🇺','澳大利亚','澳洲','australia','AU'],['🇷🇺','俄罗斯','俄羅斯','russia','RU'],['🇮🇳','印度','india','IN'],['🇹🇷','土耳其','turkey','TR'],['🇨🇭','瑞士','switzerland','CH'],['🇸🇪','瑞典','sweden','SE'],['🇫🇮','芬兰','芬蘭','finland','FI'],['🇳🇴','挪威','norway','NO'],['🇩🇰','丹麦','丹麥','denmark','DK'],['🇮🇩','印尼','indonesia','ID'],['🇲🇾','马来西亚','malaysia','MY'],['🇹🇭','泰国','泰國','thailand','TH'],['🇻🇳','越南','vietnam','VN'],['🇵🇭','菲律宾','菲律賓','philippines','PH'],['🇧🇷','巴西','brazil','BR'],['🇲🇽','墨西哥','mexico','MX']];
+for(const terms of rules){const code=terms[terms.length-1];if(terms.slice(0,-1).some(t=>s.includes(t)))return code;if(new RegExp('(^|[^a-z])'+code.toLowerCase()+'([^a-z]|$)').test(s))return code}return ''}
+async function resolveHost(host){if(/^\d{1,3}(\.\d{1,3}){3}$/.test(host))return host;try{let r=await fetch('https://dns.google/resolve?name='+encodeURIComponent(host)+'&type=A');let j=await r.json();return j.Answer?.find(x=>x.type===1)?.data||host}catch(e){return host}}
+async function geoCountry(host){let ip=await resolveHost(host);try{let r=await fetch('https://ipwho.is/'+encodeURIComponent(ip));let j=await r.json();if(j.success&&j.country_code)return j.country_code.toUpperCase()}catch(e){}return ''}
+$('detectCountry').onclick=async()=>{let targets=nodes.filter(n=>n.valid);if(!targets.length)return alert('请先解析节点');let count=0;for(let n of targets){n.countryCode=countryFromName(n.name);if(n.countryCode){n.country=flagFor(n.countryCode)+' '+(countryNames[n.countryCode]||n.countryCode);count++}}render();let unresolved=targets.filter(n=>!n.countryCode);$('detectCountry').disabled=true;$('detectCountry').textContent='在线检测中…';let i=0;async function worker(){while(i<unresolved.length){let n=unresolved[i++];let host=n.format==='yaml'?n.rawObj.server:(()=>{try{return n.type==='vmess'?JSON.parse(b64decode(n.raw.slice(8))).add:new URL(n.raw).hostname}catch(e){return ''}})();if(host){let code=await geoCountry(host);if(code){n.countryCode=code;n.country=flagFor(code)+' '+(countryNames[code]||code);count++}else n.country='检测失败 / 未知'}else n.country='未知';render()}}await Promise.all([worker(),worker(),worker()]);$('detectCountry').disabled=false;$('detectCountry').textContent='自动检测国家/地区';alert('国家检测完成：识别 '+count+'/'+targets.length+' 个节点。在线识别需网络访问 DNS 与 IP 地理信息服务；结果仅供参考。')};
+$('sortCountry').onclick=()=>{nodes.sort((a,b)=>(a.countryCode||'ZZ').localeCompare(b.countryCode||'ZZ')||a.name.localeCompare(b.name));let prev='',seq=0;for(let n of nodes){let c=n.countryCode||'ZZ';if(c!==prev){prev=c;seq=0}seq++;n.exportName=(n.countryCode?(countryNames[n.countryCode]||n.countryCode):'未知')+' '+String(seq).padStart(2,'0')+' - '+n.name}render();alert('已按国家/地区排序并编号；导出 YAML 时使用编号名称。')};
+function yamlVal(v){if(typeof v==='number'||typeof v==='boolean'||v===null)return String(v);return JSON.stringify(String(v))}
+function encodeYamlObj(obj,indent=4){
+ const lines=[];
+ for(const [k,v] of Object.entries(obj)){
+  if(v===undefined||v===null)continue;
+  if(typeof v==='object'){
+   if(Array.isArray(v)){lines.push(' '.repeat(indent)+k+':');for(const item of v)lines.push(' '.repeat(indent+2)+'- '+yamlVal(item))}
+   else {lines.push(' '.repeat(indent)+k+':');lines.push(...encodeYamlObj(v,indent+2))}
+  }else lines.push(' '.repeat(indent)+k+': '+yamlVal(v))
+ }
+ return lines
+}
+function uriToProxy(n){
+ if(n.format==='yaml')return {...n.rawObj,name:n.exportName||n.name};
+ const raw=n.raw;
+ if(n.type==='vmess'){
+  const j=JSON.parse(b64decode(raw.slice(8)));
+  const p={name:n.exportName||n.name,type:'vmess',server:j.add,port:Number(j.port),uuid:j.id,alterId:Number(j.aid||0),cipher:j.cipher||'auto'};
+  if(j.net==='ws'){p.network='ws';p['ws-opts']={path:j.path||'/',headers:{Host:j.host||j.add}}}
+  else if(j.net==='grpc'){p.network='grpc';p['grpc-opts']={ 'grpc-service-name':j.path||''}}
+  if(j.tls==='tls'){p.tls=true;p.servername=j.sni||j.host||j.add;if(j.alpn)p.alpn=String(j.alpn).split(',')}
+  if(j.host&&!p['ws-opts'])p.host=j.host;
+  if(j.skipCertVerify==='true'||j.allowInsecure===true)p['skip-cert-verify']=true;
+  return p
+ }
+ const u=new URL(raw),q=u.searchParams,server=u.hostname,port=Number(u.port|| (n.type==='https'?443:0));
+ if(n.type==='ss'){
+  let user=u.username,pass=u.password,decoded=b64decode(user+':'+pass);
+  if(decoded.includes(':')){user=decoded.split(':')[0];pass=decoded.split(':').slice(1).join(':')}
+  if(!pass){let payload=u.href.slice(5).split('#')[0].split('?')[0];let dec=b64decode(payload.split('@')[0]);if(dec.includes(':')){user=dec.split(':')[0];pass=dec.split(':').slice(1).join(':')}}
+  return {name:n.exportName||n.name,type:'ss',server,port:Number(u.port),cipher:user,password:pass, ...(q.get('plugin')?{plugin:q.get('plugin').split(';')[0],'plugin-opts':Object.fromEntries(q.get('plugin').split(';').slice(1).map(x=>x.split('=')))}:{})}
+ }
+ if(n.type==='vless'){
+  let p={name:n.exportName||n.name,type:'vless',server,port,uuid:decodeURIComponent(u.username),...(q.get('flow')?{flow:q.get('flow')}:{})};
+  if(q.get('encryption'))p.encryption=q.get('encryption');
+  const security=q.get('security');if(security==='tls'||security==='reality'){p.tls=true;p.servername=q.get('sni')||q.get('serverName')||server;if(q.get('alpn'))p.alpn=q.get('alpn').split(',');if(q.get('fp'))p['client-fingerprint']=q.get('fp');if(q.get('allowInsecure')==='1')p['skip-cert-verify']=true;if(security==='reality')p['reality-opts']={'public-key':q.get('pbk'),...(q.get('sid')?{'short-id':q.get('sid')}:{})}}
+  const net=q.get('type')||'tcp';if(net==='ws'){p.network='ws';p['ws-opts']={path:q.get('path')||'/',headers:{Host:q.get('host')||server}}}else if(net==='grpc'){p.network='grpc';p['grpc-opts']={'grpc-service-name':q.get('serviceName')||q.get('service')||''}}else if(net==='http'){p.network='http';p['http-opts']={path:(q.get('path')||'/').split(','),headers:{Host:(q.get('host')||server).split(',')}}}
+  return p
+ }
+ if(n.type==='trojan'){
+  let p={name:n.exportName||n.name,type:'trojan',server,port,password:decodeURIComponent(u.username)};
+  if(q.get('sni'))p.sni=q.get('sni');if(q.get('alpn'))p.alpn=q.get('alpn').split(',');if(q.get('allowInsecure')==='1')p['skip-cert-verify']=true;
+  if(q.get('type')==='ws')p['ws-opts']={path:q.get('path')||'/',headers:{Host:q.get('host')||server}};
+  return p
+ }
+ if(n.type==='hysteria2'){
+  return {name:n.exportName||n.name,type:'hysteria2',server,port,password:decodeURIComponent(u.username),...(q.get('sni')?{sni:q.get('sni')}:{}) ,...(q.get('obfs')?{obfs:q.get('obfs'),'obfs-password':q.get('obfs-password')||''}:{}),...(q.get('insecure')==='1'?{'skip-cert-verify':true}:{})}
+ }
+ if(n.type==='tuic'){
+  return {name:n.exportName||n.name,type:'tuic',server,port,uuid:decodeURIComponent(u.username),password:decodeURIComponent(u.password),...(q.get('sni')?{sni:q.get('sni')}:{}) ,...(q.get('alpn')?{alpn:q.get('alpn').split(',')}:{})}
+ }
+ if(n.type==='socks'||n.type==='http')return {name:n.exportName||n.name,type:n.type==='socks'?'socks5':'http',server,port,...(u.username?{username:decodeURIComponent(u.username)}:{}),...(u.password?{password:decodeURIComponent(u.password)}:{})};
+ throw Error('暂不支持转换协议 '+n.type)
+}
+function toYaml(list){
+ let proxies=list.map(n=>{try{return uriToProxy(n)}catch(e){throw new Error((n.name||n.type)+': '+e.message)}}),names=proxies.map((n,i)=>n.name||`${n.type}-${i+1}`),out=['# Generated by VPN Node Filter','mixed-port: 7890','allow-lan: false','mode: rule','log-level: info','proxies:'];
+ proxies.forEach((proxy,i)=>{proxy.name=names[i];out.push('  - name: '+yamlVal(proxy.name));for(const [k,v] of Object.entries(proxy)){if(k==='name')continue;if(v&&typeof v==='object'){out.push('    '+k+':');if(Array.isArray(v)){v.forEach(x=>out.push('      - '+yamlVal(x)))}else{for(const [kk,vv] of Object.entries(v)){if(vv&&typeof vv==='object'){out.push('      '+kk+':');for(const [kkk,vvv] of Object.entries(vv))out.push('        '+kkk+': '+yamlVal(vvv))}else out.push('      '+kk+': '+yamlVal(vv))}}}else out.push('    '+k+': '+yamlVal(v))}});
+ let g=$('group').value||'节点选择',ug=$('urlgroup').value||'自动测速',quoted=names.map(yamlVal);
+ out.push('proxy-groups:','  - name: '+yamlVal(g),'    type: select','    proxies:','      - DIRECT','      - '+yamlVal(ug),...quoted.map(x=>'      - '+x),'  - name: '+yamlVal(ug),'    type: url-test','    url: '+yamlVal($('testurl').value),'    interval: '+Math.max(30,Number($('interval').value)||300),'    tolerance: 100','    proxies:',...quoted.map(x=>'      - '+x),'rules:','  - MATCH, '+g);return out.join('\n')+'\n'
+}
+let lastExportText='',lastExportName='filtered-nodes.yaml';
+function validateGeneratedYaml(text,list){
+ const errors=[],warnings=[];const names=list.map(n=>n.exportName||n.name);const seen=new Set();
+ names.forEach(n=>{if(seen.has(n))errors.push('代理名称重复：'+n);seen.add(n);if(/[\r\n]/.test(n))errors.push('代理名称含换行：'+n)});
+ const group=$('group').value.trim()||'节点选择',auto=$('urlgroup').value.trim()||'自动测速';
+ if(group===auto)errors.push('手动组与测速组名称不能相同');
+ if(names.includes(group)||names.includes(auto))errors.push('代理组名称与节点名称冲突');
+ if(!list.length)warnings.push('没有可导出的节点');
+ if(list.some(n=>n.format==='uri'&&n.type==='vless'&&new URL(n.raw).searchParams.get('security')==='reality'&&!new URL(n.raw).searchParams.get('pbk')))warnings.push('存在 Reality 节点缺少 pbk 公钥参数，导出配置可能无法连接');
+ if(list.some(n=>n.format==='uri'&&n.type==='vmess'&&JSON.parse(b64decode(n.raw.slice(8))).net==='ws'&&!JSON.parse(b64decode(n.raw.slice(8))).path))warnings.push('存在 VMess WS 节点未指定 path，已使用默认路径 /');
+ if(!text.includes('proxy-groups:')||!text.includes('rules:'))errors.push('缺少 proxy-groups 或 rules 结构');
+ const ruleTarget='MATCH, '+group;if(!text.split(/\r?\n/).includes('  - '+ruleTarget))errors.push('规则目标与手动代理组名称不匹配');
+ for(const n of names)if(!text.includes('      - '+yamlVal(n)))errors.push('代理组未引用节点：'+n);
+ return {errors,warnings};
+}
+function previewCurrent(){const list=nodes.filter(n=>n.valid);if(!list.length){$('yamlValidation').innerHTML='<span class="bad">尚无格式有效节点，请先导入并解析。</span>'; $('exportPreview').value='';$('exportPreviewCard').style.display='block';return}
+ try{const text=toYaml(list),result=validateGeneratedYaml(text,list);$('exportPreview').value=text;$('exportPreviewCard').style.display='block';$('yamlValidation').innerHTML=(result.errors.length?'<span class="bad">错误：'+esc(result.errors.join('；'))+'</span>':'<span class="ok">结构检查通过：代理名称与组引用一致，规则目标存在。</span>')+(result.warnings.length?'<div class="warn">提示：'+esc(result.warnings.join('；'))+'</div>':'');lastExportText=text;lastExportName='filtered-nodes.yaml';$('exportPreviewCard').scrollIntoView({behavior:'smooth',block:'start'});
+ }catch(e){$('yamlValidation').innerHTML='<span class="bad">生成失败：'+esc(e.message||e)+'</span>'; $('exportPreviewCard').style.display='block'}}
+$('previewYaml').onclick=previewCurrent;
+function showExport(text,name){lastExportText=text;lastExportName=name;$('exportPreview').value=text;$('exportPreviewCard').style.display='block';const r=validateGeneratedYaml(text,nodes.filter(n=>n.valid));$('yamlValidation').innerHTML=(r.errors.length?'<span class="bad">错误：'+esc(r.errors.join('；'))+'</span>':'<span class="ok">结构检查通过：代理名称与组引用一致，规则目标存在。</span>')+(r.warnings.length?'<div class="warn">提示：'+esc(r.warnings.join('；'))+'</div>':'');$('exportPreviewCard').scrollIntoView({behavior:'smooth',block:'start'});}
+function download(name,content,type='text/plain'){showExport(content,name);try{const blob=new Blob([content],{type:type+';charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000)}catch(e){console.warn('Download blocked; preview available',e)}}
+$('copyYaml').onclick=async()=>{let t=$('exportPreview').value;try{await navigator.clipboard.writeText(t);alert('复制成功，可粘贴到文本编辑器保存为 .yaml')}catch(e){$('exportPreview').focus();$('exportPreview').select();try{document.execCommand('copy');alert('已尝试复制；若不成功请长按文本框全选复制。')}catch(_){alert('请长按文本框，全选并复制。')}}};
+$('downloadPreview').onclick=()=>download(lastExportName,$('exportPreview').value,'text/yaml');
+$('exportAll').onclick=()=>{let a=nodes.filter(n=>n.valid);if(!a.length)return alert('没有有效节点。先导入内容并点击解析。');try{download('filtered-nodes.yaml',toYaml(a),'text/yaml')}catch(e){alert('YAML 生成失败：'+(e?.message||e))}};
+$('exportPass').onclick=()=>{let a=nodes.filter(n=>n.valid&&n.status==='pass');if(!a.length)return alert('没有测速通过节点；请先测速或导出全部有效节点。');try{download('working-nodes.yaml',toYaml(a),'text/yaml')}catch(e){alert('YAML 生成失败：'+(e?.message||e))}};
+$('exportCsv').onclick=()=>download('nodes.csv','名称,协议,格式有效,测速状态,延迟,原始数据\n'+nodes.map(n=>[n.name,n.type,n.valid,n.status||'',n.delay||'',n.format==='yaml'?JSON.stringify(n.rawObj):n.raw].map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv');
+async function delayTest(name){const base=$('api').value.replace(/\/+$/,''),secret=$('secret').value,timeout=Number($('timeout').value)||5000,url=encodeURIComponent($('testurl').value);let headers={};if(secret)headers.Authorization='Bearer '+secret;let r=await fetch(base+'/proxies/'+encodeURIComponent(name)+'/delay?timeout='+timeout+'&url='+url,{headers});if(!r.ok)throw Error('API HTTP '+r.status);let j=await r.json();return j.delay}
+$('test').onclick=async()=>{let valid=nodes.filter(n=>n.valid);if(!valid.length)return alert('请先解析节点');let concurrency=Math.min(30,Math.max(1,Number($('concurrency').value)||5)),idx=0;valid.forEach(n=>{n.status='testing';n.delay=null;n.remark='等待测速'});render();async function worker(){while(idx<valid.length){let n=valid[idx++];n.status='testing';n.remark='测速中';render();try{let d=await delayTest(n.name);n.delay=d;n.status=d<=Number($('maxdelay').value)?'pass':'fail';n.remark=n.status==='pass'?'延迟达标':'超过阈值'}catch(e){n.status='error';n.remark='API 错误或节点未加载：'+e.message}render()}}await Promise.all(Array.from({length:concurrency},worker));alert('测速结束：只对 FlClash 当前已加载、名称匹配的节点有效。')};
+render();
+</script><script>
+(()=>{const zh={"VPN 节点筛选器":"VPN 节点管理器","导入节点":"Import Nodes","解析并筛选":"Parse & Filter","清空":"Clear","导出全部有效节点 YAML":"Export Valid Nodes YAML","导出测速通过节点 YAML":"Export Passed Nodes YAML","自动检测国家/地区":"Detect Countries","按国家排序并编号":"Sort & Number by Country","实时预览/校验 YAML":"Preview / Validate YAML","节点总数":"Total Nodes","有效节点":"Valid Nodes","测速通过":"Passed","重复节点":"Duplicates","名称":"Name","国家/地区":"Country/Region","协议":"Protocol","格式有效":"Valid Format","测速状态":"Test Status","延迟":"Latency","备注":"Notes","复制 YAML":"Copy YAML","下载 YAML":"Download YAML","节点选择":"Node Selection","自动测速":"Auto Test","未知":"Unknown","检测失败 / 未知":"Detection Failed / Unknown","等待测速":"Waiting","测速中":"Testing","超过阈值":"Over threshold","延迟达标":"Latency OK","参数检查通过":"Parameters OK","字段检查通过":"Fields OK","必填字段缺失":"Missing required fields","解析错误：":"Parse error:","没有格式有效节点":"No valid nodes","请先解析节点":"Parse nodes first","没有测速通过节点；先尝试 API 测速或导出有效节点":"No passed nodes yet; test first or export valid nodes","导出失败：":"Export failed:","测速结束：只对 FlClash 当前已加载、名称匹配的节点有效。":"Test complete: only nodes loaded in FlClash with matching names are tested."};const en={"Import Nodes":"导入节点","Parse & Filter":"解析并筛选","Clear":"清空","Export Valid Nodes YAML":"导出全部有效节点 YAML","Export Passed Nodes YAML":"导出测速通过节点 YAML","Detect Countries":"自动检测国家/地区","Sort & Number by Country":"按国家排序并编号","Preview / Validate YAML":"实时预览/校验 YAML","Total Nodes":"节点总数","Valid Nodes":"有效节点","Passed":"测速通过","Duplicates":"重复节点","Name":"名称","Country/Region":"国家/地区","Protocol":"协议","Valid Format":"格式有效","Test Status":"测速状态","Latency":"延迟","Notes":"备注","Copy YAML":"复制 YAML","Download YAML":"下载 YAML"};Object.assign(zh,{'VPN 节点筛选器':'VPN Node Manager','本地解析、去重、筛选并导出 Mihomo / Clash Meta YAML。节点内容仅在当前浏览器处理。':'Parse, deduplicate, filter and export Mihomo / Clash Meta YAML locally. Node data stays in your browser.','① 导入节点':'① Import Nodes','② 筛选参数':'② Filter Settings','③ 结果':'③ Results','④ YAML 导出设置':'④ YAML Export Settings','最大延迟（ms）':'Maximum Latency (ms)','测速超时（ms）':'Test Timeout (ms)','并发数':'Concurrency','测速 URL':'Test URL','本机 Mihomo API':'Local Mihomo API','API 密钥（可选）':'API Secret (Optional)','真实测速（Mihomo API）':'Test via Mihomo API','已解析':'Parsed','格式有效':'Valid','重复已移除':'Duplicates Removed','代理组名称':'Proxy Group Name','测速组名称':'Auto Test Group Name','测速间隔（秒）':'Test Interval (s)','节点选择':'Node Selection','自动测速':'Auto Test'});let lang='en';function apply(){document.documentElement.lang=lang==='zh'?'zh-CN':'en';document.querySelectorAll('[data-en][data-zh]').forEach(el=>el.textContent=el.dataset[lang]);const dict=(lang==='zh'?en:zh);const walker=document.createTreeWalker(document.querySelector('main'),NodeFilter.SHOW_TEXT);let node;while(node=walker.nextNode()){const t=node.nodeValue.trim();if(dict[t])node.nodeValue=node.nodeValue.replace(t,dict[t])}document.querySelectorAll('[placeholder]').forEach(el=>{const t=el.getAttribute('placeholder');if(dict[t])el.setAttribute('placeholder',dict[t])});document.querySelector('#lang-en').classList.toggle('active',lang==='en');document.querySelector('#lang-zh').classList.toggle('active',lang==='zh');try{localStorage.setItem('lzx.vpn.lang',lang)}catch(e){}}document.querySelector('#lang-en').onclick=()=>{lang='en';apply()};document.querySelector('#lang-zh').onclick=()=>{lang='zh';apply()};try{lang=localStorage.getItem('lzx.vpn.lang')||'en'}catch(e){}apply();let mo=new MutationObserver(()=>{if(!document.documentElement.dataset.translating){document.documentElement.dataset.translating='1';requestAnimationFrame(()=>{apply();delete document.documentElement.dataset.translating})}});mo.observe(document.querySelector('main'),{childList:true,subtree:true});})();
+</script><style>
+/* Preset themes removed: follow parent site's live CSS tokens. */</style>
+<script>
+(function(){
+ // VPN palette follows the host website's active theme.
+ window.addEventListener('message',e=>{if(e.data&&e.data.type==='lzx-vpn-site-palette'){const root=document.documentElement,themes=['theme-cyber','theme-hacker','theme-sweet-pink','theme-sunset','theme-ocean','theme-synthwave','theme-sneaker','theme-paper'];root.classList.remove(...themes);root.classList.add(themes.includes(e.data.theme)?e.data.theme:'theme-cyber');root.dataset.siteTheme=e.data.theme||'theme-cyber';root.style.colorScheme=['theme-sneaker','theme-paper'].includes(e.data.theme)?'light':'dark';}if(e.data&&e.data.type==='lzx-vpn-lang'){lang=e.data.lang==='zh'?'zh':'en';apply()}});
+})();
+</script></body></html>
+
+
+<style>/* VPN manager compact phone layout */
+@media(max-width:720px){body{overflow-x:hidden}main{padding:12px}.topbar{gap:8px}.brand{font-size:15px;line-height:1.3;overflow-wrap:anywhere}.lang{min-height:42px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.stat,.stats>*{min-width:0}.row{gap:8px}.row>*{min-width:0!important;width:100%}input,textarea,select{max-width:100%;font-size:16px!important}button{min-height:42px;padding:9px 10px;white-space:normal}.actions,.toolbar,.filters,.controls{display:flex;flex-wrap:wrap;gap:7px}.card{padding:12px;min-width:0;overflow-wrap:anywhere}table{width:100%;table-layout:fixed}th,td{padding:6px 5px;overflow-wrap:anywhere}pre,textarea{max-width:100%;overflow:auto}.export-preview textarea{min-height:240px}}
+@media(max-width:420px){main{padding:9px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:10px}.back{padding:8px}}
+</style>

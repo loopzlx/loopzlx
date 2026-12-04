@@ -1,0 +1,16 @@
+const assert = require('node:assert/strict');
+const fs = require('fs'); const vm = require('vm');
+const hits=[];
+const S={notes:[],keys:[],labels:[],held:[],mode:'mania'};
+const U={clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),win:(k)=>({PERFECT:16,GREAT:49,GOOD:82,OK:112,MEH:136,MISS:136}[k]||136),judge:(d)=>{const a=Math.abs(d);return a<=16?'PERFECT':a<=49?'GREAT':a<=82?'GOOD':a<=112?'OK':a<=136?'MEH':'MISS';},bisect:()=>0,rgba:()=>''};
+const O={S,util:U,modes:{},settings:{num:()=>4},store:{load:()=>({})},addHit:(r)=>hits.push(r),addMiss:()=>hits.push('MISS'),recordHit:()=>{},pal:()=>({primary:'#a',secondary:'#b',text:'#c',light:false})};
+vm.runInNewContext(fs.readFileSync('js/osu/osu-mode-mania.js','utf8'),{window:{Osu:O},Math,console});
+const M=O.modes.mania;
+M.setCols(10); assert.equal(M.cols,10); assert.equal(S.keys.length,10,'10K should expose ten independent key lanes');
+M.setCols(4); S.notes=[0,1,2,3].map(l=>({lane:l,time:1,endTime:1,type:'tap',judged:false}));
+for(let lane=0;lane<4;lane++) M.press(lane,1);
+assert.equal(S.notes.filter(n=>n.judged).length,4,'four-key chord should register all four simultaneous presses');
+assert.equal(hits.filter(x=>x==='PERFECT').length,4,'each chord lane should be judged');
+M.setCols(7,{7:['KeyA','KeyS','KeyD','KeyF','Space','KeyJ','KeyK']});
+assert.deepEqual(Array.from(M.keys),['KeyA','KeyS','KeyD','KeyF','Space','KeyJ','KeyK'],'custom 7K mapping should apply');
+console.log('PASS: Mania 10K lanes, simultaneous chord input, custom key mapping');
