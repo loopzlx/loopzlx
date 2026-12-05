@@ -1,7 +1,12 @@
 {
-  "version": "7.8.4",
+  "version": "7.8.5",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.8.5",
+      "date": "2026-12-05",
+      "note": "404 去掉 CSS：改用 SVG 渐变字 + 原生 color-scheme，纯 HTML 结构"
+    },
     {
       "version": "7.8.4",
       "date": "2026-12-05",
