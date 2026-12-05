@@ -1,7 +1,12 @@
 {
-  "version": "7.8.6",
+  "version": "7.9.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.9.0",
+      "date": "2026-12-05",
+      "note": "终端站内搜索 /s（博客 + 全站页面），构建产出 search-index.json；博客目录跟随滚动高亮"
+    },
     {
       "version": "7.8.6",
       "date": "2026-12-05",

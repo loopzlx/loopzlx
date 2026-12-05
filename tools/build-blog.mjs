@@ -88,3 +88,49 @@ fs.writeFileSync(path.join(OUT, 'feed.xml'),
   pub.map((p) => `<item><title>${esc(p.title)}</title><link>${SITE}blog/#/post/${p.slug}</link><guid isPermaLink="false">lzx-blog-${p.slug}</guid><pubDate>${new Date(p.date + 'T00:00:00Z').toUTCString()}</pubDate><description>${esc(p.description)}</description></item>`).join('\n') +
   '\n</channel></rss>\n');
 console.log('→ blog/data/posts.json · blog/posts/*.md · blog/feed.xml');
+
+/* ---------- 站内搜索索引：博客文章 + html/ 下的静态页 ---------- */
+const strip = (h) => String(h).replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ')
+  .replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ').replace(/\s+/g, ' ').trim();
+
+function walkPages(dir) {
+  if (!fs.existsSync(dir)) return [];
+  const out = [];
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, e.name);
+    if (e.isDirectory()) out.push(...walkPages(full));
+    else if (e.name.endsWith('.html')) out.push(full);
+  }
+  return out;
+}
+
+const pages = [];
+for (const full of walkPages(path.join(ROOT, 'html'))) {
+  const rel = path.relative(ROOT, full).split(path.sep).join('/');
+  if (/(^|\/)(404|admin)\.html$/.test(rel)) continue;
+  const html = fs.readFileSync(full, 'utf8');
+  const pick = (re) => (html.match(re) || [])[1] || '';
+  /* 优先 aria-label / data-zh / data-en 这类干净的文本，再退到 h1、title、文件名 */
+  const h1raw = pick(/<h1[^>]*(?:data-zh=["']([^"']*)["']|aria-label=["']([^"']*)["'])[^>]*>[\s\S]*?<\/h1>/i) ||
+    pick(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
+  const titleTxt = pick(/<title>([\s\S]*?)<\/title>/i).replace(/<[^>]*>/g, ' ').replace(/\s*[·|—-]\s*LOOPZLX.*$/i, '');
+  const descTxt = pick(/<meta\s+name=["']description["']\s+content=["']([^"']*)["']/i);
+  const fileTxt = path.basename(rel, '.html').replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+  let name = strip(h1raw) || strip(titleTxt) || fileTxt;
+  name = name.replace(/^[^\p{L}\p{N}]+/u, '').replace(/[↗→›»\s]+$/u, '').slice(0, 40);
+  if (/wiki/i.test(rel)) name = /wiki\.en/i.test(rel) ? 'Site Wiki (EN)' : '站点百科';
+  const d = strip(descTxt || h1raw).replace(/\s+/g, ' ').slice(0, 120);
+  pages.push({ k: 'page', t: name, d, u: rel, text: (name + ' ' + d + ' ' + strip(html)).slice(0, 1200).toLowerCase() });
+}
+
+const idx = [
+  ...index.filter((p) => !p.draft).map((p) => ({
+    k: 'post', t: p.title, d: p.description, u: '#/post/' + p.slug, date: p.date,
+    text: (p.title + ' ' + p.description + ' ' + p.category + ' ' + p.tags.join(' ') + ' ' + (p.text || '')).toLowerCase(),
+  })),
+  ...pages,
+];
+const outDir = path.join(ROOT, 'data');
+fs.mkdirSync(outDir, { recursive: true });
+fs.writeFileSync(path.join(outDir, 'search-index.json'), JSON.stringify({ generated: new Date().toISOString().slice(0, 10), items: idx }));
+console.log(`→ data/search-index.json（${idx.length} 条：${index.filter((p) => !p.draft).length} 篇文章 + ${pages.length} 个页面）`);

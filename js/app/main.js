@@ -539,6 +539,56 @@
         addLog('Theme: Switched to ' + currentTheme.replace('theme-', '').toUpperCase());
     }
 
+    /* ---------- 站内搜索（/s 关键词）：博客文章 + html/ 下的静态页 ---------- */
+    let SEARCH_IDX = null;
+    async function loadIndex() {
+        if (SEARCH_IDX) return SEARCH_IDX;
+        try {
+            const r = await fetch('data/search-index.json', { cache: 'no-cache' });
+            if (!r.ok) throw 0;
+            SEARCH_IDX = (await r.json()).items || [];
+        } catch (e) { SEARCH_IDX = []; }
+        return SEARCH_IDX;
+    }
+    function score(it, words) {
+        const hay = it.text || '';
+        let n = 0;
+        for (const w of words) {
+            if (hay.indexOf(w) < 0) return 0;
+            n += (it.t || '').toLowerCase().indexOf(w) >= 0 ? 3 : 1;
+        }
+        return n;
+    }
+    async function searchSite(q) {
+        q = String(q || '').trim();
+        if (!q) { addLog('Usage: /s <keyword>  (搜索博客与全站页面)'); return; }
+        if (!logContent) return;
+        addLog('Search: "' + q + '"');
+        const items = await loadIndex();
+        if (!items.length) { addLog('Error: search index unavailable'); return; }
+        const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+        const hits = items.map(it => ({ it, s: score(it, words) })).filter(x => x.s > 0).sort((a, b) => b.s - a.s).slice(0, 8);
+        if (!hits.length) { addLog('No results for "' + q + '"'); return; }
+        const box = document.createElement('div');
+        box.className = 'lzx-sr';
+        hits.forEach(({ it }) => {
+            const row = document.createElement('a');
+            row.className = 'lzx-sr-row';
+            row.href = it.k === 'post' ? 'blog/index.html' + it.u : it.u;
+            row.innerHTML = '<b>' + String(it.t).replace(/[<>&]/g, '') + '</b>' +
+                '<em>' + (it.d || '') + '</em>' +
+                '<i>' + (it.k === 'post' ? 'BLOG' : 'PAGE') + '</i>';
+            row.addEventListener('click', (e) => {
+                if (it.k === 'post' && window.BlogWarp) { e.preventDefault(); window.BlogWarp.open(it.u.replace(/^#/, '')); }
+                else if (it.k === 'post') { e.preventDefault(); location.href = 'blog/index.html' + it.u; }
+            });
+            box.appendChild(row);
+        });
+        logContent.appendChild(box);
+        logContent.scrollTop = logContent.scrollHeight;
+        while (logContent.children.length > 100) logContent.removeChild(logContent.firstChild);
+    }
+
     const commands = {
         /* /root 已移除：强制切 hacker 主题会破坏当前主题观感 */
         '/matrix': () => { startMatrix(); if (mCanvas) { mCanvas.style.opacity = '1'; } refreshMatrixColor(); addLog('System: Matrix stream engaged'); },
@@ -553,6 +603,8 @@
             if (window.BlogWarp) { window.BlogWarp.open(); addLog('Warp: blog mounted (in-page)'); }
             else { addLog('Error: blog offline'); }
         },
+        '/s': (arg) => { searchSite(arg); },
+        '/search': (arg) => { searchSite(arg); },
         '/admin': () => {
             addLog('Auth: redirecting to admin…');
             location.href = 'admin.html';
@@ -819,6 +871,7 @@
 
     /* ---- 命令面板（Cmd/Ctrl+K）与快捷键速查（?） ---- */
     const PALETTE_DESC = {
+        '/s': '站内搜索：博客文章 + 全站页面（/s 关键词）',
         '/warp': '进入一个模块（osu / gamehub / celeste）',
         '/goto': '跳到模块或回到首页（/goto home）',
         '/ls': '列出所有模块',

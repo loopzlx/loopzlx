@@ -1531,3 +1531,18 @@ body.blog-open #app > :not(#blog-layer) { content-visibility: hidden; }
 /* 去掉大标题后内容不再居中，改成从顶部排 */
 #gh-hub.gh-view { justify-content: flex-start !important; padding-top: clamp(16px, 3vh, 32px); }
 .tools-home { justify-content: flex-start !important; padding-top: clamp(16px, 3vh, 32px); gap: 0 !important; }
+
+/* ---------- 站内搜索结果（终端内 /s 关键词） ---------- */
+.lzx-sr { display: grid; gap: 6px; margin: 2px 0 10px; }
+.lzx-sr-row { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 8px 10px;
+  border: 1px solid var(--glass-border); border-radius: 8px; background: var(--glass-bg);
+  text-decoration: none; transition: border-color .15s, transform .15s; }
+.lzx-sr-row:hover { border-color: var(--primary); transform: translateX(2px); }
+.lzx-sr-row:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.lzx-sr-row b { font-size: 13px; color: var(--text-main); font-weight: 600; }
+.lzx-sr-row em { grid-column: 1; font-style: normal; font-size: 11.5px; color: var(--text-muted);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lzx-sr-row i { grid-row: 1 / span 2; grid-column: 2; align-self: center; font-style: normal;
+  font-size: 9.5px; letter-spacing: .12em; color: var(--text-muted); border: 1px solid var(--glass-border);
+  border-radius: 20px; padding: 1px 7px; }
+@media (prefers-reduced-motion: reduce) { .lzx-sr-row { transition: none; } .lzx-sr-row:hover { transform: none; } }

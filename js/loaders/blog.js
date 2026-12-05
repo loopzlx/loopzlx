@@ -23,16 +23,20 @@
         return iframe;
     }
 
-    function open() {
-        if (isOpen) return;
+    function open(hash) {
         var layer = $('#blog-layer');
         var f = ensureFrame();
         if (!layer || !f) return;
-        /* 每次打开都重新载入：博客内容更新后不会看到旧壳 */
-        if (!f.src || f.src === 'about:blank' || f.getAttribute('data-src-set') !== '1') {
+        /* 带 hash 时直接定位到某篇文章（从站内搜索点进来） */
+        if (hash) {
+            f.src = SRC + '#' + String(hash).replace(/^#/, '');
+            f.setAttribute('data-src-set', '1');
+        } else if (!f.src || f.src === 'about:blank' || f.getAttribute('data-src-set') !== '1') {
             f.src = SRC;
             f.setAttribute('data-src-set', '1');
         }
+        if (isOpen && hash) { layer.classList.add('is-open'); return; }
+        if (isOpen) return;
         isOpen = true;
         layer.classList.add('is-open');
         layer.setAttribute('aria-hidden', 'false');

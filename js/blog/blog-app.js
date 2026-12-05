@@ -152,6 +152,22 @@
         var md_ = $('#bl-body'), toc = $('#bl-toc'), hs = md_.querySelectorAll('h2,h3');
         toc.innerHTML = Array.prototype.map.call(hs, function (h) { return '<li class="l' + h.tagName.slice(1) + '"><a href="#" data-to="' + h.id + '">' + esc(h.childNodes[0].textContent) + '</a></li>'; }).join('');
         if (!hs.length) $('.bl-toc-wrap').hidden = true;
+        /* 目录高亮：跟随当前滚动位置标记正在读的小节 */
+        if (hs.length && 'IntersectionObserver' in window) {
+            var tocLinks = {}, visible = {};
+            Array.prototype.forEach.call(toc.querySelectorAll('a[data-to]'), function (a) { tocLinks[a.getAttribute('data-to')] = a; });
+            function mark(id) {
+                Object.keys(tocLinks).forEach(function (k) { tocLinks[k].classList.toggle('is-on', k === id); });
+            }
+            var io = new IntersectionObserver(function (es) {
+                es.forEach(function (en) { visible[en.target.id] = en.isIntersecting; });
+                var first = null;
+                Array.prototype.some.call(hs, function (h) { if (visible[h.id]) { first = h.id; return true; } return false; });
+                if (first) mark(first);
+            }, { rootMargin: '-72px 0px -70% 0px', threshold: 0 });
+            Array.prototype.forEach.call(hs, function (h) { io.observe(h); });
+            main._tocIO = io;
+        }
         if (matchMedia('(max-width: 980px)').matches) $('.bl-toc').removeAttribute('open');   /* 手机上目录默认折叠 */
         main.onclick = function (e) {
             var a = e.target.closest('[data-to],[data-anchor]');
@@ -185,6 +201,7 @@
     /* ---------- 路由 ---------- */
     function route() {
         if (comments && comments.destroy) comments.destroy(); comments = null; main.onclick = null;
+        if (main._tocIO) { main._tocIO.disconnect(); main._tocIO = null; }
         var r = parseHash(), s = r.seg[0];
         document.querySelectorAll('.bl-nav a').forEach(function (a) { a.classList.toggle('is-on', a.getAttribute('data-route') === (s === 'friends' ? 'friends' : 'list')); });
         I.apply(document.querySelector('.bl-top'));
