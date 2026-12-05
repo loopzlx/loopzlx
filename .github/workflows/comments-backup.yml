@@ -1,0 +1,22 @@
+name: comments-backup
+on:
+  schedule: [{ cron: '17 3 1 * *' }]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node tools/backup-comments.mjs "$RUNNER_TEMP/comments.json"
+        env: { GITHUB_TOKEN: '${{ secrets.COMMENTS_READ_TOKEN || github.token }}' }
+      - name: push to backup branch
+        run: |
+          git config user.name "backup-bot"; git config user.email "backup-bot@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin backup >/dev/null 2>&1; then git fetch origin backup && git switch backup; else git switch --orphan backup; fi
+          git rm -rf . >/dev/null 2>&1 || true
+          mkdir -p comments && cp "$RUNNER_TEMP/comments.json" "comments/$(date +%Y-%m).json"
+          git add comments && (git diff --cached --quiet || (git commit -m "backup: comments $(date +%Y-%m) [skip ci]" && git push origin backup))
