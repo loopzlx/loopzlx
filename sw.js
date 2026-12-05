@@ -1,6 +1,6 @@
 /* LOOPZLX service worker —— 由 tools/build.mjs 生成，请改本模板而不是 sw.js
  * 预缓存全站静态文件（离线可用 osu / Celeste / GameHub），运行时按需补缓存。 */
-var CACHE = 'lzx-v7.7.0';
+var CACHE = 'lzx-v7.7.1';
 var CORE = [
   "./",
   "./assets/avatar.png",
@@ -20,6 +20,7 @@ var CORE = [
   "./blog/data/posts.json",
   "./blog/feed.xml",
   "./blog/index.html",
+  "./blog/write.html",
   "./CONTRIBUTING.txt",
   "./css/blog.css",
   "./css/celeste.css",
@@ -66,6 +67,7 @@ var CORE = [
   "./js/blog/blog-comments.js",
   "./js/blog/blog-i18n.js",
   "./js/blog/blog-theme-init.js",
+  "./js/blog/blog-write.js",
   "./js/celeste/celeste-boot.js",
   "./js/celeste/celeste-core.js",
   "./js/celeste/celeste-editor.js",

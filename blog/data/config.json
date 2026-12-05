@@ -15,5 +15,11 @@
   "friends": {
     "applyRepo": "loopzlx/loopzlx-blog-comments",
     "applyLabel": "friend-link"
+  },
+  "author": "loopzlx",
+  "repo": "loopzlx/loopzlx",
+  "views": {
+    "proxy": "https://loopzlx-oauth.vercel.app/api/views",
+    "origin": "https://loopzlx.vercel.app"
   }
 }

@@ -1,4 +1,11 @@
 {
-  "version": "7.7.0",
-  "siteUrl": "https://loopzlx.vercel.app/"
+  "version": "7.7.1",
+  "siteUrl": "https://loopzlx.vercel.app/",
+  "changelog": [
+    {
+      "version": "7.7.1",
+      "date": "2026-12-05",
+      "note": "blog: 作者发布页 write.html、阅读量与相对时间"
+    }
+  ]
 }
