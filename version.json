@@ -1,7 +1,12 @@
 {
-  "version": "7.9.4",
+  "version": "7.9.5",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.9.5",
+      "date": "2026-12-05",
+      "note": "音频改回站内同域（Vercel CDN）+ 播放器按需加载，改善国内首字节延迟"
+    },
     {
       "version": "7.9.4",
       "date": "2026-12-05",

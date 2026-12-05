@@ -75,7 +75,7 @@ window.CyberAudioPlayer = (function () {
         {
             name: "IDK",
             tracks: [
-                { title: "Next to You", artist: "Øneheart", src: "https://loopzlx.github.io/loopzlx-music/audio/next-to-you.m4a", duration: "02:04" }
+                { title: "Next to You", artist: "Øneheart", src: "assets/audio/next-to-you.m4a", duration: "02:04" }
             ]
         },
         {
