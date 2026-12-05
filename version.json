@@ -1,7 +1,12 @@
 {
-  "version": "7.8.2",
+  "version": "7.8.3",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.8.3",
+      "date": "2026-12-05",
+      "note": "admin: 图片上传（自动压缩 WebP）+ 草稿箱（草稿不上公开列表）"
+    },
     {
       "version": "7.8.2",
       "date": "2026-12-05",

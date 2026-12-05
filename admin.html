@@ -80,6 +80,13 @@
   .ad-commits{list-style:none;margin:0;padding:0;border-top:1px solid var(--ad-line)}
   .ad-commits li{padding:10px 2px;border-bottom:1px solid var(--ad-line);font-size:13px;display:flex;gap:10px}
   .ad-commits time{color:var(--ad-muted);font-size:12px;white-space:nowrap}
+  .ad-badge{font-size:11px;border:1px solid var(--ad-line);border-radius:20px;padding:1px 8px;color:var(--ad-muted);margin-left:6px}
+  .ad-sub{display:block;font-size:11px;color:var(--ad-muted);margin-top:2px}
+  .ad-filterbar{display:flex;gap:8px;margin-bottom:12px}
+  .ad-filterbar select{width:auto;margin:0;padding:7px 10px;font-size:13px}
+  .ad-drop{margin:-4px 0 16px;padding:14px;border:1px dashed var(--ad-line);border-radius:10px;text-align:center;font-size:13px;color:var(--ad-muted);cursor:pointer}
+  .ad-drop span{display:block;font-size:11px;margin-top:4px;opacity:.75}
+  .ad-drop.is-on{border-color:var(--ad-accent);color:var(--ad-fg)}
   .ad-h3{font-size:12px;letter-spacing:.08em;color:var(--ad-muted);margin:0 0 10px;font-weight:600}
 </style>
 </head>
@@ -135,6 +142,8 @@
       <label>摘要<input type="text" id="a-desc" placeholder="一句话简介，留空用标题"></label>
       <label>标签（逗号分隔）<input type="text" id="a-tags" placeholder="前端, 随笔"></label>
       <label>正文（Markdown）<textarea id="a-body" placeholder="## 开头写正文…"></textarea></label>
+      <div class="ad-drop" id="a-drop">🖼 点这里选图，或把图片拖进来 / 直接粘贴到正文框<span>自动压成 WebP（最长边 1600px）并插入 Markdown</span></div>
+      <input type="file" id="a-img" accept="image/*" multiple hidden>
       <div class="ad-checks">
         <label><input type="checkbox" id="a-pub" checked> 立即发布</label>
         <label><input type="checkbox" id="a-pin"> 置顶</label>
@@ -149,6 +158,14 @@
   </section>
 
   <section class="ad-sec" id="sec-posts" data-sec="posts">
+    <div class="ad-filterbar">
+      <select id="a-filter">
+        <option value="all">全部</option>
+        <option value="published">已发布</option>
+        <option value="draft">草稿</option>
+      </select>
+      <button type="button" class="btn" id="a-refresh">刷新</button>
+    </div>
     <ul class="ad-list" id="a-list"><li class="ad-msg">登录后显示</li></ul>
     <p class="ad-hint">点名字载入编辑器；删除会同时移除索引、RSS，并关闭对应评论 Issue。</p>
   </section>

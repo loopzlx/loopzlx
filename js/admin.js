@@ -213,6 +213,25 @@
       var old = idx.posts.find(function (p) { return p.slug === d.slug; });
       collect.issue = old && old.issue ? old.issue : 0;
       if (old) { entry.date = old.date; entry.issue = old.issue || 0; entry.updated = today(); }
+
+      /* 存草稿：只写源文件，不进公开索引；原来是已发布的，撤回线上产物 */
+      if (!d.published) {
+        out.textContent = '保存草稿…';
+        var dfiles = [{ path: 'content/blog/' + d.slug + '.md', content: d.md }];
+        if (old) {
+          idx.posts = idx.posts.filter(function (p) { return p.slug !== d.slug; });
+          idx.generated = today();
+          dfiles.push({ path: 'blog/posts/' + d.slug + '.md', content: null });
+          dfiles.push({ path: 'blog/data/posts.json', content: JSON.stringify({ generated: idx.generated, posts: idx.posts }, null, 1) });
+          dfiles.push({ path: 'blog/feed.xml', content: feedXml(idx.posts) });
+        }
+        var dc = await commitFiles(dfiles, 'blog: 存草稿 ' + d.slug);
+        out.className = 'ad-msg is-ok';
+        out.innerHTML = '草稿已保存 <b>' + esc(d.slug) + '</b> · <a href="' + esc(dc.html_url) + '" target="_blank" rel="noopener">提交记录</a>' +
+          '<br>草稿不会出现在公开的博客列表里。';
+        loadList(); loadOverview();
+        return;
+      }
       idx.posts = idx.posts.filter(function (p) { return p.slug !== d.slug; });
       idx.posts.push(entry);
       idx.posts.sort(function (a, b) { return (b.pinned - a.pinned) || b.date.localeCompare(a.date); });
@@ -320,22 +339,106 @@
     }
   }
 
-  /* ---------- 已有文章 ---------- */
-  function loadList() {
-    gh('/repos/' + CFG.repo + '/contents/content/blog?ref=main').then(function (arr) {
-      var box = $('#a-list');
-      if (!arr) { box.innerHTML = '<p class="bl-muted">读不到文章列表</p>'; return; }
-      box.innerHTML = arr.filter(function (f) { return /\.md$/.test(f.name); }).map(function (f) {
-        var slug = f.name.replace(/\.md$/, '');
-        return '<li><a href="#" data-path="' + esc(f.path) + '">' + esc(slug) + '</a> <button type="button" class="btn ad-del" data-del="' + esc(slug) + '" title="删除">删除</button></li>';
-      }).join('');
-      [].forEach.call(box.querySelectorAll('a[data-path]'), function (a) {
-        a.onclick = function (e) { e.preventDefault(); openFile(a.getAttribute('data-path')); };
+  /* ---------- 文章列表（已发布 + 草稿） ---------- */
+  function parseFM(txt) {
+    var m = String(txt).match(/^---\n([\s\S]*?)\n---/);
+    var meta = {};
+    if (!m) return meta;
+    m[1].split("\n").forEach(function (line) {
+      var kv = line.match(/^(\w+):\s*(.*)$/);
+      if (kv) meta[kv[1]] = kv[2].trim().replace(/^"|"$/g, "");
+    });
+    return meta;
+  }
+
+  async function loadList() {
+    var box = $('#a-list');
+    if (!box) return;
+    box.innerHTML = '<li class="ad-msg">读取中…</li>';
+    try {
+      var arr = await gh('/repos/' + CFG.repo + '/contents/content/blog?ref=main');
+      var idxFile = await gh('/repos/' + CFG.repo + '/contents/blog/data/posts.json?ref=main');
+      var idx = idxFile ? JSON.parse(unb64(idxFile.content)) : { posts: [] };
+      var pub = {};
+      (idx.posts || []).forEach(function (p) { pub[p.slug] = p; });
+      var rows = (arr || []).filter(function (f) { return /\.md$/.test(f.name); }).map(function (f) {
+        var slug = f.name.replace(/\.md$/, "");
+        var info = pub[slug];
+        return { slug: slug, path: f.path, title: info ? info.title : "", date: info ? info.date : "", draft: !info, issue: info ? (info.issue || 0) : 0 };
       });
-      [].forEach.call(box.querySelectorAll('button[data-del]'), function (b) {
+      rows.sort(function (a, b) { return String(b.date).localeCompare(String(a.date)) || a.slug.localeCompare(b.slug); });
+      var showDraft = $('#a-filter') ? $('#a-filter').value : 'all';
+      var list = rows.filter(function (r) { return showDraft === 'all' || (showDraft === 'draft' ? r.draft : !r.draft); });
+      box.innerHTML = list.length ? list.map(function (r) {
+        return '<li><span class="ad-slug"><a href="#" data-open="' + esc(r.path) + '">' + esc(r.title || r.slug) + '</a>' +
+          (r.draft ? ' <span class="ad-badge">草稿</span>' : '') +
+          '<span class="ad-sub">' + esc(r.slug) + (r.date ? ' · ' + esc(r.date) : '') + '</span></span>' +
+          (r.draft ? '<button type="button" class="btn" data-pub="' + esc(r.slug) + '">发布</button>' : '') +
+          '<button type="button" class="btn ad-del" data-del="' + esc(r.slug) + '">删除</button></li>';
+      }).join('') : '<li class="ad-msg">没有符合条件的文章</li>';
+      [].forEach.call(box.querySelectorAll('[data-open]'), function (a) {
+        a.onclick = function (e) { e.preventDefault(); openFile(a.getAttribute('data-open')); };
+      });
+      [].forEach.call(box.querySelectorAll('[data-del]'), function (b) {
         b.onclick = function () { remove(b.getAttribute('data-del'), 0); };
       });
-    }).catch(function () {});
+      [].forEach.call(box.querySelectorAll('[data-pub]'), function (b) {
+        b.onclick = function () { publishDraft(b.getAttribute('data-pub'), b); };
+      });
+    } catch (e) {
+      box.innerHTML = '<li class="ad-msg is-bad">读取失败：' + esc(e.message) + '</li>';
+    }
+  }
+
+  /* 草稿 → 发布 */
+  async function publishDraft(slug, btn) {
+    var out = $('#a-msg');
+    try {
+      if (btn) { btn.disabled = true; btn.textContent = '…'; }
+      var f = await gh('/repos/' + CFG.repo + '/contents/content/blog/' + encodeURIComponent(slug) + '.md?ref=main');
+      if (!f) throw new Error('找不到 ' + slug);
+      var txt = unb64(f.content).replace(/^published:\s*false\s*$/m, 'published: true');
+      var meta = parseFM(txt);
+      meta.tags = meta.tags || [];
+      var body = txt.split(/^---$/m).slice(2).join('---').trim();
+
+      var idxFile = await gh('/repos/' + CFG.repo + '/contents/blog/data/posts.json?ref=main');
+      var idx = JSON.parse(unb64(idxFile.content));
+      var text = plain(body);
+      var entry = {
+        slug: slug, title: meta.title, description: meta.description || text.slice(0, 120),
+        date: meta.date || today(), updated: today(), category: meta.category || '未分类',
+        tags: [], cover: meta.cover || '', pinned: meta.pinned === 'true', lang: meta.lang || 'zh-CN',
+        draft: false, minutes: readMin(text), issue: meta.issue ? Number(meta.issue) : 0,
+        text: text.slice(0, 2400).toLowerCase()
+      };
+      if (CFG.comments && CFG.comments.repo) {
+        try {
+          var iss = await gh('/repos/' + CFG.comments.repo + '/issues', { method: 'POST', body: {
+            title: '[blog] ' + entry.title, labels: ['blog-comment'],
+            body: '文章：https://loopzlx.vercel.app/blog/#/post/' + slug + '\n\n' + entry.description
+          } });
+          if (iss && iss.number) entry.issue = iss.number;
+        } catch (e) {}
+      }
+      idx.posts = idx.posts.filter(function (p) { return p.slug !== slug; });
+      idx.posts.push(entry);
+      idx.posts.sort(function (a, b) { return (b.pinned - a.pinned) || b.date.localeCompare(a.date); });
+      idx.generated = today();
+
+      var commit = await commitFiles([
+        { path: 'content/blog/' + slug + '.md', content: txt.replace(/^issue:\s*\d+\s*$/m, 'issue: ' + entry.issue) },
+        { path: 'blog/posts/' + slug + '.md', content: body + '\n' },
+        { path: 'blog/data/posts.json', content: JSON.stringify({ generated: idx.generated, posts: idx.posts }, null, 1) },
+        { path: 'blog/feed.xml', content: feedXml(idx.posts) }
+      ], 'blog: 发布草稿 ' + slug);
+
+      if (out) { out.className = 'ad-msg is-ok'; out.innerHTML = '已发布 <b>' + esc(slug) + '</b> · <a href="' + esc(commit.html_url) + '" target="_blank" rel="noopener">提交记录</a>'; }
+      loadList(); loadOverview();
+    } catch (e) {
+      if (out) { out.className = 'ad-msg is-bad'; out.textContent = '发布失败：' + e.message; }
+      if (btn) { btn.disabled = false; btn.textContent = '发布'; }
+    }
   }
 
   async function openFile(path) {
@@ -349,8 +452,7 @@
         m[1].split('\n').forEach(function (line) {
           var kv = line.match(/^(\w+):\s*(.*)$/);
           if (!kv) return;
-          var v = kv[2].trim().replace(/^"|"$/g, '');
-          meta[kv[1]] = v;
+          meta[kv[1]] = kv[2].trim().replace(/^"|"$/g, '');
         });
       }
       $('#a-title').value = meta.title || '';
@@ -362,16 +464,79 @@
       $('#a-tags').value = '';
       $('#a-pub').checked = meta.published !== 'false';
       $('#a-pin').checked = meta.pinned === 'true';
-      $('#a-msg').className = 'bl-wmsg';
+      $('#a-msg').className = 'ad-msg';
       $('#a-msg').textContent = '已载入 ' + path + '（标签请重新填写）';
-      var tb = document.querySelector('.ad-tab[data-tab="write"]'); if (tb) tb.click();
+      showTab('write');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (e) {
-      $('#a-msg').className = 'bl-wmsg is-bad';
+      $('#a-msg').className = 'ad-msg is-bad';
       $('#a-msg').textContent = '打开失败：' + e.message;
     }
   }
 
+  /* ---------- 图片上传 ---------- */
+  function blobToB64(blob) {
+    return new Promise(function (res, rej) {
+      var r = new FileReader();
+      r.onload = function () { res(String(r.result).split(',')[1] || ''); };
+      r.onerror = rej;
+      r.readAsDataURL(blob);
+    });
+  }
+
+  function shrink(file, max) {
+    max = max || 1600;
+    return new Promise(function (res) {
+      var img = new Image(), url = URL.createObjectURL(file);
+      img.onload = function () {
+        var w = img.naturalWidth, h = img.naturalHeight, s = Math.min(1, max / Math.max(w, h));
+        var c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(w * s));
+        c.height = Math.max(1, Math.round(h * s));
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        c.toBlob(function (b) { res(b || file); }, 'image/webp', 0.82);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); res(file); };
+      img.src = url;
+    });
+  }
+
+  function insertAtCursor(text) {
+    var ta = $('#a-body');
+    if (!ta) return;
+    var p = ta.selectionStart || ta.value.length;
+    ta.value = ta.value.slice(0, p) + text + ta.value.slice(p);
+    ta.selectionStart = ta.selectionEnd = p + text.length;
+    ta.focus();
+  }
+
+  async function uploadImages(files) {
+    var out = $('#a-msg'), list = [].slice.call(files || []).filter(function (f) { return /^image\//.test(f.type); });
+    if (!list.length) return;
+    for (var i = 0; i < list.length; i++) {
+      try {
+        if (out) { out.className = 'ad-msg'; out.textContent = '上传图片 ' + (i + 1) + '/' + list.length + '…'; }
+        var blob = await shrink(list[i]);
+        var ext = (blob.type || '').split('/')[1] || 'webp';
+        if (ext === 'jpeg') ext = 'jpg';
+        var d = new Date();
+        var dir = 'assets/uploads/' + d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0');
+        var name = slugify(list[i].name.replace(/\.[^.]+$/, '')) + '-' + Date.now().toString(36) + '.' + ext;
+        var path = dir + '/' + name;
+        await gh('/repos/' + CFG.repo + '/contents/' + path, { method: 'PUT', body: {
+          message: 'assets: 上传 ' + name, content: await blobToB64(blob), branch: 'main'
+        } });
+        insertAtCursor('\n![](' + '../' + path + ')\n');
+      } catch (e) {
+        if (out) { out.className = 'ad-msg is-bad'; out.textContent = '图片上传失败：' + e.message; }
+        return;
+      }
+    }
+    if (out) { out.className = 'ad-msg is-ok'; out.textContent = '已插入 ' + list.length + ' 张图片（WebP，最长边 1600px）'; }
+  }
+
+  /* ---------- 启动 ---------- */
   /* ---------- 启动 ---------- */
   document.addEventListener('DOMContentLoaded', function () {
     fetch('blog/data/config.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (c) {
@@ -383,6 +548,22 @@
       $('#a-slug').addEventListener('input', function () { this.dataset.touched = '1'; });
       $('#a-save').onclick = save;
       document.querySelectorAll('.ad-tab').forEach(function (b) { b.onclick = function () { showTab(b.dataset.tab); }; });
+      var flt = $('#a-filter'); if (flt) flt.onchange = function () { loadList(); };
+      var rf = $('#a-refresh'); if (rf) rf.onclick = function () { loadList(); loadOverview(); };
+      var imgIn = $('#a-img'), drop = $('#a-drop');
+      if (imgIn) imgIn.onchange = function () { uploadImages(this.files); this.value = ''; };
+      if (drop) {
+        drop.onclick = function () { if (imgIn) imgIn.click(); };
+        ['dragover', 'dragenter'].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.add('is-on'); }); });
+        ['dragleave', 'drop'].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.remove('is-on'); }); });
+        drop.addEventListener('drop', function (e) { if (e.dataTransfer && e.dataTransfer.files) uploadImages(e.dataTransfer.files); });
+      }
+      var ta = $('#a-body');
+      if (ta) ta.addEventListener('paste', function (e) {
+        var items = (e.clipboardData && e.clipboardData.items) || [], imgs = [];
+        for (var i = 0; i < items.length; i++) if (/^image\//.test(items[i].type)) { var f = items[i].getAsFile(); if (f) imgs.push(f); }
+        if (imgs.length) { e.preventDefault(); uploadImages(imgs); }
+      });
       $('#a-preview').onclick = function () {
         var box = $('#a-pv'); var on = box.hasAttribute('hidden');
         if (on) { box.innerHTML = window.marked ? marked.parse($('#a-body').value) : '<pre>' + esc($('#a-body').value) + '</pre>'; }
