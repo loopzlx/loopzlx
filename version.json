@@ -1,7 +1,12 @@
 {
-  "version": "7.11.1",
+  "version": "7.11.2",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.11.2",
+      "date": "2026-12-05",
+      "note": "百科页导语与 README 去掉“赛博终端风格”的自述"
+    },
     {
       "version": "7.11.1",
       "date": "2026-12-05",

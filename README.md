@@ -1,4 +1,4 @@
-LOOPZLX · 赛博终端风个人主页
+LOOPZLX · 个人主页
 ============================
 纯静态站（无后端），数据存浏览器 localStorage。PWA，支持离线。版本号见 version.json。
 
