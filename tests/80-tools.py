@@ -1,4 +1,3 @@
-import os
 """Tools 工具箱：打开 / 进入工具 / 返回 / 主题同步 / Esc 逐级关闭 / 无页面错误"""
 import asyncio, os
 from playwright.async_api import async_playwright
@@ -10,13 +9,13 @@ def check(n, c):
     ok = ok and bool(c)
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(executable_path=(os.environ.get("CHROMIUM") or None), args=["--no-sandbox"]); pg = await b.new_page(viewport={"width": 1280, "height": 800})
+        b = await p.chromium.launch(); pg = await b.new_page(viewport={"width": 1280, "height": 800})
         errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         await pg.goto(f"http://localhost:{PORT}/load.html"); await pg.wait_for_timeout(2500)
         check("closed layer is invisible", await pg.evaluate("getComputedStyle(document.getElementById('tools-layer')).visibility") == "hidden")
         await pg.click("#more-btn"); await pg.click("#more-panel [data-tools-open]"); await pg.wait_for_timeout(600)
         check("hub opens", await pg.evaluate("document.body.classList.contains('tools-open')"))
-        check("3 cards", await pg.locator(".tools-card").count() == 3)
+        check("9 cards", await pg.locator(".tools-card").count() == 9)
         await pg.click(".tools-card[data-tool=share]"); await pg.wait_for_timeout(800)
         check("iframe loaded lazily", "lan-share.html" in await pg.evaluate("document.getElementById('share-frame').src"))
         check("vpn iframe still blank", await pg.evaluate("document.getElementById('vpn-frame').getAttribute('src')") == "about:blank")

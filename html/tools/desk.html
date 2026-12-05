@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>桌面小工具 · LOOPZLX</title>
+<script src="../../js/blog/blog-theme-init.js"></script>
+<link rel="stylesheet" href="../../css/fonts.css"><link rel="stylesheet" href="../../css/style.css">
+<link rel="stylesheet" href="../../css/tools/tool-page.css"><link rel="stylesheet" href="../../css/tools/desk.css">
+</head><body class="tp">
+<header>
+  <h1>Tools</h1>
+  <div class="sub">打字测速、节拍器、帧率监视、CSS 渐变生成。都是本地算，不上传任何东西。</div>
+</header>
+<nav>
+  <button class="on" data-tab="typing">打字测速</button>
+  <button data-tab="metro">节拍器</button>
+  <button data-tab="perf">性能监视</button>
+  <button data-tab="grad">CSS 渐变</button>
+</nav>
+<main>
+
+<section class="panel on" id="p-typing">
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <div class="row">
+        <button class="ghost on" data-lang="zh">中文</button>
+        <button class="ghost" data-lang="en">英文</button>
+        <button class="ghost" data-lang="custom">自定义</button>
+        <button class="ghost" id="tyNew">换一篇</button>
+      </div>
+      <span class="badge" id="tyState">准备</span>
+    </div>
+    <div class="text" id="tyText" style="margin-top:12px"></div>
+    <textarea id="tyInput" rows="3" placeholder="点这里开始打字，第一次按键开始计时" style="margin-top:10px"></textarea>
+    <div class="kpis" style="margin-top:12px">
+      <div class="kpi"><i>速度</i><b id="tySpeed">--</b></div>
+      <div class="kpi"><i>正确率</i><b id="tyAcc">--</b></div>
+      <div class="kpi"><i>进度</i><b id="tyProg">0%</b></div>
+      <div class="kpi"><i>历史最佳</i><b id="tyBest">--</b></div>
+    </div>
+    <div class="hint" style="margin-top:10px">中文按字/分统计，英文按 WPM（每 5 个字符算一个词）。打完自动结算。</div>
+  </div>
+</section>
+
+<section class="panel" id="p-metro">
+  <div class="card">
+    <div class="metro">
+      <div class="bpm" id="mtBpm">120</div>
+      <div class="unit">BPM</div>
+      <div class="row" style="justify-content:center;margin-top:14px" id="mtBeats"></div>
+    </div>
+    <input type="range" id="mtRange" min="20" max="300" value="120" style="margin-top:16px">
+    <div class="row" style="margin-top:12px">
+      <button class="act" id="mtToggle">开始</button>
+      <button class="ghost" id="mtTap">点拍测速</button>
+      <label class="hint">拍号
+        <select id="mtSig">
+          <option value="2">2/4</option><option value="3">3/4</option><option value="4" selected>4/4</option><option value="6">6/8</option>
+        </select>
+      </label>
+      <label class="hint">重音
+        <select id="mtAccent"><option value="first">首拍重音</option><option value="all">每拍重音</option><option value="none">无重音</option></select>
+      </label>
+      <label class="hint">音色
+        <select id="mtTone"><option value="click">短促</option><option value="wood">木鱼</option><option value="beep">电子</option></select>
+      </label>
+    </div>
+    <div class="hint" style="margin-top:12px">用 WebAudio 前瞻调度，切后台也不会漂。点拍测速：连点几下取平均。</div>
+  </div>
+</section>
+
+<section class="panel" id="p-perf">
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <div class="row">
+        <button class="act" id="pfToggle">开始测量</button>
+        <button class="ghost" id="pfReset">清空</button>
+        <span class="hint">测量时保持页面可见，可以像平时一样滚动</span>
+      </div>
+      <span class="badge" id="pfState">空闲</span>
+    </div>
+    <div class="kpis" style="margin-top:12px">
+      <div class="kpi"><i>平均帧率</i><b id="pfFps">--</b></div>
+      <div class="kpi"><i>帧间隔中位数</i><b id="pfMed">--</b></div>
+      <div class="kpi"><i>95 百分位</i><b id="pfP95">--</b></div>
+      <div class="kpi"><i>超过 50ms</i><b id="pfLong">--</b></div>
+    </div>
+    <canvas id="pfCanvas" height="140" style="margin-top:12px"></canvas>
+    <div class="hint" style="margin-top:8px" id="pfInfo">还没采样。</div>
+  </div>
+  <div class="card">
+    <h3>这块页面在干嘛</h3>
+    <div class="hint">用 requestAnimationFrame 采样帧间隔，实时画最近 240 帧的间隔曲线。中位数反映常态流畅度，95 百分位和长帧次数反映卡顿。</div>
+  </div>
+</section>
+
+<section class="panel" id="p-grad">
+  <div class="card">
+    <div class="grad" id="gdPreview"></div>
+    <div class="row">
+      <label class="hint">类型
+        <select id="gdType"><option value="linear">线性</option><option value="radial">径向</option><option value="conic">锥形</option></select>
+      </label>
+      <label class="hint">角度 <input type="number" id="gdAngle" value="120" step="5" style="width:70px"></label>
+      <label class="hint">色标数
+        <select id="gdCount"><option>2</option><option>3</option><option>4</option></select>
+      </label>
+    </div>
+    <div id="gdStops" style="margin-top:12px;display:flex;flex-direction:column;gap:8px"></div>
+    <div class="code" id="gdCode" style="margin-top:14px"></div>
+    <div class="row" style="margin-top:10px">
+      <button class="act" id="gdCopy">复制 CSS</button>
+      <button class="ghost" id="gdRandom">随机配色</button>
+    </div>
+  </div>
+</section>
+</main>
+<script src="../../js/tools/tool-shared.js"></script>
+<script src="../../js/tools/desk.js"></script>
+</body></html>

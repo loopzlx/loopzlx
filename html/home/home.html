@@ -234,6 +234,36 @@
                     <span class="tools-card-desc" data-en="Peer-to-peer file transfer · WebRTC · No file server" data-zh="设备直连传文件 · WebRTC · 不经过文件服务器">Peer-to-peer file transfer · WebRTC · No file server</span>
                     <span class="tools-card-status"><i></i><span data-en="BETA" data-zh="测试版">BETA</span></span>
                 </button>
+                <button type="button" class="tools-card" data-tool="utils">
+                    <span class="tools-card-ico">Aa</span>
+                    <span class="tools-card-name" data-en="DESK UTILITIES" data-zh="桌面小工具">DESK UTILITIES</span>
+                    <span class="tools-card-desc" data-en="Typing speed · metronome · frame monitor · CSS gradient" data-zh="打字测速 · 节拍器 · 帧率监视 · CSS 渐变">Typing speed · metronome · frame monitor · CSS gradient</span>
+                </button>
+                <button type="button" class="tools-card" data-tool="media">
+                    <span class="tools-card-ico">▶</span>
+                    <span class="tools-card-name" data-en="AUDIO / VIDEO" data-zh="音视频处理">AUDIO / VIDEO</span>
+                    <span class="tools-card-desc" data-en="Trim · convert · compress · GIF · batch (local only)" data-zh="裁剪 · 转码 · 压缩 · GIF · 批量，全程本地">Trim · convert · compress · GIF · batch (local only)</span>
+                </button>
+                <button type="button" class="tools-card" data-tool="songid">
+                    <span class="tools-card-ico">♪</span>
+                    <span class="tools-card-name" data-en="SONG ID" data-zh="识歌">SONG ID</span>
+                    <span class="tools-card-desc" data-en="Record or drop a clip, identify the track" data-zh="录一段或丢个文件，识别是什么歌">Record or drop a clip, identify the track</span>
+                </button>
+                <button type="button" class="tools-card" data-tool="speed">
+                    <span class="tools-card-ico">↯</span>
+                    <span class="tools-card-name" data-en="SPEED TEST" data-zh="网络测速">SPEED TEST</span>
+                    <span class="tools-card-desc" data-en="Latency · jitter · download · upload" data-zh="延迟 · 抖动 · 下载 · 上传">Latency · jitter · download · upload</span>
+                </button>
+                <button type="button" class="tools-card" data-tool="ascii">
+                    <span class="tools-card-ico">▒</span>
+                    <span class="tools-card-name" data-en="ASCII TOOLBOX" data-zh="ASCII 工具箱">ASCII TOOLBOX</span>
+                    <span class="tools-card-desc" data-en="Image / GIF / text to ASCII · encoders" data-zh="图片 / GIF / 文字转字符画 · 编码">Image / GIF / text to ASCII · encoders</span>
+                </button>
+                <button type="button" class="tools-card" data-tool="unicode">
+                    <span class="tools-card-ico">U+</span>
+                    <span class="tools-card-name" data-en="UNICODE" data-zh="字符查询">UNICODE</span>
+                    <span class="tools-card-desc" data-en="Look up any character, block or code point" data-zh="查任意字符、区块与码位">Look up any character, block or code point</span>
+                </button>
             </div>
             <div class="tools-log" aria-live="polite"><span>[TOOLS]</span> <span data-en="3 utilities available · Runs locally in your browser" data-zh="3 项工具可用 · 在浏览器本地运行">3 utilities available · Runs locally in your browser</span></div>
         </div>
@@ -241,6 +271,12 @@
         <section class="tools-view" data-view="vpn" hidden><iframe id="vpn-frame" title="VPN Node Manager" data-src="html/tools/vpn-node-manager.html" src="about:blank"></iframe></section>
         <section class="tools-view" data-view="suite" hidden><iframe id="suite-frame" title="Utility Suite" data-src="html/tools/toolkit.html" src="about:blank"></iframe></section>
         <section class="tools-view" data-view="share" hidden><iframe id="share-frame" title="LAN Share" data-src="html/tools/lan-share.html" src="about:blank"></iframe></section>
+        <section class="tools-view" data-view="utils" hidden><iframe id="utils-frame" title="DESK UTILITIES" data-src="html/tools/desk.html" src="about:blank"></iframe></section>
+        <section class="tools-view" data-view="media" hidden><iframe id="media-frame" title="AUDIO / VIDEO" data-src="html/tools/media.html" src="about:blank"></iframe></section>
+        <section class="tools-view" data-view="songid" hidden><iframe id="songid-frame" title="SONG ID" data-src="html/tools/songid.html" src="about:blank"></iframe></section>
+        <section class="tools-view" data-view="speed" hidden><iframe id="speed-frame" title="SPEED TEST" data-src="html/tools/speed.html" src="about:blank"></iframe></section>
+        <section class="tools-view" data-view="ascii" hidden><iframe id="ascii-frame" title="ASCII TOOLBOX" data-src="html/tools/ascii.html" src="about:blank"></iframe></section>
+        <section class="tools-view" data-view="unicode" hidden><iframe id="unicode-frame" title="UNICODE" data-src="html/tools/unicode.html" src="about:blank"></iframe></section>
     </div>
 </div>
 
@@ -285,7 +321,7 @@
     <!-- 系统日志：终端命令行的输出区，随页面滚动，不再浮在卡片上 -->
     <div id="log-window">
         <div class="log-head">
-            <span id="kernel-ver">KERNEL_V7.11.2_OS</span>
+            <span id="kernel-ver">KERNEL_V7.13.1_OS</span>
             <span class="log-head-mid" data-en="SYSTEM OUTPUT" data-zh="系统输出">SYSTEM OUTPUT</span>
             <span id="log-mode">STABLE</span>
         </div>

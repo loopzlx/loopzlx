@@ -43,6 +43,16 @@
           <span class="gh-card-name">SNAKE</span>
           <span class="gh-card-desc" data-i18n="card.snake.desc">经典贪吃蛇 · 越吃越快</span>
         </button>
+        <button type="button" class="gh-card" data-game="brain">
+          <span class="gh-card-ico">▦</span>
+          <span class="gh-card-name">BRAIN</span>
+          <span class="gh-card-desc" data-i18n="card.brain.desc">数字华容道 · 舒尔特方格 · 记忆翻牌</span>
+        </button>
+        <button type="button" class="gh-card" data-game="reflex">
+          <span class="gh-card-ico">◎</span>
+          <span class="gh-card-name">REFLEX</span>
+          <span class="gh-card-desc" data-i18n="card.reflex.desc">反应力 · 手速 · 瞄准 · 序列记忆</span>
+        </button>
         <button type="button" class="gh-card gh-card-cel" data-celeste-open>
           <span class="gh-card-ico">▲</span>
           <span class="gh-card-name">CELESTE</span>
@@ -51,6 +61,193 @@
       </div>
       <div class="gh-log" id="gh-log"></div>
     </section>
+
+
+    <!-- 脑力：数字华容道 / 舒尔特方格 / 记忆翻牌 -->
+    <section class="gh-view gl-view" id="gh-brain"><div class="gl" id="gl-brain">
+      <div class="gl-nav"><button type="button" class="on" data-tab="puzzle">数字华容道</button><button type="button" class="" data-tab="schulte">舒尔特方格</button><button type="button" class="" data-tab="mem">记忆翻牌</button></div>
+      <section class="panel on" id="p-puzzle">
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <div class="row">
+        <button class="ghost on" data-size="3">3×3</button>
+        <button class="ghost" data-size="4">4×4</button>
+        <button class="ghost" data-size="5">5×5</button>
+        <button class="act" id="pzNew">重新开始</button>
+      </div>
+      <span class="badge" id="pzState">准备中</span>
+    </div>
+    <div class="kpis" style="margin-top:12px">
+      <div class="kpi"><i>步数</i><b id="pzMoves">0</b></div>
+      <div class="kpi"><i>用时</i><b id="pzTime">00:00</b></div>
+      <div class="kpi"><i>最佳步数</i><b id="pzBestM">--</b></div>
+      <div class="kpi"><i>最佳用时</i><b id="pzBestT">--</b></div>
+    </div>
+    <div class="puzzle" id="pzGrid" style="margin-top:16px"></div>
+    <div class="hint" style="margin-top:10px">点空格相邻的方块移动，也可以用方向键。打乱使用真实走法，保证一定可解。</div>
+  </div>
+</section>
+<section class="panel" id="p-schulte">
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <div class="row">
+        <button class="ghost on" data-ssize="3">3×3</button>
+        <button class="ghost" data-ssize="4">4×4</button>
+        <button class="ghost" data-ssize="5">5×5</button>
+        <button class="act" id="scNew">新一局</button>
+      </div>
+      <span class="badge" id="scState">点 1 开始</span>
+    </div>
+    <div class="kpis" style="margin-top:12px">
+      <div class="kpi"><i>用时</i><b id="scTime">0.00</b></div>
+      <div class="kpi"><i>下一个</i><b id="scNext">1</b></div>
+      <div class="kpi"><i>最佳</i><b id="scBest">--</b></div>
+      <div class="kpi"><i>错点</i><b id="scErr">0</b></div>
+    </div>
+    <div class="schulte" id="scGrid" style="margin-top:16px"></div>
+    <div class="hint" style="margin-top:10px">按 1 到 N 的顺序点，越快越专注。错点会记一次但不重置。</div>
+  </div>
+</section>
+<section class="panel" id="p-mem">
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <div class="row">
+        <button class="ghost on" data-mem="4">8 对</button>
+        <button class="ghost" data-mem="5">10 对</button>
+        <button class="act" id="mNew">重新洗牌</button>
+      </div>
+      <span class="badge" id="mState">点牌开始</span>
+    </div>
+    <div class="kpis" style="margin-top:12px">
+      <div class="kpi"><i>翻牌次数</i><b id="mMoves">0</b></div>
+      <div class="kpi"><i>用时</i><b id="mTime">0.0</b></div>
+      <div class="kpi"><i>配对</i><b id="mPairs">0</b></div>
+      <div class="kpi"><i>最佳次数</i><b id="mBest">--</b></div>
+    </div>
+    <div class="mem" id="mGrid" style="margin-top:16px"></div>
+    <div class="hint" style="margin-top:10px">两两翻出同样的图案，翻牌次数越少越好。</div>
+  </div>
+</section>
+    </div></section>
+
+    <!-- 反应：反应力 / 手速 / 瞄准 / 序列记忆 / 成绩 -->
+    <section class="gh-view gl-view" id="gh-reflex"><div class="gl" id="gl-reflex">
+      <div class="gl-nav"><button type="button" class="on" data-tab="react">反应力</button><button type="button" class="" data-tab="cps">手速</button><button type="button" class="" data-tab="aim">瞄准</button><button type="button" class="" data-tab="seq">序列记忆</button><button type="button" class="" data-tab="hist">成绩</button></div>
+      <section class="panel on" id="p-react">
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <div class="row">
+        <button class="act" id="rStart">开始测试</button>
+        <button class="ghost" id="rReset">重来</button>
+        <span class="hint">也可以按空格 / 触摸屏幕</span>
+      </div>
+      <span class="badge" id="rRound">第 0 / 5 轮</span>
+    </div>
+    <div class="stage" id="rStage" style="margin-top:14px">
+      <h2>反应力测试</h2>
+      <p>点「开始测试」。画面变绿时立刻点击，五次取平均。</p>
+    </div>
+    <div class="bars" id="rBars"></div>
+    <div class="grid3" style="margin-top:14px">
+      <div class="kpi"><i>平均</i><b id="rAvg">--</b></div>
+      <div class="kpi"><i>最快</i><b id="rBest">--</b></div>
+      <div class="kpi"><i>最慢</i><b id="rWorst">--</b></div>
+      <div class="kpi"><i>历史最佳</i><b id="rHist">--</b></div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <span class="rating" id="rRate"></span>
+    </div>
+  </div>
+  <div class="card">
+    <h3 style="margin:0 0 8px;font-size:14px">分级参考</h3>
+    <div class="hint">
+      200 毫秒以内：职业选手级别，属于极快反应。<br>
+      200–250 毫秒：很快，明显优于常人。<br>
+      250–300 毫秒：正常偏快。<br>
+      300–380 毫秒：大众平均区间。<br>
+      380 毫秒以上：偏慢，可能是没盯着屏幕、设备延迟或睡眠不足。
+    </div>
+  </div>
+</section>
+<section class="panel" id="p-cps">
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <div class="row">
+        <button class="ghost on" data-dur="5">5 秒</button>
+        <button class="ghost" data-dur="10">10 秒</button>
+        <button class="ghost" data-dur="30">30 秒</button>
+      </div>
+      <span class="badge" id="cState">准备就绪</span>
+    </div>
+    <div class="cps" id="cArea" style="margin-top:14px">
+      <div class="big" id="cBig">0</div>
+      <div class="lab" id="cLab">点这里开始</div>
+    </div>
+    <canvas id="cChart" height="90" style="margin-top:12px"></canvas>
+    <div class="grid3" style="margin-top:12px">
+      <div class="kpi"><i>平均 CPS</i><b id="cAvg">--</b></div>
+      <div class="kpi"><i>峰值 CPS</i><b id="cPeak">--</b></div>
+      <div class="kpi"><i>总点击</i><b id="cTotal">--</b></div>
+      <div class="kpi"><i>最短间隔</i><b id="cGap">--</b></div>
+    </div>
+    <div class="hint" style="margin-top:10px">峰值按每 1 秒的点击桶取最大；图表是每秒点击数的柱状图。手速别用连点器，测出来也没意义。</div>
+  </div>
+</section>
+<section class="panel" id="p-aim">
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <div class="row">
+        <button class="act" id="aimStart">开始</button>
+        <button class="ghost on" data-targets="20">20 个</button>
+        <button class="ghost" data-targets="40">40 个</button>
+        <button class="ghost" data-targets="60">60 个</button>
+        <select id="aimSize" style="background:var(--bg3);border:1px solid var(--line);color:var(--fg);border-radius:7px;padding:7px 10px;font-size:13px">
+          <option value="28">目标小</option><option value="40" selected>目标中</option><option value="56">目标大</option>
+        </select>
+      </div>
+      <span class="badge" id="aimState">点开始</span>
+    </div>
+    <div id="aimArena" style="position:relative;height:360px;border-radius:14px;border:1px solid var(--line);background:var(--bg3);overflow:hidden;margin-top:14px;cursor:crosshair"></div>
+    <div class="grid3" style="margin-top:12px">
+      <div class="kpi"><i>平均命中</i><b id="aimAvg">--</b></div>
+      <div class="kpi"><i>最快</i><b id="aimBest">--</b></div>
+      <div class="kpi"><i>命中率</i><b id="aimAcc">--</b></div>
+      <div class="kpi"><i>历史最佳</i><b id="aimHist">--</b></div>
+    </div>
+    <div class="hint" style="margin-top:10px">目标会随机出现在区域里，点中立刻生成下一个；点空处记一次失手。平均命中时间是「出现到点中」的间隔。</div>
+  </div>
+</section>
+<section class="panel" id="p-seq">
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <div class="row">
+        <button class="act" id="seqStart">开始</button>
+        <button class="ghost on" data-seqgrid="3">3×3</button>
+        <button class="ghost" data-seqgrid="4">4×4</button>
+      </div>
+      <span class="badge" id="seqState">点开始</span>
+    </div>
+    <div class="kpis" style="margin-top:12px">
+      <div class="kpi"><i>当前长度</i><b id="seqLevel">0</b></div>
+      <div class="kpi"><i>最高纪录</i><b id="seqBest">--</b></div>
+    </div>
+    <div class="seqgrid" id="seqGrid" style="margin-top:16px"></div>
+    <div class="hint" style="margin-top:10px">方格会依次亮起，按同样的顺序点回去。每过一轮加一个，错过一次就结束。</div>
+  </div>
+</section>
+<section class="panel" id="p-hist">
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <h3 style="margin:0;font-size:14px">本机记录</h3>
+      <button class="ghost" id="hClear">清空记录</button>
+    </div>
+    <table style="margin-top:10px">
+      <thead><tr><th>时间</th><th>类型</th><th>成绩</th><th>备注</th></tr></thead>
+      <tbody id="hBody"></tbody>
+    </table>
+  </div>
+</section>
+    </div></section>
 
     <!-- 2048 -->
     <section class="gh-view" id="gh-g2048">

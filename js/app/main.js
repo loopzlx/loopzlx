@@ -172,8 +172,8 @@
 
     /* 标题 / 描述 / 分享卡片随语言切换（分享链接的预览按当前语言显示；爬虫看到的仍是 HTML 里的默认值） */
     const PAGE_META = {
-        zh: { title: 'LOOPZLX', desc: '个人主页。osu! 四模式、小游戏合集、Celeste 关卡编辑器。' },
-        en: { title: 'LOOPZLX', desc: 'Personal site: osu! four modes, mini games, Celeste level editor.' }
+        zh: { title: 'loopzlx | 赛博终端', desc: 'LOOPZLX 的赛博终端风个人主页：osu! 四模式音游内核、GameHub、Celeste 关卡编辑器。' },
+        en: { title: 'loopzlx | Cyber Nexus Terminal', desc: 'LOOPZLX cyber-terminal portfolio: osu! four-mode kernel, GameHub, Celeste level editor.' }
     };
     function applyPageMeta(lang) {
         const m = PAGE_META[lang]; if (!m) return;
@@ -589,7 +589,39 @@
         while (logContent.children.length > 100) logContent.removeChild(logContent.firstChild);
     }
 
+    /* ---- 本地错误日志（最近 20 条，/errors 查看）+ 存档导出提醒（/remind） ---- */
+    (function () {
+        const K = 'lzx.errlog';
+        function push(m) { try { const a = JSON.parse(localStorage.getItem(K) || '[]'); a.push({ t: Date.now(), m: String(m).slice(0, 160) }); localStorage.setItem(K, JSON.stringify(a.slice(-20))); } catch (e) {} }
+        window.addEventListener('error', (e) => { if (e.message) push(e.message + ' @ ' + String(e.filename || '').split('/').pop() + ':' + (e.lineno || 0)); });
+        window.addEventListener('unhandledrejection', (e) => push('promise: ' + (e.reason && e.reason.message || e.reason)));
+        setTimeout(() => {
+            try {
+                const r = JSON.parse(localStorage.getItem('lzx.backup.remind') || 'null');
+                if (!r || !r.on) return;
+                const last = +localStorage.getItem('lzx.backup.last') || 0, days = r.days || 30;
+                if (Date.now() - last > days * 864e5) addLog('Reminder: 已超过 ' + days + ' 天没有导出存档码（/ach 旁的存档面板可导出；/remind off 关闭提醒）');
+            } catch (e) {}
+        }, 4000);
+    })();
+
     const commands = {
+        '/errors': (arg) => {
+            if (String(arg || '').trim() === 'clear') { try { localStorage.removeItem('lzx.errlog'); } catch (e) {} addLog('Errors: cleared'); return; }
+            let a = []; try { a = JSON.parse(localStorage.getItem('lzx.errlog') || '[]'); } catch (e) {}
+            if (!a.length) { addLog('Errors: none recorded'); return; }
+            a.slice(-5).forEach((x) => addLog('Err ' + new Date(x.t).toLocaleString() + ' · ' + x.m));
+            if (a.length > 5) addLog('Errors: 共 ' + a.length + ' 条，仅显示最近 5 条（/errors clear 清空）');
+        },
+        '/remind': (arg) => {
+            const v = String(arg || '').trim().toLowerCase();
+            let r = {}; try { r = JSON.parse(localStorage.getItem('lzx.backup.remind') || '{}') || {}; } catch (e) {}
+            if (v === 'off') r.on = false; else if (v === 'on' || !v) r.on = true; else if (/^\d{1,3}$/.test(v)) { r.on = true; r.days = Math.max(1, +v); }
+            else { addLog('Usage: /remind on|off|<天数>'); return; }
+            try { localStorage.setItem('lzx.backup.remind', JSON.stringify(r)); } catch (e) {}
+            addLog('Remind: ' + (r.on ? '每 ' + (r.days || 30) + ' 天提醒导出存档' : 'off'));
+        },
+        '/projects': () => { addLog('Opening projects…'); location.href = 'html/projects/projects.html'; },
         /* /root 已移除：强制切 hacker 主题会破坏当前主题观感 */
         '/matrix': () => { startMatrix(); if (mCanvas) { mCanvas.style.opacity = '1'; } refreshMatrixColor(); addLog('System: Matrix stream engaged'); },
         '/echo': () => {
@@ -872,6 +904,9 @@
     /* ---- 命令面板（Cmd/Ctrl+K）与快捷键速查（?） ---- */
     const PALETTE_DESC = {
         '/s': '站内搜索：博客文章 + 全站页面（/s 关键词）',
+        '/errors': '查看最近的页面错误（/errors clear 清空）',
+        '/remind': '存档导出提醒（/remind on|off|天数）',
+        '/projects': '作品页',
         '/warp': '进入一个模块（osu / gamehub / celeste）',
         '/goto': '跳到模块或回到首页（/goto home）',
         '/ls': '列出所有模块',

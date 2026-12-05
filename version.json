@@ -1,16 +1,21 @@
 {
-  "version": "7.11.2",
+  "version": "7.13.1",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
     {
-      "version": "7.11.2",
+      "version": "7.13.1",
       "date": "2026-12-05",
-      "note": "百科页导语与 README 去掉“赛博终端风格”的自述"
+      "note": "源码包不再携带 assets/audio，Next to You 改走 loopzlx-music 直链；预缓存清单同步去掉本地音频"
     },
     {
-      "version": "7.11.1",
+      "version": "7.13.0",
       "date": "2026-12-05",
-      "note": "head 文案去掉自夸式描述，标题统一为 LOOPZLX；Next to You 迁到音乐仓库，站内不再携带音频"
+      "note": "工具中心新增 6 个工具（桌面小工具/音视频/识歌/测速/ASCII/字符）；GameHub 新增 BRAIN 脑力与 REFLEX 反应；存档合并支持新成绩"
+    },
+    {
+      "version": "7.12.0",
+      "date": "2026-12-05",
+      "note": "博客归档/灯箱/快捷键/打印；404 相近推荐；/errors /remind /projects；作品页与许可证页；歌单巡检；set-domain 换域名脚本"
     },
     {
       "version": "7.11.0",

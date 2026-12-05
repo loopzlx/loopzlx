@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>网络测速 · LOOPZLX</title>
+<script src="../../js/blog/blog-theme-init.js"></script>
+<link rel="stylesheet" href="../../css/fonts.css"><link rel="stylesheet" href="../../css/style.css">
+<link rel="stylesheet" href="../../css/tools/tool-page.css"><link rel="stylesheet" href="../../css/tools/speed.css">
+</head><body class="tp">
+<header>
+  <div>
+    <h1>网络测速</h1>
+    <div class="sub">按开发工具网络面板的方式跑：先量延迟与抖动，再分多线程拉下载、推上传，每个请求的耗时和速率都列在下面。</div>
+  </div>
+  <div class="phase" id="site">节点信息读取中…</div>
+</header>
+<main>
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <div class="row">
+        <button class="act" id="go">开始测速</button>
+        <button class="ghost" id="stop" disabled>停止</button>
+        <select id="dur" style="background:var(--bg3);border:1px solid var(--line);color:var(--fg);border-radius:8px;padding:8px 10px;font-size:13px">
+          <option value="5">快速（5 秒）</option>
+          <option value="8" selected>标准（8 秒）</option>
+          <option value="20">长测（20 秒）</option>
+        </select>
+        <span class="hint" id="useHint">约 20 秒，消耗 20–40 MB 流量</span>
+      </div>
+      <span class="phase" id="phase">空闲</span>
+    </div>
+    <div class="progress"><i id="bar"></i></div>
+    <div class="kpis" style="margin-top:14px">
+      <div class="kpi"><i>下载</i><b id="kDown">--</b><small>Mbps</small></div>
+      <div class="kpi"><i>上传</i><b id="kUp">--</b><small>Mbps</small></div>
+      <div class="kpi"><i>延迟</i><b id="kPing">--</b><small>ms</small></div>
+      <div class="kpi"><i>抖动</i><b id="kJitter">--</b><small>ms</small></div>
+      <div class="kpi"><i>丢包</i><b id="kLoss">--</b><small>%</small></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <h3 style="margin:0;font-size:14px">实时吞吐</h3>
+      <span class="phase" id="peak">峰值 --</span>
+    </div>
+    <canvas id="chart" height="170" style="margin-top:10px"></canvas>
+    <div class="hint" style="margin-top:8px">纵轴 Mbps，横轴秒。下载段为蓝，上传段为绿。</div>
+  </div>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <h3 style="margin:0;font-size:14px">请求明细</h3>
+      <span class="phase" id="reqcount">0 个请求</span>
+    </div>
+    <div class="wrap" style="margin-top:10px">
+      <table>
+        <thead><tr><th>#</th><th>请求</th><th>状态</th><th>大小</th><th>耗时</th><th>速率</th><th class="bar">耗时分布</th></tr></thead>
+        <tbody id="log"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <h3 style="margin:0;font-size:14px">历史记录</h3>
+      <div class="row">
+        <button class="ghost" id="exp">导出 JSON</button>
+        <button class="ghost" id="clr">清空</button>
+      </div>
+    </div>
+    <div class="wrap" style="margin-top:10px">
+      <table>
+        <thead><tr><th>时间</th><th>下载</th><th>上传</th><th>延迟</th><th>抖动</th><th>丢包</th><th>节点</th></tr></thead>
+        <tbody id="hist"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin:0 0 10px;font-size:14px">自定义下载地址（可选）</h3>
+    <input type="text" id="custom" placeholder="留空则使用默认测速端点；填一个大文件直链可测你自己的服务器">
+    <div class="hint" style="margin-top:8px">
+      默认端点由 Cloudflare 提供（speed.cloudflare.com），只测你到最近边缘节点的速率，不代表任何单一网站的速度。
+      自定义地址需要允许跨域（CORS），否则浏览器会拦掉，这是浏览器安全策略，不是页面问题。
+    </div>
+  </div>
+</main>
+<script src="../../js/tools/tool-shared.js"></script>
+<script src="../../js/tools/speed.js"></script>
+</body></html>

@@ -97,7 +97,7 @@
             (page < pages ? '<a class="bl-btn" href="' + link(base, { p: page + 1 }) + '">' + esc(t('page.next')) + ' →</a>' : '<span></span>') + '</nav>' : '';
         main.innerHTML =
             '<div class="bl-layout"><section class="bl-posts" aria-label="' + esc(t('list.title')) + '">' +
-            '<div class="bl-listhead"><h1>' + esc(filterTxt || t('list.title')) + '</h1><span class="bl-muted">' + esc(t('list.count', { n: list.length })) + '</span>' +
+            '<div class="bl-listhead"><h1>' + esc(filterTxt || t('list.title')) + '</h1><span class="bl-muted">' + esc(t('list.count', { n: list.length })) + '</span> <a class="bl-link" href="#/archive">' + esc(t('arch.link')) + '</a>' +
             (filterTxt ? ' <a class="bl-link" href="#/">' + esc(t('list.clear')) + '</a>' : '') + '</div>' +
             (slice.length ? '<div class="bl-grid">' + slice.map(card).join('') + '</div>' : '<p class="bl-state">' + esc(POSTS.length ? t('state.noresult') : t('state.empty')) + '</p>') + pager + '</section>' +
             '<aside class="bl-side"><form class="bl-search" role="search" id="bl-sf"><input type="search" id="bl-q" placeholder="' + esc(t('list.search')) + '" value="' + esc(kind === 'search' ? val : '') + '" aria-label="' + esc(t('list.search')) + '"><button class="bl-btn" type="submit" aria-label="search"><i class="fas fa-magnifying-glass"></i></button></form>' +
@@ -223,6 +223,14 @@
     }
 
     /* ---------- 路由 ---------- */
+    function renderArchive() {
+        var by = {}, tags = {};
+        POSTS.forEach(function (p) { var k = p.date.slice(0, 7); (by[k] = by[k] || []).push(p); p.tags.forEach(function (x) { tags[x] = (tags[x] || 0) + 1; }); });
+        main.innerHTML = '<section class="bl-friends bl-archive"><div class="bl-listhead"><h1>' + esc(t('arch.title')) + '</h1><span class="bl-muted">' + esc(t('list.count', { n: POSTS.length })) + '</span> <a class="bl-link" href="#/">' + esc(t('post.back')) + '</a></div>' +
+            '<h3>' + esc(t('arch.tags')) + '</h3><div class="bl-chips">' + Object.keys(tags).sort(function (a, b) { return tags[b] - tags[a] || a.localeCompare(b); }).map(function (x) { return '<a class="bl-chip" href="#/tag/' + encodeURIComponent(x) + '">#' + esc(x) + ' <b>' + tags[x] + '</b></a>'; }).join('') + '</div>' +
+            Object.keys(by).sort().reverse().map(function (k) { return '<h3 class="bl-arch-m">' + esc(k) + ' <small>' + by[k].length + '</small></h3><ul class="bl-arch">' + by[k].map(function (p) { return '<li><time>' + esc(p.date.slice(5)) + '</time><a href="#/post/' + esc(p.slug) + '">' + esc(p.title) + '</a></li>'; }).join('') + '</ul>'; }).join('') + '</section>';
+        document.title = t('arch.title') + ' · LOOPZLX Blog';
+    }
     function route() {
         if (comments && comments.destroy) comments.destroy(); comments = null; main.onclick = null;
         if (main._tocIO) { main._tocIO.disconnect(); main._tocIO = null; }
@@ -232,6 +240,7 @@
         if (s === 'write') { location.replace('write.html'); return; }
         if (s === 'post' && r.seg[1]) renderPost(r.seg[1]);
         else if (s === 'friends') renderFriends();
+        else if (s === 'archive') renderArchive();
         else renderList(r);
         if (s !== 'post' || !location.hash.split('#')[2]) window.scrollTo(0, 0);
         I.apply(document.querySelector('.bl-foot'));
@@ -251,14 +260,32 @@
     var bar = $('#bl-progress');
     window.addEventListener('scroll', function () { var h = document.documentElement.scrollHeight - innerHeight; bar.style.transform = 'scaleX(' + (h > 0 ? Math.min(1, scrollY / h) : 0) + ')'; }, { passive: true });
 
+    /* ---------- 图片灯箱：点击文章内图片放大，Esc / 点空白关闭（手机可双指缩放） ---------- */
+    document.addEventListener('click', function (e) {
+        var im = e.target.closest && e.target.closest('.bl-md img');
+        if (!im || im.closest('a')) return;
+        e.preventDefault();
+        var lb = document.createElement('div'); lb.id = 'bl-lb'; lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-label', im.alt || 'image');
+        var big = document.createElement('img'); big.src = im.currentSrc || im.src; big.alt = im.alt || '';
+        lb.appendChild(big); lb.onclick = function () { lb.remove(); }; document.body.appendChild(lb);
+    });
+
     /* ---------- /write 指令：任意位置敲 /write 进发布页 ---------- */
     var buf = '';
     document.addEventListener('keydown', function (e) {
         var el = e.target || {};
         var tag = String(el.tagName || '').toLowerCase();
         if (tag === 'input' || tag === 'textarea' || tag === 'select' || el.isContentEditable) return;
+        if (e.key === 'Escape' && document.getElementById('bl-lb')) { document.getElementById('bl-lb').remove(); return; }
         if (e.metaKey || e.ctrlKey || e.altKey || e.key.length !== 1) { buf = ''; return; }
         buf = (buf + e.key.toLowerCase()).slice(-6);
+        if (!e.metaKey && !e.ctrlKey && !e.altKey) {
+            if (e.key === 's') { var q = $('#bl-q'); if (q) { e.preventDefault(); q.focus(); return; } }
+            if (e.key === 'j' || e.key === 'k') {
+                var a = e.key === 'j' ? document.querySelector('nav.bl-pn a.is-next') : document.querySelector('nav.bl-pn a:not(.is-next)');
+                if (a) { e.preventDefault(); location.hash = a.getAttribute('href'); return; }
+            }
+        }
         if (buf === '/write') { buf = ''; e.preventDefault(); location.href = 'write.html'; }
     });
 

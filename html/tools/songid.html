@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>识歌 · LOOPZLX</title>
+<script src="../../js/blog/blog-theme-init.js"></script>
+<link rel="stylesheet" href="../../css/fonts.css"><link rel="stylesheet" href="../../css/style.css">
+<link rel="stylesheet" href="../../css/tools/tool-page.css"><link rel="stylesheet" href="../../css/tools/songid.css">
+</head><body class="tp">
+<div class="wrap">
+<header>
+  <h1>识歌</h1>
+  <div class="sub">录一段或扔个文件进来，交给云端指纹库去认。默认走 AudD，密钥只留在这台机器上。</div>
+</header>
+
+<div class="card">
+  <h2>① 平台</h2>
+  <div class="row">
+    <div class="seg" id="provSeg">
+      <button data-p="audd" class="on">AudD（默认）</button>
+      <button data-p="acr">ACRCloud</button>
+    </div>
+    <span class="badge" id="cfgState">未配置</span>
+  </div>
+
+  <div id="boxAudd" style="margin-top:14px">
+    <div class="row">
+      <label class="field">API Token<input id="auddToken" value="test" spellcheck="false"></label>
+      <button class="act" id="auddSave" style="margin-top:16px">保存</button>
+    </div>
+    <div class="hint" style="margin-top:8px">现在填的是官方 <code>test</code> token，每天只有 10 次，够试。长久用去 <a href="https://dashboard.audd.io" target="_blank" style="color:var(--acc)">dashboard.audd.io</a> 免费注册，送 300 次（不要卡），之后 $5 / 1000 次。</div>
+  </div>
+
+  <div id="boxAcr" style="margin-top:14px;display:none">
+    <div class="row">
+      <label class="field">Host<input id="acrHost" placeholder="identify-ap-southeast-1.acrcloud.com"></label>
+      <label class="field">Access Key<input id="acrKey"></label>
+      <label class="field">Access Secret<input id="acrSecret" type="password"></label>
+      <button class="act" id="acrSave" style="margin-top:16px">保存</button>
+    </div>
+    <div class="hint" style="margin-top:8px">ACRCloud 试用只有 14 天，但它是唯一对「哼唱」还比较宽容的。想用哼唱识别就留着这套配置。</div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>② 录一段</h2>
+  <div class="row">
+    <label class="field">录音时长
+      <select id="recSec"><option value="6">6 秒</option><option value="10" selected>10 秒</option><option value="15">15 秒</option></select>
+    </label>
+    <button class="rec" id="recBtn" style="margin-top:16px">开始录音</button>
+    <button id="recPlay" disabled>试听</button>
+    <button class="act" id="recGo" disabled>识别这段</button>
+    <span class="badge" id="recState">待命</span>
+  </div>
+  <canvas id="meter" style="margin-top:12px"></canvas>
+  <div class="progress"><i id="recProg"></i></div>
+  <div class="hint" style="margin-top:8px">最好直接录「正在播放的原曲」——音箱外放、手机放歌都行。人自己哼的调子，AudD 基本认不出（它就是干录音匹配的）。</div>
+  <audio id="prev" controls style="width:100%;margin-top:10px;display:none"></audio>
+</div>
+
+<div class="card">
+  <h2>③ 或者扔个文件</h2>
+  <div class="row">
+    <button id="fileBtn">选择音频 / 视频文件</button>
+    <input type="file" id="file" accept="audio/*,video/*" hidden>
+    <span class="hint" id="fileName">支持 mp3 / wav / m4a / mp4，只分析前 12 秒</span>
+  </div>
+</div>
+
+<div class="card">
+  <h2>④ 结果</h2>
+  <div id="result"><div class="hint">还没识别过。</div></div>
+  <div class="progress"><i id="idProg"></i></div>
+  <details style="margin-top:12px">
+    <summary>原始返回</summary>
+    <pre id="raw">—</pre>
+  </details>
+</div>
+</div>
+<script src="../../js/tools/tool-shared.js"></script>
+<script src="../../js/tools/songid.js"></script>
+</body></html>

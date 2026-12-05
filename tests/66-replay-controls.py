@@ -1,10 +1,9 @@
-import os
 import asyncio, os
 from playwright.async_api import async_playwright
 PORT = os.environ.get("PORT", "8770")
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(executable_path=(os.environ.get("CHROMIUM") or None), args=["--no-sandbox"])
+        b = await p.chromium.launch(args=["--no-sandbox"])
         pg = await b.new_page(viewport={"width":1440,"height":900})
         errs=[]; pg.on("pageerror", lambda e: errs.append("E:"+str(e)[:120]))
         await pg.goto(f"http://localhost:{PORT}/load.html"); await pg.wait_for_timeout(6500)

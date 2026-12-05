@@ -238,3 +238,19 @@ body.is-embedded .bl-tools a[href="../admin.html"] { display: none; }
 .bl-rel .bl-pn { margin: 0 0 28px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
 .bl-resume { margin: 0 0 14px; }
 
+
+/* 归档 / 灯箱 / 打印 */
+.bl-arch-m { margin: 22px 0 6px; font-size: 14px; letter-spacing: .12em; } .bl-arch-m small { color: var(--text-muted); }
+.bl-arch { list-style: none; margin: 0; padding: 0; } .bl-arch li { display: flex; gap: 14px; padding: 7px 0; border-bottom: 1px solid var(--glass-border); }
+.bl-arch time { color: var(--text-muted); font-variant-numeric: tabular-nums; min-width: 48px; }
+.bl-md img { cursor: zoom-in; }
+#bl-lb { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.88); cursor: zoom-out; touch-action: pinch-zoom; }
+#bl-lb img { max-width: 96vw; max-height: 94vh; object-fit: contain; }
+@media print {
+  .bl-top, .bl-foot, .bl-progress, #bl-comments, .bl-pn, .bl-rel, .bl-actions, .bl-toc-wrap, #bl-totop, .bl-resume, .bl-anchor, .bl-code-bar button { display: none !important; }
+  html, body { background: #fff !important; color: #000 !important; }
+  .bl-layout, .bl-layout-post { display: block !important; }
+  .bl-md { color: #000 !important; font-size: 11pt; } .bl-md a { color: #000; text-decoration: underline; }
+  .bl-md pre, .bl-code { border: 1px solid #999 !important; background: #fff !important; color: #000 !important; white-space: pre-wrap; break-inside: avoid; }
+  .bl-md img { max-width: 100%; break-inside: avoid; }
+}

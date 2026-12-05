@@ -18,10 +18,10 @@
         'osu.best.v2', 'osu.board.v1', 'osu.history.v1', 'osu_settings', 'osu_keybinds', 'osu.profile', 'osu.skin', 'osu_lang', 'osu_local_favorites_v1', 'osu_local_recent_v1', 'osu.replay.v1', 'osu_modes_played_v1', 'lzx.osu.modes',
         'celeste.pb.v1', 'celeste.custom.v1', 'celeste.lib.v1', 'celeste.settings.v2', 'celeste.keys.v1',
         'gh_2048_best', 'gh_2048_save_v1', 'gh_snake_best', 'gh_snake_save_v1', 'gh_mines_best', 'gh_mines_save_v1', 'gh_lang',
-        'lzx.ach.v1', 'lzx.ach.seen', 'lzx.ach.total', 'lzx.blog.fav', 'lzx.blog.read', 'lzx.blog.pos',
+        'lzx.ach.v1', 'lzx.ach.seen', 'lzx.ach.total', 'lzx.blog.fav', 'lzx.blog.read', 'lzx.blog.pos', 'lz_reaction_best', 'lz_seq_best',
         'lzx.theme', 'theme', 'lzx.motion', 'lzx.lowpower', 'lzx.visits', 'lzx.lang', 'lzx.hist', 'lzx.lastview', 'lzx.rememberview', 'lzx.uid', 'site_lang', 'lang'
     ];
-    var PREFIX_KEYS = ['lzx.ach.cnt.', 'osu.best.v2.', 'osu.board.v1.', 'osu.history.v1.'];
+    var PREFIX_KEYS = ['lz_pz_', 'lz_sc_', 'lz_mem_', 'lz_aim_', 'lzx.ach.cnt.', 'osu.best.v2.', 'osu.board.v1.', 'osu.history.v1.'];
     /* 体积大、可选的（默认勾选） */
     var HEAVY = ['celeste.custom.v1', 'celeste.lib.v1', 'osu.board.v1', 'osu.replay.v1'];
 
@@ -147,6 +147,18 @@
         if (/^gh_(2048|snake|mines)_best$/.test(key) || key === 'lzx.ach.total') {
             var w = numMax(local, incoming);
             return { value: w === local ? local : incoming, action: w === local ? 'keep' : 'write' };
+        }
+
+        /* GameHub 脑力 / 反应：数值越小越好（用时、步数、毫秒），序列记忆越大越好；华容道是 {moves, sec} */
+        if (/^lz_(sc|mem|aim)_\d+$/.test(key) || key === 'lz_reaction_best') {
+            var na = parseFloat(local), nb = parseFloat(incoming);
+            if (!isFinite(nb)) return { value: local, action: 'keep' };
+            return (!isFinite(na) || nb < na) ? { value: incoming, action: 'write' } : { value: local, action: 'keep' };
+        }
+        if (key === 'lz_seq_best') { var w2 = numMax(local, incoming); return { value: w2 === local ? local : incoming, action: w2 === local ? 'keep' : 'write' }; }
+        if (/^lz_pz_\d+$/.test(key)) {
+            var pa = jsonTry(local), pb = jsonTry(incoming);
+            return (pb && pb.moves && (!pa || !pa.moves || pb.moves < pa.moves)) ? { value: incoming, action: 'write' } : { value: local, action: 'keep' };
         }
 
         var lo = jsonTry(local), inc = jsonTry(incoming);
@@ -590,6 +602,7 @@
             } catch (e) { say(String(e.message || e), 'bad'); }
         });
         copyBtn.addEventListener('click', async function () {
+            try { localStorage.setItem('lzx.backup.last', String(Date.now())); } catch (e) {}
             try { await navigator.clipboard.writeText(out.value); say('已复制到剪贴板', 'ok'); }
             catch (e) {
                 out.select(); document.execCommand('copy'); say('已复制（兼容模式）', 'ok');
@@ -613,6 +626,7 @@
             } catch (e) { say(String(e.message || e), 'bad'); }
         });
         dlBtn.addEventListener('click', function () {
+            try { localStorage.setItem('lzx.backup.last', String(Date.now())); } catch (e) {}
             var blob = new Blob([out.value], { type: 'text/plain' });
             var a = document.createElement('a');
             a.href = URL.createObjectURL(blob);

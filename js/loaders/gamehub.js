@@ -6,7 +6,7 @@
     var APP_ROOT = 'html/gamehub/gamehub.html';
     var CSS_PATH = 'css/gamehub.css';
     var JS_PATH = 'js/gamehub/';
-    var SCRIPTS = ['gamehub-i18n.js', 'gamehub-core.js', 'game-2048.js', 'game-minesweeper.js', 'game-snake.js'];
+    var SCRIPTS = ['gamehub-i18n.js', 'gamehub-core.js', 'game-2048.js', 'game-minesweeper.js', 'game-snake.js', 'game-lab.js'];
 
     var loaded = false;
     var busy = false;
@@ -17,7 +17,7 @@
     function loadScript(src) {
         return new Promise(function (resolve, reject) {
             var s = document.createElement('script');
-            s.src = src + '?v=7.11.2';  /* 版本号：避免浏览器拿旧的缓存脚本 */
+            s.src = src + '?v=7.13.1';  /* 版本号：避免浏览器拿旧的缓存脚本 */
             s.async = false;
             s.onload = function () { resolve(); };
             s.onerror = function () { reject(new Error('script fail: ' + src)); };
@@ -32,6 +32,9 @@
         l.href = CSS_PATH;
         l.setAttribute('data-gamehub-css', '1');
         document.head.appendChild(l);
+        var l2 = document.createElement('link');
+        l2.rel = 'stylesheet'; l2.href = 'css/gamehub-lab.css';
+        document.head.appendChild(l2);
     }
 
     function bootChain() {

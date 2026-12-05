@@ -96,3 +96,7 @@ bash tests/run.sh     # 全部应为绿色（依赖外网的检查离线会自�
 - 分享链接用 `blog/p/<slug>.html`（带 OG 标签后跳转，哈希路由对爬虫不可见）；分享图 `blog/og/<slug>.png` 由 `tools/build-og.mjs`（Playwright）生成，不要手改。
 - 评论每月备份：`.github/workflows/comments-backup.yml` → `backup` 分支；`tools/backup-comments.mjs`。
 - 阅读进度键 `lzx.blog.read` / `lzx.blog.pos` 属于存档码；后台 Token 备用登录只存 sessionStorage。
+- **换域名**：`node tools/set-domain.mjs https://新域名/`（改 `siteUrl` → 重建分享页/分享图/sitemap/配置 → 校验），并按它打印的站外清单处理 OAuth / 托管平台 / `assets/og*.png` 文字。
+- 第 2 批新增：归档 `#/archive`、图片灯箱、博客快捷键（s 搜索，j/k 下一篇/上一篇）、打印样式、404 相近文章推荐、终端 `/errors` `/remind` `/projects`；页面 `html/projects/projects.html`（手写）、`html/licenses/licenses.html`（`tools/build-licenses.mjs` 生成，别手改）。
+- 歌单巡检 `tools/check-music.mjs` + `.github/workflows/music-check.yml`（每周，失效自动开 Issue）。
+- 本地键：`lzx.errlog`（最近 20 条错误）、`lzx.backup.last` / `lzx.backup.remind`（导出提醒）——**设备本地，不进存档码**。

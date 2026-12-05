@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>字符查询 · LOOPZLX</title>
+<script src="../../js/blog/blog-theme-init.js"></script>
+<link rel="stylesheet" href="../../css/fonts.css"><link rel="stylesheet" href="../../css/style.css">
+<link rel="stylesheet" href="../../css/tools/tool-page.css"><link rel="stylesheet" href="../../css/tools/unicode.css">
+</head><body class="tp">
+<header>
+  <h1>字符查询</h1>
+  <div class="sub">搜 Unicode 字符、查码位与字节、批量做文字样式转换、检查看不见的字符。全部本地运行。</div>
+</header>
+<main>
+<nav>
+  <button class="on" data-tab="find">查询</button>
+  <button data-tab="conv">转换</button>
+  <button data-tab="check">检查</button>
+</nav>
+
+<section class="panel on" id="p-find">
+  <div class="card">
+    <div class="row">
+      <input id="q" type="text" placeholder="字符 / 名称 / 码位，例如 笑、arrow、U+1F600、128512、&#x2192;" style="flex:1;min-width:240px">
+      <button class="act" id="qbtn">搜索</button>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+  <div class="tgrid" style="grid-template-columns:1fr 340px">
+    <div>
+      <div id="grid"></div>
+      <div class="hint" id="gnote" style="margin-top:8px"></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+    <div class="card" style="align-self:stretch">
+      <h3>字符详情</h3>
+      <div class="big" id="dchar">?</div>
+      <dl class="info" id="dinfo"><dd class="hint">点左边的字查看详情</dd></dl>
+      <div class="row" id="dact" style="margin-top:12px"></div>
+    </div>
+    <div class="card" style="align-self:stretch">
+      <h3>收藏与最近</h3>
+      <div class="chips" id="favbox"></div>
+      <div class="hint" id="favhint" style="margin-top:8px">点详情里的「收藏」把常用字符存下来，会记住在本机。</div>
+    </div>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="p-conv">
+  <div class="card">
+    <h3>输入文字</h3>
+    <textarea id="src" placeholder="随便打点字，下面二十种样式实时跟随">Hello 世界 123</textarea>
+    <div class="row" style="margin-top:10px">
+      <button class="ghost" id="convclear">清空</button>
+      <span class="hint">点右上角「复制」取结果</span>
+    </div>
+  </div>
+  <div class="tgrid" id="convs"></div>
+</section>
+
+<section class="panel" id="p-check">
+  <div class="card">
+    <h3>粘贴要检查的文本</h3>
+    <textarea id="chk" placeholder="从网页复制的文本可以粘在这里，看看有没有零宽字符、双向控制符、不间断空格……"></textarea>
+    <div class="row" style="margin-top:10px">
+      <button class="ghost" id="chkclean">清理不可见字符</button>
+      <button class="ghost" id="chkclear">清空</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="stat" id="chkstat"></div>
+    <div style="max-height:460px;overflow:auto">
+      <table id="chktable"><thead><tr><th>字符</th><th>码位</th><th>名称</th><th>类别</th><th>备注</th></tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+</section>
+</main>
+<div class="toast" id="toast"></div>
+<script src="../../js/tools/tool-shared.js"></script>
+<script src="../../js/tools/unicode.js"></script>
+</body></html>

@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ASCII 工具箱 · LOOPZLX</title>
+<script src="../../js/blog/blog-theme-init.js"></script>
+<link rel="stylesheet" href="../../css/fonts.css"><link rel="stylesheet" href="../../css/style.css">
+<link rel="stylesheet" href="../../css/tools/tool-page.css"><link rel="stylesheet" href="../../css/tools/ascii.css">
+</head><body class="tp">
+<header>
+  <h1>ASCII 工具箱</h1>
+  <p class="sub">图片转字符画 · GIF 动图 · 编码查询 · 文字字符画</p>
+  <nav>
+    <button class="tab active" data-tab="panelImg">🖼 图片 → 字符画</button>
+    <button class="tab" data-tab="panelGif">🎞 GIF 动画</button>
+    <button class="tab" data-tab="panelCode">🔢 编码查询</button>
+    <button class="tab" data-tab="panelText">🔤 文字 → 字符画</button>
+    <button class="tab" data-tab="panelBatch">📦 图片批次</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ================= 面板1：图片转字符画 ================= -->
+  <section id="panelImg" class="panel active">
+    <div class="layout">
+      <aside class="side">
+        <div id="dropZone" class="drop">
+          <div class="drop-icon">⬆</div>
+          <p>点击 / 拖拽 / Ctrl+V 粘贴图片</p>
+          <p class="hint" id="fileInfo">支持 PNG、JPG、WebP…</p>
+        </div>
+        <input type="file" id="fileInput" accept="image/*" hidden>
+
+        <label class="field">
+          宽度（字符列数）<output id="colsOut">100</output>
+          <input type="range" id="cols" min="20" max="250" value="100">
+        </label>
+
+        <label class="field">
+          字符集
+          <select id="charset">
+            <option value="classic">经典　@#*+=-:.</option>
+            <option value="detail">详细（70 级）</option>
+            <option value="block">方块　█▓▒░</option>
+            <option value="gray">灰度　@%#*+=-:.</option>
+            <option value="binary">二进制　01</option>
+            <option value="threshold">二值　#</option>
+            <option value="dots">圆点　●◉○◌·</option>
+            <option value="minimal">极简　@. </option>
+          </select>
+        </label>
+
+        <label class="field">
+          亮度 <output id="brightOut">0</output>
+          <input type="range" id="bright" min="-100" max="100" value="0">
+        </label>
+        <label class="field">
+          对比度 <output id="contrastOut">0</output>
+          <input type="range" id="contrast" min="-100" max="100" value="0">
+        </label>
+
+        <label class="check"><input type="checkbox" id="invert"> 反色（明暗互换）</label>
+        <label class="check"><input type="checkbox" id="colored"> 彩色输出</label>
+
+        <div class="row">
+          <button class="btn" id="demoBtn">示例图片</button>
+          <button class="btn" id="copyBtn">复制文本</button>
+          <button class="btn primary" id="dlBtn">下载 .txt</button>
+          <button class="btn" id="pngBtn">导出 PNG</button>
+        </div>
+      </aside>
+
+      <div>
+        <div class="preview-box" id="previewBox" style="display:none">
+          <canvas id="previewCanvas"></canvas>
+          <div class="meta" id="previewMeta"></div>
+        </div>
+        <div class="out-wrap">
+          <pre class="ascii" id="asciiOut">← 先选择一张图片，或点击「示例图片」</pre>
+        </div>
+        <p class="hint" id="stat"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 面板2：GIF 动画 ================= -->
+  <section id="panelGif" class="panel">
+    <div class="layout">
+      <aside class="side">
+        <div id="gifDrop" class="drop">
+          <div class="drop-icon">🎞</div>
+          <p>点击 / 拖拽 GIF 文件</p>
+          <p class="hint" id="gifInfo">支持 .gif 动图</p>
+        </div>
+        <input type="file" id="gifInput" accept="image/gif" hidden>
+
+        <label class="field">
+          宽度（字符列数）<output id="gifColsOut">80</output>
+          <input type="range" id="gifCols" min="20" max="200" value="80">
+        </label>
+
+        <label class="field">
+          字符集
+          <select id="gifCharset">
+            <option value="classic">经典　@#*+=-:.</option>
+            <option value="detail">详细（70 级）</option>
+            <option value="block">方块　█▓▒░</option>
+            <option value="binary">二进制　01</option>
+            <option value="dots">圆点　●◉○◌·</option>
+            <option value="minimal">极简　@. </option>
+          </select>
+        </label>
+
+        <label class="check"><input type="checkbox" id="gifInvert"> 反色</label>
+        <label class="check"><input type="checkbox" id="gifColored"> 彩色输出（较耗性能）</label>
+
+        <label class="field">
+          播放速度 <output id="gifSpeedOut">1.0x</output>
+          <input type="range" id="gifSpeed" min="0.2" max="3" step="0.1" value="1">
+        </label>
+
+        <div class="row">
+          <button class="btn primary" id="gifPlayBtn" disabled>▶ 播放</button>
+          <button class="btn" id="gifResetBtn" disabled>⏮ 重置</button>
+        </div>
+      </aside>
+
+      <div>
+        <div class="out-wrap">
+          <pre class="ascii" id="gifOut">← 先选择一个 GIF 动图</pre>
+        </div>
+        <div class="progress-row">
+          <input type="range" id="gifProgress" min="0" max="0" value="0" disabled>
+          <span class="hint" id="gifFrameInfo">帧 0 / 0</span>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn" id="gifPngBtn" disabled>导出当前帧 PNG</button>
+          <button class="btn" id="gifTxtBtn" disabled>导出全部帧文本</button>
+        </div>
+        <p class="hint" id="gifStat"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 面板3：ASCII 编码查询 ================= -->
+  <section id="panelCode" class="panel">
+    <div class="card">
+      <h2>字符 → 编码</h2>
+      <input type="text" id="charIn" placeholder="输入任意字符，例如：A 或者 你好" maxlength="64">
+      <div id="charResult"><p class="hint">输入字符后显示十进制 / 十六进制 / 八进制 / 二进制 / UTF-8 字节。</p></div>
+    </div>
+
+    <div class="card">
+      <h2>编码 → 字符</h2>
+      <input type="text" id="codeIn" placeholder="支持 65、0x41、0b1000001、0o101">
+      <p class="hint" id="codeResult">—</p>
+    </div>
+
+    <div class="card">
+      <h2>可打印 ASCII 表（32–126）<span class="badge">点击复制</span></h2>
+      <div class="grid" id="asciiTable"></div>
+    </div>
+
+    <div class="card">
+      <h2>控制字符（0–31 · 127）<span class="badge">点击复制转义形式</span></h2>
+      <div class="grid" id="ctrlTable"></div>
+    </div>
+  </section>
+
+  <!-- ================= 面板4：文字转字符画 ================= -->
+  <section id="panelText" class="panel">
+    <div class="layout">
+      <aside class="side">
+        <label class="field">
+          输入文字
+          <textarea class="textarea" id="textIn" placeholder="输入英文效果最佳">ASCII</textarea>
+        </label>
+
+        <label class="field">
+          宽度（字符列数）<output id="textColsOut">110</output>
+          <input type="range" id="textCols" min="30" max="250" value="110">
+        </label>
+
+        <label class="field">
+          字符集
+          <select id="textCharset">
+            <option value="classic">经典　@#*+=-:.</option>
+            <option value="detail">详细（70 级）</option>
+            <option value="block">方块　█▓▒░</option>
+            <option value="binary">二进制　01</option>
+          </select>
+        </label>
+
+        <label class="field">
+          字体
+          <select id="textFont">
+            <option value='"Arial Black", Impact, sans-serif'>粗黑 Arial Black</option>
+            <option value='Impact, "Arial Black", sans-serif'>Impact</option>
+            <option value='Georgia, "Times New Roman", serif'>衬线 Georgia</option>
+            <option value='"Courier New", monospace'>等宽 Courier New</option>
+            <option value='"PingFang SC", "Microsoft YaHei", sans-serif'>中文黑体</option>
+          </select>
+        </label>
+        <label class="check"><input type="checkbox" id="textBold" checked> 加粗</label>
+
+        <div class="row">
+          <button class="btn" id="textCopyBtn">复制文本</button>
+          <button class="btn primary" id="textDlBtn">下载 .txt</button>
+          <button class="btn" id="textPngBtn">导出 PNG</button>
+        </div>
+        <p class="hint">建议使用较粗的字体 / 短单词，效果更好。</p>
+      </aside>
+
+      <div>
+        <div class="out-wrap">
+          <pre class="ascii" id="textOut"></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+<!-- ================= 面板5：图片批次（压缩 / 元数据 / 九宫格） ================= -->
+  <section id="panelBatch" class="panel">
+    <div class="layout">
+      <aside class="side">
+        <div id="bDrop" class="drop">
+          <div class="drop-icon">⬆</div>
+          <p>点击 / 拖拽 / Ctrl+V 添加图片（可多张）</p>
+          <p class="hint" id="bInfo">支持 JPG、PNG、WebP、AVIF</p>
+        </div>
+        <input type="file" id="bInput" accept="image/*" multiple hidden>
+
+        <label class="field">
+          输出格式
+          <select id="bFormat">
+            <option value="image/webp">WebP（体积最小）</option>
+            <option value="image/jpeg">JPG（兼容最好）</option>
+            <option value="image/png">PNG（无损）</option>
+          </select>
+        </label>
+
+        <label class="field">
+          质量 <output id="bQOut">82</output>
+          <input type="range" id="bQuality" min="40" max="100" value="82">
+        </label>
+
+        <label class="field">
+          最大边长（0 = 保持原尺寸）<output id="bMaxOut">0</output>
+          <input type="range" id="bMax" min="0" max="4000" step="100" value="0">
+        </label>
+
+        <div class="row">
+          <button class="btn primary" id="bRun">开始处理</button>
+          <button class="btn" id="bClear">清空</button>
+        </div>
+        <p class="hint">重新编码会丢弃相机元数据；JPG 还能选「只清元数据」不重编码。</p>
+
+        <hr class="sep">
+
+        <label class="field">
+          九宫格切图
+          <select id="bGrid">
+            <option value="3x3">3 列 × 3 行（九宫格）</option>
+            <option value="2x3">2 列 × 3 行</option>
+            <option value="3x2">3 列 × 2 行</option>
+            <option value="2x2">2 列 × 2 行</option>
+          </select>
+        </label>
+        <button class="btn" id="bGridRun">切图并打包 ZIP</button>
+        <p class="hint">按原图均分，输出 PNG，文件名带行列号。</p>
+      </aside>
+
+      <div>
+        <div class="out-wrap" id="bList">
+          <div class="empty">还没有图片。拖进来或按 Ctrl+V 粘贴。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div id="toast"></div>
+<script src="../../js/tools/tool-shared.js"></script>
+<script src="../../js/tools/ascii.js"></script>
+</body></html>

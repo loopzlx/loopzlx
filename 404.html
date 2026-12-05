@@ -27,6 +27,7 @@
     <a href="/html/wiki/wiki.en.html" data-l="en">Wiki</a><a href="/html/wiki/wiki.html" data-l="zh">看看百科</a>
   </p>
 
+  <div id="sg" hidden><p><small data-l="en">Maybe you were looking for:</small><small data-l="zh">你是不是想找：</small></p><p id="sg-list"></p></div>
   <hr>
 
   <p><small role="group" aria-label="Language / 语言">
@@ -50,6 +51,18 @@
     var l = b.getAttribute('data-set'); apply(l); try { localStorage.setItem(KEY, l); } catch (x) {}
   });
   apply(pick());
+  /* 按地址里的词在搜索索引里找最接近的页面 */
+  try {
+    var words = decodeURIComponent(location.pathname + ' ' + location.hash).toLowerCase().split(/[^a-z0-9\u4e00-\u9fff]+/).filter(function (w) { return w.length > 1 && !/^(html|index|blog|post)$/.test(w); });
+    if (words.length) fetch('/data/search-index.json').then(function (r) { return r.json(); }).then(function (d) {
+      var sc = (d.items || []).map(function (it) { var s = 0; words.forEach(function (w) { if (it.text.indexOf(w) >= 0) s++; if (String(it.t).toLowerCase().indexOf(w) >= 0) s += 2; }); return { it: it, s: s }; })
+        .filter(function (x) { return x.s > 0; }).sort(function (a, b) { return b.s - a.s; }).slice(0, 3);
+      if (!sc.length) return;
+      var box = document.getElementById('sg-list');
+      sc.forEach(function (x, i) { var a = document.createElement('a'); a.textContent = x.it.t; a.href = (x.it.k === 'post' ? '/blog/' : '/') + x.it.u; if (i) box.appendChild(document.createTextNode('  ·  ')); box.appendChild(a); });
+      document.getElementById('sg').hidden = false;
+    }).catch(function () {});
+  } catch (e) {}
 })();
 </script>
 </body>

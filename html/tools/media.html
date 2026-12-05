@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>音视频处理 · LOOPZLX</title>
+<script src="../../js/blog/blog-theme-init.js"></script>
+<link rel="stylesheet" href="../../css/fonts.css"><link rel="stylesheet" href="../../css/style.css">
+<link rel="stylesheet" href="../../css/tools/tool-page.css"><link rel="stylesheet" href="../../css/tools/media.css">
+</head><body class="tp">
+<header>
+  <h1>音视频处理</h1>
+  <div class="sub">音频裁剪变速、导出 WAV/MP3；视频压缩、裁剪、转码。文件不出本机，全程本地计算。</div>
+</header>
+<nav>
+  <button class="on" data-tab="audio">音频</button>
+  <button data-tab="video">视频</button>
+  <button data-tab="batch">批量</button>
+</nav>
+<main>
+
+<section class="panel on" id="p-audio">
+  <div class="card">
+    <div class="drop" id="aDrop">拖入音频文件（mp3 / wav / m4a / ogg / flac），也可以从视频里抽音轨</div>
+    <input type="file" id="aFile" accept="audio/*,video/*" hidden>
+    <div class="meta" id="aMeta" style="margin-top:12px"></div>
+  </div>
+  <div class="card" id="aWork" style="display:none">
+    <canvas id="aWave" height="120"></canvas>
+    <div class="hint" style="margin-top:6px">在波形上拖动可以选一段，只有选区内会被导出。</div>
+    <div class="row" style="margin-top:14px">
+      <label class="field">开始（秒）<input type="number" id="aStart" value="0" step="0.1" min="0"></label>
+      <label class="field">结束（秒）<input type="number" id="aEnd" value="0" step="0.1" min="0"></label>
+      <label class="field">增益（dB）<input type="number" id="aGain" value="0" step="1" min="-30" max="24"></label>
+      <label class="field">淡入（秒）<input type="number" id="aIn" value="0" step="0.1" min="0"></label>
+      <label class="field">淡出（秒）<input type="number" id="aOut" value="0" step="0.1" min="0"></label>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <label class="field">变速<input type="number" id="aSpeed" value="1" step="0.05" min="0.25" max="4"></label>
+      <label class="field">声道
+        <select id="aChan"><option value="keep">保持</option><option value="mono">单声道</option><option value="stereo">立体声</option></select>
+      </label>
+      <label class="field">采样率
+        <select id="aRate"><option value="0">原始</option><option value="48000">48000</option><option value="44100">44100</option><option value="22050">22050</option><option value="16000">16000</option></select>
+      </label>
+      <label class="field">格式
+        <select id="aFmt"><option value="wav">WAV（无损）</option><option value="mp3">MP3（有损）</option></select>
+      </label>
+      <label class="field">压缩预设
+        <select id="aPreset"><option value="">自定义</option><option value="hi">高音质 320k</option><option value="std">标准 192k</option><option value="lite">省空间 96k 单声道</option><option value="tiny">极限 64k / 22kHz 单声道</option></select>
+      </label>
+      <label class="field">MP3 码率
+        <select id="aBr"><option value="320">320 kbps</option><option value="256">256 kbps</option><option value="192" selected>192 kbps</option><option value="128">128 kbps</option><option value="96">96 kbps</option><option value="64">64 kbps</option></select>
+      </label>
+      <button class="act" id="aPlay">试听</button>
+      <button class="act" id="aExport">导出</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <label class="hint"><input type="checkbox" id="aNorm"> 峰值归一化（−1 dB）</label>
+      <label class="hint"><input type="checkbox" id="aTrim"> 自动裁掉首尾静音</label>
+      <label class="hint"><input type="checkbox" id="aRev"> 反向播放</label>
+      <label class="hint"><input type="checkbox" id="aVocal"> 去人声（中置消除）</label>
+      <label class="hint">静音阈值
+        <select id="aThr"><option value="0.002">-54 dB</option><option value="0.01" selected>-40 dB</option><option value="0.03">-30 dB</option></select>
+      </label>
+    </div>
+    <div class="progress"><i id="aProg"></i></div>
+    <div class="out" id="aOut"></div>
+  </div>
+</section>
+
+<section class="panel" id="p-video">
+  <div class="card">
+    <div class="drop" id="vDrop">拖入视频文件（mp4 / webm / mov / mkv）</div>
+    <input type="file" id="vFile" accept="video/*" hidden>
+    <div class="meta" id="vMeta" style="margin-top:12px"></div>
+  </div>
+  <div class="card" id="vWork" style="display:none">
+    <video id="vPrev" controls playsinline></video>
+    <div class="row" style="margin-top:14px">
+      <label class="field">开始（秒）<input type="number" id="vStart" value="0" step="0.1" min="0"></label>
+      <label class="field">结束（秒）<input type="number" id="vEnd" value="0" step="0.1" min="0"></label>
+      <label class="field">高度
+        <select id="vH"><option value="0">原始</option><option value="1080">1080</option><option value="720">720</option><option value="480">480</option><option value="360">360</option></select>
+      </label>
+      <label class="field">帧率
+        <select id="vFps"><option value="0">原始</option><option value="30">30</option><option value="24">24</option><option value="15">15</option></select>
+      </label>
+      <label class="field">码率（kbps）<input type="number" id="vBr" value="1500" step="100" min="200"></label>
+      <label class="field">处理速度
+        <select id="vSpeed"><option value="1">1×（实时）</option><option value="2">2×</option><option value="4">4×</option></select>
+      </label>
+      <label class="field">音轨
+        <select id="vAudio"><option value="keep">保留</option><option value="mute">静音</option></select>
+      </label>
+      <label class="field">画面裁切
+        <select id="vCrop"><option value="none">不裁</option><option value="16:9">16:9</option><option value="9:16">9:16</option><option value="1:1">1:1</option><option value="4:5">4:5</option></select>
+      </label>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <label class="field">输出格式
+        <select id="vFmt"><option value="mp4">MP4 (H.264)</option><option value="webm">WebM (VP9)</option></select>
+      </label>
+      <button class="act" id="vGo">开始压缩</button>
+      <button class="ghost" id="vSnap">截当前帧 PNG</button>
+      <button class="ghost" id="vGif">导出 GIF</button>
+      <button class="ghost" id="vCancel" disabled>取消</button>
+      <span class="hint">GIF：宽
+        <select id="gifW"><option value="320">320</option><option value="480" selected>480</option><option value="640">640</option></select>
+        · 帧率
+        <select id="gifFps"><option value="8">8</option><option value="12" selected>12</option><option value="15">15</option></select>
+        · 最长 8 秒
+      </span>
+      <span class="badge" id="vState">就绪</span>
+    </div>
+    <div class="progress"><i id="vProg"></i></div>
+    <div class="meta" id="vInfo" style="margin-top:8px"></div>
+    <div class="log" id="vLog" style="margin-top:10px;display:none"></div>
+    <div class="out" id="vOut"></div>
+  </div>
+  <div class="card">
+    <h3>说明</h3>
+    <div class="hint">
+      压缩用的是浏览器自带编码器：把画面重绘到画布再录制成目标码率，属于有损重编码，画质取决于码率，不是无损剪裁。<br>
+      处理时间约等于片段时长 ÷ 处理速度，录屏式实时编码，慢是正常的。<br>
+      输出格式取决于浏览器支持，Chrome / Edge 新版同时支持 MP4 与 WebM；Safari 可能只能出 MP4。<br>
+      音轨来自原视频，处理速度大于 1× 时声音会加速（保持音调），需要原速音频就把速度设成 1×。
+    </div>
+  </div>
+</section>
+<section class="panel" id="p-batch">
+  <div class="card">
+    <div class="drop" id="bDrop">把多个音频文件一起拖进来（也可以点开多选），用同一套参数批量处理</div>
+    <input type="file" id="bFile" accept="audio/*" multiple hidden>
+    <div id="bList" style="margin-top:12px;display:flex;flex-direction:column;gap:6px"></div>
+    <div class="row" style="margin-top:14px">
+      <label class="field">增益（dB）<input type="number" id="bGain" value="0" step="1" min="-30" max="24"></label>
+      <label class="field">变速<input type="number" id="bSpeed" value="1" step="0.05" min="0.25" max="4"></label>
+      <label class="field">声道
+        <select id="bChan"><option value="keep">保持</option><option value="mono">单声道</option><option value="stereo">立体声</option></select>
+      </label>
+      <label class="field">采样率
+        <select id="bRate"><option value="0">原始</option><option value="44100">44100</option><option value="22050">22050</option><option value="16000">16000</option></select>
+      </label>
+      <label class="field">格式
+        <select id="bFmt"><option value="wav">WAV</option><option value="mp3">MP3</option></select>
+      </label>
+      <label class="field">压缩预设
+        <select id="bPreset"><option value="">自定义</option><option value="hi">高音质 320k</option><option value="std">标准 192k</option><option value="lite">省空间 96k 单声道</option><option value="tiny">极限 64k / 22kHz 单声道</option></select>
+      </label>
+      <label class="field">MP3 码率
+        <select id="bBr"><option value="320">320</option><option value="192" selected>192</option><option value="128">128</option><option value="96">96</option><option value="64">64</option></select>
+      </label>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <label class="hint"><input type="checkbox" id="bNorm"> 峰值归一化</label>
+      <label class="hint"><input type="checkbox" id="bTrim"> 裁掉首尾静音</label>
+      <label class="hint"><input type="checkbox" id="bVocal"> 去人声</label>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button class="act" id="bZip">打包导出 ZIP</button>
+      <button class="ghost" id="bJoin">按顺序合并成一条</button>
+      <button class="ghost" id="bClear">清空</button>
+    </div>
+    <div class="progress"><i id="bProg"></i></div>
+    <div class="out" id="bOut"></div>
+    <div class="hint" style="margin-top:10px">批量不裁剪时间段，只统一套用上面的增益、静音裁剪、变速、声道和采样率。合并时按列表顺序接起来，采样率取最高的那个。</div>
+  </div>
+</section>
+
+</main>
+<script src="../../js/tools/tool-shared.js"></script>
+<script src="../../js/tools/media.js"></script>
+</body></html>
