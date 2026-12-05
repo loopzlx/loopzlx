@@ -10,7 +10,20 @@
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function today() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
-  function slugify(s) { return String(s).toLowerCase().trim().replace(/[^\w\u4e00-\u9fff]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80) || 'post-' + Date.now().toString(36); }
+  function slugify(s) {
+    var x = String(s).toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
+    return x || 'post-' + Date.now().toString(36);
+  }
+  function plain(md) {
+    return String(md).replace(/```[\s\S]*?```/g, ' ').replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+      .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/^\s{0,3}#{1,6}\s+/gm, '')
+      .replace(/[>*_`~|]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  function readMin(text) {
+    var cjk = (text.match(/[\u4e00-\u9fff\u3040-\u30ff]/g) || []).length;
+    var words = (text.replace(/[\u4e00-\u9fff\u3040-\u30ff]/g, ' ').match(/[A-Za-z0-9_'-]+/g) || []).length;
+    return Math.max(1, Math.round(cjk / 400 + words / 220));
+  }
   function b64(str) {
     var bytes = new TextEncoder().encode(str), bin = '';
     for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
@@ -84,7 +97,7 @@
     var body = $('#w-body').value.replace(/\r\n/g, '\n').trim();
     if (!body) throw new Error('正文不能为空');
     var slug = ($('#w-slug').value.trim() || slugify(title));
-    if (!/^[\w\u4e00-\u9fff-]{1,80}$/.test(slug)) throw new Error('slug 只能含字母、数字、中文、连字符');
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) throw new Error('slug 只能是小写字母/数字/连字符（中文标题请自己填英文 slug）');
     var date = $('#w-date').value.trim() || today();
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error('日期需为 YYYY-MM-DD');
     var tags = $('#w-tags').value.split(/[,，\s]+/).filter(Boolean);
@@ -102,7 +115,11 @@
     fm.push('lang: "zh-CN"');
     fm.push('issue: 0');
     fm.push('---', '', body, '');
-    return { slug: slug, md: fm.join('\n') };
+    return {
+      slug: slug, md: fm.join('\n'), body: body, title: title, date: date,
+      desc: $('#w-desc').value.trim() || title, cat: ($('#w-cat').value.trim() || '未分类'),
+      tags: tags, pinned: $('#w-pin').checked, published: $('#w-pub').checked
+    };
   }
 
   async function save() {
@@ -110,15 +127,52 @@
     try {
       var d = collect();
       out.className = 'bl-wmsg';
+      out.textContent = '读取仓库状态…';
+      var repo = CFG.repo;
+
+      var ref = await gh('/repos/' + repo + '/git/ref/heads/main');
+      var headSha = ref.object.sha;
+      var head = await gh('/repos/' + repo + '/git/commits/' + headSha);
+
+      var idxFile = await gh('/repos/' + repo + '/contents/blog/data/posts.json?ref=main');
+      var idx = JSON.parse(unb64(idxFile.content));
+      var text = plain(d.body);
+      var entry = {
+        slug: d.slug, title: d.title, description: d.desc, date: d.date, updated: today(),
+        category: d.cat, tags: d.tags, cover: '', pinned: d.pinned, lang: 'zh-CN',
+        draft: !d.published, minutes: readMin(text), issue: 0, text: text.slice(0, 2400).toLowerCase()
+      };
+      var old = idx.posts.find(function (p) { return p.slug === d.slug; });
+      if (old) { entry.date = old.date; entry.issue = old.issue || 0; entry.updated = today(); }
+      idx.posts = idx.posts.filter(function (p) { return p.slug !== d.slug; });
+      idx.posts.push(entry);
+      idx.posts.sort(function (a, b) { return (b.pinned - a.pinned) || b.date.localeCompare(a.date); });
+      idx.generated = today();
+
+      var SITE = 'https://loopzlx.vercel.app/blog/';
+      var xesc = function (v) { return String(v).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+      var feed = '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel>\n' +
+        '<title>LOOPZLX Blog</title><link>' + SITE + '</link><description>LOOPZLX Blog</description>\n' +
+        idx.posts.filter(function (p) { return !p.draft; }).slice(0, 20).map(function (p) {
+          return '<item><title>' + xesc(p.title) + '</title><link>' + SITE + '#/post/' + p.slug + '</link><guid isPermaLink="false">lzx-blog-' + p.slug +
+            '</guid><pubDate>' + new Date(p.date + 'T00:00:00Z').toUTCString() + '</pubDate><description>' + xesc(p.description) + '</description></item>';
+        }).join('\n') + '\n</channel></rss>\n';
+
       out.textContent = '提交中…';
-      var path = '/repos/' + CFG.repo + '/contents/content/blog/' + encodeURIComponent(d.slug) + '.md';
-      var cur = await gh(path + '?ref=main');
-      var body = { message: (cur ? 'blog: 更新 ' : 'blog: 新增 ') + d.slug, content: b64(d.md), branch: 'main' };
-      if (cur && cur.sha) body.sha = cur.sha;
-      var r = await gh(path, { method: 'PUT', body: body });
+      var tree = await gh('/repos/' + repo + '/git/trees', { method: 'POST', body: { base_tree: head.tree.sha, tree: [
+        { path: 'content/blog/' + d.slug + '.md', mode: '100644', type: 'blob', content: d.md },
+        { path: 'blog/posts/' + d.slug + '.md', mode: '100644', type: 'blob', content: d.body + '\n' },
+        { path: 'blog/data/posts.json', mode: '100644', type: 'blob', content: JSON.stringify({ generated: idx.generated, posts: idx.posts }, null, 1) },
+        { path: 'blog/feed.xml', mode: '100644', type: 'blob', content: feed }
+      ] } });
+      var commit = await gh('/repos/' + repo + '/git/commits', { method: 'POST', body: {
+        message: (d.published ? 'blog: 发布 ' : 'blog: 存草稿 ') + d.slug, tree: tree.sha, parents: [headSha] } });
+      await gh('/repos/' + repo + '/git/refs/heads/main', { method: 'PATCH', body: { sha: commit.sha } });
+
       out.className = 'bl-wmsg is-ok';
-      out.innerHTML = '已提交 <b>' + esc(d.slug) + '</b>' + (d.slug && r && r.commit ? ' · <a href="' + esc(r.commit.html_url) + '" target="_blank" rel="noopener">查看提交</a>' : '') +
-        '<br>GitHub Pages 约 40 秒后自动重建；Vercel 若已连 Git 也会自动部署，否则需要我手动发一次。';
+      out.innerHTML = (d.published ? '已发布' : '已存草稿') + ' <b>' + esc(d.slug) + '</b> · <a href="' + esc(commit.html_url) + '" target="_blank" rel="noopener">提交记录</a>' +
+        '<br>GitHub Pages 镜像约 40 秒自动生效；主站 loopzlx.vercel.app 需要部署一次（告诉我就行）。';
+      loadList();
     } catch (e) {
       out.className = 'bl-wmsg is-bad';
       out.textContent = '失败：' + e.message;
