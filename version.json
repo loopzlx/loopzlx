@@ -1,7 +1,12 @@
 {
-  "version": "7.9.5",
+  "version": "7.10.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.10.0",
+      "date": "2026-12-05",
+      "note": "Celeste OST 20 首接入（192k AAC，托管于 loopzlx-music）"
+    },
     {
       "version": "7.9.5",
       "date": "2026-12-05",
