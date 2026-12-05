@@ -197,6 +197,8 @@ a { color: inherit; text-decoration: none; }
   .bl-tools { gap: 6px; } .bl-tools .bl-btn { padding: 0 9px; }
   .bl-select select { max-width: 74px; }
   .bl-brand { display: none; }
+  .bl-nav { gap: 0; min-width: 0; } .bl-nav a { padding: 8px 7px; letter-spacing: .04em; }
+  .bl-nav a[href="feed.xml"] { display: none; }
   .bl-brand { font-size: 12px; letter-spacing: .1em; }
   .bl-nav a { padding: 8px 6px; font-size: 11px; letter-spacing: .06em; }
   .bl-btn { min-height: 40px; }
@@ -231,3 +233,7 @@ html.theme-paper .bl-md h2 { border-top: 0; padding-top: 0; }
 /* 内嵌在主页覆盖层里时：外层负责导航，隐藏会跳走的按钮 */
 body.is-embedded .bl-tools a[href="../load.html"],
 body.is-embedded .bl-tools a[href="../admin.html"] { display: none; }
+
+.bl-rel h2 { font-size: 15px; letter-spacing: .12em; margin: 32px 0 10px; }
+.bl-rel .bl-pn { margin: 0 0 28px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.bl-resume { margin: 0 0 14px; }

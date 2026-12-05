@@ -42,6 +42,13 @@
         fetch(CFG.views.proxy, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ slug: slug }) }).catch(function () {});
     }
     function getFav() { try { return JSON.parse(localStorage.getItem(FAV) || '[]'); } catch (e) { return []; } }
+    function jget(k) { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } }
+    function jset(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+    function related(p) {
+        return POSTS.filter(function (x) { return x.slug !== p.slug; }).map(function (x) {
+            var s = x.tags.filter(function (g) { return p.tags.indexOf(g) >= 0; }).length * 2 + (x.category === p.category ? 1 : 0); return { x: x, s: s };
+        }).filter(function (r) { return r.s > 0; }).sort(function (a, b) { return b.s - a.s || (a.x.date < b.x.date ? 1 : -1); }).slice(0, 3).map(function (r) { return r.x; });
+    }
     function setFav(a) { try { localStorage.setItem(FAV, JSON.stringify(a)); } catch (e) {} }
     function hue(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360; return h; }
     function slugify(s) { return String(s).toLowerCase().trim().replace(/[^\w一-鿿]+/g, '-').replace(/^-+|-+$/g, '') || 'section'; }
@@ -145,9 +152,26 @@
             '<div class="bl-actions"><button type="button" class="bl-btn" id="bl-share"><i class="fas fa-link"></i> ' + esc(t('post.share')) + '</button><button type="button" class="bl-btn' + (faved ? ' is-on' : '') + '" id="bl-fav"><i class="fas fa-star"></i> ' + esc(t(faved ? 'post.faved' : 'post.fav')) + '</button></div></header>' +
             '<div class="bl-md" id="bl-body">' + html + '</div>' +
             '<nav class="bl-pn" aria-label="prev next">' + (prev ? '<a href="#/post/' + esc(prev.slug) + '"><small>← ' + esc(t('post.prev')) + '</small><span>' + esc(prev.title) + '</span></a>' : '<span></span>') + (next ? '<a class="is-next" href="#/post/' + esc(next.slug) + '"><small>' + esc(t('post.next')) + ' →</small><span>' + esc(next.title) + '</span></a>' : '<span></span>') + '</nav>' +
+            (function () { var rel = related(p); return rel.length ? '<section class="bl-rel"><h2>' + esc(t('post.related')) + '</h2><div class="bl-pn">' + rel.map(function (x) { return '<a href="#/post/' + esc(x.slug) + '"><small>' + esc(x.category) + '</small><span>' + esc(x.title) + '</span></a>'; }).join('') + '</div></section>' : ''; })() +
             '<div id="bl-comments"></div></article>' +
             '<aside class="bl-side bl-toc-wrap"><details class="bl-toc" open><summary>' + esc(t('post.toc')) + '</summary><ul id="bl-toc"></ul></details></aside></div>';
         fillViews(); hitView(slug);
+        (function () {
+            var rd = jget('lzx.blog.read'); rd[slug] = Date.now(); jset('lzx.blog.read', rd);
+            var saved = +jget('lzx.blog.pos')[slug] || 0;
+            if (saved > 0.05 && saved < 0.95) {
+                var rb = document.createElement('button'); rb.type = 'button'; rb.className = 'bl-btn bl-resume'; rb.textContent = t('post.resume', { n: Math.round(saved * 100) });
+                rb.onclick = function () { var h = document.documentElement.scrollHeight - innerHeight; window.scrollTo({ top: h * saved, behavior: 'smooth' }); rb.remove(); };
+                $('#bl-body').insertAdjacentElement('beforebegin', rb);
+            }
+            var tm = 0; function save() { clearTimeout(tm); tm = setTimeout(function () {
+                if (location.hash.indexOf('#/post/' + slug) !== 0) { window.removeEventListener('scroll', save); return; }
+                var h = document.documentElement.scrollHeight - innerHeight; if (h <= 0) return;
+                var body = $('#bl-body'); if (!body) return; var r = Math.min(1, Math.max(0, scrollY / h));
+                var ps = jget('lzx.blog.pos'); ps[slug] = Math.round(r * 1000) / 1000; jset('lzx.blog.pos', ps);
+            }, 400); }
+            window.addEventListener('scroll', save, { passive: true });
+        })();
         setTitle(p.title);
         var md_ = $('#bl-body'), toc = $('#bl-toc'), hs = md_.querySelectorAll('h2,h3');
         toc.innerHTML = Array.prototype.map.call(hs, function (h) { return '<li class="l' + h.tagName.slice(1) + '"><a href="#" data-to="' + h.id + '">' + esc(h.childNodes[0].textContent) + '</a></li>'; }).join('');

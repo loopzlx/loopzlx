@@ -23,6 +23,7 @@ async def main():
             else:
                 await route.fulfill(status=200, body=body, headers=h)
         await pg.route("**/lz.qaiu.top/**", serve); await pg.route("**/webgetstore.com/**", serve)
+        await pg.route("**/loopzlx-music/**", serve); await pg.route("**/gh-proxy.com/**", serve); await pg.route("**/assets/audio/**", serve)
         await pg.goto(f"http://localhost:{PORT}/load.html"); await pg.wait_for_timeout(3500)
         A = "window.CyberAudioPlayer.getAudio()"
         await pg.evaluate("window.scrollTo(0, 600)"); await pg.wait_for_timeout(900)

@@ -18,7 +18,7 @@
         'osu.best.v2', 'osu.board.v1', 'osu.history.v1', 'osu_settings', 'osu_keybinds', 'osu.profile', 'osu.skin', 'osu_lang', 'osu_local_favorites_v1', 'osu_local_recent_v1', 'osu.replay.v1', 'osu_modes_played_v1', 'lzx.osu.modes',
         'celeste.pb.v1', 'celeste.custom.v1', 'celeste.lib.v1', 'celeste.settings.v2', 'celeste.keys.v1',
         'gh_2048_best', 'gh_2048_save_v1', 'gh_snake_best', 'gh_snake_save_v1', 'gh_mines_best', 'gh_mines_save_v1', 'gh_lang',
-        'lzx.ach.v1', 'lzx.ach.seen', 'lzx.ach.total', 'lzx.blog.fav',
+        'lzx.ach.v1', 'lzx.ach.seen', 'lzx.ach.total', 'lzx.blog.fav', 'lzx.blog.read', 'lzx.blog.pos',
         'lzx.theme', 'theme', 'lzx.motion', 'lzx.lowpower', 'lzx.visits', 'lzx.lang', 'lzx.hist', 'lzx.lastview', 'lzx.rememberview', 'lzx.uid', 'site_lang', 'lang'
     ];
     var PREFIX_KEYS = ['lzx.ach.cnt.', 'osu.best.v2.', 'osu.board.v1.', 'osu.history.v1.'];

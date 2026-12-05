@@ -566,7 +566,7 @@
       });
       $('#a-preview').onclick = function () {
         var box = $('#a-pv'); var on = box.hasAttribute('hidden');
-        if (on) { box.innerHTML = window.marked ? marked.parse($('#a-body').value) : '<pre>' + esc($('#a-body').value) + '</pre>'; }
+        if (on) { box.innerHTML = window.marked ? (window.DOMPurify ? DOMPurify.sanitize(marked.parse($('#a-body').value), { FORBID_TAGS: ['style', 'iframe', 'form'] }) : esc($('#a-body').value)) : '<pre>' + esc($('#a-body').value) + '</pre>'; }
         box.toggleAttribute('hidden', !on);
       };
       try { TOKEN = sessionStorage.getItem(TK) || ''; } catch (e) {}

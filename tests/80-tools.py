@@ -1,3 +1,4 @@
+import os
 """Tools 工具箱：打开 / 进入工具 / 返回 / 主题同步 / Esc 逐级关闭 / 无页面错误"""
 import asyncio, os
 from playwright.async_api import async_playwright
@@ -9,7 +10,7 @@ def check(n, c):
     ok = ok and bool(c)
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(); pg = await b.new_page(viewport={"width": 1280, "height": 800})
+        b = await p.chromium.launch(executable_path=(os.environ.get("CHROMIUM") or None), args=["--no-sandbox"]); pg = await b.new_page(viewport={"width": 1280, "height": 800})
         errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         await pg.goto(f"http://localhost:{PORT}/load.html"); await pg.wait_for_timeout(2500)
         check("closed layer is invisible", await pg.evaluate("getComputedStyle(document.getElementById('tools-layer')).visibility") == "hidden")

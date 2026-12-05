@@ -1,7 +1,17 @@
 {
-  "version": "7.10.4",
+  "version": "7.10.6",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.10.6",
+      "date": "2026-12-05",
+      "note": "博客：相关文章、阅读进度与已读标记（进存档码）；后台预览经 DOMPurify；新增 blog-build 自动构建工作流"
+    },
+    {
+      "version": "7.10.5",
+      "date": "2026-12-05",
+      "note": "修复手机端博客顶栏横向溢出；OG 图压缩（各 -530KB）；同步旧测试（wiki/播放器/博客）"
+    },
     {
       "version": "7.10.4",
       "date": "2026-12-05",
