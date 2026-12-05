@@ -251,6 +251,22 @@ window.CyberAudioPlayer = (function () {
             let shuffleOn = false;
             let repeatMode = 0; // 0 off / 1 all / 2 one
             let altTried = -1;
+
+            /* GitHub 加速：直连 loopzlx.github.io 在国内常被掐到几十 KB/s，改走 gh-proxy.com 的 Cloudflare 节点。
+               代理挂了 / 8 秒内没缓冲起来，就整场会话退回直连，不再反复尝试。 */
+            const MUSIC_PROXY = 'https://gh-proxy.com/https://raw.githubusercontent.com/loopzlx/loopzlx-music/main/audio/';
+            const proxySrc = (u) => (typeof u === 'string' && u.indexOf('/loopzlx-music/audio/') !== -1)
+                ? MUSIC_PROXY + u.split('/loopzlx-music/audio/')[1] : null;
+            let proxyAlive = true;
+            let usingProxy = false;
+            let proxyTimer = 0;
+            const dropProxy = (why) => {
+                if (!proxyAlive) return;
+                proxyAlive = false;
+                usingProxy = false;
+                clearTimeout(proxyTimer);
+                logFunc('Audio: ' + why + ' — falling back to direct source');
+            };
             let attempt = 0;
             let wantPlay = false;      // 用户当前是否希望在播放（点了播放 / 选了曲目 / 自动连播）
             let failStreak = 0;        // 连续失败的曲目数
@@ -274,6 +290,14 @@ window.CyberAudioPlayer = (function () {
             const markOffline = (at) => {
                 if (at !== undefined && at !== attempt) return;     // 过期的失败回调
                 const t = allTracks[currentTrackIndex];
+                if (usingProxy && t) {                                // 代理取流失败 → 立刻换回直连重试
+                    dropProxy('proxy failed');
+                    attempt++;
+                    audio.src = t.src;
+                    const atp = attempt;
+                    if (wantPlay) audio.play().catch((e) => onPlayFail(e, atp));
+                    return;
+                }
                 if (t && t.alt && altTried !== currentTrackIndex) {
                     altTried = currentTrackIndex;
                     attempt++;
@@ -317,7 +341,7 @@ window.CyberAudioPlayer = (function () {
             audio.addEventListener('error', () => markOffline());
             audio.addEventListener('waiting', () => { if (wantPlay && cont) cont.classList.add('buffering'); });
             audio.addEventListener('stalled', () => { if (wantPlay && cont) cont.classList.add('buffering'); });
-            audio.addEventListener('canplay', () => { if (cont) cont.classList.remove('buffering'); });
+            audio.addEventListener('canplay', () => { clearTimeout(proxyTimer); if (cont) cont.classList.remove('buffering'); });
             audio.addEventListener('playing', () => {
                 failStreak = 0;
                 if (cont) cont.classList.remove('buffering');
@@ -340,7 +364,19 @@ window.CyberAudioPlayer = (function () {
                 if (cont) { cont.classList.remove('no-signal'); cont.classList.toggle('buffering', !!autoPlay); }
                 if (playIcon) playIcon.className = 'fas fa-play';
                 
-                audio.src = track.src;
+                clearTimeout(proxyTimer);
+                const psrc = proxyAlive ? proxySrc(track.src) : null;
+                usingProxy = !!psrc;
+                audio.src = psrc || track.src;
+                if (psrc) {
+                    proxyTimer = setTimeout(() => {
+                        if (!usingProxy || audio.readyState >= 3) return;
+                        dropProxy('proxy timeout');
+                        const atq = ++attempt;
+                        audio.src = track.src;
+                        if (wantPlay) audio.play().catch((e) => onPlayFail(e, atq));
+                    }, 8000);
+                }
                 if (trackNameLabel) trackNameLabel.textContent = track.title; 
                 
                 if(progressFill) progressFill.style.width = '0%';

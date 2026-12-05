@@ -1,7 +1,12 @@
 {
-  "version": "7.10.2",
+  "version": "7.10.3",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.10.3",
+      "date": "2026-12-05",
+      "note": "音频改走 gh-proxy 加速节点，8 秒未起播或取流失败自动回退直连"
+    },
     {
       "version": "7.10.2",
       "date": "2026-12-05",
