@@ -1513,7 +1513,7 @@ html.theme-paper .gh-log, html.theme-paper .tools-log { background: #fff; border
 #blog-layer.is-open { opacity: 1; visibility: visible; pointer-events: auto; }
 #blog-slot { position: absolute; inset: 0; }
 .lzx-layer-close {
-  position: fixed; top: 12px; right: 12px; z-index: 72;
+  position: fixed; right: 16px; bottom: 16px; z-index: 72;
   width: 36px; height: 36px; border-radius: 50%;
   border: 1px solid rgba(255,255,255,.18); background: rgba(0,0,0,.45);
   color: #fff; font-size: 14px; line-height: 1; cursor: pointer;
@@ -1528,3 +1528,6 @@ body.blog-open #app > :not(#blog-layer) { content-visibility: hidden; }
 .gh-log, .tools-log { display: none !important; }
 .gh-cards, .tools-cards { margin-top: 6px !important; }
 .gh-view, .tools-view { padding-top: 8px; }
+/* 去掉大标题后内容不再居中，改成从顶部排 */
+#gh-hub.gh-view { justify-content: flex-start !important; padding-top: clamp(16px, 3vh, 32px); }
+.tools-home { justify-content: flex-start !important; padding-top: clamp(16px, 3vh, 32px); gap: 0 !important; }

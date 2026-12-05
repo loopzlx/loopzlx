@@ -1,7 +1,12 @@
 {
-  "version": "7.8.0",
+  "version": "7.8.1",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.8.1",
+      "date": "2026-12-05",
+      "note": "覆盖层内容顶部对齐、博客内嵌隐藏越界按钮"
+    },
     {
       "version": "7.8.0",
       "date": "2026-12-05",

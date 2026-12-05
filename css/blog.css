@@ -226,3 +226,7 @@ html.theme-paper .bl-btn-pri { background: var(--primary); border-color: var(--p
 html.theme-paper .bl-cover { filter: grayscale(1); background: #eee; }
 html.theme-paper .bl-md code, html.theme-paper .bl-md pre, html.theme-paper .bl-code * { font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace !important; }
 html.theme-paper .bl-md h2 { border-top: 0; padding-top: 0; }
+
+/* 内嵌在主页覆盖层里时：外层负责导航，隐藏会跳走的按钮 */
+body.is-embedded .bl-tools a[href="../load.html"],
+body.is-embedded .bl-tools a[href="../admin.html"] { display: none; }

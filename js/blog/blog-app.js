@@ -221,6 +221,9 @@
         if (buf === '/write') { buf = ''; e.preventDefault(); location.href = 'write.html'; }
     });
 
+    /* 被主页以 iframe 内嵌时：标记一下，隐藏会跳出去的按钮 */
+    if (window.top !== window.self) document.body.classList.add('is-embedded');
+
     /* ---------- 启动 ---------- */
     I.apply();
     Promise.all([fetchJSON('data/config.json'), fetchJSON('data/posts.json')]).then(function (r) {
