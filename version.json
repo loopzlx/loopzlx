@@ -1,7 +1,12 @@
 {
-  "version": "7.9.0",
+  "version": "7.9.1",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.9.1",
+      "date": "2026-12-05",
+      "note": "修复底部播放器无音源：蓝奏云文件全部失效，改用 CC BY 曲目并加署名"
+    },
     {
       "version": "7.9.0",
       "date": "2026-12-05",

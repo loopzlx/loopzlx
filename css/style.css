@@ -1546,3 +1546,7 @@ body.blog-open #app > :not(#blog-layer) { content-visibility: hidden; }
   font-size: 9.5px; letter-spacing: .12em; color: var(--text-muted); border: 1px solid var(--glass-border);
   border-radius: 20px; padding: 1px 7px; }
 @media (prefers-reduced-motion: reduce) { .lzx-sr-row { transition: none; } .lzx-sr-row:hover { transform: none; } }
+
+/* 播放列表底部署名（CC BY 要求保留） */
+.playlist-note { list-style: none; padding: 10px 12px; font-size: 10px; line-height: 1.5;
+  color: var(--text-muted); border-top: 1px solid var(--glass-border); }
