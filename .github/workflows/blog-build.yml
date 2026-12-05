@@ -1,0 +1,22 @@
+# 后台提交文章后自动重建 sw.js / 搜索索引 / sitemap，避免手工构建遗漏
+name: blog-build
+on:
+  push:
+    branches: [main]
+    paths: ['content/blog/**', 'blog/posts/**', 'blog/images/**']
+permissions:
+  contents: write
+concurrency: { group: blog-build, cancel-in-progress: false }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node tools/build-blog.mjs && node tools/build.mjs
+      - name: commit generated files
+        run: |
+          git config user.name "blog-bot"; git config user.email "blog-bot@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || (git commit -m "chore: rebuild [skip ci]" && git push)
