@@ -172,8 +172,8 @@
 
     /* 标题 / 描述 / 分享卡片随语言切换（分享链接的预览按当前语言显示；爬虫看到的仍是 HTML 里的默认值） */
     const PAGE_META = {
-        zh: { title: 'loopzlx | 赛博终端', desc: 'LOOPZLX 的赛博终端风个人主页：osu! 四模式音游内核、GameHub、Celeste 关卡编辑器。' },
-        en: { title: 'loopzlx | Cyber Nexus Terminal', desc: 'LOOPZLX cyber-terminal portfolio: osu! four-mode kernel, GameHub, Celeste level editor.' }
+        zh: { title: 'LOOPZLX', desc: '个人主页。osu! 四模式、小游戏合集、Celeste 关卡编辑器。' },
+        en: { title: 'LOOPZLX', desc: 'Personal site: osu! four modes, mini games, Celeste level editor.' }
     };
     function applyPageMeta(lang) {
         const m = PAGE_META[lang]; if (!m) return;

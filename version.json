@@ -1,7 +1,12 @@
 {
-  "version": "7.11.0",
+  "version": "7.11.1",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.11.1",
+      "date": "2026-12-05",
+      "note": "head 文案去掉自夸式描述，标题统一为 LOOPZLX；Next to You 迁到音乐仓库，站内不再携带音频"
+    },
     {
       "version": "7.11.0",
       "date": "2026-12-05",
