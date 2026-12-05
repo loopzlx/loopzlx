@@ -1,7 +1,12 @@
 {
-  "version": "7.8.1",
+  "version": "7.8.2",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.8.2",
+      "date": "2026-12-05",
+      "note": "admin 先验身份再进门 + 概览页；博客覆盖层加返回键"
+    },
     {
       "version": "7.8.1",
       "date": "2026-12-05",

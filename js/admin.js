@@ -47,28 +47,96 @@
     });
   }
 
-  /* ---------- 登录 ---------- */
+  /* ---------- 门禁：先验身份，再显示功能 ---------- */
+  var OWNER = 'loopzlx';
+  function authed() { return !!TOKEN && LOGIN === OWNER; }
+
+  function gate(on, msg) {
+    var g = $('#a-gate'), tabs = $('#a-tabs'), st = $('#a-status'), main = $('.ad-main');
+    if (g) g.classList.toggle('is-hidden', on);
+    if (tabs) tabs.classList.toggle('is-hidden', !on);
+    if (st) st.classList.toggle('is-hidden', !on);
+    document.querySelectorAll('.ad-sec').forEach(function (s) {
+      if (!on) s.classList.remove('is-on');
+    });
+    if (main) main.classList.toggle('is-gated', !on);
+    if (msg) { var e = $('#a-gate-err'); if (e) e.textContent = msg; }
+  }
+
   function setStatus() {
     var box = $('#a-status');
-    if (TOKEN && LOGIN === (CFG.author || 'loopzlx')) {
-      box.className = 'bl-wstate is-ok';
-      box.innerHTML = '已登录 GitHub：<b>' + esc(LOGIN) + '</b> · <a href="#" id="w-out">退出</a>';
-      $('#a-form').removeAttribute('disabled');
-      $('#a-form').classList.remove('is-locked');
-      loadList();
-    } else if (TOKEN) {
-      box.className = 'bl-wstate is-bad';
-      box.innerHTML = '当前登录账号 <b>' + esc(LOGIN) + '</b> 不是站长，只有 @' + esc(CFG.author || 'loopzlx') + ' 本人可以发布。';
-      lockForm();
-    } else {
-      box.className = 'bl-wstate';
-      box.innerHTML = '未登录。<button type="button" class="bl-btn" id="w-in"><i class="fab fa-github"></i> 用 GitHub 登录</button>';
-      lockForm();
+    if (authed()) {
+      gate(true);
+      if (box) {
+        box.className = 'ad-state is-ok';
+        box.innerHTML = '已登录 <b>@' + esc(LOGIN) + '</b> · <a href="#" id="a-out">退出</a>';
+      }
+      var out = $('#a-out'); if (out) out.onclick = function (e) { e.preventDefault(); logout(); };
+      var f = $('#a-form'); if (f) { f.removeAttribute('disabled'); f.classList.remove('is-locked'); }
+      showTab(location.hash.slice(1));
+      loadList(); loadOverview();
+      return;
     }
-    var out = $('#a-out'); if (out) out.onclick = function (e) { e.preventDefault(); TOKEN = LOGIN = ''; try { sessionStorage.removeItem(TK); } catch (x) {} setStatus(); };
+
+    /* 未通过：只留门禁屏 */
+    gate(false);
+    var err = '';
+    if (TOKEN && LOGIN) err = '当前账号 @' + LOGIN + ' 不是站长，拒绝访问。';
+    else if (TOKEN) err = '读取账号信息失败，请重新登录。';
+    var gerr = $('#a-gate-err'); if (gerr) gerr.textContent = err;
+    var gh = $('#a-gate-hint');
+    if (gh) gh.textContent = LOGIN && LOGIN !== OWNER ? '如需切换账号，先到 GitHub 退出登录后重试。' : '';
     var inn = $('#a-in'); if (inn) inn.onclick = login;
+    lockForm();
   }
+
+  function logout() {
+    TOKEN = LOGIN = '';
+    try { sessionStorage.removeItem(TK); } catch (e) {}
+    setStatus();
+  }
+
   function lockForm() { var f = $('#a-form'); if (f) { f.setAttribute('disabled', ''); f.classList.add('is-locked'); } }
+
+  function showTab(name) {
+    if (['overview', 'write', 'posts'].indexOf(name) < 0) name = 'overview';
+    document.querySelectorAll('.ad-tab').forEach(function (b) { b.classList.toggle('is-on', b.dataset.tab === name); });
+    document.querySelectorAll('.ad-sec').forEach(function (s) { s.classList.toggle('is-on', s.dataset.sec === name); });
+    if (location.hash.slice(1) !== name) history.replaceState(null, '', '#' + name);
+  }
+
+  /* ---------- 概览 ---------- */
+  async function loadOverview() {
+    var stats = $('#a-stats'), cl = $('#a-commits');
+    try {
+      var idxFile = await gh('/repos/' + CFG.repo + '/contents/blog/data/posts.json?ref=main');
+      var idx = idxFile ? JSON.parse(unb64(idxFile.content)) : { posts: [] };
+      var posts = idx.posts || [];
+      var draft = posts.filter(function (p) { return p.draft; }).length;
+      var pinned = posts.filter(function (p) { return p.pinned && !p.draft; }).length;
+      var views = 0;
+      if (CFG.views && CFG.views.proxy && posts.length) {
+        try {
+          var r = await fetch(CFG.views.proxy + '?slugs=' + encodeURIComponent(posts.map(function (p) { return p.slug; }).join(',')));
+          if (r.ok) { var d = await r.json(); Object.keys(d).forEach(function (k) { views += Number(d[k]) || 0; }); }
+        } catch (e) {}
+      }
+      if (stats) stats.innerHTML =
+        '<div class="ad-stat"><b>' + posts.filter(function (p) { return !p.draft; }).length + '</b><span>已发布</span></div>' +
+        '<div class="ad-stat"><b>' + draft + '</b><span>草稿</span></div>' +
+        '<div class="ad-stat"><b>' + pinned + '</b><span>置顶</span></div>' +
+        '<div class="ad-stat"><b>' + views + '</b><span>总阅读</span></div>';
+    } catch (e) {
+      if (stats) stats.innerHTML = '<div class="ad-stat"><b>—</b><span>读取失败</span></div>';
+    }
+    try {
+      var commits = await gh('/repos/' + CFG.repo + '/commits?per_page=6&sha=main');
+      if (cl && commits) cl.innerHTML = commits.map(function (c) {
+        var d = new Date(c.commit.author.date);
+        return '<li><time>' + d.toLocaleDateString('zh-CN', { month: '2-digit', day: '2-digit' }) + '</time><span>' + esc(c.commit.message.split('\n')[0]) + '</span></li>';
+      }).join('');
+    } catch (e) {}
+  }
 
   function login() {
     var o = (CFG.comments && CFG.comments.oauth) || {};
@@ -314,6 +382,7 @@
       });
       $('#a-slug').addEventListener('input', function () { this.dataset.touched = '1'; });
       $('#a-save').onclick = save;
+      document.querySelectorAll('.ad-tab').forEach(function (b) { b.onclick = function () { showTab(b.dataset.tab); }; });
       $('#a-preview').onclick = function () {
         var box = $('#a-pv'); var on = box.hasAttribute('hidden');
         if (on) { box.innerHTML = window.marked ? marked.parse($('#a-body').value) : '<pre>' + esc($('#a-body').value) + '</pre>'; }
@@ -324,15 +393,4 @@
       else setStatus();
     }).catch(function () { $('#a-status').textContent = '配置加载失败'; });
   });
-})();
-/* ---- tab 切换（CSP 不允许内联脚本，放这里） ---- */
-(function () {
-  var tabs = document.querySelectorAll('.ad-tab');
-  function show(name) {
-    tabs.forEach(function (b) { b.classList.toggle('is-on', b.dataset.tab === name); });
-    document.querySelectorAll('.ad-sec').forEach(function (s) { s.classList.toggle('is-on', s.dataset.sec === name); });
-    if (location.hash.slice(1) !== name) history.replaceState(null, '', '#' + name);
-  }
-  tabs.forEach(function (b) { b.onclick = function () { show(b.dataset.tab); }; });
-  show(location.hash.slice(1) === 'posts' ? 'posts' : 'write');
 })();

@@ -79,5 +79,11 @@
         close();
     });
 
+    /* 博客里的「返回」按钮 → 关闭覆盖层 */
+    window.addEventListener('message', function (e) {
+        if (e.origin !== location.origin) return;
+        if (e.data && e.data.type === 'lzx-overlay-close') close();
+    });
+
     window.BlogWarp = { open: open, close: close, toggle: toggle, isOpen: function () { return isOpen; } };
 })();

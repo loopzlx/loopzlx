@@ -222,7 +222,14 @@
     });
 
     /* 被主页以 iframe 内嵌时：标记一下，隐藏会跳出去的按钮 */
-    if (window.top !== window.self) document.body.classList.add('is-embedded');
+    if (window.top !== window.self) {
+        document.body.classList.add('is-embedded');
+        var bk = $('#bl-back');
+        if (bk) {
+            bk.classList.remove('is-hidden');
+            bk.onclick = function (e) { e.preventDefault(); try { parent.postMessage({ type: 'lzx-overlay-close' }, location.origin); } catch (x) {} };
+        }
+    }
 
     /* ---------- 启动 ---------- */
     I.apply();

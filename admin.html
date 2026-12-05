@@ -8,6 +8,7 @@
 <title>Admin · LOOPZLX</title>
 <link rel="icon" href="assets/avatar.png">
 <link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/icons.css">
 <style>
   :root{
     --ad-bg:#0b0b0d; --ad-panel:#121216; --ad-line:#24242b; --ad-fg:#ececf1; --ad-muted:#8b8b96;
@@ -61,6 +62,25 @@
   .ad-del:hover{border-color:var(--ad-bad)}
   .ad-hint{font-size:12px;color:var(--ad-muted);margin:10px 0 0}
   .is-locked{opacity:.45;pointer-events:none}
+  /* 门禁：未验证身份时只显示这一屏 */
+  .ad-gate{min-height:calc(100vh - 180px);display:flex;align-items:center;justify-content:center;padding:40px 20px}
+  .ad-gate-card{max-width:420px;width:100%;border:1px solid var(--ad-line);border-radius:14px;padding:28px 24px;background:var(--ad-panel);text-align:center}
+  .ad-gate-card h1{font-size:17px;margin:0 0 6px;font-weight:600}
+  .ad-gate-card p{font-size:13px;color:var(--ad-muted);margin:0 0 20px;line-height:1.7}
+  .ad-gate-card code{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--ad-fg)}
+  .ad-gate-err{color:var(--ad-bad);font-size:13px;margin-top:14px}
+  .ad-gate-hint{font-size:12px;color:var(--ad-muted);margin-top:14px}
+  .is-hidden{display:none !important}
+  /* 概览 */
+  .ad-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:22px}
+  .ad-stat{border:1px solid var(--ad-line);border-radius:11px;padding:14px 16px;background:var(--ad-panel)}
+  .ad-stat b{display:block;font-size:22px;font-weight:600;line-height:1.2}
+  .ad-stat span{font-size:12px;color:var(--ad-muted)}
+  .ad-links{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+  .ad-commits{list-style:none;margin:0;padding:0;border-top:1px solid var(--ad-line)}
+  .ad-commits li{padding:10px 2px;border-bottom:1px solid var(--ad-line);font-size:13px;display:flex;gap:10px}
+  .ad-commits time{color:var(--ad-muted);font-size:12px;white-space:nowrap}
+  .ad-h3{font-size:12px;letter-spacing:.08em;color:var(--ad-muted);margin:0 0 10px;font-weight:600}
 </style>
 </head>
 <body>
@@ -70,15 +90,41 @@
   <a class="btn btn-ghost" href="load.html">← 回到主页</a>
 </header>
 
-<nav class="ad-tabs" role="tablist">
-  <button class="ad-tab is-on" data-tab="write" role="tab">写作</button>
+<nav class="ad-tabs is-hidden" role="tablist" id="a-tabs">
+  <button class="ad-tab is-on" data-tab="overview" role="tab">概览</button>
+  <button class="ad-tab" data-tab="write" role="tab">写作</button>
   <button class="ad-tab" data-tab="posts" role="tab">文章</button>
 </nav>
 
 <main class="ad-main">
-  <div class="ad-state" id="a-status">加载中…</div>
+  <div class="ad-gate" id="a-gate">
+    <div class="ad-gate-card">
+      <h1>需要验证身份</h1>
+      <p>这是一个私人后台。用 GitHub 登录，且账号必须是 <code>@loopzlx</code> 本人，验证通过后才会显示功能。</p>
+      <button type="button" class="btn btn-primary" id="a-in"><i class="fab fa-github"></i> 用 GitHub 登录</button>
+      <div class="ad-gate-err" id="a-gate-err"></div>
+      <div class="ad-gate-hint" id="a-gate-hint"></div>
+    </div>
+  </div>
 
-  <section class="ad-sec is-on" id="sec-write" data-sec="write">
+  <div class="ad-state is-hidden" id="a-status"></div>
+
+  <section class="ad-sec is-on" id="sec-overview" data-sec="overview">
+    <div class="ad-stats" id="a-stats">
+      <div class="ad-stat"><b>—</b><span>文章</span></div>
+    </div>
+    <h2 class="ad-h3">快捷入口</h2>
+    <div class="ad-links">
+      <a class="btn" href="blog/index.html" target="_blank" rel="noopener">打开博客</a>
+      <a class="btn" href="https://github.com/loopzlx/loopzlx" target="_blank" rel="noopener">源码仓库</a>
+      <a class="btn" href="https://github.com/loopzlx/loopzlx-blog-comments/issues" target="_blank" rel="noopener">评论 Issues</a>
+      <a class="btn" href="https://vercel.com/zero123ts-projects/loopzlx/deployments" target="_blank" rel="noopener">部署记录</a>
+    </div>
+    <h2 class="ad-h3">最近提交</h2>
+    <ul class="ad-commits" id="a-commits"><li class="ad-msg">—</li></ul>
+  </section>
+
+  <section class="ad-sec" id="sec-write" data-sec="write">
     <div id="a-form" class="is-locked">
       <label>标题<input type="text" id="a-title" placeholder="文章标题"></label>
       <div class="ad-row">
