@@ -1,7 +1,12 @@
 {
-  "version": "7.10.0",
+  "version": "7.10.1",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.10.1",
+      "date": "2026-12-05",
+      "note": "SONGS / STRAWBERRY JAM / PHONK / SYNTHWAVE 与 Celeste 第 21 首全部换成自托管 192k AAC 直链，蓝奏云源仅剩 3 首待补"
+    },
     {
       "version": "7.10.0",
       "date": "2026-12-05",
