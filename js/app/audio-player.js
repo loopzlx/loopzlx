@@ -75,7 +75,7 @@ window.CyberAudioPlayer = (function () {
         {
             name: "IDK",
             tracks: [
-                { title: "Next to You", artist: "Øneheart", src: "https://lz.qaiu.top/parser?url=https://wwatu.lanzouv.com/ikWJl4hifrfc&pwd=fm1u" }
+                { title: "Next to You", artist: "Øneheart", src: "assets/audio/next-to-you.m4a", duration: "02:04" }
             ]
         },
         {
