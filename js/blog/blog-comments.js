@@ -95,14 +95,14 @@
 
         /* —— 登录栏 —— */
         function renderAuth() {
-            var a = $('bl-cm-auth'), oauth = C.oauth || {};
+            var a = $('bl-cm-auth'), oauth = C.oauth || {}, oauthOk = !!(oauth.proxy && oauth.clientId && (!oauth.origin || oauth.origin === location.origin));
             if (S.me) {
                 a.innerHTML = '<img class="bl-av" alt="" src="' + esc(S.me.avatar_url) + '&s=64" referrerpolicy="no-referrer"><span>' + esc(t('c.as', { x: S.me.login })) + '</span> <button type="button" class="bl-link" id="bl-cm-out">' + esc(t('c.logout')) + '</button>';
                 $('bl-cm-out').onclick = function () { clearToken(); S.me = null; renderAuth(); renderEditor(); renderList(true); };
                 return;
             }
             a.innerHTML = '<strong>' + esc(t('c.login.title')) + '</strong><div class="bl-cm-auth-btns">' +
-                (oauth.proxy && oauth.clientId ? '<button type="button" class="bl-btn bl-btn-pri" id="bl-cm-oauth"><i class="fab fa-github"></i> ' + esc(t('c.login.oauth')) + '</button>' : '') +
+                (oauthOk ? '<button type="button" class="bl-btn bl-btn-pri" id="bl-cm-oauth"><i class="fab fa-github"></i> ' + esc(t('c.login.oauth')) + '</button>' : '') +
                 '<button type="button" class="bl-btn" id="bl-cm-tokbtn">' + esc(t('c.login.token')) + '</button>' +
                 '<a class="bl-btn" target="_blank" rel="noopener noreferrer" href="' + esc(issueUrl()) + '"><i class="fab fa-github"></i> ' + esc(t('c.login.gh')) + '</a></div>' +
                 '<form class="bl-cm-tok" id="bl-cm-tok" hidden autocomplete="off"><p>' + esc(t('c.token.help')) + ' <a class="bl-link" target="_blank" rel="noopener noreferrer" href="https://github.com/settings/personal-access-tokens/new">' + esc(t('c.token.create')) + '</a></p>' +

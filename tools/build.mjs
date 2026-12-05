@@ -58,7 +58,7 @@ writeIfChanged('sitemap.xml',
 
 /* 2) 预缓存清单：全站静态文件（不含测试 / 工具 / 文档 / 构建产物） */
 const skipDir = new Set(['content', 'node_modules', 'tests', 'tools', '.git', '.github']);
-const skipFile = new Set(['404.html', 'sw.js', 'version.json', 'robots.txt', 'sitemap.xml', 'package.json', 'package-lock.json', 'README.txt', 'FIXES.txt', 'CHANGELOG.txt', '.gitignore', 'oauth-worker.js']);
+const skipFile = new Set(['404.html', 'sw.js', 'version.json', 'robots.txt', 'sitemap.xml', 'package.json', 'package-lock.json', 'README.md', 'FIXES.txt', 'CHANGELOG.txt', '.gitignore', 'oauth-worker.js']);
 const core = ['./'];
 (function walk(dir) {
   for (const f of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
