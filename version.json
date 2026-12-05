@@ -1,7 +1,12 @@
 {
-  "version": "7.10.1",
+  "version": "7.10.2",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.10.2",
+      "date": "2026-12-05",
+      "note": "歌单全部换成自托管 192k AAC，蓝奏云解析链彻底清零"
+    },
     {
       "version": "7.10.1",
       "date": "2026-12-05",

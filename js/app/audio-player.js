@@ -8,11 +8,11 @@ window.CyberAudioPlayer = (function () {
                 {
                     name: "FOLDER1",
                     tracks: [
-                        { title: "月摇", artist: "초록물꼬기 / Narae", src: "https://loopzlx.github.io/loopzlx-music/audio/tsukiyura.m4a", duration: "02:56" }
-                        { title: "r-906-まにまに 随之任之(feat. 初音ミク)", artist: "Kaozaki", src: "https://loopzlx.github.io/loopzlx-music/audio/manimani-suizhirenzhi.m4a", duration: "04:20" }
-                        { title: "ノンブレス・オブリージュ", artist: "十五少女", src: "https://loopzlx.github.io/loopzlx-music/audio/nonbre-obligation.m4a", duration: "03:29" }
-                        { title: "One Last Kiss", artist: "Sawako碎花", src: "https://loopzlx.github.io/loopzlx-music/audio/one-last-kiss.m4a", duration: "03:22" }
-                        { title: "群青(Remix)", artist: "DJ Agos、Ayase", src: "https://loopzlx.github.io/loopzlx-music/audio/gunjo-remix.m4a", duration: "04:05" }
+                        { title: "月摇", artist: "초록물꼬기 / Narae", src: "https://loopzlx.github.io/loopzlx-music/audio/tsukiyura.m4a", duration: "02:56" },
+                        { title: "r-906-まにまに 随之任之(feat. 初音ミク)", artist: "Kaozaki", src: "https://loopzlx.github.io/loopzlx-music/audio/manimani-suizhirenzhi.m4a", duration: "04:20" },
+                        { title: "ノンブレス・オブリージュ", artist: "十五少女", src: "https://loopzlx.github.io/loopzlx-music/audio/nonbre-obligation.m4a", duration: "03:29" },
+                        { title: "One Last Kiss", artist: "Sawako碎花", src: "https://loopzlx.github.io/loopzlx-music/audio/one-last-kiss.m4a", duration: "03:22" },
+                        { title: "群青(Remix)", artist: "DJ Agos、Ayase", src: "https://loopzlx.github.io/loopzlx-music/audio/gunjo-remix.m4a", duration: "04:05" },
                     ]
                 }
             ]
@@ -23,8 +23,8 @@ window.CyberAudioPlayer = (function () {
                 {
                     name: "MINECRAFT",
                     tracks: [
-                        { title: "Alpha", artist: "C418", src: "https://lz.qaiu.top/parser?url=https://wwatu.lanzouv.com/i3gdZ4hkqpwf&pwd=5wua" },
-                        { title: "Moog City", artist: "C418", src: "https://lz.qaiu.top/parser?url=https://wwatu.lanzouv.com/i2HlF4hkqryj&pwd=3sex" }
+                        { title: "Alpha", artist: "C418", src: "https://loopzlx.github.io/loopzlx-music/audio/alpha.m4a", duration: "10:03" },
+                        { title: "Moog City", artist: "C418", src: "https://loopzlx.github.io/loopzlx-music/audio/moog-city.m4a", duration: "02:40" },
                     ]
                 },
                 {
@@ -50,17 +50,17 @@ window.CyberAudioPlayer = (function () {
                         { title: "Reach for the Summit", artist: "Lena Raine", src: "https://loopzlx.github.io/loopzlx-music/audio/18-reach-for-the-summit.m4a", duration: "11:08" },
                         { title: "Exhale", artist: "Lena Raine", src: "https://loopzlx.github.io/loopzlx-music/audio/19-exhale.m4a", duration: "02:20" },
                         { title: "Heart of the Mountain", artist: "Lena Raine", src: "https://loopzlx.github.io/loopzlx-music/audio/20-heart-of-the-mountain.m4a", duration: "06:22" },
-                        { title: "My Dearest Friends", artist: "Lena Raine", src: "https://loopzlx.github.io/loopzlx-music/audio/21-my-dearest-friends.m4a", duration: "02:13" }
+                        { title: "My Dearest Friends", artist: "Lena Raine", src: "https://loopzlx.github.io/loopzlx-music/audio/21-my-dearest-friends.m4a", duration: "02:13" },
                     ]
                 },
                 {
                     name: "STRAWBERRY JAM",
                     tracks: [
-                        { title: "Starfruit Supernova (Pillars of Creation Mix)", artist: "Celeste Strawberry", src: "https://loopzlx.github.io/loopzlx-music/audio/starfruit-supernova-pillars.m4a", duration: "14:23" }
-                        { title: "Passionfruit Pantheon (Apotheosis Mix)", artist: "Celeste Strawberry", src: "https://loopzlx.github.io/loopzlx-music/audio/passionfruit-pantheon-apotheosis.m4a", duration: "13:29" }
-                        { title: "Starfruit Supernova", artist: "Celeste Strawberry", src: "https://loopzlx.github.io/loopzlx-music/audio/starfruit-supernova.m4a", duration: "05:46" }
-                        { title: "Passionfruit Pantheon", artist: "Celeste Strawberry", src: "https://loopzlx.github.io/loopzlx-music/audio/passionfruit-pantheon.m4a", duration: "03:30" }
-                        { title: "A Walk Down Strawberry Lane", artist: "Celeste Strawberry", src: "https://lz.qaiu.top/parser?url=https://wwatu.lanzouv.com/ipWjZ4hkue9a&pwd=5jgy" }
+                        { title: "Starfruit Supernova (Pillars of Creation Mix)", artist: "Celeste Strawberry", src: "https://loopzlx.github.io/loopzlx-music/audio/starfruit-supernova-pillars.m4a", duration: "14:23" },
+                        { title: "Passionfruit Pantheon (Apotheosis Mix)", artist: "Celeste Strawberry", src: "https://loopzlx.github.io/loopzlx-music/audio/passionfruit-pantheon-apotheosis.m4a", duration: "13:29" },
+                        { title: "Starfruit Supernova", artist: "Celeste Strawberry", src: "https://loopzlx.github.io/loopzlx-music/audio/starfruit-supernova.m4a", duration: "05:46" },
+                        { title: "Passionfruit Pantheon", artist: "Celeste Strawberry", src: "https://loopzlx.github.io/loopzlx-music/audio/passionfruit-pantheon.m4a", duration: "03:30" },
+                        { title: "A Walk Down Strawberry Lane", artist: "Celeste Strawberry", src: "https://loopzlx.github.io/loopzlx-music/audio/a-walk-down-strawberry-lane.m4a", duration: "03:11" },
                     ]
                 }
             ]
@@ -68,27 +68,27 @@ window.CyberAudioPlayer = (function () {
         {
             name: "PHONK",
             tracks: [
-                        { title: "Eyes In This Feeling", artist: "", src: "https://loopzlx.github.io/loopzlx-music/audio/eyes-in-this-feeling.m4a", duration: "03:24" }
-                        { title: "In Your Heart", artist: "", src: "https://loopzlx.github.io/loopzlx-music/audio/in-your-heart.m4a", duration: "02:50" }
+                        { title: "Eyes In This Feeling", artist: "", src: "https://loopzlx.github.io/loopzlx-music/audio/eyes-in-this-feeling.m4a", duration: "03:24" },
+                        { title: "In Your Heart", artist: "", src: "https://loopzlx.github.io/loopzlx-music/audio/in-your-heart.m4a", duration: "02:50" },
             ]
         },
         {
             name: "IDK",
             tracks: [
-                { title: "Next to You", artist: "Øneheart", src: "assets/audio/next-to-you.m4a", duration: "02:04" }
+                { title: "Next to You", artist: "Øneheart", src: "assets/audio/next-to-you.m4a", duration: "02:04" },
             ]
         },
         {
             name: "SYNTHWAVE",
             tracks: [
-                        { title: "Locke", artist: "Pylot", src: "https://loopzlx.github.io/loopzlx-music/audio/locke.m4a", duration: "05:26" }
-                        { title: "Moments in Time", artist: "Timecop1983", src: "https://loopzlx.github.io/loopzlx-music/audio/moments-in-time.m4a", duration: "04:18" }
-                        { title: "New Retrowave", artist: "Gerard Requena", src: "https://loopzlx.github.io/loopzlx-music/audio/new-retrowave.m4a", duration: "05:15" }
-                        { title: "Signals", artist: "Lazer Boomerang", src: "https://loopzlx.github.io/loopzlx-music/audio/signals.m4a", duration: "04:27" }
-                        { title: "SimpsonWave1995", artist: "Tax Evader & Resonance Hub & FrankJavCee", src: "https://loopzlx.github.io/loopzlx-music/audio/simpsonwave1995.m4a", duration: "02:21" }
-                        { title: "Synthwave Cassette (1985)", artist: "FrankJavCee", src: "https://loopzlx.github.io/loopzlx-music/audio/synthwave-cassette-1985.m4a", duration: "03:37" }
-                        { title: "Teenage Dreams", artist: "Lazer Boomerang", src: "https://loopzlx.github.io/loopzlx-music/audio/teenage-dreams.m4a", duration: "05:43" }
-                        { title: "Time to Pretend", artist: "Lazer Boomerang", src: "https://loopzlx.github.io/loopzlx-music/audio/time-to-pretend.m4a", duration: "05:15" }
+                        { title: "Locke", artist: "Pylot", src: "https://loopzlx.github.io/loopzlx-music/audio/locke.m4a", duration: "05:26" },
+                        { title: "Moments in Time", artist: "Timecop1983", src: "https://loopzlx.github.io/loopzlx-music/audio/moments-in-time.m4a", duration: "04:18" },
+                        { title: "New Retrowave", artist: "Gerard Requena", src: "https://loopzlx.github.io/loopzlx-music/audio/new-retrowave.m4a", duration: "05:15" },
+                        { title: "Signals", artist: "Lazer Boomerang", src: "https://loopzlx.github.io/loopzlx-music/audio/signals.m4a", duration: "04:27" },
+                        { title: "SimpsonWave1995", artist: "Tax Evader & Resonance Hub & FrankJavCee", src: "https://loopzlx.github.io/loopzlx-music/audio/simpsonwave1995.m4a", duration: "02:21" },
+                        { title: "Synthwave Cassette (1985)", artist: "FrankJavCee", src: "https://loopzlx.github.io/loopzlx-music/audio/synthwave-cassette-1985.m4a", duration: "03:37" },
+                        { title: "Teenage Dreams", artist: "Lazer Boomerang", src: "https://loopzlx.github.io/loopzlx-music/audio/teenage-dreams.m4a", duration: "05:43" },
+                        { title: "Time to Pretend", artist: "Lazer Boomerang", src: "https://loopzlx.github.io/loopzlx-music/audio/time-to-pretend.m4a", duration: "05:15" },
             ]
         }
     ];
