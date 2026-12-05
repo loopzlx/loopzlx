@@ -1,7 +1,12 @@
 {
-  "version": "7.9.1",
+  "version": "7.9.2",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.9.2",
+      "date": "2026-12-05",
+      "note": "恢复原歌单（蓝奏云源，链接仍失效，等文件重传）"
+    },
     {
       "version": "7.9.1",
       "date": "2026-12-05",

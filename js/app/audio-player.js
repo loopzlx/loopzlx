@@ -1,25 +1,94 @@
 window.CyberAudioPlayer = (function () {
     // 🎵 在这里添加你的歌单和音频直链（支持 MP3/FLAC/M4A）
     /* 歌单：group 可以直接有 tracks，也可以再分一层 folders（文件夹） */
-    /* 音源说明（2026-12-05）：原来的蓝奏云解析链（lz.qaiu.top）全部返回 nofile ——
-       文件已被蓝奏云清掉，解析器本身是好的。这里换成能直接播的 CC BY 曲目（Kevin MacLeod / incompetech.com），
-       署名见播放列表底部。重新上传自己的文件后，把 src 换回直链即可，格式不变。 */
     const playlists = [
         {
-            name: "FREE MUSIC",
+            name: "SONGS",
             folders: [
                 {
-                    name: "KEVIN MACLEOD",
+                    name: "FOLDER1",
                     tracks: [
-                        { title: "Monkeys Spinning Monkeys", artist: "Kevin MacLeod", src: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Monkeys%20Spinning%20Monkeys.mp3" },
-                        { title: "Wallpaper", artist: "Kevin MacLeod", src: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Wallpaper.mp3" },
-                        { title: "Floating Cities", artist: "Kevin MacLeod", src: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Floating%20Cities.mp3" },
-                        { title: "Ouroboros", artist: "Kevin MacLeod", src: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Ouroboros.mp3" },
-                        { title: "Lightless Dawn", artist: "Kevin MacLeod", src: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Lightless%20Dawn.mp3" },
-                        { title: "Killers", artist: "Kevin MacLeod", src: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Killers.mp3" },
-                        { title: "Pixel Peeker Polka (faster)", artist: "Kevin MacLeod", src: "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Pixel%20Peeker%20Polka%20-%20faster.mp3" }
+                        { title: "月摇", artist: "초록물꼬기 / Narae", src: "https://lz.qaiu.top/parser?url=https://wwatu.lanzouv.com/iND4z4gqy15c&pwd=376t", alt: "https://pdf3.webgetstore.com/b695c48d708224efa5c288b0edaa9c4a/6b01b7b8/2026/11/20/4757e66a91e9913349c1c92c3e060494.mp3", duration: "02:56" },
+                        { title: "r-906-まにまに 随之任之(feat. 初音ミク)", artist: "Kaozaki", src: "https://lz.qaiu.top/parser?url=https://wwatu.lanzouv.com/ieHAx4hiae5e&pwd=4bc3" },
+                        { title: "ノンブレス・オブリージュ", artist: "十五少女", src: "https://lz.qaiu.top/parser?url=https://wwatu.lanzouv.com/iLkmI4hifqhi&pwd=2e3x" },
+                        { title: "One Last Kiss", artist: "Sawako碎花", src: "https://lz.qaiu.top/parser?url=https://wwatu.lanzouv.com/iGZN64hkwzod&pwd=c3ry" },
+                        { title: "群青(Remix)", artist: "DJ Agos、Ayase", src: "https://lz.qaiu.top/parser?url=https://wwatu.lanzouv.com/isXGD4hkwz6f&pwd=5g2z" }
                     ]
                 }
+            ]
+        },
+        {
+            name: "GAME MUSIC",
+            folders: [
+                {
+                    name: "MINECRAFT",
+                    tracks: [
+                        { title: "Alpha", artist: "C418", src: "https://lz.qaiu.top/parser?url=https://wwatu.lanzouv.com/i3gdZ4hkqpwf&pwd=5wua" },
+                        { title: "Moog City", artist: "C418", src: "https://lz.qaiu.top/parser?url=https://wwatu.lanzouv.com/i2HlF4hkqryj&pwd=3sex" }
+                    ]
+                },
+                {
+                    name: "CELESTE OST",
+                    tracks: [
+                        { title: "Prologue", artist: "Lena RaineLena Raine", src: "https://lz.qaiu.top/parser?url=https://wwatu.lanzouv.com/iU7vi4hkthzi&pwd=42jw" },
+                        { title: "First Steps", artist: "Lena Raine", src: "https://lz.qaiu.top/parser?url=https://wwatu.lanzouv.com/i0auq4hktjyj&pwd=ec4s" },
+                        { title: "Resurrections", artist: "Lena Raine", src: "https://lz.qaiu.top/parser?url=https://wwatu.lanzouv.com/ih8GJ4hktmng&pwd=7ct9" },
+                        { title: "Awake", artist: "Lena Raine", src: "https://lz.qaiu.top/parser?url=https://wwatu.lanzouv.com/idm604hktn1a&pwd=59b9" },
+                        { title: "Postcard from Celeste Mountain", artist: "Lena Raine", src: "https://lz.qaiu.top/parser?url=https://wwatu.lanzouv.com/iuQy34hktn7g&pwd=2uze" },
+                        { title: "Checking In", artist: "Lena Raine", src: "https://lz.qaiu.top/parser?url=https://wwatu.lanzouv.com/irnrm4hktopa&pwd=6rmo" },
+                        { title: "Spirit of Hospitality", artist: "Lena Raine", src: "https://lz.qaiu.top/parser?url=https://wwatu.lanzouv.com/ih3RU4hktpef&pwd=epfx" },
+                        { title: "Scattered and Lost", artist: "Lena Raine", src: "https://lz.qaiu.top/parser?url=https://wwatu.lanzouv.com/ifNlM4hktqyb&pwd=bhez" },
+                        { title: "Golden", artist: "Lena Raine", src: "https://lz.qaiu.top/parser?url=https://wwatu.lanzouv.com/irJjf4hktt0f&pwd=2yk7" },
+                        { title: "Anxiety", artist: "Lena Raine", src: "https://lz.qaiu.top/parser?url=https://wwatu.lanzouv.com/iyPRH4hkttid&pwd=cxcb" },
+                        { title: "Quiet and Falling", artist: "Lena Raine", src: "https://lz.qaiu.top/parser?url=https://wwatu.lanzouv.com/iGs1t4hktuhi&pwd=84i9" },
+                        { title: "In the Mirror", artist: "Lena Raine", src: "https://lz.qaiu.top/parser?url=https://wwatu.lanzouv.com/iHTf74hktvif&pwd=1zz4" },
+                        { title: "Madeline and Theo", artist: "Lena Raine", src: "https://lz.qaiu.top/parser?url=https://wwatu.lanzouv.com/iM0R34hktvwj&pwd=3o61" },
+                        { title: "Starjump", artist: "Lena Raine", src: "https://lz.qaiu.top/parser?url=https://wwatu.lanzouv.com/iftHh4hktw3g&pwd=23ru" },
+                        { title: "Reflection", artist: "Lena Raine", src: "https://lz.qaiu.top/parser?url=https://wwatu.lanzouv.com/iKITM4hktwng&pwd=fuh1" },
+                        { title: "Confronting Myself", artist: "Lena Raine", src: "https://lz.qaiu.top/parser?url=https://wwatu.lanzouv.com/iRGlA4hktxih&pwd=h6v3" },
+                        { title: "Little Goth", artist: "Lena Raine", src: "https://lz.qaiu.top/parser?url=https://wwatu.lanzouv.com/iQSgk4hkty2h&pwd=hi68" },
+                        { title: "Reach for the Summit", artist: "Lena Raine", src: "https://lz.qaiu.top/parser?url=https://wwatu.lanzouv.com/iKdpS4hku0cj&pwd=97xr" },
+                        { title: "Exhale", artist: "Lena Raine", src: "https://lz.qaiu.top/parser?url=https://wwatu.lanzouv.com/iHz0U4hku0jg&pwd=akx6" },
+                        { title: "Heart of the Mountain", artist: "Lena Raine", src: "https://lz.qaiu.top/parser?url=https://wwatu.lanzouv.com/ip2Xx4hku13g&pwd=grw3" },
+                        { title: "My Dearest Friends", artist: "Lena Raine", src: "https://lz.qaiu.top/parser?url=https://wwatu.lanzouv.com/iWpUm4hku1cf&pwd=2hee" }
+                    ]
+                },
+                {
+                    name: "STRAWBERRY JAM",
+                    tracks: [
+                        { title: "Starfruit Supernova (Pillars of Creation Mix)", artist: "Celeste Strawberry", src: "https://lz.qaiu.top/parser?url=https://wwatu.lanzouv.com/i3eC74hkui0f&pwd=d0n3" },
+                        { title: "Passionfruit Pantheon (Apotheosis Mix)", artist: "Celeste Strawberry", src: "https://lz.qaiu.top/parser?url=https://wwatu.lanzouv.com/izBjC4hkujpg&pwd=hou3" },
+                        { title: "Starfruit Supernova", artist: "Celeste Strawberry", src: "https://lz.qaiu.top/parser?url=https://wwatu.lanzouv.com/iTYGD4hkug1e&pwd=bt09" },
+                        { title: "Passionfruit Pantheon", artist: "Celeste Strawberry", src: "https://lz.qaiu.top/parser?url=https://wwatu.lanzouv.com/iOyRZ4hkufeb&pwd=49ts" },
+                        { title: "A Walk Down Strawberry Lane", artist: "Celeste Strawberry", src: "https://lz.qaiu.top/parser?url=https://wwatu.lanzouv.com/ipWjZ4hkue9a&pwd=5jgy" }
+                    ]
+                }
+            ]
+        },
+        {
+            name: "PHONK",
+            tracks: [
+                { title: "Eyes In This Feeling", artist: "", src: "https://lz.qaiu.top/parser?url=https://wwatu.lanzouv.com/i8byd4gvqevi&pwd=btan", alt: "https://pdf3.webgetstore.com/5f131a8410bf79bbea17c2c30d0bc38d/6b0184b3/2026/11/21/52e92962f9aa03a0869bb7c44e534b24.mp3", duration: "03:24" },
+                { title: "In Your Heart", artist: "", src: "https://lz.qaiu.top/parser?url=https://wwatu.lanzouv.com/ibkAe4gv3hif&pwd=fbwf", alt: "https://pdf3.webgetstore.com/33710d196c190c8a5442c39fc76a04b7/6b018512/2026/11/21/bbc2c49a8e4618d6920511496b375bc0.flac", duration: "02:50" }
+            ]
+        },
+        {
+            name: "IDK",
+            tracks: [
+                { title: "Next to You", artist: "Øneheart", src: "https://lz.qaiu.top/parser?url=https://wwatu.lanzouv.com/ikWJl4hifrfc&pwd=fm1u" }
+            ]
+        },
+        {
+            name: "SYNTHWAVE",
+            tracks: [
+                { title: "Locke", artist: "Pylot", src: "https://lz.qaiu.top/parser?url=https://wwatu.lanzouv.com/idilD4gvs09e&pwd=f6oi", alt: "https://pdf3.webgetstore.com/4f579d7cef90004c5753e805e038f1c5/6b0188a3/2026/11/21/03b5b6a221c03b4c524637f0ae39001c.mp3", duration: "05:26" },
+                { title: "Moments in Time", artist: "Timecop1983", src: "https://lz.qaiu.top/parser?url=https://wwatu.lanzouv.com/iDHag4gvs0ni&pwd=5dy7", alt: "https://pdf3.webgetstore.com/0fb9482510569dfb93c4c0c9a69e6cf0/6b018908/2026/11/21/6ac7658e9b3b399a8115c1cc69cf17c9.mp3", duration: "04:18" },
+                { title: "New Retrowave", artist: "Gerard Requena", src: "https://lz.qaiu.top/parser?url=https://wwatu.lanzouv.com/io2aK4gvs16h&pwd=8rm0", alt: "https://pdf3.webgetstore.com/20c0873de9f960a7ed80d59a184d4adc/6b01896a/2026/11/21/0a4690c10c6386740d787502b7f6c6bf.mp3", duration: "05:15" },
+                { title: "Signals", artist: "Lazer Boomerang", src: "https://lz.qaiu.top/parser?url=https://wwatu.lanzouv.com/iRTBM4gvs1fg&pwd=77kk", alt: "https://pdf3.webgetstore.com/1fc3bd1cad9817e61d805b49889807da/6b0189c4/2026/11/21/549354b3885d1e68f1125c78f9e07b55.mp3", duration: "04:27" },
+                { title: "SimpsonWave1995", artist: "Tax Evader & Resonance Hub & FrankJavCee", src: "https://lz.qaiu.top/parser?url=https://wwatu.lanzouv.com/irKX64gvs1vc&pwd=1tfm", alt: "https://pdf3.webgetstore.com/1dc00c581b12f2f93a2c692e35574415/6b018a1b/2026/11/21/a54b5e41d605a55768cde48e4a70fb62.flac", duration: "02:21" },
+                { title: "Synthwave Cassette (1985)", artist: "FrankJavCee", src: "https://lz.qaiu.top/parser?url=https://wwatu.lanzouv.com/ihe254gvs25c&pwd=1tyk", alt: "https://pdf3.webgetstore.com/3fd3ec8d0341dd7e29e916cec26dd523/6b018a3a/2026/11/21/f76a31a398a4922028044de77a8b92e4.mp3", duration: "03:37" },
+                { title: "Teenage Dreams", artist: "Lazer Boomerang", src: "https://lz.qaiu.top/parser?url=https://wwatu.lanzouv.com/i5KFu4gvs2ob&pwd=8bzs", alt: "https://pdf3.webgetstore.com/fd5b63efe5762a1e6029451f98051af0/6b018ab0/2026/11/21/0264f4ee4d143c5d02b6903fb2352101.mp3", duration: "05:43" },
+                { title: "Time to Pretend", artist: "Lazer Boomerang", src: "https://lz.qaiu.top/parser?url=https://wwatu.lanzouv.com/inF3C4gvs3oh&pwd=h6tp", alt: "https://pdf3.webgetstore.com/77b158eded4b28cdfebb98a91642218c/6b018b08/2026/11/21/eac270709206ca29d604fd01748a7369.mp3", duration: "05:15" }
             ]
         }
     ];
@@ -119,8 +188,6 @@ window.CyberAudioPlayer = (function () {
                         '<div class="playlist-group-body ' + (isFirst ? 'open' : '') + '" id="group-tracks-' + gi + '">' + inner + '</div>' +
                       '</div>';
                 }).join('');
-                playlistList.insertAdjacentHTML('beforeend',
-                    '<li class="playlist-note">音乐：Kevin MacLeod（incompetech.com）· CC BY 4.0</li>');
             }
 
             // 折叠交互：一级 group 手风琴，二级 folder 同组内手风琴
