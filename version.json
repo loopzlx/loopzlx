@@ -1,7 +1,12 @@
 {
-  "version": "7.7.3",
+  "version": "7.7.4",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.7.4",
+      "date": "2026-12-05",
+      "note": "blog: 发布页支持删帖（含关闭评论 Issue）、/write 指令"
+    },
     {
       "version": "7.7.3",
       "date": "2026-12-05",

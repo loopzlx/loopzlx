@@ -150,14 +150,7 @@
       idx.posts.sort(function (a, b) { return (b.pinned - a.pinned) || b.date.localeCompare(a.date); });
       idx.generated = today();
 
-      var SITE = 'https://loopzlx.vercel.app/blog/';
-      var xesc = function (v) { return String(v).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-      var feed = '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel>\n' +
-        '<title>LOOPZLX Blog</title><link>' + SITE + '</link><description>LOOPZLX Blog</description>\n' +
-        idx.posts.filter(function (p) { return !p.draft; }).slice(0, 20).map(function (p) {
-          return '<item><title>' + xesc(p.title) + '</title><link>' + SITE + '#/post/' + p.slug + '</link><guid isPermaLink="false">lzx-blog-' + p.slug +
-            '</guid><pubDate>' + new Date(p.date + 'T00:00:00Z').toUTCString() + '</pubDate><description>' + xesc(p.description) + '</description></item>';
-        }).join('\n') + '\n</channel></rss>\n';
+      var feed = feedXml(idx.posts);
 
       // 新文章先建评论 Issue，把编号写进 frontmatter
       if (!old && d.published && CFG.comments && CFG.comments.repo) {
@@ -174,15 +167,12 @@
       d.md = collect().md;
 
       out.textContent = '提交中…';
-      var tree = await gh('/repos/' + repo + '/git/trees', { method: 'POST', body: { base_tree: head.tree.sha, tree: [
-        { path: 'content/blog/' + d.slug + '.md', mode: '100644', type: 'blob', content: d.md },
-        { path: 'blog/posts/' + d.slug + '.md', mode: '100644', type: 'blob', content: d.body + '\n' },
-        { path: 'blog/data/posts.json', mode: '100644', type: 'blob', content: JSON.stringify({ generated: idx.generated, posts: idx.posts }, null, 1) },
-        { path: 'blog/feed.xml', mode: '100644', type: 'blob', content: feed }
-      ] } });
-      var commit = await gh('/repos/' + repo + '/git/commits', { method: 'POST', body: {
-        message: (d.published ? 'blog: 发布 ' : 'blog: 存草稿 ') + d.slug, tree: tree.sha, parents: [headSha] } });
-      await gh('/repos/' + repo + '/git/refs/heads/main', { method: 'PATCH', body: { sha: commit.sha } });
+      var commit = await commitFiles([
+        { path: 'content/blog/' + d.slug + '.md', content: d.md },
+        { path: 'blog/posts/' + d.slug + '.md', content: d.body + '\n' },
+        { path: 'blog/data/posts.json', content: JSON.stringify({ generated: idx.generated, posts: idx.posts }, null, 1) },
+        { path: 'blog/feed.xml', content: feed }
+      ], (d.published ? 'blog: 发布 ' : 'blog: 存草稿 ') + d.slug);
 
       out.className = 'bl-wmsg is-ok';
       out.innerHTML = (d.published ? '已发布' : '已存草稿') + ' <b>' + esc(d.slug) + '</b> · <a href="' + esc(commit.html_url) + '" target="_blank" rel="noopener">提交记录</a>' +
@@ -194,16 +184,88 @@
     }
   }
 
+  var BLOG = 'https://loopzlx.vercel.app/blog/';
+  function xesc(v) { return String(v).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function feedXml(posts) {
+    return '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel>\n' +
+      '<title>LOOPZLX Blog</title><link>' + BLOG + '</link><description>LOOPZLX Blog</description>\n' +
+      posts.filter(function (p) { return !p.draft; }).slice(0, 20).map(function (p) {
+        return '<item><title>' + xesc(p.title) + '</title><link>' + BLOG + '#/post/' + p.slug + '</link><guid isPermaLink="false">lzx-blog-' + p.slug +
+          '</guid><pubDate>' + new Date(p.date + 'T00:00:00Z').toUTCString() + '</pubDate><description>' + xesc(p.description) + '</description></item>';
+      }).join('\n') + '\n</channel></rss>\n';
+  }
+
+  /* 一次提交多个文件（content 传 null 表示删除该文件） */
+  async function commitFiles(files, message) {
+    var repo = CFG.repo;
+    var ref = await gh('/repos/' + repo + '/git/ref/heads/main');
+    var headSha = ref.object.sha;
+    var head = await gh('/repos/' + repo + '/git/commits/' + headSha);
+    var tree = await gh('/repos/' + repo + '/git/trees', { method: 'POST', body: {
+      base_tree: head.tree.sha,
+      tree: files.map(function (f) {
+        return f.content === null
+          ? { path: f.path, mode: '100644', type: 'blob', sha: null }
+          : { path: f.path, mode: '100644', type: 'blob', content: f.content };
+      })
+    } });
+    var commit = await gh('/repos/' + repo + '/git/commits', { method: 'POST', body: { message: message, tree: tree.sha, parents: [headSha] } });
+    await gh('/repos/' + repo + '/git/refs/heads/main', { method: 'PATCH', body: { sha: commit.sha } });
+    return commit;
+  }
+
+  async function closeIssue(num, note) {
+    if (!num || !CFG.comments || !CFG.comments.repo) return;
+    var base = '/repos/' + CFG.comments.repo + '/issues/' + num;
+    try { await gh(base + '/comments', { method: 'POST', body: { body: note || '文章已删除，评论区关闭。' } }); } catch (e) {}
+    try { await gh(base, { method: 'PATCH', body: { state: 'closed', state_reason: 'not_planned' } }); } catch (e) {}
+  }
+
+  async function remove(slug, issue) {
+    if (!confirm('删除《' + slug + '》？\n\n正文、索引、RSS 会一起删掉，评论 Issue #' + (issue || '—') + ' 会被关闭。')) return;
+    var out = $('#w-msg');
+    try {
+      out.className = 'bl-wmsg';
+      out.textContent = '删除中…';
+      var idxFile = await gh('/repos/' + CFG.repo + '/contents/blog/data/posts.json?ref=main');
+      var idx = JSON.parse(unb64(idxFile.content));
+      var target = idx.posts.find(function (p) { return p.slug === slug; });
+      idx.posts = idx.posts.filter(function (p) { return p.slug !== slug; });
+      idx.generated = today();
+
+      var commit = await commitFiles([
+        { path: 'content/blog/' + slug + '.md', content: null },
+        { path: 'blog/posts/' + slug + '.md', content: null },
+        { path: 'blog/data/posts.json', content: JSON.stringify({ generated: idx.generated, posts: idx.posts }, null, 1) },
+        { path: 'blog/feed.xml', content: feedXml(idx.posts) }
+      ], 'blog: 删除 ' + slug);
+
+      await closeIssue((target && target.issue) || issue, '这篇《' + slug + '》已删除，评论区关闭。');
+
+      out.className = 'bl-wmsg is-ok';
+      out.innerHTML = '已删除 <b>' + esc(slug) + '</b> · <a href="' + esc(commit.html_url) + '" target="_blank" rel="noopener">提交记录</a>' +
+        '<br>GitHub Pages 镜像约 40 秒生效；主站需要部署一次。';
+      loadList();
+    } catch (e) {
+      out.className = 'bl-wmsg is-bad';
+      out.textContent = '删除失败：' + e.message;
+    }
+  }
+
   /* ---------- 已有文章 ---------- */
   function loadList() {
     gh('/repos/' + CFG.repo + '/contents/content/blog?ref=main').then(function (arr) {
       var box = $('#w-list');
       if (!arr) { box.innerHTML = '<p class="bl-muted">读不到文章列表</p>'; return; }
       box.innerHTML = arr.filter(function (f) { return /\.md$/.test(f.name); }).map(function (f) {
-        return '<li><a href="#" data-path="' + esc(f.path) + '" data-sha="' + esc(f.sha) + '">' + esc(f.name.replace(/\.md$/, '')) + '</a></li>';
+        var slug = f.name.replace(/\.md$/, '');
+        return '<li><a href="#" data-path="' + esc(f.path) + '">' + esc(slug) + '</a> <button type="button" class="bl-wdel" data-del="' + esc(slug) + '" title="删除">删除</button></li>';
       }).join('');
       [].forEach.call(box.querySelectorAll('a[data-path]'), function (a) {
         a.onclick = function (e) { e.preventDefault(); openFile(a.getAttribute('data-path')); };
+      });
+      [].forEach.call(box.querySelectorAll('button[data-del]'), function (b) {
+        b.onclick = function () { remove(b.getAttribute('data-del'), 0); };
       });
     }).catch(function () {});
   }

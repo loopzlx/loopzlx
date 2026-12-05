@@ -188,6 +188,7 @@
         var r = parseHash(), s = r.seg[0];
         document.querySelectorAll('.bl-nav a').forEach(function (a) { a.classList.toggle('is-on', a.getAttribute('data-route') === (s === 'friends' ? 'friends' : 'list')); });
         I.apply(document.querySelector('.bl-top'));
+        if (s === 'write') { location.replace('write.html'); return; }
         if (s === 'post' && r.seg[1]) renderPost(r.seg[1]);
         else if (s === 'friends') renderFriends();
         else renderList(r);
@@ -208,6 +209,17 @@
     $('#bl-totop').onclick = function (e) { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
     var bar = $('#bl-progress');
     window.addEventListener('scroll', function () { var h = document.documentElement.scrollHeight - innerHeight; bar.style.transform = 'scaleX(' + (h > 0 ? Math.min(1, scrollY / h) : 0) + ')'; }, { passive: true });
+
+    /* ---------- /write 指令：任意位置敲 /write 进发布页 ---------- */
+    var buf = '';
+    document.addEventListener('keydown', function (e) {
+        var el = e.target || {};
+        var tag = String(el.tagName || '').toLowerCase();
+        if (tag === 'input' || tag === 'textarea' || tag === 'select' || el.isContentEditable) return;
+        if (e.metaKey || e.ctrlKey || e.altKey || e.key.length !== 1) { buf = ''; return; }
+        buf = (buf + e.key.toLowerCase()).slice(-6);
+        if (buf === '/write') { buf = ''; e.preventDefault(); location.href = 'write.html'; }
+    });
 
     /* ---------- 启动 ---------- */
     I.apply();
