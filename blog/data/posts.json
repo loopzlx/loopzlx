@@ -21,24 +21,6 @@
    "text": "这是 loopzlx 的 blog。它是一个 纯静态 的独立页面，和主页、gamehub、tools 互不干扰。 它是怎么工作的 文章是仓库里 下的 markdown 文件。 运行 生成索引和正文，推送即发布。 评论存放在 github issues：每篇文章对应一个 issue，评论就是 issue 评论。 主题与语言 右上角可以切换全站主题（含 swiss 瑞士风格 ）和中英文，blog 会即时跟随。 想评论？滚到文章底部，用 github 账号登录即可。"
   },
   {
-   "slug": "hee",
-   "title": "hee",
-   "description": "www",
-   "date": "2026-12-05",
-   "updated": "2026-12-05",
-   "category": "ww",
-   "tags": [
-    "swww"
-   ],
-   "cover": "",
-   "pinned": false,
-   "lang": "zh-CN",
-   "draft": false,
-   "minutes": 1,
-   "issue": 12,
-   "text": ""
-  },
-  {
    "slug": "static-site-deploy-notes",
    "title": "纯静态站上线实录：从 zip 到两套域名",
    "description": "把一个纯静态站从压缩包推到线上，中间踩了编码、构建产物、部署保护和权限四类坑。",

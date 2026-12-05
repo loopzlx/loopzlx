@@ -56,6 +56,15 @@ writeIfChanged('sitemap.xml',
   '  <url><loc>' + SITE + 'html/wiki/wiki.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>\n' +
   '  <url><loc>' + SITE + 'html/wiki/wiki.en.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>\n</urlset>\n');
 
+/* 1c) 博客配置里的域名跟随 siteUrl（后台生成链接、OAuth/阅读量来源校验） */
+patch('blog/data/config.json', (s) => {
+  const c = JSON.parse(s), o = new URL(SITE).origin;
+  c.site = SITE;
+  if (c.comments && c.comments.oauth) c.comments.oauth.origin = o;
+  if (c.views) c.views.origin = o;
+  return JSON.stringify(c, null, 2) + '\n';
+});
+
 /* 2) 预缓存清单：全站静态文件（不含测试 / 工具 / 文档 / 构建产物） */
 const skipDir = new Set(['content', 'node_modules', 'tests', 'tools', '.git', '.github']);
 const skipFile = new Set(['404.html', 'sw.js', 'version.json', 'robots.txt', 'sitemap.xml', 'package.json', 'package-lock.json', 'README.md', 'FIXES.txt', 'CHANGELOG.txt', '.gitignore', 'oauth-worker.js']);
@@ -63,6 +72,7 @@ const core = ['./'];
 (function walk(dir) {
   for (const f of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
     if (dir === ROOT && skipDir.has(f.name)) continue;
+    if (dir === path.join(ROOT, 'blog') && (f.name === 'p' || f.name === 'og')) continue;   // 分享页与分享图只给爬虫，不预缓存
     const p = path.join(dir, f.name);
     if (f.isDirectory()) walk(p);
     else if (!skipFile.has(f.name) && !f.name.endsWith('.md')) core.push('./' + path.relative(ROOT, p).split(path.sep).join('/'));

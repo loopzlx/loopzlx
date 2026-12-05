@@ -87,7 +87,23 @@ fs.writeFileSync(path.join(OUT, 'feed.xml'),
   `<title>LOOPZLX Blog</title><link>${SITE}blog/</link><description>LOOPZLX Blog</description>\n` +
   pub.map((p) => `<item><title>${esc(p.title)}</title><link>${SITE}blog/#/post/${p.slug}</link><guid isPermaLink="false">lzx-blog-${p.slug}</guid><pubDate>${new Date(p.date + 'T00:00:00Z').toUTCString()}</pubDate><description>${esc(p.description)}</description></item>`).join('\n') +
   '\n</channel></rss>\n');
-console.log('→ blog/data/posts.json · blog/posts/*.md · blog/feed.xml');
+/* 分享页：blog/p/<slug>.html 带 OG/Twitter 标签（哈希路由对爬虫不可见），再跳转到真正的文章 */
+const escA = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+fs.mkdirSync(path.join(OUT, 'p'), { recursive: true });
+for (const f of fs.readdirSync(path.join(OUT, 'p'))) if (f.endsWith('.html')) fs.unlinkSync(path.join(OUT, 'p', f));
+for (const p of index.filter((x) => !x.draft)) {
+  const url = SITE + 'blog/p/' + p.slug + '.html', dest = SITE + 'blog/#/post/' + p.slug;
+  const img = SITE + 'blog/og/' + p.slug + '.png';
+  fs.writeFileSync(path.join(OUT, 'p', p.slug + '.html'),
+    `<!doctype html>\n<html lang="${escA(p.lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">\n` +
+    `<title>${escA(p.title)} · LOOPZLX Blog</title><meta name="description" content="${escA(p.description)}">\n` +
+    `<link rel="canonical" href="${url}">\n<meta property="og:type" content="article"><meta property="og:title" content="${escA(p.title)}"><meta property="og:description" content="${escA(p.description)}">\n` +
+    `<meta property="og:url" content="${url}"><meta property="og:image" content="${img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">\n` +
+    `<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escA(p.title)}"><meta name="twitter:image" content="${img}">\n` +
+    `<meta http-equiv="refresh" content="0;url=../#/post/${p.slug}"></head><body><p><a href="../#/post/${p.slug}">${escA(p.title)}</a></p>\n` +
+    `<script>location.replace('../#/post/${p.slug}');</script></body></html>\n`);
+}
+console.log('→ blog/data/posts.json · blog/posts/*.md · blog/p/*.html · blog/feed.xml');
 
 /* ---------- 站内搜索索引：博客文章 + html/ 下的静态页 ---------- */
 const strip = (h) => String(h).replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ')

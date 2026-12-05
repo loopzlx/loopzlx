@@ -1,0 +1,46 @@
+// 文章分享图：blog/og/<slug>.png（1200×630）。用 Playwright 渲染，缺少时跳过（不影响构建）。
+// 用法：node tools/build-og.mjs         只生成缺失/过期的图
+//      node tools/build-og.mjs --all    全部重做
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const OUT = path.join(ROOT, 'blog/og');
+const all = process.argv.includes('--all');
+const posts = JSON.parse(fs.readFileSync(path.join(ROOT, 'blog/data/posts.json'), 'utf8')).posts.filter((p) => !p.draft);
+const SITE = String(JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8')).siteUrl || '').replace(/^https?:\/\//, '').replace(/\/$/, '');
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+fs.mkdirSync(OUT, { recursive: true });
+
+const todo = posts.filter((p) => {
+  const f = path.join(OUT, p.slug + '.png'), h = path.join(OUT, '.' + p.slug + '.hash');
+  const sig = [p.title, p.category, p.date].join('|');
+  return all || !fs.existsSync(f) || !fs.existsSync(h) || fs.readFileSync(h, 'utf8') !== sig;
+});
+/* 清理已删除文章的图 */
+for (const f of fs.readdirSync(OUT)) {
+  const m = f.match(/^\.?(.+?)(\.png|\.hash)$/);
+  if (m && !posts.some((p) => p.slug === m[1])) fs.unlinkSync(path.join(OUT, f));
+}
+if (!todo.length) { console.log('✓ 分享图已是最新'); process.exit(0); }
+
+let chromium;
+try { chromium = (await import('node:module')).createRequire(import.meta.url)('playwright').chromium; } catch { console.log('· 未安装 playwright，跳过分享图（npm i -D playwright）'); process.exit(0); }
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined, args: ['--no-sandbox'] });
+const pg = await browser.newPage({ viewport: { width: 1200, height: 630 } });
+for (const p of todo) {
+  const size = p.title.length > 28 ? 56 : p.title.length > 16 ? 68 : 84;
+  await pg.setContent(`<!doctype html><meta charset="utf-8"><style>
+    *{box-sizing:border-box;margin:0}body{width:1200px;height:630px;background:#fff;color:#0a0a0a;font-family:Inter,"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;padding:64px 72px;display:flex;flex-direction:column;border-top:18px solid #e30613}
+    .top{display:flex;justify-content:space-between;font-size:26px;letter-spacing:.2em;font-weight:700}.top span:last-child{color:#666;font-weight:500;letter-spacing:.04em}
+    h1{margin-top:auto;font-size:${size}px;line-height:1.14;font-weight:800;letter-spacing:-.02em;max-width:1000px}
+    .meta{margin-top:30px;padding-top:24px;border-top:3px solid #0a0a0a;display:flex;gap:28px;font-size:26px;color:#444}.meta b{color:#e30613}
+  </style><div class="top"><span>LOOPZLX<b style="color:#e30613">/</b>BLOG</span><span>${esc(SITE)}</span></div>
+  <h1>${esc(p.title)}</h1><div class="meta"><b>${esc(p.category)}</b><span>${esc(p.date)}</span><span>${esc(p.tags.slice(0, 3).map((x) => '#' + x).join('  '))}</span></div>`);
+  await pg.screenshot({ path: path.join(OUT, p.slug + '.png') });
+  fs.writeFileSync(path.join(OUT, '.' + p.slug + '.hash'), [p.title, p.category, p.date].join('|'));
+  console.log('  og →', p.slug);
+}
+await browser.close();
+console.log(`✓ 生成 ${todo.length} 张分享图`);

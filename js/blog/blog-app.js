@@ -199,7 +199,7 @@
             var cb = e.target.closest('[data-copy]');
             if (cb) { var code = cb.closest('.bl-code').querySelector('code').innerText; navigator.clipboard && navigator.clipboard.writeText(code).then(function () { cb.textContent = t('code.copied'); setTimeout(function () { cb.textContent = t('code.copy'); }, 1400); }); }
         };
-        $('#bl-share').onclick = function () { var b = this; navigator.clipboard && navigator.clipboard.writeText(location.href.split('#')[0] + '#/post/' + slug).then(function () { b.lastChild.textContent = ' ' + t('post.copied'); setTimeout(function () { b.lastChild.textContent = ' ' + t('post.share'); }, 1400); }); };
+        $('#bl-share').onclick = function () { var b = this; navigator.clipboard && navigator.clipboard.writeText(location.href.split('#')[0].replace(/[^/]*$/, '') + 'p/' + slug + '.html').then(function () { b.lastChild.textContent = ' ' + t('post.copied'); setTimeout(function () { b.lastChild.textContent = ' ' + t('post.share'); }, 1400); }); };
         $('#bl-fav').onclick = function () {
             var f = getFav(), k = f.indexOf(slug); if (k >= 0) f.splice(k, 1); else f.push(slug); setFav(f);
             this.classList.toggle('is-on', k < 0); this.lastChild.textContent = ' ' + t(k < 0 ? 'post.faved' : 'post.fav');

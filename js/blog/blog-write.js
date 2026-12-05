@@ -184,7 +184,7 @@
     }
   }
 
-  var BLOG = 'https://loopzlx.vercel.app/blog/';
+  var BLOG = location.origin + '/blog/';
   function xesc(v) { return String(v).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function feedXml(posts) {
     return '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel>\n' +
@@ -306,7 +306,7 @@
   /* ---------- 启动 ---------- */
   document.addEventListener('DOMContentLoaded', function () {
     fetch('../blog/data/config.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (c) {
-      CFG = c;
+      CFG = c; if (c.site) BLOG = c.site + 'blog/';
       $('#w-date').value = today();
       $('#w-title').addEventListener('input', function () {
         if (!$('#w-slug').dataset.touched) $('#w-slug').value = slugify(this.value === '' ? '' : this.value);

@@ -1,7 +1,12 @@
 {
-  "version": "7.10.6",
+  "version": "7.11.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.11.0",
+      "date": "2026-12-05",
+      "note": "每篇文章分享页+分享图；构建期一致性校验；域名全跟 siteUrl；后台 Token 备用登录；新版本更新提示；评论每月备份；站点 OG 图改新域名；AGENTS 验收清单"
+    },
     {
       "version": "7.10.6",
       "date": "2026-12-05",

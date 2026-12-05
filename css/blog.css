@@ -237,3 +237,4 @@ body.is-embedded .bl-tools a[href="../admin.html"] { display: none; }
 .bl-rel h2 { font-size: 15px; letter-spacing: .12em; margin: 32px 0 10px; }
 .bl-rel .bl-pn { margin: 0 0 28px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
 .bl-resume { margin: 0 0 14px; }
+

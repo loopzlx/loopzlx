@@ -84,9 +84,15 @@
     if (TOKEN && LOGIN) err = '当前账号 @' + LOGIN + ' 不是站长，拒绝访问。';
     else if (TOKEN) err = '读取账号信息失败，请重新登录。';
     var gerr = $('#a-gate-err'); if (gerr) gerr.textContent = err;
-    var gh = $('#a-gate-hint');
-    if (gh) gh.textContent = LOGIN && LOGIN !== OWNER ? '如需切换账号，先到 GitHub 退出登录后重试。' : '';
+    var ghint = $('#a-gate-hint');
+    if (ghint) ghint.textContent = LOGIN && LOGIN !== OWNER ? '如需切换账号，先到 GitHub 退出登录后重试。' : '';
     var inn = $('#a-in'); if (inn) inn.onclick = login;
+    var tf = $('#a-tok-f'); if (tf) tf.onsubmit = function (e) {
+      e.preventDefault(); var v = ($('#a-tok').value || '').trim(); if (!v) return;
+      TOKEN = v; try { sessionStorage.setItem(TK, TOKEN); } catch (x) {}
+      $('#a-tok').value = '';
+      gh('/user').then(function (u) { LOGIN = u && u.login || ''; setStatus(); }).catch(function () { TOKEN = ''; LOGIN = ''; setStatus(); var g = $('#a-gate-err'); if (g) g.textContent = 'Token 无效或已过期。'; });
+    };
     lockForm();
   }
 
@@ -271,7 +277,7 @@
     }
   }
 
-  var BLOG = 'https://loopzlx.vercel.app/blog/';
+  var BLOG = location.origin + '/blog/';
   function xesc(v) { return String(v).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function feedXml(posts) {
     return '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel>\n' +
@@ -540,7 +546,7 @@
   /* ---------- 启动 ---------- */
   document.addEventListener('DOMContentLoaded', function () {
     fetch('blog/data/config.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (c) {
-      CFG = c;
+      CFG = c; if (c.site) BLOG = c.site + 'blog/';
       $('#a-date').value = today();
       $('#a-title').addEventListener('input', function () {
         if (!$('#a-slug').dataset.touched) $('#a-slug').value = slugify(this.value === '' ? '' : this.value);

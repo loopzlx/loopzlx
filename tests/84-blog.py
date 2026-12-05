@@ -83,6 +83,10 @@ async def main():
         ok(await pg.locator(".bl-resume").count() == 1 and "50%" in await pg.inner_text(".bl-resume"), "继续阅读按钮")
         sk = await pg.evaluate("()=>fetch('../js/app/savecode.js').then(r=>r.text())")
         ok("'lzx.blog.read'" in sk and "'lzx.blog.pos'" in sk, "阅读进度进入存档码键")
+        ok(os.path.exists(os.path.join(os.path.dirname(__file__), "..", "blog", "p", "hello-loopzlx.html")), "分享页 blog/p/<slug>.html 已生成")
+        sp = open(os.path.join(os.path.dirname(__file__), "..", "blog", "p", "hello-loopzlx.html"), encoding="utf-8").read()
+        ok('og:image" content="https://' in sp and "blog/og/hello-loopzlx.png" in sp and "twitter:card" in sp, "分享页含 OG/Twitter 标签")
+        ok(os.path.exists(os.path.join(os.path.dirname(__file__), "..", "blog", "og", "hello-loopzlx.png")), "分享图已生成")
         await pg.goto(BASE + "#/post/no-such"); await pg.wait_for_timeout(300)
         ok("不存在" in await pg.inner_text("#bl-main"), "不存在的文章 404 提示")
 

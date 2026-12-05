@@ -473,6 +473,16 @@
         if (!('serviceWorker' in navigator)) return;
         if (location.protocol === 'file:') return;
         try {
+            var hadCtl = !!navigator.serviceWorker.controller, shown = false;
+            navigator.serviceWorker.addEventListener('controllerchange', function () {
+                if (!hadCtl || shown) return; shown = true;   /* 首次安装不提示；已有旧版在控制页面时才提示 */
+                var zh = !/^en/i.test(document.documentElement.lang || '');
+                var b = document.createElement('button'); b.type = 'button'; b.id = 'lzx-update';
+                b.textContent = zh ? '有新版本 · 点击刷新' : 'New version · tap to reload';
+                b.style.cssText = 'position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:99999;padding:10px 16px;border:1px solid var(--primary,#a78bfa);background:var(--bg-base,#0b0710);color:var(--text-main,#fff);font:600 13px/1 system-ui,sans-serif;letter-spacing:.04em;cursor:pointer;border-radius:var(--lzx-radius,10px)';
+                b.onclick = function () { location.reload(); };
+                document.body.appendChild(b);
+            });
             navigator.serviceWorker.register('./sw.js').catch(function () {});
         } catch (e) {}
     }

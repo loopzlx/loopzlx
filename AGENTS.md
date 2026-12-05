@@ -76,6 +76,15 @@ npm run build:all     # tailwind + icons + 版本号/sw
 bash tests/run.sh     # 全部应为绿色（依赖外网的检查离线会自动跳过）
 ```
 
+## 11b. 验收清单（改完必须逐条过）
+1. `npm run build:all`（含 `tools/check.mjs` 一致性校验，失败即停）；只改文章时 `npm run build` 即可。
+2. `bash tests/run.sh` 全绿；新增功能必须带测试（放 `tests/NN-*.py`，端口读 `PORT`）。
+3. 手机宽度 390px 打开 主页 / blog / admin / wiki / tools / gamehub，确认**无横向滚动**。
+4. 切换 Swiss 主题与 Cyber 主题各看一遍受影响页面。
+5. 域名只改 `version.json` 的 `siteUrl`，然后 `node tools/build.mjs`；**不要**在 html/js 里手写域名（`assets/og*.png` 里的文字除外，需手动重画）。
+6. 新增文章：只改 `content/blog/*.md`，其余（posts.json / feed / p/*.html / og/*.png / sw.js / 搜索索引）由构建生成，CI 会自动补。
+7. 存档码新增键：加进 `savecode.js` 的 KEYS 并确认合并策略；Token 类键（`lzx.blog.gh`、`lzx.write.token`）**永不入存档码**。
+
 ## 12. Blog 模块（blog/）
 - 独立页面 `blog/index.html`（哈希路由），样式 `css/blog.css`（`.bl-*` 命名空间，**只用主题变量**），脚本 `js/blog/*`，第三方 `js/vendor/{marked,purify,highlight}.min.js`。主页只在「更多」菜单和手机菜单各加了一个 Blog 链接，**不要改主页布局**。
 - 内容源：`content/blog/*.md` → `node tools/build-blog.mjs`（frontmatter 校验）→ `blog/data/posts.json` + `blog/posts/*.md` + `blog/feed.xml`。这三个是**生成物**，别手改；`npm run build` 已包含。
@@ -84,3 +93,6 @@ bash tests/run.sh     # 全部应为绿色（依赖外网的检查离线会自�
 - 主题 / 语言：沿用 `localStorage['theme']` 与 `['lzx.lang']`；文案在 `js/blog/blog-i18n.js`，中英文都要补。Swiss 的特殊覆盖在 `css/blog.css` 末尾 + `style.css` 的 `html.theme-paper` 段。
 - 约束：手机端 Tools 图标保持隐藏（`css/tools.css` 手机段），不要恢复。
 - 测试：`tests/84-blog.py` 用 playwright 拦截 `api.github.com` 模拟评论读写/限流/断网，改评论逻辑后必跑。
+- 分享链接用 `blog/p/<slug>.html`（带 OG 标签后跳转，哈希路由对爬虫不可见）；分享图 `blog/og/<slug>.png` 由 `tools/build-og.mjs`（Playwright）生成，不要手改。
+- 评论每月备份：`.github/workflows/comments-backup.yml` → `backup` 分支；`tools/backup-comments.mjs`。
+- 阅读进度键 `lzx.blog.read` / `lzx.blog.pos` 属于存档码；后台 Token 备用登录只存 sessionStorage。

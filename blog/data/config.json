@@ -21,5 +21,6 @@
   "views": {
     "proxy": "https://loopzlx-oauth.vercel.app/api/views",
     "origin": "https://loopzlx.vercel.app"
-  }
+  },
+  "site": "https://loopzlx.vercel.app/"
 }
