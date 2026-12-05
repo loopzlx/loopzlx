@@ -1,7 +1,12 @@
 {
-  "version": "7.9.3",
+  "version": "7.9.4",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.9.4",
+      "date": "2026-12-05",
+      "note": "音乐迁到独立仓库 loopzlx-music（GitHub Pages 直链），站点仓库不再携带音频"
+    },
     {
       "version": "7.9.3",
       "date": "2026-12-05",
