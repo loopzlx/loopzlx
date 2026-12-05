@@ -6,7 +6,13 @@
     "label": "blog-comment",
     "titlePrefix": "[blog] ",
     "pageSize": 20,
-    "oauth": { "clientId": "", "proxy": "" }
+    "oauth": {
+      "clientId": "Ov23liBhopuAUnpJa6hW",
+      "proxy": "https://loopzlx-oauth.vercel.app/api"
+    }
   },
-  "friends": { "applyRepo": "loopzlx/loopzlx-blog-comments", "applyLabel": "friend-link" }
+  "friends": {
+    "applyRepo": "loopzlx/loopzlx-blog-comments",
+    "applyLabel": "friend-link"
+  }
 }
