@@ -1,7 +1,12 @@
 {
-  "version": "7.8.5",
+  "version": "7.8.6",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.8.6",
+      "date": "2026-12-05",
+      "note": "404 改纯黑白：SVG 用 currentColor，链接继承文字色"
+    },
     {
       "version": "7.8.5",
       "date": "2026-12-05",
