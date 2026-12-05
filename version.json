@@ -1,7 +1,12 @@
 {
-  "version": "7.8.3",
+  "version": "7.8.4",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.8.4",
+      "date": "2026-12-05",
+      "note": "404 页面重写：去掉终端窗口、故障动效与网格背景，只留编号、一句话、两个入口"
+    },
     {
       "version": "7.8.3",
       "date": "2026-12-05",

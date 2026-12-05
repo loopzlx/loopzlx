@@ -4,68 +4,39 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#050308">
+<meta name="theme-color" content="#08060e">
 <title>404 · LOOPZLX</title>
 <style>
-  :root { --bg:#050308; --panel:#0d0a16; --fg:#e8e4f5; --muted:#8e86ad; --line:#2a2342; --accent:#a855f7; --accent2:#ff69b4; }
-  @media (prefers-color-scheme: light) { :root { --bg:#f6f3fb; --panel:#ffffff; --fg:#1d1a2b; --muted:#625c7e; --line:#d9d3ea; --accent:#7c3aed; --accent2:#db2777; } }
+  :root { --bg:#08060e; --fg:#e8e4f5; --muted:#8e86ad; --line:#241d38; --accent:#a855f7; }
+  @media (prefers-color-scheme: light) { :root { --bg:#faf8fd; --fg:#1d1a2b; --muted:#6b6580; --line:#e2ddf0; --accent:#7c3aed; } }
   * { box-sizing: border-box; }
-  html, body { height: 100%; }
-  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.7 ui-monospace, SFMono-Regular, Menlo, Consolas, "PingFang SC", "Microsoft YaHei", monospace;
-    display: grid; place-items: center; padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); overflow-x: hidden; }
-  body::before { content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .5;
-    background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
-    background-size: 44px 44px; -webkit-mask-image: radial-gradient(ellipse at 50% 40%, #000, transparent 70%); mask-image: radial-gradient(ellipse at 50% 40%, #000, transparent 70%); }
-  main { position: relative; width: min(640px, 100%); }
-  .code { font-size: clamp(76px, 22vw, 150px); line-height: 1; font-weight: 800; letter-spacing: -.04em; margin: 0 0 10px;
-    background: linear-gradient(100deg, var(--accent), var(--accent2)); -webkit-background-clip: text; background-clip: text; color: transparent; position: relative; }
-  .code::after { content: attr(data-t); position: absolute; left: 0; top: 0; background: inherit; -webkit-background-clip: text; background-clip: text; color: transparent; opacity: .45;
-    animation: glitch 3.2s steps(1) infinite; }
-  @keyframes glitch { 0%, 92%, 100% { transform: none; clip-path: inset(0 0 100% 0); } 93% { transform: translate(4px, -2px); clip-path: inset(18% 0 52% 0); } 95% { transform: translate(-5px, 1px); clip-path: inset(58% 0 12% 0); } 97% { transform: translate(3px, 0); clip-path: inset(36% 0 40% 0); } }
-  .term { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; box-shadow: 0 18px 50px -24px var(--accent); }
-  .bar { display: flex; gap: 7px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
-  .bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
-  .bar i:nth-child(1) { background: #ff5f57; } .bar i:nth-child(2) { background: #febc2e; } .bar i:nth-child(3) { background: #28c840; }
-  .body { padding: 16px 18px 18px; font-size: 13.5px; }
-  .body p { margin: 0 0 4px; overflow-wrap: anywhere; }
-  .dim { color: var(--muted); } .err { color: var(--accent2); } .ok { color: var(--accent); }
-  .cur { display: inline-block; width: .55em; height: 1.05em; background: var(--accent); vertical-align: -.18em; animation: blink 1s steps(1) infinite; }
-  @keyframes blink { 50% { opacity: 0; } }
-  h1 { font-size: 19px; margin: 22px 0 6px; font-weight: 700; }
-  .desc { color: var(--muted); margin: 0 0 20px; }
-  .btns { display: flex; flex-wrap: wrap; gap: 10px; }
-  .btns a { padding: 10px 18px; border-radius: 9px; border: 1px solid var(--line); color: var(--fg); text-decoration: none; background: var(--panel); transition: transform .15s, border-color .15s; }
-  .btns a.main { background: linear-gradient(100deg, var(--accent), var(--accent2)); color: #fff; border-color: transparent; font-weight: 700; }
-  .btns a:hover { transform: translateY(-2px); border-color: var(--accent); }
-  .btns a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .lang { position: absolute; right: 0; top: -34px; font-size: 12px; color: var(--muted); }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; background: var(--bg); color: var(--fg);
+    font: 15px/1.7 -apple-system, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; }
+  main { width: min(400px, 100%); }
+  .code { font-size: 64px; font-weight: 700; letter-spacing: -.03em; margin: 0 0 8px; color: var(--accent); font-variant-numeric: tabular-nums; }
+  p { margin: 0 0 22px; color: var(--muted); }
+  .btns { display: flex; gap: 10px; flex-wrap: wrap; }
+  a { padding: 9px 16px; border-radius: 8px; border: 1px solid var(--line); color: var(--fg); text-decoration: none; font-size: 14px; }
+  a.main { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  a:hover { border-color: var(--accent); }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .lang { margin-top: 26px; font-size: 12px; color: var(--muted); }
   .lang button { background: none; border: 0; color: inherit; font: inherit; cursor: pointer; padding: 2px 4px; }
-  .lang button[aria-pressed="true"] { color: var(--accent); font-weight: 700; }
-  [data-l] { display: none; } html[lang="en"] [data-l="en"], html[lang="zh-CN"] [data-l="zh"] { display: revert; }
-  @media (prefers-reduced-motion: reduce) { .code::after, .cur { animation: none; } .btns a { transition: none; } }
+  .lang button[aria-pressed="true"] { color: var(--accent); }
+  [data-l] { display: none; }
+  html[lang="en"] [data-l="en"], html[lang="zh-CN"] [data-l="zh"] { display: revert; }
 </style>
 </head>
 <body>
 <main>
-  <div class="lang" role="group" aria-label="Language / 语言"><button type="button" data-set="en">EN</button> / <button type="button" data-set="zh">中文</button></div>
-  <p class="code" data-t="404" aria-hidden="true">404</p>
-  <div class="term" role="img" aria-label="terminal output">
-    <div class="bar"><i></i><i></i><i></i></div>
-    <div class="body">
-      <p><span class="ok">guest@loopzlx</span> <span class="dim">~ $</span> goto <span id="path">/</span></p>
-      <p class="err" data-l="en">error: route not found</p>
-      <p class="err" data-l="zh">错误：没有找到这个页面</p>
-      <p class="dim" data-l="en">hint: try <span class="ok">/help</span> on the home terminal<span class="cur"></span></p>
-      <p class="dim" data-l="zh">提示：回到主页，在终端里输入 <span class="ok">/help</span><span class="cur"></span></p>
-    </div>
-  </div>
-  <h1 data-l="en">This page doesn't exist</h1><h1 data-l="zh">这个页面不存在</h1>
-  <p class="desc" data-l="en">The address may be mistyped, or the page has moved. Nothing is broken on your side.</p>
-  <p class="desc" data-l="zh">可能是地址输错了，或者页面已经搬走了。不是你的问题。</p>
+  <h1 class="code">404</h1>
+  <p data-l="en">This page doesn't exist.</p>
+  <p data-l="zh">这个页面不存在。</p>
   <div class="btns">
     <a class="main" href="/" data-l="en">Back to home</a><a class="main" href="/" data-l="zh">回到主页</a>
-    <a href="/html/wiki/wiki.en.html" data-l="en">Read the wiki</a><a href="/html/wiki/wiki.html" data-l="zh">看看百科</a>
+    <a href="/html/wiki/wiki.en.html" data-l="en">Wiki</a><a href="/html/wiki/wiki.html" data-l="zh">看看百科</a>
   </div>
+  <div class="lang" role="group" aria-label="Language / 语言"><button type="button" data-set="en">EN</button> / <button type="button" data-set="zh">中文</button></div>
 </main>
 <script>
 (function () {
@@ -81,8 +52,6 @@
     var b = e.target.closest && e.target.closest('[data-set]'); if (!b) return;
     var l = b.getAttribute('data-set'); apply(l); try { localStorage.setItem(KEY, l); } catch (x) {}
   });
-  var p = (location.pathname + location.search).slice(0, 80);
-  document.getElementById('path').textContent = p || '/';
   apply(pick());
 })();
 </script>
