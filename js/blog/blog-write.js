@@ -113,7 +113,7 @@
     fm.push('published: ' + ($('#w-pub').checked ? 'true' : 'false'));
     fm.push('pinned: ' + ($('#w-pin').checked ? 'true' : 'false'));
     fm.push('lang: "zh-CN"');
-    fm.push('issue: 0');
+    fm.push('issue: ' + (collect.issue || 0));
     fm.push('---', '', body, '');
     return {
       slug: slug, md: fm.join('\n'), body: body, title: title, date: date,
@@ -143,6 +143,7 @@
         draft: !d.published, minutes: readMin(text), issue: 0, text: text.slice(0, 2400).toLowerCase()
       };
       var old = idx.posts.find(function (p) { return p.slug === d.slug; });
+      collect.issue = old && old.issue ? old.issue : 0;
       if (old) { entry.date = old.date; entry.issue = old.issue || 0; entry.updated = today(); }
       idx.posts = idx.posts.filter(function (p) { return p.slug !== d.slug; });
       idx.posts.push(entry);
@@ -157,6 +158,20 @@
           return '<item><title>' + xesc(p.title) + '</title><link>' + SITE + '#/post/' + p.slug + '</link><guid isPermaLink="false">lzx-blog-' + p.slug +
             '</guid><pubDate>' + new Date(p.date + 'T00:00:00Z').toUTCString() + '</pubDate><description>' + xesc(p.description) + '</description></item>';
         }).join('\n') + '\n</channel></rss>\n';
+
+      // 新文章先建评论 Issue，把编号写进 frontmatter
+      if (!old && d.published && CFG.comments && CFG.comments.repo) {
+        out.textContent = '创建评论区…';
+        try {
+          var iss = await gh('/repos/' + CFG.comments.repo + '/issues', { method: 'POST', body: {
+            title: '[blog] ' + d.title, labels: ['blog-comment'],
+            body: '文章：https://loopzlx.vercel.app/blog/#/post/' + d.slug + '\n\n' + d.desc
+          } });
+          if (iss && iss.number) entry.issue = iss.number;
+        } catch (e) { /* Issue 建失败不阻断发布 */ }
+      }
+      collect.issue = entry.issue;
+      d.md = collect().md;
 
       out.textContent = '提交中…';
       var tree = await gh('/repos/' + repo + '/git/trees', { method: 'POST', body: { base_tree: head.tree.sha, tree: [
