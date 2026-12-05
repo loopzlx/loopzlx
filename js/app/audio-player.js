@@ -260,6 +260,7 @@ window.CyberAudioPlayer = (function () {
             let proxyAlive = true;
             let usingProxy = false;
             let proxyTimer = 0;
+            const proxyTried = new Set();
             const dropProxy = (why) => {
                 if (!proxyAlive) return;
                 proxyAlive = false;
@@ -290,13 +291,21 @@ window.CyberAudioPlayer = (function () {
             const markOffline = (at) => {
                 if (at !== undefined && at !== attempt) return;     // 过期的失败回调
                 const t = allTracks[currentTrackIndex];
-                if (usingProxy && t) {                                // 代理取流失败 → 立刻换回直连重试
-                    dropProxy('proxy failed');
-                    attempt++;
-                    audio.src = t.src;
-                    const atp = attempt;
-                    if (wantPlay) audio.play().catch((e) => onPlayFail(e, atp));
-                    return;
+                if (t && !proxyTried.has(currentTrackIndex)) {      // 直连失败 → 用代理救一次
+                    const p = proxyAlive ? proxySrc(t.src) : null;
+                    if (p) {
+                        proxyTried.add(currentTrackIndex);
+                        usingProxy = true;
+                        attempt++;
+                        logFunc('Audio: direct failed, retrying via proxy');
+                        audio.src = p;
+                        const atp = attempt;
+                        if (wantPlay) audio.play().catch((e) => onPlayFail(e, atp));
+                        return;
+                    }
+                }
+                if (usingProxy) {                                     // 代理也失败 → 回到直连，交给后续逻辑判死
+                    usingProxy = false;
                 }
                 if (t && t.alt && altTried !== currentTrackIndex) {
                     altTried = currentTrackIndex;
@@ -365,18 +374,8 @@ window.CyberAudioPlayer = (function () {
                 if (playIcon) playIcon.className = 'fas fa-play';
                 
                 clearTimeout(proxyTimer);
-                const psrc = proxyAlive ? proxySrc(track.src) : null;
-                usingProxy = !!psrc;
-                audio.src = psrc || track.src;
-                if (psrc) {
-                    proxyTimer = setTimeout(() => {
-                        if (!usingProxy || audio.readyState >= 3) return;
-                        dropProxy('proxy timeout');
-                        const atq = ++attempt;
-                        audio.src = track.src;
-                        if (wantPlay) audio.play().catch((e) => onPlayFail(e, atq));
-                    }, 8000);
-                }
+                usingProxy = false;
+                audio.src = track.src;
                 if (trackNameLabel) trackNameLabel.textContent = track.title; 
                 
                 if(progressFill) progressFill.style.width = '0%';

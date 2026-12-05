@@ -1,7 +1,12 @@
 {
-  "version": "7.10.3",
+  "version": "7.10.4",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.10.4",
+      "date": "2026-12-05",
+      "note": "恢复直连为主，gh-proxy 只在直连失败时兜底一次，避免代理抖动导致中间卡顿"
+    },
     {
       "version": "7.10.3",
       "date": "2026-12-05",
