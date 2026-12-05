@@ -28,7 +28,7 @@
                 <div class="more-panel" id="more-panel">
                     <a href="#gamehub" data-gamehub-open data-en="GameHub · osu!" data-zh="游戏中心 · osu!" class="more-item"><i class="fas fa-dice"></i><span>GameHub · osu!</span></a>
                     <button type="button" class="more-item more-tools-button" data-tools-open><i class="fas fa-toolbox"></i><span data-en="Tools" data-zh="工具">Tools</span></button>
-                    <a href="blog/index.html" data-en="Blog" data-zh="博客" class="more-item"><i class="fas fa-book"></i><span data-en="Blog" data-zh="博客">Blog</span></a>
+                    <a href="#blog" data-blog-open data-en="Blog" data-zh="博客" class="more-item"><i class="fas fa-book"></i><span data-en="Blog" data-zh="博客">Blog</span></a>
                     <a href="html/wiki/wiki.html" target="_blank" rel="noopener" data-en="Wiki" data-zh="站点百科" class="more-item"><i class="fas fa-book"></i><span>Wiki</span></a>
                     <a href="#about" data-lzx-tool="about" data-en="About / Diag" data-zh="关于 / 自检" class="more-item"><i class="fas fa-circle-info"></i><span>About / Diag</span></a>
                 </div>
@@ -57,7 +57,7 @@
         <a href="#projects" data-nav-secondary data-en="Projects" data-zh="项目" class="text-white/70 hover:text-white py-1">Projects</a>
         <a href="#gamehub" data-gamehub-open data-en="GameHub · osu!" data-zh="游戏中心 · osu!" class="text-white/70 hover:text-white py-1">GameHub · osu!</a>
         <button type="button" data-tools-open data-en="Tools" data-zh="工具" class="text-white/70 hover:text-white py-1 text-left">Tools</button>
-        <a href="blog/index.html" data-en="Blog" data-zh="博客" class="text-white/70 hover:text-white py-1">Blog</a>
+        <a href="#blog" data-blog-open data-en="Blog" data-zh="博客" class="text-white/70 hover:text-white py-1">Blog</a>
         <a href="html/wiki/wiki.html" target="_blank" rel="noopener" data-en="Wiki" data-zh="百科" class="text-white/70 hover:text-white py-1">Wiki</a>
         <div class="lang-switch font-mono self-start">
             <button type="button" class="lang-btn active" id="m-btn-en" data-lang="en">EN</button>
@@ -254,6 +254,12 @@
     <div id="gamehub-slot"></div>
 </div>
 
+<!-- Blog 覆盖层（同源 iframe 内嵌 blog/index.html，不跳转） -->
+<div id="blog-layer" class="lzx-layer" aria-hidden="true" aria-label="Blog">
+    <div id="blog-slot"></div>
+    <button type="button" class="lzx-layer-close" data-blog-close aria-label="关闭博客">✕</button>
+</div>
+
 <!-- Celeste 覆盖层（片段 html/celeste/celeste.html 由 js/loaders/celeste.js 懒加载注入） -->
 <div id="celeste-layer" aria-hidden="true" aria-label="Celeste">
     <div id="celeste-slot"></div>
@@ -279,7 +285,7 @@
     <!-- 系统日志：终端命令行的输出区，随页面滚动，不再浮在卡片上 -->
     <div id="log-window">
         <div class="log-head">
-            <span id="kernel-ver">KERNEL_V7.7.4_OS</span>
+            <span id="kernel-ver">KERNEL_V7.8.0_OS</span>
             <span class="log-head-mid" data-en="SYSTEM OUTPUT" data-zh="系统输出">SYSTEM OUTPUT</span>
             <span id="log-mode">STABLE</span>
         </div>

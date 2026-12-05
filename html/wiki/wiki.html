@@ -226,7 +226,6 @@ a.iconbtn { text-decoration: none; display: inline-flex; align-items: center; }
 :root[data-style="terminal"] .progress { background: var(--accent); }
 @keyframes blink { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { :root[data-style="terminal"] h2::after { animation: none; } }
-:root[data-style="cyber"] #themebtn, :root[data-style="terminal"] #themebtn { opacity: .35; pointer-events: none; }
 </style>
 </head>
 <body>
@@ -237,7 +236,6 @@ a.iconbtn { text-decoration: none; display: inline-flex; align-items: center; }
   <a class="iconbtn" id="langbtn" href="wiki.en.html" hreflang="en" title="Switch to English">EN</a>
   <button class="iconbtn" id="navtoggle" type="button" aria-expanded="false" aria-controls="nav">目录</button>
   <select class="iconbtn" id="stylesel" aria-label="切换页面风格"><option value="classic">经典</option><option value="swiss">瑞士</option><option value="cyber">赛博</option><option value="terminal">终端</option></select>
-  <button class="iconbtn" id="themebtn" type="button" aria-label="切换明暗主题">◐</button>
 </header>
 
 <div class="wrap">
@@ -713,15 +711,7 @@ PORT=8771 CHROMIUM=/path/to/chrome OUT_DIR=./out bash tests/run.sh</pre></div>
   setStyle(safe(function () { return localStorage.getItem('lzxwiki.style'); }) || qs.get('s') || siteStyle(), false);
   if (ssel) ssel.addEventListener('change', function () { setStyle(ssel.value, true); });
 
-  /* 明暗主题：跟随系统，点按钮可强制切换并记住 */
-  var saved = safe(function () { return localStorage.getItem('lzxwiki.theme'); });
-  if (!embedded && (saved === 'dark' || saved === 'light')) root.setAttribute('data-theme', saved);
-  document.getElementById('themebtn').addEventListener('click', function () {
-    var cur = root.getAttribute('data-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-    var next = cur === 'dark' ? 'light' : 'dark';
-    root.setAttribute('data-theme', next);
-    safe(function () { localStorage.setItem('lzxwiki.theme', next); });
-  });
+  /* 明暗不再提供手动切换：跟随系统（prefers-color-scheme），只保留上面的风格切换 */
 
   /* 手机端目录开关 */
   var nav = document.getElementById('nav'), tog = document.getElementById('navtoggle');

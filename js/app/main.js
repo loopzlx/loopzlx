@@ -549,6 +549,14 @@
             echoTimer = setTimeout(() => { document.querySelectorAll('h1, h2, .glass-card').forEach(el => { el.style.textShadow = ''; }); echoTimer = null; }, 10000);
         },
         '/wiki': () => { addLog('Opening wiki…'); openWiki(); },
+        '/blog': () => {
+            if (window.BlogWarp) { window.BlogWarp.open(); addLog('Warp: blog mounted (in-page)'); }
+            else { addLog('Error: blog offline'); }
+        },
+        '/admin': () => {
+            addLog('Auth: redirecting to admin…');
+            location.href = 'admin.html';
+        },
         '/vibrate': () => {
             document.body.style.animation = 'shake .2s infinite';
             if (vibrateTimer) clearTimeout(vibrateTimer);

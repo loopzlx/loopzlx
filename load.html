@@ -24,14 +24,14 @@
 <meta name="twitter:description" content="Cyber portfolio: osu! kernel, game hub, Celeste layer.">
 <meta name="twitter:image" content="https://loopzlx.vercel.app/assets/og.png">
 <script>const t=localStorage.getItem('theme')||'theme-cyber';document.documentElement.classList.add(t);</script>
-<link rel="stylesheet" href="css/style.css?v=7.7.4">
-<link rel="preload" as="style" href="css/style.css?v=7.7.4">
-<link rel="preload" as="style" href="css/tailwind.local.css?v=7.7.4">
-<link rel="preload" as="style" href="css/icons.css?v=7.7.4">
-<link rel="stylesheet" href="css/fonts.css?v=7.7.4">
+<link rel="stylesheet" href="css/style.css?v=7.8.0">
+<link rel="preload" as="style" href="css/style.css?v=7.8.0">
+<link rel="preload" as="style" href="css/tailwind.local.css?v=7.8.0">
+<link rel="preload" as="style" href="css/icons.css?v=7.8.0">
+<link rel="stylesheet" href="css/fonts.css?v=7.8.0">
 <!-- 本地编译的 Tailwind 子集（node tools/build-tailwind.mjs 生成），必须在 style.css 之后：与原 CDN 注入的层叠顺序一致 -->
-<link rel="stylesheet" href="css/tailwind.local.css?v=7.7.4">
-<link rel="stylesheet" href="css/icons.css?v=7.7.4">
+<link rel="stylesheet" href="css/tailwind.local.css?v=7.8.0">
+<link rel="stylesheet" href="css/icons.css?v=7.8.0">
 </head>
 <style>
 .lzx-skel { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -97,38 +97,38 @@ fetch('html/home/home.html')
       document.getElementById('app').innerHTML = html;
       
       const achScript = document.createElement('script');
-      achScript.src = 'js/app/achievements.js?v=7.7.4';
+      achScript.src = 'js/app/achievements.js?v=7.8.0';
       achScript.onerror = () => console.warn('[ach] 成就模块跳过');
       document.body.appendChild(achScript);
 
       const extrasScript = document.createElement('script');
-      extrasScript.src = 'js/app/effects.js?v=7.7.4';
+      extrasScript.src = 'js/app/effects.js?v=7.8.0';
       extrasScript.onerror = () => console.warn('[ui] 增强模块跳过');
       document.body.appendChild(extrasScript);
 
       const toolScript = document.createElement('script');
-      toolScript.src = 'js/app/savecode.js?v=7.7.4';
+      toolScript.src = 'js/app/savecode.js?v=7.8.0';
       toolScript.onerror = () => console.warn('[tool] 工具箱跳过');
       document.body.appendChild(toolScript);
 
       const audioScript = document.createElement('script');
-      audioScript.src = 'js/app/audio-player.js?v=7.7.4';
+      audioScript.src = 'js/app/audio-player.js?v=7.8.0';
       audioScript.onload = () => {
           const mainScript = document.createElement('script');
-          mainScript.src = 'js/app/main.js?v=7.7.4';
+          mainScript.src = 'js/app/main.js?v=7.8.0';
           mainScript.onerror = () => showError('main.js 加载失败');
           mainScript.onload = () => {
               {
                   const osuScript = document.createElement('script');
-                  osuScript.src = 'js/loaders/osu.js?v=7.7.4';
+                  osuScript.src = 'js/loaders/osu.js?v=7.8.0';
                   osuScript.onerror = () => console.warn('[osu] loader 加载失败，音游模块跳过');
                   osuScript.onload = () => {
                       const ghScript = document.createElement('script');
-                      ghScript.src = 'js/loaders/gamehub.js?v=7.7.4';
+                      ghScript.src = 'js/loaders/gamehub.js?v=7.8.0';
                       ghScript.onerror = () => console.warn('[gamehub] loader 加载失败，游戏中心跳过');
                       ghScript.onload = () => {
                           const celScript = document.createElement('script');
-                          celScript.src = 'js/loaders/celeste.js?v=7.7.4';
+                          celScript.src = 'js/loaders/celeste.js?v=7.8.0';
                           celScript.onerror = () => console.warn('[celeste] loader 加载失败，蔚蓝模块跳过');
                           document.body.appendChild(celScript);
                       };
@@ -137,9 +137,14 @@ fetch('html/home/home.html')
                   document.body.appendChild(osuScript);
                   /* Tools 工具箱：与 osu / gamehub 无依赖，直接并行加载 */
                   const toolsScript = document.createElement('script');
-                  toolsScript.src = 'js/loaders/tools.js?v=7.7.4';
+                  toolsScript.src = 'js/loaders/tools.js?v=7.8.0';
                   toolsScript.onerror = () => console.warn('[tools] loader 加载失败，工具箱跳过');
                   document.body.appendChild(toolsScript);
+                  /* Blog：页内覆盖层，不跳转 */
+                  const blogScript = document.createElement('script');
+                  blogScript.src = 'js/loaders/blog.js?v=7.8.0';
+                  blogScript.onerror = () => console.warn('[blog] loader 加载失败，博客改为跳转打开');
+                  document.body.appendChild(blogScript);
 
               }
           };

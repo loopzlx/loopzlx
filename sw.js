@@ -1,8 +1,9 @@
 /* LOOPZLX service worker —— 由 tools/build.mjs 生成，请改本模板而不是 sw.js
  * 预缓存全站静态文件（离线可用 osu / Celeste / GameHub），运行时按需补缓存。 */
-var CACHE = 'lzx-v7.7.4';
+var CACHE = 'lzx-v7.8.0';
 var CORE = [
   "./",
+  "./admin.html",
   "./assets/avatar.png",
   "./assets/fonts/inter-var.woff2",
   "./assets/fonts/jetbrains-mono-400.woff2",
@@ -57,6 +58,7 @@ var CORE = [
   "./img/projects/wiki-cyber.svg",
   "./img/projects/wiki-light.svg",
   "./index.html",
+  "./js/admin.js",
   "./js/app/achievements.js",
   "./js/app/audio-player.js",
   "./js/app/effects.js",
@@ -81,6 +83,7 @@ var CORE = [
   "./js/gamehub/game-snake.js",
   "./js/gamehub/gamehub-core.js",
   "./js/gamehub/gamehub-i18n.js",
+  "./js/loaders/blog.js",
   "./js/loaders/celeste.js",
   "./js/loaders/gamehub.js",
   "./js/loaders/osu.js",

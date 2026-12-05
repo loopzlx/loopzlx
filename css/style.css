@@ -1502,3 +1502,29 @@ html.theme-paper :is(.gh-card-ico, .tools-card-ico, .gh-card-pin, .gh-log, .tool
 html.theme-paper .gh-log, html.theme-paper .tools-log { background: #fff; border: 1px dashed #0a0a0a; }
 
 .gh-stack-name { text-align: left; }
+
+/* ---- Blog 页内覆盖层（不跳转，同源 iframe） ---- */
+#blog-layer {
+  position: fixed; inset: 0; z-index: 68;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity .26s ease, visibility .26s ease;
+  background: var(--bg-base, #050208);
+}
+#blog-layer.is-open { opacity: 1; visibility: visible; pointer-events: auto; }
+#blog-slot { position: absolute; inset: 0; }
+.lzx-layer-close {
+  position: fixed; top: 12px; right: 12px; z-index: 72;
+  width: 36px; height: 36px; border-radius: 50%;
+  border: 1px solid rgba(255,255,255,.18); background: rgba(0,0,0,.45);
+  color: #fff; font-size: 14px; line-height: 1; cursor: pointer;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+.lzx-layer-close:hover { border-color: var(--primary, #8a2be2); }
+body.blog-open #app > :not(#blog-layer) { content-visibility: hidden; }
+
+/* ---- 简洁化：覆盖层去掉装饰性大标题 / 置顶角标 / 调试日志 ---- */
+.gh-hero, .tools-hero { display: none !important; }
+.gh-card-pin, .tools-card-pin { display: none !important; }
+.gh-log, .tools-log { display: none !important; }
+.gh-cards, .tools-cards { margin-top: 6px !important; }
+.gh-view, .tools-view { padding-top: 8px; }

@@ -1,7 +1,12 @@
 {
-  "version": "7.7.4",
+  "version": "7.8.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.8.0",
+      "date": "2026-12-05",
+      "note": "admin 后台（写作/删帖，仅站长）、/admin 与 /blog 指令、blog 页内嵌、wiki 去掉明暗切换、覆盖层简洁化"
+    },
     {
       "version": "7.7.4",
       "date": "2026-12-05",

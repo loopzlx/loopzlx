@@ -2,73 +2,13 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://api.github.com https://loopzlx-oauth.vercel.app; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="robots" content="noindex">
-<title>写文章 · LOOPZLX Blog</title>
+<title>已迁移 · LOOPZLX Admin</title>
+<meta http-equiv="refresh" content="0;url=../admin.html#write">
 <link rel="icon" href="../assets/avatar.png">
-<script src="../js/blog/blog-theme-init.js"></script>
-<link rel="stylesheet" href="../css/fonts.css">
-<link rel="stylesheet" href="../css/style.css">
-<link rel="stylesheet" href="../css/icons.css">
-<link rel="stylesheet" href="../css/blog.css">
-<style>
-  .bl-wstate{padding:14px 16px;border:1px solid var(--bl-line,#2a2a2a);border-radius:12px;margin:0 0 18px;font-size:14px}
-  .bl-wstate.is-ok{border-color:#2e7d4f}
-  .bl-wstate.is-bad{border-color:#a33}
-  .bl-wform{display:grid;gap:12px;margin-bottom:24px}
-  .bl-wform.is-lock{opacity:.45;pointer-events:none}
-  .bl-wrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
-  .bl-wform label{display:grid;gap:6px;font-size:13px;color:var(--bl-muted,#999)}
-  .bl-wform input[type=text],.bl-wform input[type=date],.bl-wform textarea{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid var(--bl-line,#2a2a2a);background:var(--bl-bg2,#151515);color:inherit;font:inherit}
-  .bl-wform textarea{min-height:340px;resize:vertical;line-height:1.7;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
-  .bl-wacts{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
-  .bl-wmsg{font-size:13px;margin-top:6px;min-height:20px}
-  .bl-wmsg.is-ok{color:#4caf7d}.bl-wmsg.is-bad{color:#e06c6c}
-  .bl-wlist{margin:0;padding-left:18px;font-size:13px;line-height:2}
-  .bl-wdel{border:0;background:none;color:#e06c6c;font:inherit;font-size:12px;cursor:pointer;padding:2px 6px;border-radius:6px;opacity:.7}
-  .bl-wdel:hover{opacity:1;background:rgba(224,108,108,.12)}
-  .bl-wpv{border:1px dashed var(--bl-line,#2a2a2a);border-radius:12px;padding:16px;margin-top:8px}
-</style>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b0b0d;color:#ececf1;
+font:14px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+a{color:#b98bff}</style>
 </head>
-<body>
-<header class="bl-top">
-  <a class="bl-brand" href="index.html">LOOPZLX<b>/</b>BLOG</a>
-  <nav class="bl-nav"><a href="index.html">文章</a></nav>
-  <div class="bl-tools"><a class="bl-btn" href="../load.html">← 主页</a></div>
-</header>
-<main class="bl-main">
-  <h1>写文章</h1>
-  <div id="w-status" class="bl-wstate">加载中…</div>
-
-  <div id="w-form" class="bl-wform" disabled>
-    <label>标题<input type="text" id="w-title" placeholder="文章标题"></label>
-    <div class="bl-wrow">
-      <label>slug（文件名，留空自动）<input type="text" id="w-slug" placeholder="hello-loopzlx"></label>
-      <label>日期<input type="date" id="w-date"></label>
-      <label>分类<input type="text" id="w-cat" placeholder="随笔"></label>
-    </div>
-    <label>摘要（留空用标题）<input type="text" id="w-desc" placeholder="一句话简介，出现在列表和 SEO"></label>
-    <label>标签（逗号分隔）<input type="text" id="w-tags" placeholder="前端, 随笔"></label>
-    <label>正文（Markdown）<textarea id="w-body" placeholder="# 开头写正文…"></textarea></label>
-    <div class="bl-wrow">
-      <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="w-pub" checked> 立即发布</label>
-      <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="w-pin"> 置顶</label>
-    </div>
-    <div class="bl-wacts">
-      <div><button type="button" class="bl-btn" id="w-preview">预览 Markdown</button></div>
-      <div><button type="button" class="bl-btn" id="w-save"><i class="fas fa-rocket"></i> 提交发布</button></div>
-    </div>
-    <div class="bl-wmsg" id="w-msg"></div>
-    <div class="bl-wpv" id="w-pv" hidden></div>
-  </div>
-
-  <h3>已有文章</h3>
-  <ul class="bl-wlist" id="w-list"><li class="bl-muted">登录后显示</li></ul>
-  <noscript><p>需要启用 JavaScript。</p></noscript>
-</main>
-<footer class="bl-foot"><span>© LOOPZLX</span><a href="index.html">返回博客</a></footer>
-<script src="../js/vendor/marked.min.js"></script>
-<script src="../js/blog/blog-write.js"></script>
-</body>
+<body><p>发布页已并入后台，正在跳转…<br><a href="../admin.html#write">没反应就点这里</a></p></body>
 </html>
