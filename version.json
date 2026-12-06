@@ -5,7 +5,7 @@
     {
       "version": "7.15.3",
       "date": "2026-12-06",
-      "note": "登录收口：admin 与写文章页改用统一 LZXOAuth（都带 ?origin=），删除 config.json 里 comments.oauth.origin 与各处域名比对，预览域名不再自动退回 Token；登录失败显示具体原因（弹窗被拦/被关/超时/授权被拒）；新增 blog/worker/vercel/api（Vercel Function 版 login/callback，SITE_ORIGIN 多域名白名单 + OAUTH_BASE）"
+      "note": "登录收口：admin 与写文章页改用统一 LZXOAuth（都带 ?origin=），删除 config.json 里 comments.oauth.origin 与各处域名比对，预览域名不再自动退回 Token；登录失败显示具体原因（弹窗被拦/被关/超时/授权被拒）；新增 blog/worker/vercel/api（Vercel Function 版 login/callback，SITE_ORIGIN 多域名白名单 + OAUTH_BASE）；OAuth 服务独立成仓库 loopzlx-oauth 并由 Vercel 直连 Git 部署，SITE_ORIGIN 支持 https://*.vercel.app 通配，Client Secret 已轮换"
     },
     {
       "version": "7.15.2",
