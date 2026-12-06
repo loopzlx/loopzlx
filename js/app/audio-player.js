@@ -66,7 +66,7 @@ window.CyberAudioPlayer = (function () {
             ]
         },
         {
-            name: "PHONK",
+            name: "PHONK & DARK",
             tracks: [
                         { title: "Eyes In This Feeling", artist: "", src: "https://loopzlx.github.io/loopzlx-music/audio/eyes-in-this-feeling.m4a", duration: "03:24" },
                         { title: "In Your Heart", artist: "", src: "https://loopzlx.github.io/loopzlx-music/audio/in-your-heart.m4a", duration: "02:50" },

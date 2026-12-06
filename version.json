@@ -1,11 +1,11 @@
 {
-  "version": "7.15.1",
+  "version": "7.15.2",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
     {
-      "version": "7.15.1",
+      "version": "7.15.2",
       "date": "2026-12-06",
-      "note": "歌单 PHONK 新增 13 首（SØRIXEN、Øneheart、Trispect、HeyAkimbo 等），全部 192k AAC 托管在 loopzlx-music"
+      "note": "歌单分组 PHONK 更名为 PHONK & DARK（新增 13 首含 slowed reverb、dark trap、slap house，不再只有 phonk），音频全部 192k AAC 托管在 loopzlx-music"
     },
     {
       "version": "7.15.0",
