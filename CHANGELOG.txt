@@ -1,3 +1,9 @@
+v7.15.3
+- 登录收口：js/app/oauth.js 成为唯一入口，admin 后台、写文章页、评论、排行榜都走它（每次请求都带 ?origin=<当前域名>）。
+- 删掉 config.json 的 comments.oauth.origin，以及 admin.js / blog-write.js / leaderboard.js / blog-comments.js 里的域名比对——这些是「预览域名只剩 Token」的真正原因。
+- 登录失败会说明原因：blocked 弹窗被拦 / closed 被关掉 / timeout 180s / denied 授权被拒或服务端报错 / config 未配置。
+- 新增 blog/worker/vercel/api/{login,callback}.js：Vercel Function 版，SITE_ORIGIN 逗号分隔多域名，lzx_site cookie 决定 postMessage 目标，OAUTH_BASE 固定 redirect_uri；README 含环境变量与 curl 验证。
+
 v7.15.0
 - 合并 7.13.1：Next to You 改走 loopzlx-music 直链，源码包不再携带 assets/audio；预缓存清单同步。
 - 排行榜 js/app/leaderboard.js：GitHub Issues 当数据库，GitHub OAuth（或 Token）登录后才记录；每榜一个 Issue「[lb] <榜>」，每人一条评论只留最佳；读匿名、写必须登录；越界成绩过滤。

@@ -84,6 +84,7 @@ var CORE = [
   "./js/app/achievements.js",
   "./js/app/audio-player.js",
   "./js/app/effects.js",
+  "./js/app/oauth.js",
   "./js/app/leaderboard.js",
   "./js/app/main.js",
   "./js/app/qr.js",
