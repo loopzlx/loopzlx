@@ -77,23 +77,27 @@
         try { var u = await gh('/user'); ME = { login: u.login, avatar: u.avatar_url }; } catch (e) { ME = null; }
         return ME;
     }
-    function oauthOk(c) { var o = c && c.comments && c.comments.oauth; return !!(o && o.proxy && o.clientId && (!o.origin || o.origin === location.origin)); }
+    function oauthOk(c) { var o = c && c.comments && c.comments.oauth; return !!(o && o.proxy && o.clientId); }
     async function login() {
         var c = await config(), o = c.comments.oauth || {};
         if (oauthOk(c)) {
-            return new Promise(function (resolve) {
-                var origin; try { origin = new URL(o.proxy).origin; } catch (e) { resolve(null); return; }
-                var w = window.open(o.proxy.replace(/\/$/, '') + '/login?client_id=' + encodeURIComponent(o.clientId), 'lzx-gh-login', 'width=560,height=700');
-                var done = false;
-                function onMsg(ev) {
-                    if (ev.origin !== origin || !ev.data || ev.data.type !== 'lzx-blog-oauth') return;
-                    window.removeEventListener('message', onMsg); done = true;
-                    if (ev.data.token) { setTok(String(ev.data.token), false); ME = null; me().then(function (m) { fire(); resolve(m); }); } else resolve(null);
-                    try { w && w.close(); } catch (e) {}
-                }
-                window.addEventListener('message', onMsg);
-                setTimeout(function () { if (!done) { window.removeEventListener('message', onMsg); resolve(null); } }, 180000);
-            });
+            var tk = '';
+            if (window.LZXOAuth && LZXOAuth.usable(o)) tk = await LZXOAuth.login(o);
+            else {
+                tk = await new Promise(function (resolve) {
+                    var origin; try { origin = new URL(o.proxy).origin; } catch (e) { resolve(''); return; }
+                    var w = window.open(o.proxy.replace(/\/$/, '') + '/login?client_id=' + encodeURIComponent(o.clientId) + '&origin=' + encodeURIComponent(location.origin), 'lzx-gh-login', 'width=560,height=700');
+                    if (!w) { resolve(''); return; }
+                    var done = false;
+                    function end(t) { if (done) return; done = true; window.removeEventListener('message', onMsg); try { w.close(); } catch (e) {} resolve(t || ''); }
+                    function onMsg(ev) { if (ev.origin !== origin || !ev.data || ev.data.type !== 'lzx-blog-oauth') return; end(ev.data.token ? String(ev.data.token) : ''); }
+                    window.addEventListener('message', onMsg);
+                    setInterval(function () { if (w.closed) setTimeout(function () { end(''); }, 400); }, 500);
+                    setTimeout(function () { end(''); }, 180000);
+                });
+            }
+            if (tk) { setTok(tk, false); ME = null; var m1 = await me(); fire(); return m1; }
+            if (!window.confirm(T('GitHub 登录没有完成' + (window.LZXOAuth && LZXOAuth.reason() ? '（' + LZXOAuth.reason() + '）' : '') + '。改用 Token 登录？', 'GitHub sign-in did not complete' + (window.LZXOAuth && LZXOAuth.reason() ? ' (' + LZXOAuth.reason() + ')' : '') + '. Use a token instead?'))) return null;
         }
         var t = window.prompt(T('当前域名未配置 GitHub OAuth。请粘贴一个对评论仓库有「Issues 读写」权限的 Token（只存在本机浏览器）：', 'OAuth is not configured for this origin. Paste a token with Issues read/write on the comments repo (stays in this browser):'));
         if (!t) return null;
