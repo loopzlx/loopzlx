@@ -38,7 +38,7 @@ async def main():
         await w.evaluate("()=>document.getElementById('q').blur()"); await w.evaluate("()=>parent.postMessage('lzx-wiki-close', location.origin)"); await pg.wait_for_timeout(300)
         check("close message from iframe", await pg.evaluate("()=>!document.querySelector('.lzx-wiki.open')"))
         n = await pg.evaluate("()=>window.CyberAudioPlayer && window.CyberAudioPlayer.tracks ? window.CyberAudioPlayer.tracks().length : -1")
-        check("playlist has 44 tracks", n == 44, n)
+        check("playlist has >=44 tracks", n >= 44, n)   # 歌单会随版本增加，别写死条数，见 7.15.2 扩到 57 
         # 英文版 Wiki + 语言互链 + 404
         ep = await ctx.new_page(); eerrs = []; ep.on("pageerror", lambda e: eerrs.append(str(e)))
         await ep.goto(f"http://localhost:{PORT}/html/wiki/wiki.en.html"); await ep.wait_for_timeout(400)
