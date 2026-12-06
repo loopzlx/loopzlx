@@ -70,24 +70,27 @@
   }
   function lockForm() { var f = $('#w-form'); if (f) { f.setAttribute('disabled', ''); f.classList.add('is-lock'); } }
 
-  function login() {
+  async function login() {
     var o = (CFG.comments && CFG.comments.oauth) || {};
     if (!o.proxy || !o.clientId) { alert('未配置 OAuth'); return; }
-    if (o.origin && o.origin !== location.origin) { alert('请在主域 ' + o.origin + ' 打开本页'); return; }
-    var w = window.open(o.proxy.replace(/\/$/, '') + '/login?client_id=' + encodeURIComponent(o.clientId), 'lzx-gh-login', 'width=560,height=700');
-    var origin = new URL(o.proxy).origin;
-    var timer = setInterval(function () {
-      if (!w || w.closed) { clearInterval(timer); }
-    }, 800);
-    window.addEventListener('message', function onMsg(ev) {
-      if (ev.origin !== origin || !ev.data || ev.data.type !== 'lzx-blog-oauth') return;
-      clearInterval(timer);
-      window.removeEventListener('message', onMsg);
-      if (ev.data.error || !ev.data.token) { alert('登录失败：' + (ev.data.error || 'no token')); return; }
-      TOKEN = ev.data.token;
-      try { sessionStorage.setItem(TK, TOKEN); } catch (e) {}
-      gh('/user').then(function (u) { LOGIN = u && u.login || ''; setStatus(); }).catch(function () { LOGIN = ''; setStatus(); });
-    });
+    var tk = '';
+    if (window.LZXOAuth && LZXOAuth.usable(o)) tk = await LZXOAuth.login(o);
+    else {
+      tk = await new Promise(function (resolve) {
+        var w = window.open(o.proxy.replace(/\/$/, '') + '/login?client_id=' + encodeURIComponent(o.clientId) + '&origin=' + encodeURIComponent(location.origin), 'lzx-gh-login', 'width=560,height=700');
+        if (!w) { resolve(''); return; }
+        var origin = new URL(o.proxy).origin, done = false;
+        function end(t) { if (done) return; done = true; window.removeEventListener('message', onMsg); try { w.close(); } catch (e) {} resolve(t || ''); }
+        function onMsg(ev) { if (ev.origin !== origin || !ev.data || ev.data.type !== 'lzx-blog-oauth') return; end(ev.data.token ? String(ev.data.token) : ''); }
+        window.addEventListener('message', onMsg);
+        setInterval(function () { if (w.closed) setTimeout(function () { end(''); }, 400); }, 500);
+        setTimeout(function () { end(''); }, 180000);
+      });
+    }
+    if (!tk) { alert('登录失败：' + ((window.LZXOAuth && LZXOAuth.reason()) || '没有拿到 token')); return; }
+    TOKEN = tk;
+    try { sessionStorage.setItem(TK, TOKEN); } catch (e) {}
+    gh('/user').then(function (u) { LOGIN = u && u.login || ''; setStatus(); }).catch(function () { LOGIN = ''; setStatus(); });
   }
 
   /* ---------- 表单 ---------- */

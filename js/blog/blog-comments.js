@@ -96,7 +96,7 @@
 
         /* —— 登录栏 —— */
         function renderAuth() {
-            var a = $('bl-cm-auth'), oauth = C.oauth || {}, oauthOk = !!(oauth.proxy && oauth.clientId && (!oauth.origin || oauth.origin === location.origin));
+            var a = $('bl-cm-auth'), oauth = C.oauth || {}, oauthOk = !!(oauth.proxy && oauth.clientId);
             if (S.me) {
                 a.innerHTML = '<img class="bl-av" alt="" src="' + esc(S.me.avatar_url) + '&s=64" referrerpolicy="no-referrer"><span>' + esc(t('c.as', { x: S.me.login })) + '</span> <button type="button" class="bl-link" id="bl-cm-out">' + esc(t('c.logout')) + '</button>';
                 $('bl-cm-out').onclick = function () { clearToken(); S.me = null; renderAuth(); renderEditor(); renderList(true); };
@@ -123,8 +123,15 @@
             if (o) o.onclick = function () { oauthPopup(oauth, function (tok) { setToken(tok, false); gh('/user').then(function (r) { S.me = r.data; renderAuth(); renderEditor(); renderList(true); }).catch(function (e) { clearToken(); say(errText(e), 'bad'); }); }); };
         }
         function oauthPopup(oauth, done) {
+            if (window.LZXOAuth && LZXOAuth.usable(oauth)) {
+                LZXOAuth.login(oauth).then(function (tok) {
+                    if (tok) { done(tok); return; }
+                    say(t('c.err.oauth') + '（' + (LZXOAuth.reason() || '?') + '）', 'bad');
+                });
+                return;
+            }
             var origin; try { origin = new URL(oauth.proxy).origin; } catch (e) { return; }
-            var w = window.open(oauth.proxy.replace(/\/$/, '') + '/login?client_id=' + encodeURIComponent(oauth.clientId), 'lzx-gh-login', 'width=560,height=700');
+            var w = window.open(oauth.proxy.replace(/\/$/, '') + '/login?client_id=' + encodeURIComponent(oauth.clientId) + '&origin=' + encodeURIComponent(location.origin), 'lzx-gh-login', 'width=560,height=700');
             function onMsg(ev) {
                 if (ev.origin !== origin || !ev.data || ev.data.type !== 'lzx-blog-oauth') return;
                 window.removeEventListener('message', onMsg);
