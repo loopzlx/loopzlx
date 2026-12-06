@@ -133,6 +133,7 @@
             if (ov2) ov2.classList.add('is-on');
             if (window.LZXAch) window.LZXAch.unlock('gh-sweep');
             GH.log && GH.log('mines · cleared in ' + clock + 's');
+            GH.lb && GH.lb.report('mines-' + diff, clock);
         }
     }
 

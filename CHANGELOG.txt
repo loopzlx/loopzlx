@@ -1,3 +1,17 @@
+v7.15.0
+- 合并 7.13.1：Next to You 改走 loopzlx-music 直链，源码包不再携带 assets/audio；预缓存清单同步。
+- 排行榜 js/app/leaderboard.js：GitHub Issues 当数据库，GitHub OAuth（或 Token）登录后才记录；每榜一个 Issue「[lb] <榜>」，每人一条评论只留最佳；读匿名、写必须登录；越界成绩过滤。
+- GameHub 新增 RANK 视图；2048 / 贪吃蛇 / 扫雷(三档) / 华容道 / 舒尔特 / 记忆翻牌 / 反应 / 瞄准 / 序列记忆 均可上榜（导入存档不触发上报）。
+- osu!：新增 CLASSICS 经典曲目（data/osu-classics.json，5 个难度文件夹由易到难，镜像站搜索后在线下载；首次打开后台自动下载「入门」；下载完成前保留内置演示谱）；内置演示谱与经典曲目参与在线排行榜。
+- 「About / Diag」改名「控制台」：概览（含快捷操作）、外观（风格/语言/动效/低功耗/渐变）、存档码、账号（GitHub 登录与同步成绩）、数据（存储用量/清缓存/错误日志）、自检；顶栏调色盘快捷键保留。
+
+v7.14.0
+- Tools 新增 6 个工具页（desk/media/songid/speed/ascii/unicode，html + js 分离，沿用 style.css 主题）；GameHub 新增 BRAIN（华容道/舒尔特/记忆翻牌）与 REFLEX（反应/手速/瞄准/序列/成绩）。存档码合并 lz_* 成绩。
+- Swiss 严格化：纯白/纯黑线/单一红色，零阴影、零发光、零渐变、平面网格。
+- 切换风格有对角渐变过渡（reduce-motion 时跳过）；加载动画等 DOM、脚本链、window.load、字体和首屏图片全部就绪才退出（15s 兜底）。
+- 新增 About 页 html/about/about.html：社交直链（GitHub/Telegram/Discord/QQ 群/X/YouTube/Bilibili/Bluesky）、QQ/TG/Discord 二维码、留言板（GitHub Issues + OAuth/Token，点赞、回复，默认 8 条折叠，顶部显示总数）、照片墙（仅站长凭写权限 Token 上传/删除，存于 assets/photos/）。
+- 首页「精选作品」改为 GitHub 账号 loopzlx 最近推送的前 3 个仓库。
+
 v7.7.0
 - 新增 Blog 模块（blog/）：Markdown 文章（content/blog）、分类/标签/搜索/分页、置顶、目录、代码高亮+复制、阅读时间、上一篇/下一篇、收藏（进存档码）、RSS、友链页（含 GitHub 申请入口）。
 - 评论系统：GitHub Issues 作数据库；匿名读（缓存 + 限流提示）、Token / 可选 OAuth Worker 登录、发表/回复引用/编辑/删除/表情、Markdown 预览、草稿自动保存、冷却与字数限制、新旧排序与分页、网络受限降级。

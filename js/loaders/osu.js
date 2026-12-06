@@ -9,7 +9,7 @@
     var SCRIPTS = [
         'osu-core.js', 'osu-audio.js', 'osu-beatmap.js', 'osu-settings.js', 'osu-i18n.js',
         'osu-mode-mania.js', 'osu-mode-taiko.js', 'osu-mode-catch.js', 'osu-mode-standard.js',
-        'osu-replay.js', 'osu-game.js', 'osu-ui.js', 'osu-boot.js'
+        'osu-replay.js', 'osu-game.js', 'osu-ui.js', 'osu-classics.js', 'osu-boot.js'
     ];
     var JSZIP = ['js/vendor/jszip.min.js'];   /* 已本地化，不再回退 CDN */
 
@@ -22,7 +22,7 @@
     function loadScript(src) {
         return new Promise(function (resolve, reject) {
             var s = document.createElement('script');
-            s.src = src + '?v=7.13.1';  /* 版本号：避免浏览器拿旧的缓存脚本 */
+            s.src = src + '?v=7.15.1';  /* 版本号：避免浏览器拿旧的缓存脚本 */
             s.async = false;
             s.onload = function () { resolve(); };
             s.onerror = function () { reject(new Error('script fail: ' + src)); };
@@ -37,7 +37,7 @@
         if (document.querySelector('link[data-osu-css]')) return;
         var l = document.createElement('link');
         l.rel = 'stylesheet';
-        l.href = CSS_PATH + '?v=7.13.1';
+        l.href = CSS_PATH + '?v=7.15.1';
         l.setAttribute('data-osu-css', '1');
         document.head.appendChild(l);
     }

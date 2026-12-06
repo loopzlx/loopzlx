@@ -338,10 +338,12 @@
                 var snap = collect(false), added = writes.filter(function (key) { return current[key] == null; });
                 localStorage.setItem(BACKUP_KEY, JSON.stringify({ at: Date.now(), data: snap, added: added }));
             } catch (e) {}
+            window.__lzxImporting = true;   /* 导入存档不触发排行榜上报 */
             writes.forEach(function (key) {
                 var r = mergeValue(key, current[key], data[key]);
                 try { localStorage.setItem(key, r.value); } catch (e) {}
             });
+            window.__lzxImporting = false;
             /* 设置类 / 偏好类从存档同步；PB 与计数仍按合并规则 */
             Object.keys(data).forEach(function(key){ if (/settings|keybind|skin|lang|theme|motion|lowpower|profile|favorites|recent|lastview|rememberview/i.test(key) && data[key] != null) { try{localStorage.setItem(key,data[key]);}catch(e){} } });
         }
@@ -462,9 +464,13 @@
         wrap.innerHTML =
             '<div class="lzx-tool-box">' +
             '  <div class="lzx-tool-head">' +
+            '    <b class="lzx-co-title">CONSOLE</b>' +
             '    <div class="lzx-tool-tabs">' +
-            '      <button data-tab="about" class="on">关于</button>' +
+            '      <button data-tab="about" class="on">概览</button>' +
+            '      <button data-tab="look">外观</button>' +
             '      <button data-tab="save">存档码</button>' +
+            '      <button data-tab="account">账号</button>' +
+            '      <button data-tab="data">数据</button>' +
             '      <button data-tab="diag">自检</button>' +
             '    </div>' +
             '    <button class="lzx-tool-x" aria-label="关闭">×</button>' +
@@ -490,8 +496,11 @@
             b.classList.toggle('on', b.getAttribute('data-tab') === name);
         });
         var body = wrap.querySelector('.lzx-tool-body');
-        body.innerHTML = '';
+        body.innerHTML = ''; body.onclick = null;
         if (name === 'about') renderAbout(body);
+        else if (name === 'look') renderLook(body);
+        else if (name === 'account') renderAccount(body);
+        else if (name === 'data') renderData(body);
         else if (name === 'save') renderSave(body);
         else renderDiag(body);
     }
@@ -521,8 +530,107 @@
             '    <div class="lzx-kk"><kbd>?</kbd><span>快捷键速查</span></div>' +
             '    <div class="lzx-kk"><kbd>/</kbd><span>聚焦终端输入</span></div>' +
             '  </div>' +
+            '  <div class="lzx-co-t">快捷操作 QUICK ACTIONS</div>' +
+            '  <div class="lzx-co-btns" id="co-quick">' +
+            '    <button type="button" data-q="theme">下一个风格</button><button type="button" data-q="lang">切换语言</button>' +
+            '    <button type="button" data-q="ach">成就墙</button><button type="button" data-q="about">关于我 / 留言板</button>' +
+            '    <button type="button" data-q="copy">复制诊断信息</button>' +
+            '  </div>' +
             '  <div class="lzx-about-tip">终端里还藏着 <b>/diag</b> · <b>/save</b> · <b>/load</b> · <b>/pb</b>，试试看。</div>' +
             '</div>';
+        body.querySelector('#co-quick').onclick = function (e) {
+            var q = e.target.closest('[data-q]'); if (!q) return; q = q.getAttribute('data-q');
+            if (q === 'theme' && window.CyberTheme) CyberTheme.next();
+            else if (q === 'lang') { var b = document.querySelector('.lang-btn:not(.active)'); if (b) b.click(); }
+            else if (q === 'ach' && window.LZXUIExtras) { close(); LZXUIExtras.achWall(); }
+            else if (q === 'about') location.href = 'html/about/about.html';
+            else if (q === 'copy') {
+                var info = ['LOOPZLX v' + ver, navigator.userAgent, innerWidth + 'x' + innerHeight, 'theme=' + (document.documentElement.className.match(/theme-[a-z-]+/) || [''])[0], 'lang=' + lsg('lzx.lang', 'en')].join('\n');
+                (navigator.clipboard ? navigator.clipboard.writeText(info) : Promise.reject()).then(function () { q = null; }, function () { window.prompt('', info); });
+            }
+        };
+    }
+
+
+    /* ---------- 控制台：概览快捷操作 / 外观 / 账号 / 数据 ---------- */
+    var THEME_LIST = [['theme-cyber', 'CYBER', '赛博紫'], ['theme-hacker', 'HACKER', '终端绿'], ['theme-ocean', 'OCEAN', '深海蓝'], ['theme-sunset', 'SUNSET', '落日橙'],
+        ['theme-sweet-pink', 'SWEET', '樱粉'], ['theme-sneaker', 'SNEAKER', '浅灰'], ['theme-paper', 'SWISS', '瑞士'], ['theme-synthwave', 'SYNTHWAVE', '合成波']];
+    function lsg(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }
+    function lss(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+    function esc2(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    function curTheme() { return (window.CyberTheme && CyberTheme.current()) || (document.documentElement.className.match(/theme-[a-z-]+/) || ['theme-cyber'])[0]; }
+    function toggleRow(id, label, on) { return '<div class="lzx-co-row"><span>' + label + '</span><button type="button" class="lzx-co-tg' + (on ? ' on' : '') + '" id="' + id + '">' + (on ? 'ON' : 'OFF') + '</button></div>'; }
+
+    function renderLook(body) {
+        var cur = curTheme(), lang = lsg('lzx.lang', 'en') === 'zh' ? 'zh' : 'en';
+        var motionOn = lsg('lzx.motion', 'on') !== 'off', low = window.LZXPower ? LZXPower.on() : lsg('lzx.lowpower', 'off') === 'on', fade = lsg('lzx.themefade', 'on') !== 'off';
+        body.innerHTML = '<div class="lzx-tool-pane lzx-co">' +
+            '<div class="lzx-co-t">风格 THEME</div><div class="lzx-co-themes">' + THEME_LIST.map(function (t) {
+                return '<button type="button" class="lzx-co-theme' + (t[0] === cur ? ' on' : '') + '" data-th="' + t[0] + '"><span class="lzx-pk-prev" data-t="' + t[0] + '"><b></b><i></i></span><em>' + t[1] + '</em><i>' + t[2] + '</i></button>';
+            }).join('') + '</div>' +
+            '<div class="lzx-co-t">语言 LANGUAGE</div><div class="lzx-co-seg"><button type="button" data-lg="zh" class="' + (lang === 'zh' ? 'on' : '') + '">中文</button><button type="button" data-lg="en" class="' + (lang === 'en' ? 'on' : '') + '">EN</button></div>' +
+            '<div class="lzx-co-t">效果 EFFECTS</div>' +
+            toggleRow('co-motion', '动画特效 MOTION', motionOn) + toggleRow('co-low', '低功耗 LOW POWER', low) + toggleRow('co-fade', '切换风格渐变 THEME FADE', fade) +
+            '<div class="lzx-co-note">顶栏右上角的调色盘按钮仍然可以一键切换风格，这里是完整设置。</div></div>';
+        body.onclick = function (e) {
+            var th = e.target.closest('[data-th]'), lg = e.target.closest('[data-lg]'), tg = e.target.closest('.lzx-co-tg');
+            if (th && window.CyberTheme) { CyberTheme.set(th.getAttribute('data-th')); setTimeout(function () { renderLook(body); }, 60); }
+            else if (lg) { var b = document.querySelector('.lang-btn[data-lang="' + lg.getAttribute('data-lg') + '"]'); if (b) b.click(); setTimeout(function () { renderLook(body); }, 60); }
+            else if (tg) {
+                if (tg.id === 'co-motion') { lss('lzx.motion', lsg('lzx.motion', 'on') === 'off' ? 'on' : 'off'); var cls = document.documentElement.classList; cls.toggle('lzx-reduce', lsg('lzx.motion') === 'off'); }
+                if (tg.id === 'co-low' && window.LZXPower) LZXPower.toggle();
+                if (tg.id === 'co-fade') lss('lzx.themefade', lsg('lzx.themefade', 'on') === 'off' ? 'on' : 'off');
+                renderLook(body);
+            }
+        };
+    }
+
+    /* 本机最佳 → 排行榜（登录后手动同步，补报登录前打出的成绩） */
+    function localBests() {
+        var out = [], n = function (k) { var v = parseFloat(lsg(k, '')); return isFinite(v) ? v : null; };
+        var add = function (b, v, x) { if (v != null && v > 0) out.push({ b: b, v: v, x: x }); };
+        add('2048', n('gh_2048_best')); add('snake', n('gh_snake_best'));
+        [3, 4, 5].forEach(function (z) { try { var o = JSON.parse(lsg('lz_pz_' + z, 'null')); if (o && o.moves) add('puzzle-' + z, o.moves, { sec: o.sec }); } catch (e) {} add('schulte-' + z, n('lz_sc_' + z)); });
+        [4, 5].forEach(function (z) { add('mem-' + z, n('lz_mem_' + z)); });
+        add('reaction', n('lz_reaction_best')); add('aim-20', n('lz_aim_20')); add('seq', n('lz_seq_best'));
+        return out;
+    }
+    function renderAccount(body) {
+        body.innerHTML = '<div class="lzx-tool-pane lzx-co"><div class="lzx-co-t">GITHUB 账号</div><div id="co-acc" class="lzx-co-note">读取中…</div><div id="co-sync"></div></div>';
+        if (!window.LZXLB) { body.querySelector('#co-acc').textContent = '排行榜模块未加载'; return; }
+        LZXLB.me().then(function (m) {
+            var acc = body.querySelector('#co-acc'); if (!acc) return;
+            if (!m) { acc.innerHTML = '未登录。登录后才会记录排行榜成绩（GameHub / osu! 内置与经典曲目）。<div class="lzx-co-btns"><button type="button" id="co-in"><i class="fab fa-github"></i> GitHub 登录</button></div>'; acc.querySelector('#co-in').onclick = function () { LZXLB.login().then(function () { renderAccount(body); }); }; return; }
+            acc.innerHTML = '<div class="lzx-co-me"><img alt="" src="' + esc2(m.avatar) + '&s=64" width="32" height="32" referrerpolicy="no-referrer"><b>@' + esc2(m.login) + '</b></div>' +
+                '<div class="lzx-co-btns"><button type="button" id="co-out">退出登录</button><button type="button" id="co-sync-go">把本机最佳同步到排行榜</button></div><div class="lzx-co-note" id="co-sync-st"></div>';
+            acc.querySelector('#co-out').onclick = function () { LZXLB.logout(); renderAccount(body); };
+            acc.querySelector('#co-sync-go').onclick = async function () {
+                var st = acc.querySelector('#co-sync-st'), list = localBests(), done = 0, up = 0;
+                if (!list.length) { st.textContent = '本机还没有可同步的成绩。'; return; }
+                for (var i = 0; i < list.length; i++) { st.textContent = '同步中 ' + (i + 1) + '/' + list.length + '…'; try { var r = await LZXLB.submit(list[i].b, list[i].v, list[i].x); done++; if (r && r.updated) up++; } catch (e) { } }
+                st.textContent = '完成：处理 ' + done + ' 个榜单，更新 ' + up + ' 个。';
+            };
+        });
+    }
+
+    function renderData(body) {
+        var groups = {}, total = 0;
+        try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i), v = localStorage.getItem(k) || '', b = (k.length + v.length) * 2; total += b; var g = /^osu/.test(k) ? 'osu!' : /^(gh_|lz_)/.test(k) ? 'GameHub' : /^lzx\.blog/.test(k) ? 'Blog' : /^celeste|^cel/.test(k) ? 'Celeste' : /^lzx\.(ach|errlog)/.test(k) ? '成就 / 错误日志' : '站点设置 / 其它'; groups[g] = (groups[g] || 0) + b; } } catch (e) {}
+        var kb = function (n) { return n > 1048576 ? (n / 1048576).toFixed(2) + ' MB' : (n / 1024).toFixed(1) + ' KB'; };
+        var errs = 0; try { errs = JSON.parse(lsg('lzx.errlog', '[]')).length; } catch (e) {}
+        body.innerHTML = '<div class="lzx-tool-pane lzx-co"><div class="lzx-co-t">本地存储 LOCALSTORAGE · ' + kb(total) + '</div>' +
+            Object.keys(groups).sort(function (a, b) { return groups[b] - groups[a]; }).map(function (g) { return '<div class="lzx-co-row"><span>' + esc2(g) + '</span><b>' + kb(groups[g]) + '</b></div>'; }).join('') +
+            '<div class="lzx-co-t">维护 MAINTENANCE</div><div class="lzx-co-btns">' +
+            '<button type="button" id="co-sw">清除离线缓存并刷新</button>' +
+            '<button type="button" id="co-err">错误日志（' + errs + '）</button>' +
+            '<button type="button" id="co-errx"' + (errs ? '' : ' disabled') + '>清空错误日志</button></div>' +
+            '<div class="lzx-co-note">osu! 导入的谱面保存在 IndexedDB，不计入上面的数字；清除缓存不会删除成绩和存档。</div><pre id="co-out" class="lzx-code" hidden></pre></div>';
+        body.onclick = async function (e) {
+            var id = e.target.id;
+            if (id === 'co-sw') { try { var rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(function (r) { return r.unregister(); })); var ks = await caches.keys(); await Promise.all(ks.map(function (k) { return caches.delete(k); })); } catch (er) {} location.reload(); }
+            if (id === 'co-err') { var o = body.querySelector('#co-out'); o.hidden = !o.hidden; try { o.textContent = JSON.parse(lsg('lzx.errlog', '[]')).slice(-20).map(function (x) { return (x.t || '') + ' ' + (x.m || JSON.stringify(x)); }).join('\n') || '（空）'; } catch (er) { o.textContent = '（空）'; } }
+            if (id === 'co-errx') { try { localStorage.removeItem('lzx.errlog'); } catch (er) {} renderData(body); }
+        };
     }
 
     function renderSave(body) {

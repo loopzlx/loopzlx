@@ -24,14 +24,14 @@
 <meta name="twitter:description" content="Cyber portfolio: osu! kernel, game hub, Celeste layer.">
 <meta name="twitter:image" content="https://loopzlx.vercel.app/assets/og.png">
 <script>const t=localStorage.getItem('theme')||'theme-cyber';document.documentElement.classList.add(t);</script>
-<link rel="stylesheet" href="css/style.css?v=7.13.1">
-<link rel="preload" as="style" href="css/style.css?v=7.13.1">
-<link rel="preload" as="style" href="css/tailwind.local.css?v=7.13.1">
-<link rel="preload" as="style" href="css/icons.css?v=7.13.1">
-<link rel="stylesheet" href="css/fonts.css?v=7.13.1">
+<link rel="stylesheet" href="css/style.css?v=7.15.1">
+<link rel="preload" as="style" href="css/style.css?v=7.15.1">
+<link rel="preload" as="style" href="css/tailwind.local.css?v=7.15.1">
+<link rel="preload" as="style" href="css/icons.css?v=7.15.1">
+<link rel="stylesheet" href="css/fonts.css?v=7.15.1">
 <!-- 本地编译的 Tailwind 子集（node tools/build-tailwind.mjs 生成），必须在 style.css 之后：与原 CDN 注入的层叠顺序一致 -->
-<link rel="stylesheet" href="css/tailwind.local.css?v=7.13.1">
-<link rel="stylesheet" href="css/icons.css?v=7.13.1">
+<link rel="stylesheet" href="css/tailwind.local.css?v=7.15.1">
+<link rel="stylesheet" href="css/icons.css?v=7.15.1">
 </head>
 <style>
 .lzx-skel { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -43,17 +43,48 @@
 .lzx-skel-bar i { display: block; height: 100%; width: 40%; background: linear-gradient(90deg, var(--primary, #8a2be2), var(--secondary, #ff69b4));
   animation: lzxSkelBar 1.1s ease-in-out infinite; }
 .lzx-skel-hint { font-family: 'Share Tech Mono', monospace; font-size: 10px; letter-spacing: .2em; color: var(--text-muted, rgba(255,255,255,.4)); }
+.lzx-skel{transition:opacity .45s ease,visibility .45s}.lzx-skel.is-out{opacity:0;visibility:hidden;pointer-events:none}
+html.theme-paper .lzx-skel-logo{text-shadow:none;font-family:Inter,Helvetica,Arial,sans-serif;font-weight:800;letter-spacing:-.02em}html.theme-paper .lzx-skel-bar i{background:#e10600}
 @keyframes lzxSkelPulse { 0%,100%{opacity:1} 50%{opacity:.6} }
 @keyframes lzxSkelBar { 0%{transform:translateX(-100%)} 100%{transform:translateX(250%)} }
 </style>
 <body>
-<div id="app"><div class="lzx-skel">
+<div id="app"></div>
+<div id="lzx-boot" class="lzx-skel" role="status" aria-live="polite">
   <div class="lzx-skel-logo">LOOPZLX</div>
   <div class="lzx-skel-sub">CYBER NEXUS TERMINAL</div>
   <div class="lzx-skel-bar"><i></i></div>
   <div class="lzx-skel-hint">booting kernel…</div>
-</div></div>
+</div>
 <script>
+/* 加载动画：等 DOM 注入 + 脚本链 + window.load + 字体 + 首屏图片全部就绪才退出（最长 15s 兜底，避免卡死） */
+(function () {
+    var t0 = Date.now(), flags = { load: document.readyState === 'complete', chain: false, fonts: false }, done = false;
+    var hint = function (t) { var h = document.querySelector('.lzx-skel-hint'); if (h) h.textContent = t; };
+    function imgsReady() {
+        var im = document.querySelectorAll('#app img');
+        for (var i = 0; i < im.length; i++) if (!im[i].complete) return false;
+        return true;
+    }
+    function finish() {
+        if (done) return; done = true;
+        var el = document.getElementById('lzx-boot'); if (!el) return;
+        el.classList.add('is-out'); setTimeout(function () { el.remove(); }, 600);
+        document.documentElement.classList.add('lzx-ready');
+    }
+    function check() {
+        if (done) return;
+        if (flags.load && flags.chain && flags.fonts && imgsReady()) {
+            var wait = Math.max(0, 450 - (Date.now() - t0)); setTimeout(finish, wait);
+        }
+    }
+    window.__lzxBoot = { chain: function () { flags.chain = true; hint('ready'); check(); }, check: check };
+    if (!flags.load) window.addEventListener('load', function () { flags.load = true; check(); });
+    (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () { flags.fonts = true; check(); });
+    setInterval(function () { if (!done) check(); }, 300);
+    setTimeout(finish, 15000);
+})();
+
 function showError(msg) {
     document.body.innerHTML = `
         <style>
@@ -97,38 +128,43 @@ fetch('html/home/home.html')
       document.getElementById('app').innerHTML = html;
       
       const achScript = document.createElement('script');
-      achScript.src = 'js/app/achievements.js?v=7.13.1';
+      achScript.src = 'js/app/achievements.js?v=7.15.1';
       achScript.onerror = () => console.warn('[ach] 成就模块跳过');
       document.body.appendChild(achScript);
 
       const extrasScript = document.createElement('script');
-      extrasScript.src = 'js/app/effects.js?v=7.13.1';
+      extrasScript.src = 'js/app/effects.js?v=7.15.1';
       extrasScript.onerror = () => console.warn('[ui] 增强模块跳过');
       document.body.appendChild(extrasScript);
 
+      const lbScript = document.createElement('script');
+      lbScript.src = 'js/app/leaderboard.js?v=7.15.1';
+      lbScript.onerror = () => console.warn('[lb] 排行榜跳过');
+      document.body.appendChild(lbScript);
+
       const toolScript = document.createElement('script');
-      toolScript.src = 'js/app/savecode.js?v=7.13.1';
+      toolScript.src = 'js/app/savecode.js?v=7.15.1';
       toolScript.onerror = () => console.warn('[tool] 工具箱跳过');
       document.body.appendChild(toolScript);
 
       const audioScript = document.createElement('script');
-      audioScript.src = 'js/app/audio-player.js?v=7.13.1';
+      audioScript.src = 'js/app/audio-player.js?v=7.15.1';
       audioScript.onload = () => {
           const mainScript = document.createElement('script');
-          mainScript.src = 'js/app/main.js?v=7.13.1';
+          mainScript.src = 'js/app/main.js?v=7.15.1';
           mainScript.onerror = () => showError('main.js 加载失败');
           mainScript.onload = () => {
               {
                   const osuScript = document.createElement('script');
-                  osuScript.src = 'js/loaders/osu.js?v=7.13.1';
+                  osuScript.src = 'js/loaders/osu.js?v=7.15.1';
                   osuScript.onerror = () => console.warn('[osu] loader 加载失败，音游模块跳过');
                   osuScript.onload = () => {
                       const ghScript = document.createElement('script');
-                      ghScript.src = 'js/loaders/gamehub.js?v=7.13.1';
+                      ghScript.src = 'js/loaders/gamehub.js?v=7.15.1';
                       ghScript.onerror = () => console.warn('[gamehub] loader 加载失败，游戏中心跳过');
                       ghScript.onload = () => {
                           const celScript = document.createElement('script');
-                          celScript.src = 'js/loaders/celeste.js?v=7.13.1';
+                          celScript.src = 'js/loaders/celeste.js?v=7.15.1';
                           celScript.onerror = () => console.warn('[celeste] loader 加载失败，蔚蓝模块跳过');
                           document.body.appendChild(celScript);
                       };
@@ -137,14 +173,15 @@ fetch('html/home/home.html')
                   document.body.appendChild(osuScript);
                   /* Tools 工具箱：与 osu / gamehub 无依赖，直接并行加载 */
                   const toolsScript = document.createElement('script');
-                  toolsScript.src = 'js/loaders/tools.js?v=7.13.1';
+                  toolsScript.src = 'js/loaders/tools.js?v=7.15.1';
                   toolsScript.onerror = () => console.warn('[tools] loader 加载失败，工具箱跳过');
                   document.body.appendChild(toolsScript);
                   /* Blog：页内覆盖层，不跳转 */
                   const blogScript = document.createElement('script');
-                  blogScript.src = 'js/loaders/blog.js?v=7.13.1';
+                  blogScript.src = 'js/loaders/blog.js?v=7.15.1';
                   blogScript.onerror = () => console.warn('[blog] loader 加载失败，博客改为跳转打开');
                   document.body.appendChild(blogScript);
+                  blogScript.onload = blogScript.onerror = () => { if (window.__lzxBoot) window.__lzxBoot.chain(); };
 
               }
           };

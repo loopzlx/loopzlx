@@ -192,9 +192,28 @@ var OSU = window.Osu = window.Osu || {};
     if (sort === 'title') items.sort(function (a,b) { return String(a.charts[a.dl||0].title||'').localeCompare(String(b.charts[b.dl||0].title||'')); });
     if (sort === 'stars') items.sort(function (a,b) { return OSU.starRating(b.charts[b.dl||0])-OSU.starRating(a.charts[a.dl||0]); });
     if (sort === 'bpm') items.sort(function (a,b) { return (b.charts[b.dl||0].bpm||0)-(a.charts[a.dl||0].bpm||0); });
+    /* 文件夹：内置演示谱 → 经典 1…5（由易到难）→ 其它导入 */
+    var tierOf = function (it) { return (OSU.classics && it.zipName) ? OSU.classics.tierOf(it.zipName) : 0; };
+    var grp = function (it) { return it.demo ? 0 : (tierOf(it) || 9); };
+    items = items.map(function (it, i) { return { it: it, i: i }; }).sort(function (a, b) {
+      var ga = grp(a.it), gb = grp(b.it);
+      if (ga !== gb) return ga - gb;
+      if (ga >= 1 && ga <= 5) return OSU.starRating(a.it.charts[a.it.dl || 0]) - OSU.starRating(b.it.charts[b.it.dl || 0]);
+      return a.i - b.i;
+    }).map(function (x) { return x.it; });
     list.innerHTML = '';
-    var fixed = null;
+    var fixed = null, lastGrp = -1;
     items.forEach(function (it) {
+      var gnow = grp(it);
+      if (gnow !== lastGrp && (gnow >= 1 && gnow <= 5)) {
+        var ti = (OSU.classics && OSU.classics.tiers && OSU.classics.tiers() || []).filter(function (t) { return t.id === gnow; })[0];
+        var fh = document.createElement('div'); fh.className = 'osu-folder';
+        fh.textContent = '📁 ' + (ti ? (ti.id + ' · ' + ti.name + ' / ' + ti.en + ' · ' + ti.stars) : ('CLASSICS ' + gnow));
+        list.appendChild(fh);
+      } else if (gnow !== lastGrp && gnow === 9) {
+        var fh2 = document.createElement('div'); fh2.className = 'osu-folder'; fh2.textContent = '📁 IMPORTED'; list.appendChild(fh2);
+      }
+      lastGrp = gnow;
       var c = it.charts[it.dl || 0];
       var card = document.createElement('button');
       card.className = 'osu-song-card';
@@ -209,7 +228,7 @@ var OSU = window.Osu = window.Osu || {};
         '<div class="song-text"><div class="song-title">' + esc(c.title) + '</div>' +
         '<div class="song-meta">' + esc(c.artist) + ' · ' + (it.charts.length > 1 ? it.charts.length + ' ' + (OSU.i18n ? OSU.i18n.t('select.diffs') : 'DIFFS') : esc(c.version)) + '</div></div>' +
         '<div class="song-rating ' + starTier + '">★ ' + rating.toFixed(2) + '</div>' +
-        '<div class="song-badge">' + (it.demo ? 'DEMO' : 'OSZ') + '</div>' +
+        '<div class="song-badge">' + (it.demo ? 'DEMO' : (tierOf(it) ? 'CLASSIC' : 'OSZ')) + '</div>' +
         (it.demo ? '' : '<span class="song-del" title="删除这张谱面">×</span>');
       var fav = document.createElement('span');
       fav.className = 'song-fav' + (isFavorite(it) ? ' is-on' : ''); fav.textContent = isFavorite(it) ? '★' : '☆'; fav.title = 'Toggle favorite';
@@ -301,6 +320,17 @@ var OSU = window.Osu = window.Osu || {};
     box.style.setProperty('--diff-accent', diffColor(OSU.starRating(c)));
     var starNode = box.querySelector('[data-d=stars]');
     if (starNode) starNode.style.color = diffColor(OSU.starRating(c));
+
+    /* 在线排行榜（内置演示谱 / 经典曲目） */
+    var lbHost = box.querySelector('#osu-lb-host');
+    if (!lbHost) { lbHost = document.createElement('div'); lbHost.id = 'osu-lb-host'; lbHost.className = 'osu-lb-host'; box.querySelector('.osu-detail-main').appendChild(lbHost); }
+    var lbId2 = lbBoard(selected, c);
+    if (!lbId2 || !window.LZXLB) { lbHost.innerHTML = ''; lbHost.removeAttribute('data-b'); }
+    else if (lbHost.getAttribute('data-b') !== lbId2) {
+      lbHost.setAttribute('data-b', lbId2);
+      lbHost.innerHTML = '<button type="button" class="osu-btn osu-lb-open">🏆 RANK</button><div class="osu-lb-pan"></div>';
+      lbHost.querySelector('.osu-lb-open').onclick = function () { var pn = lbHost.querySelector('.osu-lb-pan'); if (pn.firstChild) { pn.innerHTML = ''; return; } LZXLB.panel(pn, lbId2, { n: 10 }); };
+    }
 
     /* 难度列表：一张谱面集里的所有难度都能选 */
     var diffs = box.querySelector('#osu-diffs');
@@ -540,6 +570,15 @@ var OSU = window.Osu = window.Osu || {};
   function writeJson(key, val) {
     try { window.localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
   }
+  /* 排行榜 id：只有内置演示谱与经典曲目参与（导入的私人谱面不上榜） */
+  function lbBoard(item, chart) {
+    if (!item || !chart) return '';
+    var sl = function (s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 36); };
+    if (item.demo) return 'osu:demo-' + (item.mode || chart.mode || 'std');
+    if (item.zipName && /^classic~/.test(item.zipName)) return 'osu:' + item.zipName.replace(/^classic~/, '').replace(/\.osz$/, '').slice(0, 44) + '~' + sl(chart.version);
+    return '';
+  }
+  UI.lbBoard = lbBoard;
   function chartKey() {
     var c = S.chart || {};
     return [S.mode || 'std', c.title || '', c.version || ''].join('|');
@@ -626,6 +665,8 @@ var OSU = window.Osu = window.Osu || {};
       writeJson(PB_KEY_(), pbs);
     }
 
+    var lbId = !failed ? lbBoard(selected, S.chart) : '';
+    if (lbId && window.LZXLB) LZXLB.report(lbId, S.score, { acc: Math.round(acc * 100) / 100, rank: rank, combo: S.maxCombo, mods: modIds().join('') || 'NM' });
     var board = readJson(BOARD_KEY_(), []);
     if (!failed) {
       board.push({
@@ -1133,6 +1174,32 @@ var OSU = window.Osu = window.Osu || {};
       }).catch(function () { next(); });
     }
     next();
+  };
+
+  /* 经典曲目用：搜索（镜像依次尝试）→ 标准化后的谱面集数组；下载并以指定文件名导入 */
+  UI.libraryItems = function () { return library.slice(); };
+  UI.resolveSet = function (q, m) {
+    var urls = SEARCH_API.map(function (f) { return f(q, m || 0, 0); });
+    function attempt(i) {
+      if (i >= urls.length) return Promise.reject(new Error('unreachable'));
+      return timedFetch(urls[i], 7000).then(function (r) { return r.json(); }).then(function (data) {
+        var sets = Array.isArray(data) ? data : (data.beatmapsets || data.sets || data.results || data.data || data.items || (data.result && data.result.beatmapsets) || []);
+        if (!Array.isArray(sets)) sets = [];
+        if (sets.length && sets[0].beatmapset) sets = sets.map(function (x) { return x.beatmapset; });
+        return sets.length ? sets : attempt(i + 1);
+      }).catch(function () { return attempt(i + 1); });
+    }
+    return attempt(0);
+  };
+  UI.fetchSet = function (id, fileName) {
+    var urls = ['https://osu.direct/api/d/' + id, 'https://api.nerinyan.moe/d/' + id, 'https://catboy.best/d/' + id];
+    function attempt(i) {
+      if (i >= urls.length) return Promise.reject(new Error('download-failed'));
+      return timedFetch(urls[i], 25000).then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); })
+        .then(function (blob) { return UI.handleFiles([new File([blob], fileName || ('beatmapset-' + id + '.osz'), { type: 'application/zip' })]); })
+        .catch(function () { return attempt(i + 1); });
+    }
+    return attempt(0);
   };
 
   /* ---------------- 设置：键位 / 校准 ---------------- */

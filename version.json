@@ -1,11 +1,21 @@
 {
-  "version": "7.13.1",
+  "version": "7.15.1",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
     {
-      "version": "7.13.1",
+      "version": "7.15.1",
+      "date": "2026-12-06",
+      "note": "歌单 PHONK 新增 13 首（SØRIXEN、Øneheart、Trispect、HeyAkimbo 等），全部 192k AAC 托管在 loopzlx-music"
+    },
+    {
+      "version": "7.15.0",
+      "date": "2026-12-06",
+      "note": "合并 7.13.1 音频精简（Next to You 走 loopzlx-music，源码包不带 assets/audio）；全站排行榜（GitHub OAuth 登录后记录）：GameHub RANK + 2048/贪吃蛇/扫雷/脑力/反应；osu! 经典曲目 5 个难度文件夹（在线下载，内置演示谱保留，经典与演示谱可上榜）；About/Diag 改名「控制台」并新增外观/账号/数据面板"
+    },
+    {
+      "version": "7.14.0",
       "date": "2026-12-05",
-      "note": "源码包不再携带 assets/audio，Next to You 改走 loopzlx-music 直链；预缓存清单同步去掉本地音频"
+      "note": "瑞士风格严格化；切换风格渐变过渡；加载动画等页面完全加载后才退出；新增 About 页（社交直链/QQ·Discord·Telegram 与二维码/留言板折叠 8 条/仅站长可传的照片墙）；首页作品改为 GitHub 前 3 个仓库"
     },
     {
       "version": "7.13.0",

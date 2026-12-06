@@ -1,6 +1,6 @@
 /* LOOPZLX service worker —— 由 tools/build.mjs 生成，请改本模板而不是 sw.js
  * 预缓存全站静态文件（离线可用 osu / Celeste / GameHub），运行时按需补缓存。 */
-var CACHE = 'lzx-v7.13.1';
+var CACHE = 'lzx-v7.15.1';
 var CORE = [
   "./",
   "./admin.html",
@@ -24,6 +24,7 @@ var CORE = [
   "./blog/index.html",
   "./blog/write.html",
   "./CONTRIBUTING.txt",
+  "./css/about.css",
   "./css/blog.css",
   "./css/celeste.css",
   "./css/fonts.css",
@@ -41,7 +42,9 @@ var CORE = [
   "./css/tools/tool-page.css",
   "./css/tools/unicode.css",
   "./css/tools.css",
+  "./data/osu-classics.json",
   "./data/search-index.json",
+  "./html/about/about.html",
   "./html/celeste/celeste.html",
   "./html/gamehub/gamehub.html",
   "./html/home/home.html",
@@ -76,10 +79,12 @@ var CORE = [
   "./img/projects/wiki-cyber.svg",
   "./img/projects/wiki-light.svg",
   "./index.html",
+  "./js/about/about.js",
   "./js/admin.js",
   "./js/app/achievements.js",
   "./js/app/audio-player.js",
   "./js/app/effects.js",
+  "./js/app/leaderboard.js",
   "./js/app/main.js",
   "./js/app/qr.js",
   "./js/app/savecode.js",
@@ -102,6 +107,7 @@ var CORE = [
   "./js/gamehub/game-snake.js",
   "./js/gamehub/gamehub-core.js",
   "./js/gamehub/gamehub-i18n.js",
+  "./js/gamehub/gamehub-lb.js",
   "./js/loaders/blog.js",
   "./js/loaders/celeste.js",
   "./js/loaders/gamehub.js",
@@ -110,6 +116,7 @@ var CORE = [
   "./js/osu/osu-audio.js",
   "./js/osu/osu-beatmap.js",
   "./js/osu/osu-boot.js",
+  "./js/osu/osu-classics.js",
   "./js/osu/osu-core.js",
   "./js/osu/osu-game.js",
   "./js/osu/osu-i18n.js",

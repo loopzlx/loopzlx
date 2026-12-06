@@ -1444,3 +1444,26 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
   .osu-replay-bar #orp-seek { order: 3; flex: 1 0 100%; }
   .orp-time { min-width: 0; }
 }
+
+/* 经典曲目文件夹 / 面板 / 在线排行榜 */
+.osu-folder { position: sticky; top: 0; z-index: 2; padding: 6px 10px; font: 700 11px/1.2 'Share Tech Mono', monospace; letter-spacing: .12em; color: var(--text-muted); background: var(--bg-base); border-bottom: 1px solid var(--glass-border); }
+.osu-song-card .song-badge { white-space: nowrap; }
+.osu-classics { position: absolute; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center; padding: 14px; background: rgba(0,0,0,.62); }
+.osu-classics.is-on { display: flex; }
+.osu-classics .cl-box { width: min(620px, 100%); max-height: 100%; display: flex; flex-direction: column; background: var(--bg-base); color: var(--text-main); border: 1px solid var(--glass-border); border-radius: 14px; overflow: hidden; }
+.osu-classics .cl-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid var(--glass-border); }
+.osu-classics .cl-body { overflow: auto; padding: 12px 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.cl-note { margin: 0; font-size: 12px; color: var(--text-muted); line-height: 1.6; }
+.cl-auto { font-size: 12px; display: flex; gap: 8px; align-items: center; }
+.cl-tier { border: 1px solid var(--glass-border); border-radius: 10px; }
+.cl-tier summary { cursor: pointer; display: flex; align-items: baseline; gap: 10px; padding: 10px 12px; list-style: none; }
+.cl-tier summary em { font-style: normal; color: var(--text-muted); font-size: 12px; flex: 1; }
+.cl-rows { display: flex; flex-direction: column; }
+.cl-row { display: grid; grid-template-columns: 1fr 40px auto; gap: 8px; align-items: center; padding: 6px 12px; border-top: 1px dashed var(--glass-border); }
+.cl-t small { display: block; color: var(--text-muted); font-size: 11px; }
+.cl-st { text-align: center; color: var(--primary); }
+.cl-all { margin: 8px 12px 12px; }
+.osu-lb-host { margin-top: 10px; }
+.osu-lb-pan:not(:empty) { margin-top: 8px; }
+#osu-classics-btn.is-busy { opacity: .6; }
+html.theme-paper .osu-classics .cl-box, html.theme-paper .cl-tier { border-radius: 0; border-color: #0a0a0a; }

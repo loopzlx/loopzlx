@@ -13,15 +13,15 @@ async def main():
         ctx = await b.new_context(viewport={"width": 1440, "height": 900})
         pg = await ctx.new_page()
         errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+        REPOS = [{"name": f"r{i}", "description": "d", "language": "JavaScript", "stargazers_count": i, "forks_count": 0, "html_url": f"https://github.com/loopzlx/r{i}", "pushed_at": "2026-12-01T00:00:00Z", "fork": False, "archived": False} for i in range(5)]
+        import json as _j
+        await ctx.route("https://api.github.com/users/loopzlx/repos*", lambda r: r.fulfill(status=200, headers={"access-control-allow-origin": "*", "content-type": "application/json"}, body=_j.dumps(REPOS)))
         await pg.goto(f"http://localhost:{PORT}/load.html"); await pg.wait_for_timeout(7000)
         n = await pg.evaluate("()=>document.querySelectorAll('#project-grid .project-item').length")
-        check("6 project cards", n == 6, n)
-        check("wiki card present", await pg.evaluate("()=>!!document.querySelector('.project-item[data-act=wiki]')"))
-        imgs = await pg.evaluate("()=>[...document.querySelectorAll('#project-grid img')].map(i=>i.complete&&i.naturalWidth>0)")
-        check("all covers loaded", all(imgs) and len(imgs) == 6, imgs)
+        check("only top 3 GitHub repos shown", n == 3 and await pg.evaluate("()=>[...document.querySelectorAll('#project-grid .repo-card')].every(a=>a.href.startsWith('https://github.com/loopzlx/'))"), n)
         check("More menu has wiki link", await pg.evaluate("()=>!!document.querySelector('#more-panel a[href=\"html/wiki/wiki.html\"]')"))
         check("no market leftovers", await pg.evaluate("()=>!document.querySelector('[data-market-open],#market-layer')"))
-        await pg.evaluate("()=>document.querySelector('.project-item[data-act=wiki]').click()"); await pg.wait_for_timeout(1200)
+        await pg.evaluate("()=>document.querySelector('#more-panel a[href=\"html/wiki/wiki.html\"]').click()"); await pg.wait_for_timeout(1200)
         check("wiki window open", await pg.evaluate("()=>!!document.querySelector('.lzx-wiki.open') && document.body.classList.contains('wiki-open')"))
         fr = [f for f in pg.frames if f.url.endswith("html/wiki/wiki.en.html?embed=1&t=dark")]
         check("wiki iframe loaded", len(fr) == 1, [f.url for f in pg.frames])

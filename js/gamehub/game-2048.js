@@ -227,6 +227,7 @@
                 if (tx) tx.textContent = (GH.t ? GH.t('over.moves') : 'NO MORE MOVES · ') + score;
                 if (ov) ov.classList.add('is-on');
                 GH.log && GH.log('2048 · game over · ' + score);
+                GH.lb && GH.lb.report('2048', score);
                 return;
             }
             if (pendingQ.length) M.move(pendingQ.shift());

@@ -53,6 +53,11 @@
           <span class="gh-card-name">REFLEX</span>
           <span class="gh-card-desc" data-i18n="card.reflex.desc">反应力 · 手速 · 瞄准 · 序列记忆</span>
         </button>
+        <button type="button" class="gh-card" data-game="rank">
+          <span class="gh-card-ico">🏆</span>
+          <span class="gh-card-name">RANK</span>
+          <span class="gh-card-desc" data-i18n="card.rank.desc">排行榜 · GitHub 登录记录成绩</span>
+        </button>
         <button type="button" class="gh-card gh-card-cel" data-celeste-open>
           <span class="gh-card-ico">▲</span>
           <span class="gh-card-name">CELESTE</span>
@@ -62,6 +67,13 @@
       <div class="gh-log" id="gh-log"></div>
     </section>
 
+
+    <!-- 排行榜：GitHub Issues + OAuth（js/app/leaderboard.js） -->
+    <section class="gh-view gl-view" id="gh-rank"><div class="gl" id="gl-rank">
+      <div class="lzx-rank-head"><label for="gh-rank-sel" data-i18n="rank.pick">选择榜单</label><select id="gh-rank-sel"></select></div>
+      <div id="gh-rank-host"></div>
+      <p class="lzx-lb-mut" data-i18n="rank.note">只有登录 GitHub 才会记录成绩；每人每榜仅保留最佳一条。成绩由浏览器上报，仅供好友间娱乐。</p>
+    </div></section>
 
     <!-- 脑力：数字华容道 / 舒尔特方格 / 记忆翻牌 -->
     <section class="gh-view gl-view" id="gh-brain"><div class="gl" id="gl-brain">

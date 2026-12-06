@@ -70,8 +70,9 @@
     /* ---------- 组件 ---------- */
     function mount(el, post, cfg, opts) {
         var C = cfg.comments, repo = C.repo, pageSize = C.pageSize || 20;
+        var step = (opts && opts.visible) || 0, shown = step;
         var S = { issue: 0, count: 0, order: 'desc', next: 0, loading: false, me: null, replyTo: '', busy: false, seq: 0 };
-        var postUrl = location.origin + location.pathname.replace(/index\.html$/, '') + '#/post/' + post.slug;
+        var postUrl = post.url || (location.origin + location.pathname.replace(/index\.html$/, '') + '#/post/' + post.slug);
         var titleOf = C.titlePrefix + post.slug;
         var issueUrl = function () { return S.issue ? 'https://github.com/' + repo + '/issues/' + S.issue : 'https://github.com/' + repo + '/issues/new?title=' + encodeURIComponent(titleOf) + '&body=' + encodeURIComponent(postUrl); };
         var draftKey = 'lzx.blog.draft.' + post.slug;
@@ -208,7 +209,15 @@
         }
         function renderList(keepScroll) {
             if (!items.length) { listEl.innerHTML = S.loading ? '' : '<li class="bl-muted bl-c-empty">' + esc(S.issue ? t('c.none') : (S.me ? t('c.noissue') : t('c.none'))) + '</li>'; return; }
-            listEl.innerHTML = items.map(renderItem).join('');
+            listEl.innerHTML = (shown ? items.slice(0, shown) : items).map(renderItem).join('');
+            updateMore();
+        }
+        function hasMorePages() { return S.order === 'desc' ? S.next >= 1 : S.next <= S.pages; }
+        function updateMore() {
+            var hidden = shown ? Math.max(0, items.length - shown) : 0;
+            var left = hidden + (hasMorePages() && S.pages ? Math.max(0, S.count - items.length) : 0);
+            moreBtn.hidden = !(hidden || (S.issue && S.pages && hasMorePages()));
+            if (!moreBtn.hidden) moreBtn.textContent = t('c.more') + (shown && left ? ' (' + left + ')' : '');
         }
         listEl.addEventListener('click', async function (ev) {
             var li = ev.target.closest('.bl-c'); if (!li) return;
@@ -265,26 +274,35 @@
             var r = await gh('/repos/' + repo + '/issues/' + S.issue + '/comments?per_page=' + pageSize + '&page=' + page, { html: true });
             var arr = r.data || []; return S.order === 'desc' ? arr.slice().reverse() : arr;
         }
+        /* 折叠模式下：已加载条数不够 visible 时自动补下一页，保证首屏就是满 8 条 */
+        async function topUp(my) {
+            while (shown && items.length < shown && S.issue && S.pages && hasMorePages()) {
+                var more = await loadPage(S.next); if (my !== undefined && my !== S.seq) return;
+                items = items.concat(more); S.next += S.order === 'desc' ? -1 : 1;
+            }
+        }
         async function reload() {
-            var my = ++S.seq; items = []; S.loading = true; S.next = 0; moreBtn.hidden = true; say(t('c.loading'), ''); renderList();
+            var my = ++S.seq; items = []; shown = step; S.loading = true; S.next = 0; moreBtn.hidden = true; say(t('c.loading'), ''); renderList();
             try {
                 await resolveIssue();
                 if (my !== S.seq) return;
                 if (!S.issue) { S.loading = false; $('bl-cm-n').textContent = ''; say('', ''); renderList(); return; }
                 var meta = await gh('/repos/' + repo + '/issues/' + S.issue);
-                S.count = meta.data.comments || 0; $('bl-cm-n').textContent = '· ' + t('c.count', { n: S.count });
+                S.count = meta.data.comments || 0; if (opts && opts.onCount) opts.onCount(S.count); $('bl-cm-n').textContent = '· ' + t('c.count', { n: S.count });
                 var pages = Math.max(1, Math.ceil(S.count / pageSize));
                 S.pages = pages; S.next = S.order === 'desc' ? pages : 1;
                 if (S.count === 0) { S.loading = false; say('', ''); renderList(); return; }
                 items = await loadPage(S.next); S.next += S.order === 'desc' ? -1 : 1;
                 if (my !== S.seq) return;
+                await topUp(my); if (my !== S.seq) return;
                 S.loading = false; say('', ''); renderList();
-                moreBtn.hidden = !(S.order === 'desc' ? S.next >= 1 : S.next <= pages);
+                updateMore();
             } catch (e) { S.loading = false; say(errText(e), 'bad', reload); renderList(); }
         }
         moreBtn.onclick = async function () {
+            if (shown && items.length > shown) { shown += step; renderList(); if (items.length < shown && hasMorePages()) { try { await topUp(); renderList(); } catch (e) { say(errText(e), 'bad'); } } return; }
             moreBtn.disabled = true;
-            try { var more = await loadPage(S.next); items = items.concat(more); S.next += S.order === 'desc' ? -1 : 1; renderList(); moreBtn.hidden = !(S.order === 'desc' ? S.next >= 1 : S.next <= S.pages); }
+            try { var more = await loadPage(S.next); items = items.concat(more); S.next += S.order === 'desc' ? -1 : 1; if (shown) shown += step; await topUp(); renderList(); }
             catch (e) { say(errText(e), 'bad'); }
             moreBtn.disabled = false;
         };

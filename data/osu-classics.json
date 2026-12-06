@@ -1,0 +1,27 @@
+{
+  "_note": "经典曲目目录：只写「艺术家 / 标题」，运行时用镜像站搜索解析出谱面集 ID 再下载（不写死 ID，避免失效/错配）。可自行增删条目；tier 1→5 由易到难。谱面与音乐版权归原作者 / mapper 所有，仅在你的浏览器本地缓存。",
+  "tiers": [
+    { "id": 1, "name": "入门", "en": "Beginner", "stars": "★1–3", "auto": true },
+    { "id": 2, "name": "普通", "en": "Normal", "stars": "★2–4" },
+    { "id": 3, "name": "进阶", "en": "Advanced", "stars": "★4–5.5" },
+    { "id": 4, "name": "困难", "en": "Hard", "stars": "★5.5–6.5" },
+    { "id": 5, "name": "专家", "en": "Expert", "stars": "★6.5+" }
+  ],
+  "songs": [
+    { "tier": 1, "artist": "Kenji Ninuma", "title": "DISCO PRINCE" },
+    { "tier": 1, "artist": "Imagine Dragons", "title": "Believer" },
+    { "tier": 1, "artist": "Kurousa-P", "title": "Senbonzakura" },
+    { "tier": 2, "artist": "LiSA", "title": "Gurenge" },
+    { "tier": 2, "artist": "YOASOBI", "title": "Yoru ni Kakeru" },
+    { "tier": 2, "artist": "μ's", "title": "Snow halation" },
+    { "tier": 3, "artist": "Camellia", "title": "Exit This Earths Atomosphere" },
+    { "tier": 3, "artist": "xi", "title": "FREEDOM DiVE" },
+    { "tier": 3, "artist": "DragonForce", "title": "Through the Fire and Flames" },
+    { "tier": 4, "artist": "Tatsh", "title": "IMAGE -MATERIAL- <Version 0>" },
+    { "tier": 4, "artist": "xi", "title": "Blue Zenith" },
+    { "tier": 4, "artist": "Camellia", "title": "Sidetracked Day" },
+    { "tier": 5, "artist": "The Quick Brown Fox", "title": "The Big Black" },
+    { "tier": 5, "artist": "UNDEAD CORPORATION", "title": "Everything will freeze" },
+    { "tier": 5, "artist": "Mili", "title": "world.execute(me);" }
+  ]
+}

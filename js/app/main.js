@@ -12,6 +12,8 @@
     if (progressBar && percentText) {
         const loadInterval = setInterval(() => {
             progress += Math.random() * 20;
+            /* 页面（含字体/图片）没完全加载完之前停在 96%，不提前退出 */
+            if (progress > 96 && document.readyState !== 'complete') progress = 96;
             if (progress >= 100) {
                 progress = 100;
                 clearInterval(loadInterval);
@@ -317,9 +319,54 @@
         return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
     }
 
+    /* 精选作品 = GitHub 账号 loopzlx 最近有推送的前 3 个仓库（非 fork、未归档）；5 分钟会话缓存，失败给出入口卡片 */
+    const GH_USER = 'loopzlx';
+    const LANG_COLORS = { JavaScript: '#f1e05a', TypeScript: '#3178c6', HTML: '#e34c26', CSS: '#563d7c', Python: '#3572A5', Go: '#00ADD8', Rust: '#dea584', C: '#555555', 'C++': '#f34b7d', 'C#': '#178600', Java: '#b07219', Lua: '#000080', Shell: '#89e051' };
+    function escH(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+    async function fetchTopRepos() {
+        const K = 'lzx.repos.cache';
+        try { const c = JSON.parse(sessionStorage.getItem(K) || 'null'); if (c && Date.now() - c.t < 300000) return c.v; } catch (e) {}
+        const r = await fetch('https://api.github.com/users/' + GH_USER + '/repos?sort=pushed&per_page=30', { headers: { Accept: 'application/vnd.github+json' }, referrerPolicy: 'no-referrer' });
+        if (!r.ok) throw new Error('http ' + r.status);
+        const all = await r.json();
+        const v = (Array.isArray(all) ? all : []).filter(x => !x.fork && !x.archived).slice(0, 3).map(x => ({ name: x.name, desc: x.description || '', lang: x.language || '', stars: x.stargazers_count || 0, forks: x.forks_count || 0, url: x.html_url, pushed: x.pushed_at, home: x.homepage || '' }));
+        try { sessionStorage.setItem(K, JSON.stringify({ t: Date.now(), v })); } catch (e) {}
+        return v;
+    }
+    function repoCard(x) {
+        const col = LANG_COLORS[x.lang] || 'var(--primary)';
+        const d = x.pushed ? new Date(x.pushed).toLocaleDateString(currentLang === 'zh' ? 'zh-CN' : 'en-US') : '';
+        return `<a class="project-item repo-card reveal glass-card rounded-2xl overflow-hidden group" data-act="repo" href="${escH(x.url)}" target="_blank" rel="noopener noreferrer" aria-label="${escH(x.name)}">
+            <div class="p-6 md:p-8 flex flex-col h-full min-h-[190px]">
+                <div class="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest mb-3" style="color:var(--primary)"><i class="fab fa-github"></i><span>${GH_USER}</span></div>
+                <h3 class="text-lg md:text-xl font-bold text-white mb-2 tracking-wide break-words">${escH(x.name)}</h3>
+                <p class="text-gray-400 text-sm font-light mb-4 flex-1">${escH(x.desc) || '<span style="opacity:.5">—</span>'}</p>
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-gray-400 font-mono">
+                    ${x.lang ? `<span><i class="repo-dot" style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${col};margin-right:5px"></i>${escH(x.lang)}</span>` : ''}
+                    <span><i class="fas fa-star"></i> ${x.stars}</span><span><i class="fas fa-code-branch"></i> ${x.forks}</span>
+                    ${d ? `<span style="margin-left:auto">${escH(d)}</span>` : ''}
+                </div>
+            </div></a>`;
+    }
+    async function initRepos(grid) {
+        const f = document.querySelector('#projects .filter-btn'); if (f && f.parentElement) f.parentElement.style.display = 'none';
+        const h = document.querySelector('#projects h2');
+        if (h) { h.setAttribute('data-en', 'GitHub Repositories'); h.setAttribute('data-zh', 'GitHub 仓库'); h.textContent = currentLang === 'zh' ? 'GitHub 仓库' : 'GitHub Repositories'; }
+        grid.innerHTML = '<p class="text-gray-400 text-sm font-mono" id="repo-state">loading…</p>';
+        try {
+            const list = await fetchTopRepos();
+            if (!list.length) throw new Error('empty');
+            grid.innerHTML = list.map(repoCard).join('');
+            grid.querySelectorAll('.reveal').forEach(el => el.classList.add('active', 'visible', 'is-visible', 'in'));
+        } catch (e) {
+            grid.innerHTML = `<a class="project-item repo-card glass-card rounded-2xl overflow-hidden" data-act="repo" href="https://github.com/${GH_USER}?tab=repositories" target="_blank" rel="noopener noreferrer"><div class="p-6 md:p-8"><h3 class="text-lg font-bold text-white mb-2">github.com/${GH_USER}</h3><p class="text-gray-400 text-sm" data-en="Could not load repositories right now — open GitHub ↗" data-zh="暂时读取不到仓库列表，点此打开 GitHub ↗">${currentLang === 'zh' ? '暂时读取不到仓库列表，点此打开 GitHub ↗' : 'Could not load repositories right now — open GitHub ↗'}</p></div></a>`;
+        }
+    }
+
     function initProjects() {
         const grid = $('project-grid');
         if (!grid) return;
+        if (window.LZX_LOCAL_PROJECTS !== true) { initRepos(grid); return; }
         grid.innerHTML = projectList.map((p) => `
             <div class="project-item reveal glass-card rounded-2xl md:rounded-[2.5rem] overflow-hidden group" data-category="${p.cat}" data-act="${p.act || ''}" role="button" tabindex="0" aria-label="${p.title}">
                 <div class="h-48 md:h-60 bg-gray-800 relative overflow-hidden">
@@ -522,8 +569,31 @@
         list: themes
     };
 
+    /* 切换风格时的渐变过渡：旧主题底色 → 旧主色 → 新底色 的对角渐变扫过并淡出（reduce-motion 时跳过） */
+    function themeGradient(snap) {
+        try {
+            if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            if (localStorage.getItem('lzx.themefade') === 'off') return;
+            const cs = getComputedStyle(document.documentElement);
+            const nb = (cs.getPropertyValue('--bg-base') || '#000').trim();
+            const old = document.getElementById('lzx-theme-fade'); if (old) old.remove();
+            const el = document.createElement('div'); el.id = 'lzx-theme-fade';
+            el.style.cssText = 'position:fixed;inset:0;z-index:9990;pointer-events:none;opacity:1;background-size:300% 300%;background-position:0% 50%;' +
+                'background-image:linear-gradient(120deg,' + snap.bg + ' 0%,' + snap.p + ' 38%,' + snap.s + ' 52%,' + nb + ' 70%,' + nb + ' 100%);' +
+                'transition:background-position .75s cubic-bezier(.4,0,.2,1),opacity .55s ease .25s';
+            document.body.appendChild(el);
+            requestAnimationFrame(() => requestAnimationFrame(() => { el.style.backgroundPosition = '100% 50%'; el.style.opacity = '0'; }));
+            setTimeout(() => el.remove(), 1100);
+        } catch (e) {}
+    }
+    function themeSnap() {
+        const cs = getComputedStyle(document.documentElement), g = (k, d) => (cs.getPropertyValue(k) || d).trim() || d;
+        return { bg: g('--bg-base', '#000'), p: g('--primary', '#8a2be2'), s: g('--secondary', '#ff69b4') };
+    }
+
     function switchTheme() {
         const html = document.documentElement;
+        const snap = themeSnap();
         muteTransitions();
         html.classList.remove(currentTheme);
         let idx = themes.indexOf(currentTheme);
@@ -531,7 +601,7 @@
         currentTheme = themes[idx];
         html.classList.add(currentTheme);
         localStorage.setItem('theme', currentTheme);
-        
+        themeGradient(snap);
         document.body.classList.remove('hacker-mode');
         if (matrixRunning) refreshMatrixColor();
         document.querySelectorAll('.radar-label').forEach(el => el.setAttribute('fill', 'var(--text-main)'));
@@ -854,11 +924,13 @@
     }
 
     function switchThemeTo(targetTheme) {
+        const snap = themeSnap();
         muteTransitions();
         document.documentElement.classList.remove(currentTheme);
         currentTheme = targetTheme;
         document.documentElement.classList.add(currentTheme);
         localStorage.setItem('theme', currentTheme);
+        themeGradient(snap);
         if (matrixRunning) refreshMatrixColor();
         updateProjectImages();
     }

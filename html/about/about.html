@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self'; connect-src 'self' https://api.github.com https://loopzlx-oauth.vercel.app; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>关于我 · About · LOOPZLX</title>
+<meta name="description" content="LOOPZLX 的联系方式、留言板与照片墙 / Contacts, guestbook and photo wall.">
+<link rel="icon" href="../../assets/avatar.png">
+<script src="../../js/blog/blog-theme-init.js"></script>
+<link rel="stylesheet" href="../../css/fonts.css">
+<link rel="stylesheet" href="../../css/style.css">
+<link rel="stylesheet" href="../../css/icons.css">
+<link rel="stylesheet" href="../../css/blog.css">
+<link rel="stylesheet" href="../../css/about.css">
+</head>
+<body class="ab">
+<header class="bl-top">
+  <a class="bl-brand" href="#top" aria-label="About">LOOPZLX<b>/</b>ABOUT</a>
+  <nav class="bl-nav" aria-label="About">
+    <a href="#contact" data-i="nav.contact">联系</a>
+    <a href="#photos" data-i="nav.photos">照片墙</a>
+    <a href="#guestbook" data-i="nav.guest">留言板</a>
+  </nav>
+  <div class="bl-tools">
+    <label class="bl-select" title="Theme"><i class="fas fa-palette" aria-hidden="true"></i>
+      <select id="ab-theme" aria-label="Theme">
+        <option value="theme-cyber">Cyber</option><option value="theme-hacker">Hacker</option><option value="theme-sweet-pink">Sweet</option>
+        <option value="theme-sunset">Sunset</option><option value="theme-ocean">Ocean</option><option value="theme-synthwave">Synthwave</option>
+        <option value="theme-sneaker">Sneaker</option><option value="theme-paper">Swiss</option>
+      </select></label>
+    <button type="button" class="bl-btn" id="ab-lang" aria-label="Language">EN</button>
+    <a class="bl-btn" href="../../load.html" target="_top" data-i="nav.home">← 主页</a>
+  </div>
+</header>
+<main class="bl-main ab-main" id="top">
+  <section class="ab-hero">
+    <img class="ab-av" src="../../assets/avatar.png" alt="" width="96" height="96">
+    <div><h1>LOOPZLX</h1><p data-i="hero.sub">UI · Web · Motion。写代码、做游戏、也拍照。欢迎来聊天。</p></div>
+  </section>
+
+  <section id="contact" class="ab-sec" aria-labelledby="ab-h-contact">
+    <h2 id="ab-h-contact" data-i="contact.title">联系我</h2>
+    <div class="ab-links" id="ab-links"></div>
+    <p class="bl-muted ab-note" id="ab-qq-note"></p>
+  </section>
+
+  <section id="photos" class="ab-sec" aria-labelledby="ab-h-photos">
+    <div class="ab-head"><h2 id="ab-h-photos" data-i="photos.title">照片墙</h2><span class="bl-muted" id="ab-ph-n"></span><span class="ab-sp"></span>
+      <button type="button" class="bl-btn" id="ab-owner-btn" data-i="owner.login">站长登录</button></div>
+    <form class="ab-tok" id="ab-tok" hidden autocomplete="off">
+      <p class="bl-muted" data-i="owner.help">上传照片仅限站长：需要对本仓库有写权限的 GitHub Token（Contents: Read and write）。权限由 GitHub 校验，Token 只留在你的浏览器，不会进入存档码。</p>
+      <input type="password" id="ab-tokin" placeholder="github_pat_…" autocomplete="off" spellcheck="false">
+      <label class="bl-chk"><input type="checkbox" id="ab-rem"> <span data-i="owner.remember">在此设备记住</span></label>
+      <button class="bl-btn bl-btn-pri" type="submit" data-i="owner.ok">验证</button>
+    </form>
+    <div class="ab-upload" id="ab-upload" hidden>
+      <label class="bl-btn bl-btn-pri"><i class="fas fa-upload"></i> <span data-i="photos.upload">上传照片</span><input type="file" id="ab-file" accept="image/*" multiple hidden></label>
+      <span class="bl-muted" id="ab-owner-as"></span><button type="button" class="bl-btn" id="ab-out" data-i="owner.out">退出</button>
+    </div>
+    <div class="bl-cm-msg" id="ab-ph-msg" role="status" aria-live="polite"></div>
+    <div class="ab-wall" id="ab-wall"></div>
+    <button type="button" class="bl-btn ab-more" id="ab-ph-more" hidden></button>
+  </section>
+
+  <section id="guestbook" class="ab-sec" aria-labelledby="ab-h-guest">
+    <div class="ab-head"><h2 id="ab-h-guest" data-i="guest.title">留言板</h2><span class="ab-total" id="ab-total"></span></div>
+    <p class="bl-muted" data-i="guest.desc">留言保存在 GitHub Issues，用 GitHub 账号登录后发布；可以点赞（表情）和回复。默认只显示最新 8 条，其余折叠。</p>
+    <div id="ab-guest"></div>
+  </section>
+</main>
+<footer class="bl-foot"><span>© LOOPZLX</span><span data-i="foot.note">静态站 · 留言由 GitHub Issues 提供</span><a href="#top" data-i="foot.top">回到顶部 ↑</a></footer>
+<div class="ab-box" id="ab-qr" hidden role="dialog" aria-modal="true" aria-label="QR"><div class="ab-box-in"><div id="ab-qr-svg"></div><p id="ab-qr-t"></p><button type="button" class="bl-btn" id="ab-qr-x" data-i="qr.close">关闭</button></div></div>
+<div class="ab-box" id="ab-lb" hidden role="dialog" aria-modal="true"><div class="ab-box-in ab-lb-in"><img id="ab-lb-img" alt=""><button type="button" class="bl-btn" id="ab-lb-x" data-i="qr.close">关闭</button></div></div>
+<noscript><p class="bl-state">需要启用 JavaScript / JavaScript required.</p></noscript>
+<script src="../../js/vendor/marked.min.js"></script>
+<script src="../../js/vendor/purify.min.js"></script>
+<script src="../../js/blog/blog-i18n.js"></script>
+<script src="../../js/blog/blog-comments.js"></script>
+<script src="../../js/app/qr.js"></script>
+<script src="../../js/about/about.js"></script>
+</body>
+</html>
