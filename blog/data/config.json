@@ -8,8 +8,7 @@
     "pageSize": 20,
     "oauth": {
       "clientId": "Ov23liBhopuAUnpJa6hW",
-      "proxy": "https://loopzlx-oauth.vercel.app/api",
-      "origin": "https://loopzlx.vercel.app"
+      "proxy": "https://loopzlx-oauth.vercel.app/api"
     }
   },
   "friends": {
