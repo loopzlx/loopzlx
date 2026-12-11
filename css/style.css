@@ -1111,6 +1111,11 @@ body.lzx-tool-open { overflow: hidden; }
     #home .hero-type { text-align: center; padding-left: 0 !important; }
     #home .hero-sponsor { display: inline-flex; }
     #home .hero-grid { gap: 26px; }
+    /* 手机端菜单只留文字，隐藏项目前的小图标 */
+    .m-nav-icon { display: none; }
+    .m-nav-link { gap: 0; }
+    /* 触屏没有 hover，社交图标默认就提高透明度，避免发灰看不清 */
+    .social-link { opacity: .85; }
 }
 
 /* 蛇改成自动的，方向键那块不再需要 */
