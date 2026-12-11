@@ -1149,6 +1149,7 @@
 
     function init() {
         try {
+            if (window.LZXNav) window.LZXNav.render();
             initProjects();
             initFilters();
             initRadar();
