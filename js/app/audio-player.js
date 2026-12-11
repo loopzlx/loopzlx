@@ -88,12 +88,9 @@ window.CyberAudioPlayer = (function () {
                         { title: "nightexpress", artist: "Kim、Øneheart", src: "https://loopzlx.github.io/loopzlx-music/audio/nightexpress.m4a", duration: "02:41" },
                         { title: "Sinos De Natal（我叫小白李 remix）", artist: "我叫小白李", src: "https://loopzlx.github.io/loopzlx-music/audio/sinos-de-natal-remix.m4a", duration: "03:13" },
                         { title: "wy so seriouxx_", artist: "HeyAkimbo", src: "https://loopzlx.github.io/loopzlx-music/audio/wy-so-seriouxx.m4a", duration: "01:37" },
-            ]
-        },
-        {
-            name: "IDK",
-            tracks: [
-                { title: "Next to You", artist: "Øneheart", src: "https://loopzlx.github.io/loopzlx-music/audio/next-to-you.m4a", duration: "02:04" },
+                        { title: "Next to You", artist: "Øneheart", src: "https://loopzlx.github.io/loopzlx-music/audio/next-to-you.m4a", duration: "02:04" },
+                        { title: "Sleepwalker", artist: "Young God", src: "https://loopzlx.github.io/loopzlx-music/audio/sleepwalker-young-god.m4a", duration: "03:32" },
+                        { title: "SMOKE IT OFF!", artist: "Lumi Athena、jnhygs", src: "https://loopzlx.github.io/loopzlx-music/audio/smoke-it-off.m4a", duration: "01:58" },
             ]
         },
         {
