@@ -137,6 +137,11 @@ fetch('html/home/home.html')
       extrasScript.onerror = () => console.warn('[ui] 增强模块跳过');
       document.body.appendChild(extrasScript);
 
+      const navScript = document.createElement('script');
+      navScript.src = 'js/app/site-nav.js?v=7.15.3';
+      navScript.onerror = () => console.warn('[nav] 导航菜单模块跳过');
+      document.body.appendChild(navScript);
+
       const oaScript = document.createElement('script');
       oaScript.src = 'js/app/oauth.js?v=7.15.3';
       document.body.appendChild(oaScript);
