@@ -61,6 +61,11 @@ window.CyberAudioPlayer = (function () {
                         { title: "Starfruit Supernova", artist: "Celeste Strawberry", src: "https://loopzlx.github.io/loopzlx-music/audio/starfruit-supernova.m4a", duration: "05:46" },
                         { title: "Passionfruit Pantheon", artist: "Celeste Strawberry", src: "https://loopzlx.github.io/loopzlx-music/audio/passionfruit-pantheon.m4a", duration: "03:30" },
                         { title: "A Walk Down Strawberry Lane", artist: "Celeste Strawberry", src: "https://loopzlx.github.io/loopzlx-music/audio/a-walk-down-strawberry-lane.m4a", duration: "03:11" },
+                        { title: "Cabinet Madeline (Pumber Edition)", artist: "Thegur90", src: "https://loopzlx.github.io/loopzlx-music/audio/cabinet-madeline-pumber.m4a", duration: "06:20" },
+                        { title: "Limitless", artist: "Original Kyle", src: "https://loopzlx.github.io/loopzlx-music/audio/limitless.m4a", duration: "03:38" },
+                        { title: "Polarity of Chaos", artist: "Matt Sexton", src: "https://loopzlx.github.io/loopzlx-music/audio/polarity-of-chaos.m4a", duration: "05:18" },
+                        { title: "Shatter the Pantheon!", artist: "Aidan (quadratic97)", src: "https://loopzlx.github.io/loopzlx-music/audio/shatter-the-pantheon.m4a", duration: "08:15" },
+                        { title: "Shattersong", artist: "Aidan (quadratic97)", src: "https://loopzlx.github.io/loopzlx-music/audio/shattersong.m4a", duration: "06:11" },
                     ]
                 }
             ]
@@ -102,6 +107,14 @@ window.CyberAudioPlayer = (function () {
                         { title: "Synthwave Cassette (1985)", artist: "FrankJavCee", src: "https://loopzlx.github.io/loopzlx-music/audio/synthwave-cassette-1985.m4a", duration: "03:37" },
                         { title: "Teenage Dreams", artist: "Lazer Boomerang", src: "https://loopzlx.github.io/loopzlx-music/audio/teenage-dreams.m4a", duration: "05:43" },
                         { title: "Time to Pretend", artist: "Lazer Boomerang", src: "https://loopzlx.github.io/loopzlx-music/audio/time-to-pretend.m4a", duration: "05:15" },
+            ]
+        },
+        {
+            name: "TOUHOU",
+            tracks: [
+                        { title: "蓬莱伝説", artist: "ZUN", src: "https://loopzlx.github.io/loopzlx-music/audio/hourai-legend-zun.m4a", duration: "03:43" },
+                        { title: "創造の地平線を見つめて（原曲：蓬莱伝説）", artist: "兎明", src: "https://loopzlx.github.io/loopzlx-music/audio/horizon-of-creation.m4a", duration: "04:56" },
+                        { title: "ナイト・オブ・ナイツ", artist: "东方Project", src: "https://loopzlx.github.io/loopzlx-music/audio/night-of-nights.m4a", duration: "03:11" },
             ]
         }
     ];
