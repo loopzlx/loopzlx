@@ -407,7 +407,7 @@ window.CyberAudioPlayer = (function () {
                 if(progressFill) progressFill.style.width = '0%';
                 if(progressHandle) progressHandle.style.left = '0%';
                 if(currentTimeEl) currentTimeEl.textContent = '00:00';
-                if(totalTimeEl) totalTimeEl.textContent = '--:--';
+                if(totalTimeEl) totalTimeEl.textContent = track.duration || '--:--';
                 
                 document.querySelectorAll('.playlist-item').forEach((el) => {
                     if(parseInt(el.dataset.index) === index) {
