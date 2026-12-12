@@ -200,3 +200,11 @@ npm run build
 - zip 会去掉公共顶层目录（`game/index.html` → `index.html`），entry 优先 `index.html`；文件表在 host 未就绪时排队，就绪后再推。
 - 最近玩过存 IndexedDB 库 `lzx-wasm`（只留 5 个），**不上传、不进存档码**；同源运行意味着包里的脚本能读本站 localStorage，UI 里已写明「只加载你信任的包」。
 - 测试：`tests/90-wasm-loader.py` 会现场造一个 zip，断言内层页面取到 `.wasm`、`content-type: application/wasm`、两个 SW scope 并存、手机无横向滚动。改这块必跑。
+
+## 18. 站内阅读窗口（wiki / 工具页，7.41.1）
+
+- Wiki 从主页打开时走 `js/app/main.js` 的 `openWiki()`，构建 `.lzx-wiki > .lzx-wiki-box > .lzx-wiki-bar + iframe.lzx-wiki-frame`，`href="html/wiki/wiki.html"` 的链接会被拦下来，Ctrl/⌘ 点击才走新标签页。
+- 覆盖层是**整屏**：`.lzx-wiki{padding:0}`、`.lzx-wiki-box` 无圆角无描边无投影；顶栏 43px 只留品牌字 + `New tab` + `✕`，`padding-top` 叠 `env(safe-area-inset-top)`。想要回「悬浮窗」就把这两条改回去，别再动 keyframes（已简化成纯淡入）。
+- iframe 地址带 `?embed=1&t=light|dark&lang=zh|en`，`t` 跟主题走、`lang` 跟站点语言走；改其中一个都要同步改这三段 query。
+- `body.wiki-open` 锁滚动，同时把音频播放器 / 频谱 / 日志窗 / 成就堆叠隐藏掉（`body.wiki-open .audio-player-wrapper` 那一串）。
+- 顶栏 `✕` 有 `:focus` 去掉 outline、只留 `:focus-visible` 的 `outline-offset:-3px`，否则程序 focus 会在整屏右边缘留下被裁掉的焦点环。

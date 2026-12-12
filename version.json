@@ -1,7 +1,13 @@
 {
-  "version": "7.41.0",
+  "version": "7.41.1",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.41.1",
+      "date": "2026-12-13",
+      "note": "主页点开的百科窗口改成打开即整屏：去掉四周 4vh/4vw 的悬浮留白、圆角和投影，iframe 直接铺满视口，顶上只留一条 43px 的细栏放标题、新标签页和关闭；手机端顶栏再叠一层刘海安全区，关闭按钮的焦点环收进按钮内，不再被右边缘切掉",
+      "noteEn": "The wiki window now opens full-bleed: the 4vh/4vw float margin, rounded corners and drop shadow are gone, the iframe fills the viewport, and a 43px strip at the top keeps the title, new-tab link and close button. On phones the strip adds notch-safe padding, and the close button's focus ring is drawn inside the button so the right edge can't clip it."
+    },
     {
       "version": "7.41.0",
       "date": "2026-12-13",
