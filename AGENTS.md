@@ -45,7 +45,8 @@
 ## 6. 多语言
 - 静态文本：元素带 `data-en` / `data-zh`，切换时**只换文本节点**——元素内的图标 `<i>` 要保留，别把 `innerHTML` 整个塞进 `data-*`。
 - GameHub / osu 各有自己的字典（`gamehub-i18n.js` / `osu-i18n.js`，`data-i18n="key"`）。
-- 语言存 `localStorage['lzx.lang']`。
+- Tools 独立工具页走统一双语层 `js/tools/tool-i18n.js`（`DICTS` + `TP()` / `TP.set()`，见 §15）；`toolkit` 自带 `T{en,zh}`，LAN Share / VPN 自带 `.lang-switch` / `#lang-zh`。
+- 语言存 `localStorage['lzx.lang']`，**缺省英文**（只有等于 `'zh'` 才是中文）。页面内切换后要写回这个键并发 `lzx-tools-request-lang`，别自己造私有键。
 
 ## 7. 覆盖层（overlay）规则
 - Tools / GameHub / osu / Celeste 都是 `body` 上的覆盖层：`tools-open / gamehub-open / osu-open` 类。**一次只开一个**；打开另一个前先 close 当前（GameHub 里点 osu / Celeste 卡片会先收起自己）。
