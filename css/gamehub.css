@@ -289,3 +289,91 @@ body.gamehub-open #log-window { opacity: 0; pointer-events: none; }
   .gh-mines-wrap, .gh-mines-board-wrap { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
 }
 @media (max-width: 640px) { .gh-stage-mines { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; } .gh-stage-mines .gh-mines-board { margin: 0 auto; } }
+
+/* ===== v7.28 B 站 toy 分区（官方页 iframe 内嵌） ===== */
+.gh-group-head {
+  width: min(1040px, 100%); margin: 6px auto -2px;
+  display: flex; align-items: center; gap: 12px;
+}
+.gh-group-tag {
+  font-size: 10px; font-weight: 800; letter-spacing: .22em;
+  color: var(--gh-accent2, #ff69b4);
+  border: 1px solid color-mix(in srgb, var(--gh-accent2, #ff69b4) 45%, transparent);
+  border-radius: 999px; padding: 5px 11px;
+  background: color-mix(in srgb, var(--gh-accent2, #ff69b4) 10%, transparent);
+}
+.gh-group-note { font-size: 10px; letter-spacing: .14em; color: var(--text-muted, #a78bcc); }
+.gh-group-note::before { content: ''; }
+
+.gh-cards-toy { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.gh-cards-toy .gh-card { min-height: 128px; padding: 18px 18px; }
+.gh-card-toy .gh-card-pin {
+  position: absolute; top: 12px; right: 12px;
+  font-size: 9px; font-weight: 800; letter-spacing: .12em;
+  color: var(--gh-accent2, #ff69b4);
+  border: 1px solid color-mix(in srgb, var(--gh-accent2, #ff69b4) 50%, transparent);
+  border-radius: 6px; padding: 3px 7px;
+}
+.gh-card-toy .gh-card-ico { font-size: 22px; color: var(--gh-accent2, #ff69b4); }
+
+/* toy 视图：整屏舞台 */
+.gh-toy-view { justify-content: flex-start; gap: 8px; padding-top: 10px; }
+.gh-toy-bar {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 0 2px 2px;
+}
+.gh-toy-title { font-size: 13px; font-weight: 800; letter-spacing: .16em; color: var(--text-main, #fff); }
+.gh-toy-hint { font-size: 10px; letter-spacing: .1em; color: var(--text-muted, #a78bcc); }
+.gh-toy-acts { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+#gamehub-app .gh-toy-acts .gh-btn { text-decoration: none; }
+
+.gh-toy-stage {
+  position: relative; flex: 1 1 auto; min-height: 0; width: 100%;
+  border: 1px solid var(--glass-border, rgba(138,43,226,.4));
+  border-radius: 14px; overflow: hidden;
+  background: #06040a;
+  box-shadow: 0 18px 50px rgba(0,0,0,.45);
+}
+.gh-toy-stage iframe {
+  width: 100%; height: 100%; border: 0; display: block; background: #06040a;
+}
+.gh-toy-load {
+  position: absolute; inset: 0; z-index: 2;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  text-align: center; padding: 20px;
+  background: radial-gradient(60% 60% at 50% 40%, color-mix(in srgb, var(--gh-accent, #8a2be2) 18%, transparent), transparent 70%), #06040a;
+  transition: opacity .3s ease, visibility .3s ease;
+}
+.gh-toy-load b { font-size: 12px; font-weight: 700; letter-spacing: .14em; color: var(--text-main, #fff); }
+.gh-toy-load i { font-size: 10px; font-style: normal; letter-spacing: .08em; color: var(--text-muted, #a78bcc); }
+.gh-toy-spin {
+  width: 26px; height: 26px; border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--gh-accent, #8a2be2) 35%, transparent);
+  border-top-color: var(--gh-accent, #8a2be2);
+  animation: gh-toy-spin 900ms linear infinite;
+}
+@keyframes gh-toy-spin { to { transform: rotate(360deg); } }
+.gh-toy-stage.is-ready .gh-toy-load { opacity: 0; visibility: hidden; pointer-events: none; }
+
+.gh-toy-credit { margin: 0 2px; font-size: 9px; line-height: 1.5; letter-spacing: .04em; color: var(--text-muted, #a78bcc); }
+
+.gh-toy-stage:fullscreen { border-radius: 0; border: 0; }
+.gh-toy-stage.is-full { position: fixed; inset: 0; z-index: 90; border-radius: 0; border: 0; }
+
+@media (max-width: 640px) {
+  .gh-group-head { margin-top: 2px; }
+  .gh-group-note { display: none; }
+  .gh-toy-hint { display: none; }
+  .gh-toy-acts { width: 100%; margin-left: 0; }
+  #gamehub-app .gh-toy-acts .gh-btn { flex: 1 1 0; padding: 0 8px; letter-spacing: .08em; }
+  .gh-toy-credit { font-size: 8px; }
+}
+
+/* toy 视图占满整屏：收起 GameHub 顶栏 */
+#gamehub-app.is-toy .gh-top { display: none; }
+#gamehub-app.is-toy .gh-shell { padding-top: 10px; }
+@media (max-width: 640px) {
+  #gamehub-app .gh-toy-acts .gh-btn { white-space: nowrap; font-size: 9px; letter-spacing: .04em; padding: 0 6px; }
+  #gamehub-app .gh-toy-title { font-size: 11px; letter-spacing: .1em; }
+  #gamehub-app .gh-toy-view { gap: 6px; }
+}

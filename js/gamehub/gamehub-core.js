@@ -9,7 +9,7 @@
     function $(id) { return document.getElementById(id); }
     GH.$ = $;
 
-    GH.views = { hub: 'gh-hub', g2048: 'gh-g2048', mines: 'gh-mines', snake: 'gh-snake', brain: 'gh-brain', reflex: 'gh-reflex', rank: 'gh-rank' };
+    GH.views = { hub: 'gh-hub', toy: 'gh-toy', g2048: 'gh-g2048', mines: 'gh-mines', snake: 'gh-snake', brain: 'gh-brain', reflex: 'gh-reflex', rank: 'gh-rank' };
 
     /* ---------------- 主题色：跟随主页主题变量 ---------------- */
     var colorCache = null, colorKey = '';
@@ -57,11 +57,14 @@
 
     GH.show = function (name) {
         if (!GH.views[name]) name = 'hub';
+        if (name !== 'toy') GH.unloadToy();
         Object.keys(GH.views).forEach(function (k) {
             var v = $(GH.views[k]);
             if (v) v.classList.toggle('is-on', k === name);
         });
         GH.view = name;
+        var app = $('gamehub-app');
+        if (app) app.classList.toggle('is-toy', name === 'toy');   /* 玩 toy 时收起 GameHub 顶栏，把屏幕留给游戏 */
         var back = $('gh-top-back');
         if (back) back.style.display = name === 'hub' ? 'none' : '';
         if (name !== 'hub') { try { GH.log('OPEN · ' + name); } catch (e) {} }
@@ -169,6 +172,77 @@
         app.addEventListener('pointercancel', end, true);
     }
 
+    /* ---------------- B 站 toy：官方页面原样内嵌 ----------------
+       游戏在 bilibilitoy.com 上，跨域拿不到源码，所以用 iframe 把官方页拉进来；
+       rhythm-vocaloid 的真实路径带发布哈希，B 站换版本时只改这里的 url 即可。 */
+    GH.toys = {
+        'celeste-bilibili': {
+            name: 'CELESTE · BILIBILI',
+            url: 'https://www.bilibilitoy.com/toy/celeste-bilibili/index.html'
+        },
+        'rhythm-vocaloid': {
+            name: 'RHYTHM VOCALOID',
+            url: 'https://www.bilibilitoy.com/toy/rhythm-vocaloid/18842483023872-v69959/index.html'
+        }
+    };
+    GH.toy = '';
+
+    function toyFrame() { return $('gh-toy-frame'); }
+    function toyStage() { return $('gh-toy-stage'); }
+
+    GH.unloadToy = function () {
+        var f = toyFrame();
+        if (f && f.getAttribute('src')) f.removeAttribute('src');   /* 停掉后台音乐 / 循环 */
+        var st = toyStage();
+        if (st) st.classList.remove('is-ready');
+        GH.toy = '';
+    };
+
+    GH.openToy = function (id) {
+        var t = (GH.toys || {})[id];
+        if (!t) return;
+        GH.toy = id;
+        var f = toyFrame(), st = toyStage(), title = $('gh-toy-title'), open = $('gh-toy-open');
+        if (title) title.textContent = t.name;
+        if (open) open.href = t.url;
+        if (st) st.classList.remove('is-ready');
+        if (f) {
+            f.onload = function () { if (st) st.classList.add('is-ready'); };
+            f.src = t.url;                                          /* 不加 ?v=：外站地址原样使用 */
+        }
+        GH.show('toy');
+        GH.log('TOY · ' + id);
+    };
+
+    GH.reloadToy = function () {
+        var t = (GH.toys || {})[GH.toy];
+        var f = toyFrame(), st = toyStage();
+        if (!t || !f) return;
+        if (st) st.classList.remove('is-ready');
+        f.src = 'about:blank';
+        setTimeout(function () { f.src = t.url; }, 80);
+        GH.log('TOY · reload');
+    };
+
+    GH.toyFullscreen = function () {
+        var st = toyStage();
+        if (!st) return;
+        var go = st.requestFullscreen || st.webkitRequestFullscreen || st.msRequestFullscreen;
+        if (!go) { st.classList.toggle('is-full'); return; }
+        try {
+            var p = go.call(st);
+            if (p && p.then) p.then(function () {
+                /* 手机全屏后顺手锁横屏，失败就算了（桌面浏览器不支持） */
+                try {
+                    if (screen.orientation && screen.orientation.lock) {
+                        var q = screen.orientation.lock('landscape');
+                        if (q && q.catch) q.catch(function () {});
+                    }
+                } catch (e) {}
+            }).catch(function () { GH.toast('FULLSCREEN BLOCKED'); });
+        } catch (e) { st.classList.toggle('is-full'); }
+    };
+
     /* ---------------- 顶栏 / 卡片（事件委托：DOM 被重建也不会丢绑定） ---------------- */
     function bindTop() {
         var app = $('gamehub-app');
@@ -176,8 +250,14 @@
         app.addEventListener('click', function (e) {
             var t = e.target;
             if (!t || !t.closest) return;
-            var el = t.closest('#gamehub-app .gh-card, #gamehub-app button');
+            var el = t.closest('#gamehub-app .gh-card, #gamehub-app button, #gamehub-app a');
             if (!el) return;
+            /* B 站 toy 卡片：官方页内嵌打开 */
+            var toyEl = t.closest('#gamehub-app [data-toy]');
+            if (toyEl) {
+                GH.openToy(toyEl.getAttribute('data-toy'));
+                return;
+            }
             /* 独立覆盖层入口（osu! / Celeste）：先关 GH 再拉那一层 */
             if (t.closest('#gamehub-app [data-osu-open]')) {
                 if (window.GameHubWarp && window.GameHubWarp.close) window.GameHubWarp.close();
@@ -205,6 +285,9 @@
                 return;
             }
             if (id === 'gh-lang') { if (GH.i18n) GH.i18n.toggle(); return; }
+            if (id === 'gh-toy-back') { GH.show('hub'); return; }
+            if (id === 'gh-toy-reload') { GH.reloadToy(); return; }
+            if (id === 'gh-toy-full') { GH.toyFullscreen(); return; }
             if (id === 'gh-top-home') {
                 if (window.GameHubWarp && window.GameHubWarp.close) window.GameHubWarp.close();
                 return;
@@ -237,7 +320,7 @@
             }
         });
         GH.show('hub');
-        GH.log('GameHub ready · 3 games');
+        GH.log('GameHub ready · 3 games + 2 toys');
     };
 
     /* 每次打开时刷新主题色（站点可能已切主题） */

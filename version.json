@@ -1,7 +1,13 @@
 {
-  "version": "7.27.0",
+  "version": "7.28.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.28.0",
+      "date": "2026-12-12",
+      "note": "GameHub 新增 B 站 toy 分区：《我在B站玩蔚蓝 速通版》与《节奏术力口》直接页内打开——用整屏 iframe 加载 bilibilitoy 官方页，不跳走也不抄源码；带重载 / 全屏（手机会顺手锁横屏）/ 新标签 / 返回，返回即卸载游戏省内存，玩的时候收起 GameHub 顶栏，手机上游戏自带虚拟按键与「横过来玩」提示",
+      "noteEn": "GameHub gains a Bilibili Toy section: Celeste Speedrun and Rhythm VOCALOID open right inside the site via a full-screen iframe of the official bilibilitoy page, so nothing is copied or redirected. Reload / fullscreen (which also tries to lock landscape on phones) / new tab / back, leaving the view unloads the game, the GameHub header hides while you play, and on mobile the games' own touch controls are available."
+    },
     {
       "version": "7.27.0",
       "date": "2026-12-12",

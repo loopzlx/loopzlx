@@ -64,7 +64,44 @@
           <span class="gh-card-desc" data-i18n="card.celeste.desc">蔚蓝手感复刻 · 冲刺 / 墙跳</span>
         </button>
       </div>
+
+      <!-- B 站 toy：官方页面原样内嵌（不外链跳走、也不抄源码） -->
+      <div class="gh-group-head">
+        <span class="gh-group-tag">BILIBILI TOY</span>
+        <span class="gh-group-note" data-i18n="toy.group">官方页内嵌 · 需要联网</span>
+      </div>
+      <div class="gh-cards gh-cards-toy">
+        <button type="button" class="gh-card gh-card-toy" data-toy="celeste-bilibili">
+          <span class="gh-card-ico">⛰</span>
+          <span class="gh-card-name">CELESTE · BILIBILI</span>
+          <span class="gh-card-desc" data-i18n="card.toy.celeste.desc">B站 toy 官方页 · 我在B站玩蔚蓝 速通版 · 页内直接玩</span>
+        </button>
+        <button type="button" class="gh-card gh-card-toy" data-toy="rhythm-vocaloid">
+          <span class="gh-card-ico">♪</span>
+          <span class="gh-card-name">RHYTHM VOCALOID</span>
+          <span class="gh-card-desc" data-i18n="card.toy.rhythm.desc">B站 toy 官方页 · 节奏术力口 · 下落式音游</span>
+        </button>
+      </div>
       <div class="gh-log" id="gh-log"></div>
+    </section>
+
+    <!-- B 站 toy 内嵌：整屏 iframe + 顶部操作条 -->
+    <section class="gh-view gh-toy-view" id="gh-toy">
+      <div class="gh-toy-bar">
+        <span class="gh-toy-title" id="gh-toy-title">BILIBILI TOY</span>
+        <span class="gh-toy-hint" data-i18n="toy.hint">手机建议横屏 · 首次加载约 5–10 秒</span>
+        <div class="gh-toy-acts">
+          <button type="button" class="gh-btn" id="gh-toy-reload" data-i18n="toy.reload">↻ 重载</button>
+          <button type="button" class="gh-btn" id="gh-toy-full" data-i18n="toy.full">⛶ 全屏</button>
+          <a class="gh-btn" id="gh-toy-open" href="#" target="_blank" rel="noopener noreferrer" data-i18n="toy.open">↗ 新标签</a>
+          <button type="button" class="gh-btn" id="gh-toy-back" data-i18n="toy.back">← 返回</button>
+        </div>
+      </div>
+      <div class="gh-toy-stage" id="gh-toy-stage">
+        <iframe id="gh-toy-frame" title="Bilibili Toy" allow="fullscreen; autoplay; gamepad; accelerometer; gyroscope; magnetometer; pointer-lock" referrerpolicy="no-referrer" allowfullscreen></iframe>
+        <div class="gh-toy-load" id="gh-toy-load"><span class="gh-toy-spin"></span><b data-i18n="toy.loading">正在把 B 站的游戏拉进来…</b><i data-i18n="toy.loadingTip">若长时间白屏，点右上「新标签」直接打开</i></div>
+      </div>
+      <p class="gh-toy-credit" data-i18n="toy.credit">游戏由哔哩哔哩 toy 官方提供并托管，本站只做页面内嵌，版权归原作者与 B 站所有。</p>
     </section>
 
 
