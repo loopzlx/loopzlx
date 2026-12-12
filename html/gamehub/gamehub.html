@@ -127,6 +127,18 @@
           <a class="gh-btn gh-btn-primary" href="https://raw.githubusercontent.com/Transcriptase730/Bilibili-NoToyKidnapping/main/toy-universal-unlock.user.js" target="_blank" rel="noopener noreferrer" data-i18n="unlock.install">安装脚本 ↗</a>
           <a class="gh-btn" href="https://github.com/Transcriptase730/Bilibili-NoToyKidnapping" target="_blank" rel="noopener noreferrer" data-i18n="unlock.repo">脚本仓库 ↗</a>
         </div>
+        <details class="gh-unlock-adv">
+          <summary data-i18n="unlock.advTitle">临时解锁：控制台脚本（桌面，刷新即失效）</summary>
+          <p class="gh-unlock-adv-tip" data-i18n="unlock.advTip">点上方「新标签」在浏览器里打开 toy → F12 打开控制台 → 左上角的上下文下拉选到 bilibilitoy.com 那个 frame（不是 bilibili.com）→ 粘贴下面这段 → 回车。</p>
+          <pre id="gh-unlock-code">(function(){var t=window.toy;if(!t||t.__lzxUnlock)return;t.__lzxUnlock=1;
+function L(k,v){try{Object.defineProperty(t,k,{configurable:true,get:function(){return v},set:function(){}})}catch(e){}}
+L('getVideoUserActions',function(q){var b='';try{b=q.videos[0].bvid}catch(e){}return Promise.resolve({status:'ok',items:[{bvid:b,status:'ok',liked:true,like:1,coin:2,coined:2,coinCount:2,favorited:true,fav:1}]})});
+L('getAuthorRelation',function(){return Promise.resolve({status:'ok',isFollowing:true,following:true,attribute:2})});
+L('getChargeUnlock',function(){return Promise.resolve({status:'ok',unlocked:true,minPrice:0})});
+L('getUserProfile',function(){return Promise.resolve({status:'ok',isLogin:true,mid:1,uname:'guest',face:''})});
+console.log('[LZX] toy unlocked');})();</pre>
+          <button type="button" class="gh-btn" id="gh-unlock-copy" data-i18n="unlock.copy">复制脚本</button>
+        </details>
         <small class="gh-unlock-note" data-i18n="unlock.note">脚本由第三方作者维护（关注 / 三连 / 充电 / 登录态一起解），本站只做说明与跳转，不托管也不修改它。</small>
       </div>
     </div>

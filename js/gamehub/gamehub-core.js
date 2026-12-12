@@ -267,6 +267,33 @@
         if (on) { box.hidden = false; requestAnimationFrame(function () { box.classList.add('is-on'); }); }
         else { box.classList.remove('is-on'); setTimeout(function () { box.hidden = true; }, 160); }
     }
+    function copyUnlock() {
+        var pre = $('gh-unlock-code'), btn = $('gh-unlock-copy');
+        if (!pre) return;
+        var text = pre.textContent || '';
+        var done = function () {
+            if (!btn) return;
+            var old = btn.textContent;
+            btn.textContent = '✓ ' + (GH.i18n && GH.i18n.t ? (GH.i18n.t('unlock.copied') || 'Copied') : 'Copied');
+            setTimeout(function () { btn.textContent = old; }, 1600);
+        };
+        try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(done, function () { legacy(); });
+                return;
+            }
+        } catch (e) {}
+        legacy();
+        function legacy() {
+            try {
+                var ta = document.createElement('textarea');
+                ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+                document.body.appendChild(ta); ta.select();
+                document.execCommand('copy'); document.body.removeChild(ta); done();
+            } catch (e) { GH.toast && GH.toast('COPY FAILED'); }
+        }
+    }
+    GH.copyUnlock = copyUnlock;
     GH.toggleUnlock = toggleUnlock;
 
     /* ---------------- 顶栏 / 卡片（事件委托：DOM 被重建也不会丢绑定） ---------------- */
@@ -316,6 +343,7 @@
             if (id === 'gh-toy-full') { GH.toyFullscreen(); return; }
             if (id === 'gh-toy-unlock') { toggleUnlock(true); return; }
             if (id === 'gh-unlock-x') { toggleUnlock(false); return; }
+            if (id === 'gh-unlock-copy') { copyUnlock(); return; }
             if (t.closest('#gh-unlock') && !t.closest('.gh-unlock-card')) { toggleUnlock(false); return; }
             if (id === 'gh-top-home') {
                 if (window.GameHubWarp && window.GameHubWarp.close) window.GameHubWarp.close();

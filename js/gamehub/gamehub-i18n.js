@@ -40,6 +40,11 @@
             'unlock.install': '安装脚本 ↗',
             'unlock.repo': '脚本仓库 ↗',
             'unlock.note': '脚本由第三方作者维护（关注 / 三连 / 充电 / 登录态一起解），本站只做说明与跳转，不托管也不修改它。',
+            'unlock.advTitle': '临时解锁：控制台脚本（桌面，刷新即失效）',
+            'unlock.advTip': '点上方「新标签」在浏览器里打开 toy → F12 打开控制台 → 左上角的上下文下拉选到 bilibilitoy.com 那个 frame（不是 bilibili.com）→ 粘贴下面这段 → 回车。',
+            'unlock.copy': '复制脚本',
+            'unlock.copied': '已复制',
+
 
             'toy.credit': '游戏由哔哩哔哩 toy 官方提供并托管，本站只做页面内嵌，版权归原作者与 B 站所有。',
             'common.score': '得分',
@@ -109,6 +114,11 @@
             'unlock.install': 'Install script ↗',
             'unlock.repo': 'Script repo ↗',
             'unlock.note': 'Maintained by a third-party author (follows, triple actions, charge and login all at once). This site only explains and links to it — it is not hosted or modified here.',
+            'unlock.advTitle': 'Quick unlock: console snippet (desktop, until reload)',
+            'unlock.advTip': 'Open the toy in a new tab → F12 → in the console frame dropdown pick the bilibilitoy.com frame (not bilibili.com) → paste the snippet → Enter.',
+            'unlock.copy': 'Copy snippet',
+            'unlock.copied': 'Copied',
+
 
             'toy.credit': 'Hosted by Bilibili Toy; embedded here only. All rights belong to the original creators and Bilibili.',
             'common.score': 'SCORE',

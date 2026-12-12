@@ -1,7 +1,13 @@
 {
-  "version": "7.30.0",
+  "version": "7.31.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.31.0",
+      "date": "2026-12-12",
+      "note": "音乐库新增 doodle (Slowed)、moths (slowed + reverb) 两首（Sleepwalker、SMOKE IT OFF 之前已在库里）；GameHub 的 toy 解锁弹层多了「控制台脚本」折叠段，附一段自研的最小解锁脚本和一键复制，讲清要先在新标签打开玩具、再把控制台上下文切到 bilibilitoy 那个 frame",
+      "noteEn": "Two new tracks in the library — doodle (Slowed) and moths (slowed + reverb) — while Sleepwalker and SMOKE IT OFF were already there. The GameHub toy unlock panel gained a collapsible console-snippet section with a small self-written unlock script, one-click copy, and a note on switching the devtools frame context to the bilibilitoy frame."
+    },
     {
       "version": "7.30.0",
       "date": "2026-12-12",
