@@ -1,11 +1,16 @@
 {
-  "version": "7.26.1",
+  "version": "7.26.2",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
     {
+      "version": "7.26.2",
+      "date": "2026-12-12",
+      "note": "首页右栏继续精简：拿掉 STACK MIX 语言占比卡，只留「快捷直达」四宫格与「最近更新」两块；相关样式与统计脚本一并删除，首页少一次 GitHub 仓库请求"
+    },
+    {
       "version": "7.26.1",
       "date": "2026-12-12",
-      "note": "STACK MIX 清理：探测清单里去掉根本不存在的 README.txt（线上一直 404），GitHub API 限流时自动落到 ungh.cc 取仓库数/星数，控制台不再报错"
+      "note": "首页数据探测清理：去掉根本不存在的 README.txt（线上一路 404），GitHub API 限流时自动落到 ungh.cc 取仓库数/星数"
     },
     {
       "version": "7.26.0",
