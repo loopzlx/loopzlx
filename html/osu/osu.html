@@ -133,9 +133,9 @@
     <!-- 游戏 -->
     <section id="osu-play" class="osu-view">
       <div class="osu-play-top">
-        <button id="osu-btn-quit" class="osu-btn ghost small" data-o="play.quit">✕ QUIT</button>
+        <button id="osu-btn-quit" class="osu-btn ghost small" data-o="play.quit" aria-label="退出" title="退出">✕</button>
         <div class="osu-play-mode" id="osu-play-mode">mania</div>
-        <button id="osu-btn-pause" class="osu-btn ghost small" data-o="play.pause">❚❚ PAUSE</button>
+        <button id="osu-btn-pause" class="osu-btn ghost small" data-o="play.pause" aria-label="暂停" title="暂停">❚❚</button>
       </div>
 
       <div id="osu-board-wrap" class="osu-board-wrap">
@@ -148,13 +148,18 @@
         </div>
       </div>
 
+      <!-- HUD 照 osu!lazer 默认皮肤：顶部居中 acc · score · combo，底部血条 + 进度条 -->
       <div id="osu-hud" class="osu-hud">
-        <div class="hud-score"><span data-hud="score">0</span><small>SCORE</small></div>
-        <div class="hud-combo"><span data-hud="combo">0x</span><small>COMBO</small></div>
-        <div class="hud-acc"><span data-hud="acc">100.00%</span><small>ACC</small></div>
-        <div class="hud-bars">
-          <div class="hud-hp"><i data-hud="hp"></i></div>
-          <div class="hud-prog"><i data-hud="prog"></i></div>
+        <div class="hud-main">
+          <span class="hud-acc" data-hud="acc">100.00%</span>
+          <span class="hud-score" data-hud="score">0</span>
+          <span class="hud-combo" data-hud="combo">0x</span>
+        </div>
+        <div class="hud-hp"><i data-hud="hp"></i></div>
+        <div class="hud-prog">
+          <span class="hud-t" data-hud="tcur">0:00</span>
+          <div class="hud-prog-track"><i data-hud="prog"></i></div>
+          <span class="hud-t hud-t-end" data-hud="tend">-0:00</span>
         </div>
       </div>
 

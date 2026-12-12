@@ -916,6 +916,9 @@ var OSU = window.Osu = window.Osu || {};
   };
 
   UI.toast = function (msg) {
+    /* 游玩中不弹提示条：会挡住血条和鼓键，提示统一进控制台日志 */
+    var st = OSU.S || {};
+    if (st.running && !st.paused && !st.replayMode) { OSU.log(msg); return; }
     var t = $('osu-toast');
     if (!t) return;
     t.textContent = msg;

@@ -284,11 +284,22 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
   display: grid; grid-template-rows: minmax(0, 1fr) auto; grid-template-columns: 100%;
 }
 #osu-play .osu-play-top {
-  position: absolute; left: 0; right: 0; top: 0; z-index: 7;
-  padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 14px;
-  background: linear-gradient(180deg, rgba(6,4,10,.72), rgba(6,4,10,0));
+  position: absolute; left: 0; right: 0; top: 0; z-index: 9;
+  padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 0;
+  background: none;
   pointer-events: none;
 }
+#osu-play .osu-play-top .osu-btn {
+  width: 34px; height: 34px; min-width: 0; padding: 0;
+  display: grid; place-items: center;
+  border-radius: 50%; font-size: 12px; line-height: 1;
+  color: #fff; background: rgba(8,6,14,.42);
+  border: 1px solid rgba(255,255,255,.18);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  opacity: .66; transition: opacity .15s ease;
+}
+#osu-play .osu-play-top .osu-btn:active { opacity: 1; }
+#osu-play .osu-play-top .osu-btn:hover { opacity: 1; }
 #osu-play .osu-play-top > * { pointer-events: auto; }
 
 #osu-play .osu-board-wrap {
@@ -299,10 +310,9 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
 #osu-play #osu-cv { border-radius: 0; border: 0; box-shadow: none; }
 
 #osu-play .osu-hud {
-  position: absolute; left: 0; right: 0; bottom: var(--osu-pads-h, 0px); top: auto; z-index: 6;
-  width: 100%; max-width: none; margin: 0;
-  padding: 26px 16px 10px;
-  background: linear-gradient(0deg, rgba(6,4,10,.6), rgba(6,4,10,0));
+  /* HUD 只覆盖判分区，别跑到鼓键那一行上去 */
+  position: absolute; left: 0; right: 0; top: 0; bottom: var(--osu-pads-h, 0px); z-index: 6;
+  width: auto; max-width: none; margin: 0; padding: 0;
   pointer-events: none;
 }
 /* 游玩中把站点头栏收起来，画布才是真的全屏 */
@@ -319,7 +329,8 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
   flex: 0 0 auto;
 }
 .osu-play-mode {
-  font-size: 11px; letter-spacing: .3em; color: var(--osu-accent2); text-transform: uppercase;
+  font-size: 10px; letter-spacing: .26em; color: var(--osu-accent2); text-transform: uppercase;
+  opacity: .5;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
 }
 .osu-board-wrap {
@@ -335,28 +346,70 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
   touch-action: none;
 }
 .osu-hud {
-  position: relative;
-  width: min(100%, 880px); margin: 0 auto;
-  padding: 4px 2px 8px;
-  display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px;
-  pointer-events: none; font-size: 11px;
+  font-family: inherit;
+  font-size: 12px;
+  /* HUD 只是浮层，任何主题下文字都要能在游戏画面上读清 */
+  color: #fff;
+  font-variant-numeric: tabular-nums;
 }
-.osu-hud > div { position: static; display: flex; flex-direction: column; gap: 1px; }
-.osu-hud span { font-size: 17px; font-weight: 800; letter-spacing: .02em; }
-.osu-hud small { font-size: 9px; letter-spacing: .22em; color: var(--text-muted, #a78bcc); }
-.hud-score { flex: 1 1 auto; }
-.hud-score span { color: var(--text-main, #fff); }
-.hud-combo { align-items: center; }
-.hud-combo span { color: var(--osu-accent2); text-shadow: 0 0 20px color-mix(in srgb, var(--osu-accent2) 60%, transparent); }
-.hud-acc { align-items: flex-end; }
-.hud-bars {
-  flex: 1 1 100%;
-  display: flex; flex-direction: column; gap: 4px;
+.osu-hud .hud-main {
+  position: absolute; left: 0; right: 0;
+  top: calc(26px + env(safe-area-inset-top, 0px));
+  display: flex; align-items: baseline; justify-content: center;
+  gap: clamp(14px, 4vw, 34px);
+  padding: 0 12px; white-space: nowrap;
 }
-.hud-hp, .hud-prog { height: 4px; border-radius: 999px; background: rgba(255,255,255,.12); overflow: hidden; }
-.hud-hp i, .hud-prog i { display: block; height: 100%; width: 0; transition: width .16s linear; }
-.hud-hp i { background: linear-gradient(90deg, #ff5577, #ffaa55); }
-.hud-prog i { background: var(--osu-accent2); }
+.osu-hud .hud-main > span { text-shadow: 0 2px 12px rgba(0,0,0,.62); }
+.osu-hud .hud-acc {
+  font-size: clamp(12px, 2.4vw, 15px); font-weight: 600;
+  color: rgba(255,255,255,.82); letter-spacing: .02em;
+}
+.osu-hud .hud-score {
+  font-size: clamp(22px, 5vw, 36px); font-weight: 700;
+  letter-spacing: .01em; color: #fff;
+}
+.osu-hud .hud-combo {
+  font-size: clamp(15px, 3.2vw, 20px); font-weight: 700;
+  color: var(--osu-accent2, #ff66aa);
+}
+.osu-hud .hud-combo:empty { display: none; }
+
+/* 血条：左下角一根细条（osu! 的位置），颜色随血量由红到绿 */
+.osu-hud .hud-hp {
+  position: absolute; left: 12px; transform: none;
+  bottom: calc(22px + env(safe-area-inset-bottom, 0px)); top: auto;
+  width: min(30%, 240px); height: 3px; border-radius: 999px;
+  background: rgba(255,255,255,.16);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.1);
+  overflow: hidden; opacity: .92;
+}
+.osu-hud .hud-hp i {
+  display: block; height: 100%; width: 0; border-radius: 999px;
+  background: hsl(120, 62%, 56%);
+  transition: width .18s linear, background .35s linear;
+}
+
+/* 进度条：贴底一条细线，两端是已过 / 剩余时间 */
+.osu-hud .hud-prog {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  display: flex; align-items: center; gap: 9px;
+  padding: 0 12px calc(4px + env(safe-area-inset-bottom, 0px));
+}
+.osu-hud .hud-t {
+  flex: 0 0 auto; min-width: 30px;
+  font-size: 10px; letter-spacing: .05em;
+  color: rgba(255,255,255,.66); text-shadow: 0 1px 6px rgba(0,0,0,.65);
+}
+.osu-hud .hud-t-end { text-align: right; }
+.osu-hud .hud-prog-track {
+  flex: 1 1 auto; height: 2px; border-radius: 999px;
+  background: rgba(255,255,255,.22); overflow: hidden;
+}
+.osu-hud .hud-prog-track i {
+  display: block; height: 100%; width: 0; border-radius: 999px;
+  background: rgba(255,255,255,.92);
+  transition: width .12s linear;
+}
 
 .osu-pads {
   display: none; gap: 6px; flex: 0 0 auto;
@@ -365,6 +418,9 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
 }
 .osu-pads.pads-mania { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
 .osu-pads.pads-taiko, .osu-pads.pads-std { display: flex; }
+/* std 整个画布都能点，不需要再摆一块「TAP / SPIN」大按钮，判分区直接到底 */
+#osu-play .osu-pads.pads-std { display: none !important; }
+#osu-play .pads-std .osu-pad.is-down { background: rgba(255,255,255,.14); color: #fff; }
 .osu-pads.pads-catch { display: grid; grid-template-columns: 1fr 1fr; }
 .osu-pad {
   height: 54px; border-radius: 10px;
@@ -508,7 +564,7 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
 .calib-status { color: var(--osu-accent2) !important; }
 
 .osu-toast {
-  position: absolute; left: 50%; bottom: 26px; transform: translate(-50%, 12px);
+  position: absolute; left: 50%; bottom: calc(var(--osu-pads-h, 0px) + 18px); transform: translate(-50%, 12px);
   padding: 10px 18px; border-radius: 999px; font-size: 12px;
   background: color-mix(in srgb, var(--osu-accent2) 20%, #000);
   border: 1px solid var(--osu-accent2); color: #fff;
@@ -523,7 +579,9 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
   .osu-pads.pads-taiko { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-flow: row; gap: 4px; }
   .osu-pads.pads-taiko .osu-pad { display: flex; flex-direction: column; height: 62px; font-size: 11px; }
   .osu-pads.pads-taiko .osu-pad .pad-hint { font-size: 10px; opacity: .6; }
-  .osu-hud span { font-size: 15px; }
+  .osu-hud .hud-score { font-size: clamp(20px, 5.4vw, 30px); }
+  .osu-hud .hud-acc { font-size: clamp(11px, 2.6vw, 14px); }
+  .osu-hud .hud-hp { width: min(34%, 200px); height: 3px; }
   .osu-select-body { grid-template-columns: 1fr; }
   .osu-detail { display: none; }
   .osu-mode-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1131,8 +1189,10 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
 
 /* ---------------- v1.8：游玩界面按模式 / 按主题自适应 ---------------- */
 /* 浅色主题下 HUD 与游玩控件用深色墨水，避免白字压在米白/白底上 */
-:root.theme-paper .osu-hud span,
-:root.theme-sneaker .osu-hud span { color: #1b1109 !important; text-shadow: none !important; }
+:root.theme-paper .osu-hud .hud-main > span,
+:root.theme-sneaker .osu-hud .hud-main > span { color: #1b1109 !important; text-shadow: none !important; }
+:root.theme-paper .osu-hud .hud-t,
+:root.theme-sneaker .osu-hud .hud-t { color: rgba(27,17,9,.6) !important; text-shadow: none !important; }
 :root.theme-paper .hud-combo span,
 :root.theme-sneaker .hud-combo span { color: var(--secondary) !important; }
 :root.theme-paper .osu-hud small,

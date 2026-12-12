@@ -31,7 +31,9 @@ var OSU = window.Osu = window.Osu || {};
       combo: hudEl && hudEl.querySelector('[data-hud="combo"]'),
       acc: hudEl && hudEl.querySelector('[data-hud="acc"]'),
       prog: hudEl && hudEl.querySelector('[data-hud="prog"]'),
-      hp: hudEl && hudEl.querySelector('[data-hud="hp"]')
+      hp: hudEl && hudEl.querySelector('[data-hud="hp"]'),
+      tcur: hudEl && hudEl.querySelector('[data-hud="tcur"]'),
+      tend: hudEl && hudEl.querySelector('[data-hud="tend"]')
     };
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     G.resize();
@@ -471,7 +473,12 @@ var OSU = window.Osu = window.Osu || {};
     ctx.globalAlpha = 1;
   };
 
-  var hudCache = { score: -1, combo: -1, acc: -1, prog: -1, hp: -1 };
+  var hudCache = { score: -1, combo: -1, acc: -1, prog: -1, hp: -1, tsec: -1, tkey: '' };
+  function mmss(sec) {                     /* songTime / songEnd 都是秒 */
+    var t = Math.max(0, Math.round(sec));
+    var m = Math.floor(t / 60), ss = t % 60;
+    return m + ':' + (ss < 10 ? '0' : '') + ss;
+  }
   G.updateHud = function () {
     if (!hudEl) return;
     var acc = OSU.acc();
@@ -481,7 +488,25 @@ var OSU = window.Osu = window.Osu || {};
     var frac = S.songEnd ? U.clamp(S.songTime / S.songEnd, 0, 1) : 0;
     if (hud.prog && Math.abs(hudCache.prog - frac) > 0.002) { hud.prog.style.width = (frac * 100).toFixed(2) + '%'; hudCache.prog = frac; }
     var hpf = U.clamp(S.displayHealth, 0, 100);
-    if (hud.hp && Math.abs(hudCache.hp - hpf) > 0.3) { hud.hp.style.width = hpf.toFixed(1) + '%'; hudCache.hp = hpf; }
+    if (hud.hp && Math.abs(hudCache.hp - hpf) > 0.6) {
+      hud.hp.style.width = hpf.toFixed(1) + '%';
+      /* 血量越低越红，越高越绿（osu! 血条观感） */
+      hud.hp.style.background = 'hsl(' + Math.round(2 + hpf * 1.18) + ', 62%, 56%)';
+      hudCache.hp = hpf;
+    }
+    var cur = U.clamp(S.songTime, 0, S.songEnd || 0);
+    var tkey = Math.floor(cur) + '|' + Math.round(S.songEnd || 0);
+    if (hudCache.tkey !== tkey) {
+      hudCache.tkey = tkey;
+      /* 鼓键高度可能随模式变化，HUD 得贴着它上沿 */
+      try {
+        var pe = document.getElementById('osu-pads');
+        var ph = pe ? pe.offsetHeight : 0;
+        if (ph && hudCache.ph !== ph) { hudCache.ph = ph; document.documentElement.style.setProperty('--osu-pads-h', ph + 'px'); }
+      } catch (e) {}
+      if (hud.tcur) hud.tcur.textContent = mmss(cur);
+      if (hud.tend) hud.tend.textContent = '-' + mmss(Math.max(0, (S.songEnd || 0) - cur));
+    }
   };
 
   var resumeTimer = 0;

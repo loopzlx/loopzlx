@@ -1,7 +1,12 @@
 {
-  "version": "7.21.0",
+  "version": "7.22.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.22.0",
+      "date": "2026-12-12",
+      "note": "osu! 游玩 HUD 重做，照 osu!lazer 默认皮肤：顶部一行 准度 · 分数 · 连击（去掉 SCORE/COMBO/ACC 小标签），左下角细血条（血量越少越红），底部细进度条 + 已过/剩余时间；退出/暂停改成两个半透明圆形按钮，游玩中不再弹提示条；std 去掉多余的「TAP / SPIN」大按钮，判分区直接铺到底"
+    },
     {
       "version": "7.21.0",
       "date": "2026-12-12",
