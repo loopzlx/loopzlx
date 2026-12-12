@@ -1,7 +1,13 @@
 {
-  "version": "7.33.0",
+  "version": "7.34.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.34.0",
+      "date": "2026-12-12",
+      "note": "新增自适应层：整站字号、容器、栅格、控制台高度、覆盖层高度都跟着视口连续缩放，从 320 宽的小手机到 3440 的超宽屏都不再横向溢出；顺手修掉首屏大标题在 1023/1024 处由 82px 突然掉到 64px 的断层，以及横屏手机首屏被底部播放器压住的问题",
+      "noteEn": "Added an adaptive layer: type scale, containers, grids, console height and overlay heights now scale continuously with the viewport, so nothing overflows horizontally from a 320px phone up to a 3440px ultrawide. Also fixed the hero headline snapping from 82px to 64px at the 1023/1024 breakpoint, and the hero being covered by the bottom player in phone landscape."
+    },
     {
       "version": "7.33.0",
       "date": "2026-12-12",

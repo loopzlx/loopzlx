@@ -1,0 +1,125 @@
+/* adaptive.css —— 全站自适应层（配合 js/app/adaptive.js 的 --vw / --vh / --gutter / --ui）
+ *
+ * 思路：能用 clamp() 的地方不用断点。整站跟着视口连续缩放，而不是在 768 / 1024 两个点"跳档"。
+ * 只有"确实需要换布局"的地方（横屏手机、超宽屏）才用 html 上的状态类。
+ * 这个文件必须最后加载（load.html 里排在 icons.css 之后），才能盖住 Tailwind 工具类。
+ */
+
+/* ---------- 1. 根字号：rem 制的 Tailwind 工具类整体跟着视口走 ---------- */
+html {
+    font-size: clamp(15px, 0.35vw + 10.9px, 18.5px);   /* 390→15px · 1440→16px · 1920→17.6px · ≥2270→18.5px */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+@supports (font-size: 1cqw) {
+    /* 支持容器查询的浏览器上，行高也顺带稳一点，避免字号变大后字挤在一起 */
+    body { line-height: 1.5; }
+}
+
+/* ---------- 2. 通用的"别撑破"护栏 ---------- */
+html { max-width: 100%; }
+body { max-width: 100%; overflow-x: hidden; }
+img, video, canvas, iframe, svg { max-width: 100%; }
+body { min-height: calc(var(--vh, 100vh)); }
+
+/* ---------- 3. 首页节奏：上下留白 / 左右边距 / 容器宽度 ---------- */
+#projects, #transmission {
+    width: 100%;
+    max-width: min(1280px, calc(100vw - var(--gutter, 24px) * 2));
+    margin-inline: auto;
+    padding-inline: 0;
+    padding-block: var(--section-y, 76px);
+}
+#home {
+    min-height: calc(var(--vh, 100vh));
+    padding-top: clamp(80px, 11vh, 128px);
+    padding-inline: var(--gutter, 24px);
+}
+#main-nav { padding-inline: var(--gutter, 24px); padding-top: clamp(10px, 1.4vh, 20px); padding-bottom: clamp(10px, 1.4vh, 20px); }
+#main-nav > div { max-width: min(1280px, calc(100vw - var(--gutter, 24px) * 2)); }
+
+/* 首屏大标题：连续缩放。原来 style.css 在 768 / 1024 两处用 !important 写死 px，
+   结果 1023 宽是 82px、1024 宽突然缩到 64px，改成一整段平滑曲线。 */
+#home h1 { font-size: clamp(2.25rem, 7.6vw, 3.3rem) !important; line-height: .94; }
+@media (min-width: 768px) {
+    #home h1 { font-size: clamp(3.2rem, 4.9vw, 5.2rem) !important; }
+}
+#projects h2, #transmission h2 { font-size: clamp(1.7rem, 3.4vw, 3rem); }
+
+/* 视口高度很矮时（横屏手机），标题再收一档，别把首屏塞满 */
+html.is-short #home h1 { font-size: clamp(1.8rem, 4.6vw, 3rem) !important; }
+
+/* ---------- 4. 作品网格：按可用宽度自动决定 2 / 3 / 4 列（1280 三列 · 1920 四列 · 2560 五列） ---------- */
+#project-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--card-min, 220px)), 1fr)) !important;
+    gap: clamp(12px, 1.6vw, 32px);
+}
+
+/* ---------- 5. 控制台：高度跟视口成比例，短屏不挤、长屏不空 ---------- */
+#log-content {
+    min-height: clamp(84px, 10vh, 128px);
+    max-height: clamp(150px, 26vh, 300px);
+}
+#transmission #log-window { border-radius: clamp(10px, 1vw, 18px); }
+.cmd-grid {
+    grid-template-columns: repeat(auto-fit, minmax(clamp(118px, 12vw, 184px), 1fr));
+}
+
+/* ---------- 6. 覆盖层（Tools / GameHub / osu）：用真实可视高度，别用 100vh ---------- */
+#tools-layer, #gamehub-app, .osu-app, .cl-over, .osu-over { min-height: calc(var(--vh, 100vh)); }
+#tools-layer .tools-shell { max-height: calc(var(--vh, 100vh)); }
+.gh-toy-stage, #gh-toy iframe { height: calc(var(--vh, 100vh) - 96px); }
+
+/* ---------- 7. 超宽屏（≥1920）：别让内容永远贴在 1280 ---------- */
+@media (min-width: 1920px) {
+    #projects, #transmission { max-width: min(1440px, calc(100vw - var(--gutter, 44px) * 2)); }
+    #main-nav > div { max-width: min(1440px, calc(100vw - var(--gutter, 44px) * 2)); }
+}
+/* 带鱼屏（≥2560）：容器再放宽一档，正文行宽仍受控 */
+@media (min-width: 2560px) {
+    #projects, #transmission { max-width: 1680px; }
+    #main-nav > div { max-width: 1680px; }
+    #log-content { max-height: 340px; }
+}
+
+/* ---------- 8. 矮屏（横屏手机 / 小笔记本）：压缩纵向节奏 ---------- */
+html.is-short #home { min-height: auto; padding-top: 84px; padding-bottom: 28px; }
+html.is-short #projects, html.is-short #transmission { padding-block: clamp(28px, 5vh, 56px); }
+html.is-short #home h1 { font-size: clamp(1.9rem, 5.2vw, 3.4rem); }
+html.is-short #log-content { min-height: 68px; max-height: 22vh; }
+html.is-short .hero-screen { min-height: auto; }
+
+/* 横屏手机：导航和首屏都收紧，别一进来就看不到内容 */
+@media (orientation: landscape) and (max-height: 480px) {
+    #main-nav { padding-top: 6px; padding-bottom: 6px; }
+    #home { padding-top: 64px; }
+    #home h1 { font-size: clamp(1.6rem, 4.6vw, 2.6rem); }
+}
+
+/* ---------- 9. 极窄屏（≤360，老机型 / 分屏）：按钮别挤成两行 ---------- */
+@media (max-width: 360px) {
+    #main-nav .nav-links { gap: 10px; }
+    .filter-btn { font-size: 9.5px !important; }
+    #home h1 { font-size: clamp(1.85rem, 8.4vw, 2.6rem); }
+}
+
+/* ---------- 10. 尊重"减少动效" ---------- */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+/* ---------- 11. 首屏栅格跟着容器一起放宽（2560 上不再缩在中间一小块） ---------- */
+@media (min-width: 1920px) {
+    #home .hero-grid, #hero-meta { max-width: min(1560px, calc(100vw - var(--gutter, 44px) * 2)); }
+    #home .hero-teaser { max-width: min(1560px, calc(100vw - var(--gutter, 44px) * 2)); }
+}
+@media (min-width: 2560px) {
+    #home .hero-grid, #hero-meta, #home .hero-teaser { max-width: 1760px; }
+}
+
+/* ---------- 12. 底部大字标：按视口宽连续缩放，别在超宽屏变成一条细缝 ---------- */
+#wordmark span { font-size: clamp(56px, 17vw, 260px) !important; }
+
+/* ---------- 13. 矮屏：底部有播放器 / 预告条，给首屏留出落脚空间 ---------- */
+html.is-short #home { padding-bottom: clamp(72px, 20vh, 120px); }
+html.is-short #home #hero-avatar { width: 56px !important; height: 56px !important; }
+html.is-short #home .hero-social { gap: 14px; }
