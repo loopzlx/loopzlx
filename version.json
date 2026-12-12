@@ -1,7 +1,13 @@
 {
-  "version": "7.40.0",
+  "version": "7.40.1",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.40.1",
+      "date": "2026-12-12",
+      "note": "主页四处修整：EN/ZH 现在是真的按钮（26×20 起，选中项带淡底，不再只靠颜色）；最新更新从 7px 长到 8.5/10.5px 并能显示三行；桌面两栏改成顶端对齐，首屏内容整体居中，不再底部空一大片、也不再把 About 标题切成半行；时钟换等宽数字，秒数跳动时宽度不再抖",
+      "noteEn": "Four homepage fixes: EN/ZH are real buttons now (26×20 minimum, active one gets a tinted pill instead of colour alone); the updates list went from 7px to 8.5/10.5px and shows three lines; the hero columns are top-aligned and the first screen is vertically balanced, so it no longer leaves a huge gap or bisects the About heading; the clock uses tabular figures so it stops jittering every second."
+    },
     {
       "version": "7.40.0",
       "date": "2026-12-12",
