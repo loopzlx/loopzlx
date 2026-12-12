@@ -1022,7 +1022,7 @@
         'js/osu/osu-core.js', 'js/osu/osu-game.js', 'js/osu/osu-i18n.js',
         'js/osu/osu-mode-catch.js', 'js/osu/osu-mode-mania.js', 'js/osu/osu-mode-standard.js',
         'js/osu/osu-mode-taiko.js', 'js/osu/osu-replay.js', 'js/osu/osu-settings.js', 'js/osu/osu-touch.js',
-        'js/osu/osu-ui.js', 'load.html', 'README.txt',
+        'js/osu/osu-ui.js', 'load.html',
         'sw.js'
     ];
     var STACK_LABEL = { js: 'JAVASCRIPT', css: 'CSS', html: 'HTML', txt: 'DOCS', md: 'DOCS' };

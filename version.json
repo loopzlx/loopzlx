@@ -1,7 +1,12 @@
 {
-  "version": "7.26.0",
+  "version": "7.26.1",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.26.1",
+      "date": "2026-12-12",
+      "note": "STACK MIX 清理：探测清单里去掉根本不存在的 README.txt（线上一直 404），GitHub API 限流时自动落到 ungh.cc 取仓库数/星数，控制台不再报错"
+    },
     {
       "version": "7.26.0",
       "date": "2026-12-12",
