@@ -9,7 +9,7 @@
     function $(id) { return document.getElementById(id); }
     GH.$ = $;
 
-    GH.views = { hub: 'gh-hub', toy: 'gh-toy', g2048: 'gh-g2048', mines: 'gh-mines', snake: 'gh-snake', brain: 'gh-brain', reflex: 'gh-reflex', rank: 'gh-rank' };
+    GH.views = { hub: 'gh-hub', toy: 'gh-toy', wasm: 'gh-wasm', g2048: 'gh-g2048', mines: 'gh-mines', snake: 'gh-snake', brain: 'gh-brain', reflex: 'gh-reflex', rank: 'gh-rank' };
 
     /* ---------------- 主题色：跟随主页主题变量 ---------------- */
     var colorCache = null, colorKey = '';
@@ -367,6 +367,7 @@
         if (GH.G2048 && GH.G2048.boot) GH.G2048.boot();
         if (GH.Mines && GH.Mines.boot) GH.Mines.boot();
         if (GH.Snake && GH.Snake.boot) GH.Snake.boot();
+        if (GH.Wasm && GH.Wasm.boot) GH.Wasm.boot();
         document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape') { var ub = $('gh-unlock'); if (ub && !ub.hidden) { toggleUnlock(false); return; } }
             if (!GH.isOpen) return;

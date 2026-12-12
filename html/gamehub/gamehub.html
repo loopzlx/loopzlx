@@ -58,6 +58,11 @@
           <span class="gh-card-name">RANK</span>
           <span class="gh-card-desc" data-i18n="card.rank.desc">排行榜 · GitHub 登录记录成绩</span>
         </button>
+        <button type="button" class="gh-card gh-card-wasm" data-game="wasm">
+          <span class="gh-card-ico">⬢</span>
+          <span class="gh-card-name">WASM LOADER</span>
+          <span class="gh-card-desc" data-i18n="card.wasm.desc">加载 WebAssembly 游戏 · PvZ / 自带 zip</span>
+        </button>
         <button type="button" class="gh-card gh-card-cel" data-celeste-open>
           <span class="gh-card-ico">▲</span>
           <span class="gh-card-name">CELESTE</span>
@@ -143,6 +148,69 @@ console.log('[LZX] toy unlocked');})();</pre>
       </div>
     </div>
 
+
+    <!-- WASM 加载器：内置预设（PvZ 等 WASM 移植） + 本地 zip / 远端 URL -->
+    <section class="gh-view gh-wasm" id="gh-wasm">
+      <div class="gh-bar">
+        <div class="gh-score"><span data-i18n="wasm.state">状态</span><b id="gh-wasm-state">—</b></div>
+        <div class="gh-score"><span data-i18n="wasm.size">体积</span><b id="gh-wasm-size">—</b></div>
+        <div class="gh-bar-actions">
+          <button type="button" class="gh-btn" id="gh-wasm-choose" data-i18n="wasm.choose">▤ 换一个</button>
+          <button type="button" class="gh-btn" id="gh-wasm-reload" data-i18n="wasm.reload">↻ 重载</button>
+          <button type="button" class="gh-btn" id="gh-wasm-full" data-i18n="wasm.full">⛶ 全屏</button>
+          <button type="button" class="gh-btn" id="gh-wasm-stop" data-i18n="wasm.stop">■ 停止</button>
+        </div>
+      </div>
+
+      <div class="gh-wasm-wrap" id="gh-wasm-wrap">
+        <div class="gh-wasm-panel" id="gh-wasm-panel">
+          <div class="gh-wasm-panel-head">
+            <b data-i18n="wasm.title">WASM 街机</b>
+            <span data-i18n="wasm.sub">WebAssembly 游戏跑在 iframe 里 · 文件不上传</span>
+          </div>
+
+          <div class="gh-wasm-group">
+            <i data-i18n="wasm.presets">内置预设</i>
+            <div class="gh-wasm-chips">
+              <button type="button" class="gh-chip" data-wasm-preset="pvz">PvZ PORTABLE</button>
+              <button type="button" class="gh-chip" data-wasm-preset="pixelvszombies">PIXEL VS ZOMBIES</button>
+            </div>
+            <p class="gh-wasm-note" data-i18n="wasm.pvzNote">PvZ 用的是社区 WASM 重写引擎（PvZ-Portable），引擎本身不含游戏资源：需要你自己从正版《植物大战僵尸 年度版》里拿出 main.pak 和 properties/ 目录，在加载后的页面里导入。存档存在你浏览器本地。</p>
+          </div>
+
+          <div class="gh-wasm-group">
+            <i data-i18n="wasm.own">载入自己的游戏</i>
+            <div class="gh-wasm-row">
+              <input type="url" id="gh-wasm-url" placeholder="https://example.com/game/index.html" spellcheck="false" autocomplete="off">
+              <button type="button" class="gh-btn" id="gh-wasm-url-go" data-i18n="wasm.loadUrl">载入 URL</button>
+            </div>
+            <div class="gh-wasm-row">
+              <button type="button" class="gh-btn gh-btn-primary" id="gh-wasm-pick" data-i18n="wasm.pickZip">选择 zip / 文件夹</button>
+              <span class="gh-wasm-tip" data-i18n="wasm.zipTip">Emscripten 打包目录压成 zip 丢进来即可：本站用 Service Worker 在本地起一个虚拟文件服务，游戏按原路径取 .wasm / .data / 贴图。</span>
+            </div>
+            <input type="file" id="gh-wasm-zip" accept=".zip,application/zip,application/x-zip-compressed" hidden>
+          </div>
+
+          <div class="gh-wasm-group" id="gh-wasm-recent-group" hidden>
+            <i data-i18n="wasm.recent">最近玩过（存在本机 IndexedDB）</i>
+            <div class="gh-wasm-recent" id="gh-wasm-recent"></div>
+          </div>
+
+          <p class="gh-wasm-warn" data-i18n="wasm.warn">只加载你自己信任的游戏包：本站同源运行，包里的脚本能读到本站 localStorage。</p>
+        </div>
+
+        <div class="gh-wasm-stage" id="gh-wasm-stage">
+          <iframe id="gh-wasm-frame" title="WASM Game" allow="autoplay; fullscreen; gamepad; pointer-lock; accelerometer; gyroscope" referrerpolicy="no-referrer" allowfullscreen></iframe>
+          <div class="gh-wasm-over is-on" id="gh-wasm-over">
+            <span class="gh-toy-ring"><i></i></span>
+            <b id="gh-wasm-over-title">挑一个游戏开始</b>
+            <i id="gh-wasm-over-tip">左边选预设，或把 zip 拖进来</i>
+            <a class="gh-btn" id="gh-wasm-ext" href="#" target="_blank" rel="noopener noreferrer" hidden data-i18n="wasm.openTab">↗ 新标签打开</a>
+          </div>
+        </div>
+      </div>
+      <p class="gh-hint" data-i18n="wasm.hint">音游 / 塔防这类大一点的 WASM 包首次加载要十几秒（wasm 编译 + 资源落盘）；手机建议点「全屏」。</p>
+    </section>
 
     <!-- 排行榜：GitHub Issues + OAuth（js/app/leaderboard.js） -->
     <section class="gh-view gl-view" id="gh-rank"><div class="gl" id="gl-rank">

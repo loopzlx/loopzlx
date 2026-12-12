@@ -1,7 +1,13 @@
 {
-  "version": "7.38.1",
+  "version": "7.39.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.39.0",
+      "date": "2026-12-12",
+      "note": "GameHub 多了个 WASM 加载器：内置 PvZ-Portable（社区 WASM 重写版，自己导入正版 main.pak + properties/）和 WASM-4 的 Pixel vs Zombies 两个预设，也能贴任意游戏 URL，或者把自己的 Emscripten 打包目录压成 zip 直接拖进来——站点用 Service Worker 在那个目录起虚拟文件服务，游戏按原路径取 .wasm / .data / 贴图，不用改包。zip 存本机 IndexedDB，最近 5 个可一键重开；预览支持全屏",
+      "noteEn": "GameHub now has a WASM loader: two built-in presets (PvZ-Portable, the community WASM re-implementation that needs your own main.pak + properties/, and WASM-4's Pixel vs Zombies), any custom game URL, or drop in your own Emscripten build as a zip. A scoped Service Worker serves it as a virtual file system so the game fetches .wasm / .data / textures by their original paths. Zips are kept in local IndexedDB (last five, one-click reopen) and the stage goes fullscreen."
+    },
     {
       "version": "7.38.1",
       "date": "2026-12-12",

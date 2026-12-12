@@ -189,3 +189,14 @@ npm run build
 - slug 用「标题小写 + 连字符」，去掉 `(Slowed + Reverb)` 里的 `+`；同名冲突先查 `ls audio | grep`。
 - `duration` 写 `mm:ss`，取自 `ffprobe -show_entries format=duration`；写错只会显示错，不影响播放。
 - 首页 `PLAYLIST // N TRACKS` 的 `#track-count` 是运行时按 `tracks.length` 算的，不用手改数字。
+
+## 17. WASM 加载器（GameHub 内，7.39.0）
+
+- 入口：`html/gamehub/gamehub.html` 的卡片 `data-game="wasm"` → 视图 `#gh-wasm`；逻辑在 `js/gamehub/game-wasm.js`（`GH.Wasm`）。视图名要在 `gamehub-core.js` 的 `GH.views` 里登记，脚本要在 `js/loaders/gamehub.js` 的 `SCRIPTS` 里加。
+- 两种玩法：
+  1. **预设 / 任意 URL**：直接 iframe 对方的游戏页（`PRESETS` 里只是页面地址，不镜像任何资源）。PvZ 用 PvZ-Portable，引擎不含游戏数据，必须用户自备正版 `main.pak` + `properties/`，在那页里导入。
+  2. **本地 zip**：`html/gamehub/wasm/host.html` 收父页 `postMessage` 的文件表 → 同目录 `sw.js` 起虚拟文件服务 → 内层 iframe 指向 `./files/<entry>`。
+- `html/gamehub/wasm/sw.js` 的 scope 就是 `html/gamehub/wasm/`，和站点根 `sw.js` 按 scope 分工，**不会被根 SW 覆盖**；它只拦 `<scope>/files/**`，响应带 `cache-control: no-store`（别去掉，否则重开旧包）。新增冷门后缀要补 `MIME` 表，缺了会按 `application/octet-stream` 回，`WebAssembly.instantiateStreaming` 会因此失败。
+- zip 会去掉公共顶层目录（`game/index.html` → `index.html`），entry 优先 `index.html`；文件表在 host 未就绪时排队，就绪后再推。
+- 最近玩过存 IndexedDB 库 `lzx-wasm`（只留 5 个），**不上传、不进存档码**；同源运行意味着包里的脚本能读本站 localStorage，UI 里已写明「只加载你信任的包」。
+- 测试：`tests/90-wasm-loader.py` 会现场造一个 zip，断言内层页面取到 `.wasm`、`content-type: application/wasm`、两个 SW scope 并存、手机无横向滚动。改这块必跑。

@@ -598,3 +598,99 @@ body.gamehub-open #log-window { opacity: 0; pointer-events: none; }
   white-space: pre-wrap; word-break: break-word; -webkit-overflow-scrolling: touch;
 }
 #gh-unlock-copy { padding: 0 12px; height: 26px; }
+
+/* ---------- WASM 加载器（gh-wasm） ---------- */
+.gh-wasm { gap: 10px; }
+.gh-wasm-wrap {
+  flex: 1 1 auto; min-height: 0;
+  display: grid; grid-template-columns: minmax(280px, 340px) minmax(0, 1fr); gap: 12px;
+  align-items: stretch;
+}
+.gh-wasm-wrap.is-playing { grid-template-columns: minmax(0, 1fr); }
+.gh-wasm-wrap.is-playing .gh-wasm-panel { display: none; }
+
+.gh-wasm-panel {
+  display: flex; flex-direction: column; gap: 14px;
+  padding: 14px; border-radius: 14px;
+  border: 1px solid var(--glass-border); background: var(--glass-bg);
+  min-height: 0; overflow: auto;
+  transition: outline-color .15s;
+}
+.gh-wasm-panel[hidden] { display: none; }
+.gh-wasm-panel.is-drop { outline: 2px dashed var(--gh-accent2, #ff69b4); outline-offset: -7px; }
+.gh-wasm-panel-head { display: flex; flex-direction: column; gap: 3px; }
+.gh-wasm-panel-head b { font-size: 13.5px; letter-spacing: .05em; color: var(--text-main); }
+.gh-wasm-panel-head span { font-size: 10.5px; line-height: 1.6; color: var(--text-muted); }
+
+.gh-wasm-group { display: flex; flex-direction: column; gap: 8px; }
+.gh-wasm-group > i {
+  font-style: normal; font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase;
+  color: color-mix(in srgb, var(--text-main) 46%, transparent);
+}
+.gh-wasm-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.gh-wasm-row { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
+.gh-wasm-row > #gh-wasm-url { flex: 1 1 150px; }
+#gh-wasm-url {
+  min-width: 0; height: 30px; padding: 0 9px;
+  background: color-mix(in srgb, var(--bg-base, #050208) 72%, #000);
+  border: 1px solid var(--glass-border); border-radius: 8px;
+  color: var(--text-main); font-size: 11px; font-family: inherit; outline: none;
+}
+#gh-wasm-url:focus { border-color: var(--gh-accent, #8a2be2); }
+#gh-wasm-url::placeholder { color: color-mix(in srgb, var(--text-muted) 65%, transparent); }
+.gh-wasm-note, .gh-wasm-warn {
+  margin: 0; font-size: 10.5px; line-height: 1.65; color: var(--text-muted);
+}
+.gh-wasm-warn { color: color-mix(in srgb, var(--gh-accent2, #ff69b4) 72%, var(--text-muted)); }
+.gh-wasm-tip { flex: 1 1 100%; font-size: 10px; line-height: 1.55; color: var(--text-muted); }
+
+.gh-wasm-recent { display: flex; flex-direction: column; gap: 5px; }
+.gh-wasm-recent-item {
+  display: flex; align-items: center; gap: 6px;
+  padding: 5px 7px; border-radius: 8px; border: 1px solid var(--glass-border);
+  font-size: 10.5px; color: var(--text-muted);
+}
+.gh-wasm-recent-play {
+  flex: 1 1 auto; min-width: 0; text-align: left;
+  background: none; border: 0; padding: 0; cursor: pointer;
+  color: var(--text-main); font: inherit;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.gh-wasm-recent-play:hover { color: var(--gh-accent2, #ff69b4); }
+.gh-wasm-recent-del {
+  flex: none; width: 20px; height: 20px; display: grid; place-items: center;
+  background: none; border: 1px solid var(--glass-border); border-radius: 6px;
+  color: var(--text-muted); font-size: 12px; line-height: 1; cursor: pointer;
+}
+.gh-wasm-recent-del:hover { color: var(--gh-accent2, #ff69b4); border-color: var(--gh-accent2, #ff69b4); }
+
+.gh-wasm-stage {
+  position: relative; min-height: min(64vh, 620px);
+  border: 1px solid var(--glass-border); border-radius: 14px; overflow: hidden;
+  background: #050208;
+}
+#gh-wasm-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #050208; }
+.gh-wasm-over {
+  position: absolute; inset: 0; z-index: 2;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  padding: 22px; text-align: center;
+  background: radial-gradient(120% 120% at 50% 40%, rgba(20, 8, 34, .78), rgba(5, 2, 8, .94));
+  opacity: 0; pointer-events: none; transition: opacity .18s ease;
+}
+.gh-wasm-over.is-on { opacity: 1; pointer-events: auto; }
+.gh-wasm-over b { font-size: 13px; letter-spacing: .03em; color: var(--text-main); }
+.gh-wasm-over i {
+  font-style: normal; font-size: 10.5px; line-height: 1.65; max-width: 34em;
+  color: var(--text-muted); word-break: break-all;
+}
+.gh-wasm-stage:fullscreen { min-height: 100vh; border-radius: 0; border: 0; }
+
+@media (max-width: 860px) {
+  /* 手机上整块视图可滚：舞台定高，面板跟在下面，底部提示不会被面板压住 */
+  .gh-wasm { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  .gh-wasm-wrap { display: block; flex: 0 0 auto; }
+  .gh-wasm-stage { height: 44vh; min-height: 220px; }
+  .gh-wasm-panel { margin-top: 10px; max-height: none; }
+  .gh-wasm-wrap.is-playing .gh-wasm-panel { display: none; }
+  .gh-wasm-wrap.is-playing .gh-wasm-stage { height: 62vh; }
+}
