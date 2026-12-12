@@ -1,7 +1,13 @@
 {
-  "version": "7.37.0",
+  "version": "7.38.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.38.0",
+      "date": "2026-12-12",
+      "note": "歌单加了七首：Graveyard Phonk、Last Lovely、meaningful love、Night Drive、Rain、SUICIDE YEAR、Ur such a shame x_x，统一转成 192k AAC 放在音乐仓库，曲库现在 76 首",
+      "noteEn": "Seven new tracks: Graveyard Phonk, Last Lovely, meaningful love, Night Drive, Rain, SUICIDE YEAR and Ur such a shame x_x, all encoded to 192k AAC in the music repo. The library now has 76 tracks."
+    },
     {
       "version": "7.37.0",
       "date": "2026-12-12",

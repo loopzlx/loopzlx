@@ -93,6 +93,13 @@ window.CyberAudioPlayer = (function () {
                         { title: "SMOKE IT OFF!", artist: "Lumi Athena、jnhygs", src: "https://loopzlx.github.io/loopzlx-music/audio/smoke-it-off.m4a", duration: "01:58" },
                         { title: "doodle (Slowed)", artist: "Zachz Winner", src: "https://loopzlx.github.io/loopzlx-music/audio/doodle-slowed.m4a", duration: "01:33" },
                         { title: "moths (slowed + reverb)", artist: "Navjaxx、Staarz", src: "https://loopzlx.github.io/loopzlx-music/audio/moths-slowed-reverb.m4a", duration: "03:32" },
+                        { title: "Graveyard Phonk (Slowed + Reverb)", artist: "DelDen", src: "https://loopzlx.github.io/loopzlx-music/audio/graveyard-phonk-slowed-reverb.m4a", duration: "02:42" },
+                        { title: "Last Lovely", artist: "NEIRONe、Za4ar", src: "https://loopzlx.github.io/loopzlx-music/audio/last-lovely.m4a", duration: "02:53" },
+                        { title: "meaningful love", artist: "无人区、krs", src: "https://loopzlx.github.io/loopzlx-music/audio/meaningful-love.m4a", duration: "02:01" },
+                        { title: "Night Drive", artist: "Wilee", src: "https://loopzlx.github.io/loopzlx-music/audio/night-drive.m4a", duration: "02:04" },
+                        { title: "Rain (Slowed + Reverb)", artist: "Toxic Phonk", src: "https://loopzlx.github.io/loopzlx-music/audio/rain-slowed-reverb.m4a", duration: "02:46" },
+                        { title: "SUICIDE YEAR", artist: "WEEDMANE、Suicideyear、James Prudhomme", src: "https://loopzlx.github.io/loopzlx-music/audio/suicide-year.m4a", duration: "01:31" },
+                        { title: "Ur such a shame x_x", artist: "OffAFlat、dollreal", src: "https://loopzlx.github.io/loopzlx-music/audio/ur-such-a-shame.m4a", duration: "02:00" },
             ]
         },
         {
