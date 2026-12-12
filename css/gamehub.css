@@ -692,5 +692,7 @@ body.gamehub-open #log-window { opacity: 0; pointer-events: none; }
   .gh-wasm-stage { height: 44vh; min-height: 220px; }
   .gh-wasm-panel { margin-top: 10px; max-height: none; }
   .gh-wasm-wrap.is-playing .gh-wasm-panel { display: none; }
+  /* 手机上 STATE / SIZE 两个读数会把工具栏挤成两行，读数意义不大，直接收起来 */
+  #gh-wasm .gh-score { display: none; }
   .gh-wasm-wrap.is-playing .gh-wasm-stage { height: 62vh; }
 }

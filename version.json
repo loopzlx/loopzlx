@@ -1,7 +1,13 @@
 {
-  "version": "7.39.0",
+  "version": "7.39.1",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.39.1",
+      "date": "2026-12-12",
+      "note": "WASM 加载器小修：手机上收掉状态/体积读数，工具栏不再挤成两行；空舞台提示改成不分左右的说法",
+      "noteEn": "WASM loader polish: the state/size readouts now hide on phones so the toolbar stays on one row, and the empty-stage hint no longer says \"on the left\"."
+    },
     {
       "version": "7.39.0",
       "date": "2026-12-12",
