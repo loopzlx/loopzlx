@@ -9,7 +9,8 @@
 |---|---|
 | `load.html` / `index.html` / `404.html` | 壳页面。`load.html` 取 `html/home/home.html` 片段注入；`index.html` 是入口跳转 |
 | `html/<模块>/` | 各模块 HTML 片段：`home` 主页 + Tools 覆盖层结构、`gamehub`、`osu`、`celeste`、`tools/*`（三个独立 iframe 小工具）、`wiki/`（中英文独立整页） |
-| `js/app/` | 主站逻辑：`main.js`（主页/命令面板/主题）、`effects.js`（滚动、播放器显隐、低功耗）、`achievements.js`、`audio-player.js`、`savecode.js`（存档码 `LZXTool`）、`qr.js` |
+| `js/app/` | 主站逻辑：`main.js`（主页/命令面板/主题）、`effects.js`（滚动、播放器显隐、低功耗）、`achievements.js`、`audio-player.js`（歌单在文件顶部 `playlists`）、`savecode.js`（存档码 `LZXTool`）、`qr.js`、`adaptive.js`（自适应层，见 §14） |
+| `js/tools/tool-i18n.js` | 工具页双语层（见 §15）：按文件名选字典 + `TP()` / `TP.set()` |
 | `js/loaders/` | 四个懒加载器 `osu.js / gamehub.js / celeste.js / tools.js`：首次点击入口才加载对应 css/js/html |
 | `js/osu/` `js/celeste/` `js/gamehub/` | 各模块自己的脚本，按文件名前缀分工，**加载顺序写在对应 loader 里** |
 | `js/vendor/` | 第三方（JSZip，已本地化，勿回退 CDN） |
@@ -63,12 +64,53 @@
 - 提交前用 390×844（`is_mobile=True`）检查：无横向滚动、无被遮挡按钮。
 
 ## 10. 踩过的坑
+
+**构建 / 发版**
+- 改了任何 `html/css/js` 都要 `npm run build`：它给全站资源换 `?v=`、重写 `sw.js`，否则 Service Worker 继续发旧缓存，你会在本地看到「改了没生效」。
+- 只改 `content/blog/*.md` 时 `npm run build` 就够；动了 Tailwind 类或图标要 `npm run build:all`。
+- `tools/check.mjs` 会校验 `siteUrl` 必须是 `https://loopzlx.vercel.app`，写错直接停构建——换域名只能走 `node tools/set-domain.mjs`。
+- `version.json` 的 changelog 是**新条目在前**，每条必须有 `note` 和 `noteEn` 两个字段，缺一个首页 LATEST UPDATES 会出现空白行。
+- 构建日志里的 `precache N files / KB | lazy N files / KB` 要看一眼：超过 100KB 的大件（wiki.html、lame、osu 模式图）故意走 lazy，别把它们加进预缓存，否则首屏白等。
+- 推送用的是带 PAT 的远端地址（`git push https://loopzlx:<PAT>@github.com/...`）。这个 token 是明文写在会话历史里的，**一旦泄露就要立刻去 GitHub 吊销重发**。
+- GitHub Pages 构建约 40–85 秒，用 `curl -s https://loopzlx.github.io/loopzlx/version.json` 或 `api.github.com/repos/loopzlx/loopzlx/pages/builds/latest`（`status=built`）核验。**Vercel 侧在本机永远 `curl` 不通（返回 `000`）**，不要据此判断发布失败。
+
+**自适应层（§14）**
+- `css/style.css` 里 `#home h1` 有带 `!important` 的旧断点（约 957 / 1149 / 1662 行），1023→1024 会从 82px 直接掉到 64px。改字号必须在 `css/adaptive.css` 里用同等级 `!important` 覆盖，否则被旧规则压掉。
+- 页面里量宽度用 `visualViewport` / `--vh`，不要用 `100vh`：手机地址栏收起时 `100vh` 会跳。
+- 网格列数靠 `--card-min`（`clamp(vw*0.22, 260, 320)`）驱动 `auto-fit`；写死列数会在 1280 出现 5 列、1920 反而 3 列。
+- 超宽屏不是无限拉伸：hero / 首屏内容封顶 1560px，`#projects` `#transmission` 到 1680px（见 `adaptive.css` 的 1440+ / 1920+ 两段）。再加宽只会让排版变散。
+- 横屏手机（`html.is-short`，如 844×390）首屏会被底部播放器压住，靠 `padding-bottom: clamp(72px,20vh,120px)` 让位，别再单独给某张卡片加 margin。
+
+**工具页双语（§15）**
+- 静态文本靠「中文 → 英文」精确字典，**模板串（带变量的）永远匹配不到**，必须用 `TP()` 或 `TP.set(el, zh, en)` 包起来，否则切到英文后进度/帧数/下载按钮仍是中文。
+- 字典键会做「空白合并」再比对，所以源码里的全角空格（`经典　@#*+=-:.`）和 HTML 换行缩进都能对上；新增条目照抄页面里看到的文本即可，不用手写 `\u3000`。
+- 遍历时跳过 `SCRIPT/STYLE/CODE`，**不要连 `PRE` 一起跳过**——ascii 的提示语就在 `<pre>` 里。
+- 页面自带语言开关的（LAN Share `.lang-switch`、VPN `#lang-en`）会被 `tool-i18n.js` 直接早退让路；给它们再加一套按钮会出现「点中文又被翻回英文」的打架现象。
+- iframe 里的工具页语言靠父页 `postMessage({type:'lzx-vpn-lang',lang})` 下发，工具页自己切语言则发 `lzx-tools-request-lang` 回父页；两边协议名不要改。
+- 站点语言缺省是 **英文**（`localStorage['lzx.lang'] === 'zh'` 才算中文），新模块按这个来，别默认中文。
+
+**游戏模块**
+- osu 选曲的播放按钮是 `#osu-btn-play`，`.osu-btn-play` 这个选择器不存在（测试里踩过）。
+- 歌曲卡上 `.song-fav`（收藏）和 `.song-del`（删除）是并排两个按钮，删除有二次确认（第一次点变 `SURE?`）；点击判定里 `.song-del` 的分支必须在 `.song-fav` 之前 return，否则删除永远点不到。
+- osu 导入必须走 `OsuBeatmap.readOsz`（JSZip 晚加载时会回调），导入阶段**不要解码音频**，选中后再空闲解码。
+- Celeste 竖屏靠 `.cl-frame[data-portrait]` + `celeste-boot.js` 的 `resize`；改虚拟按键手感时同时看触屏 `touchstart/move/end` 与 `pointercancel`，断触多半是 `touchmove` 里没 `preventDefault` 被滚动抢走。
 - `requestIdleCallback(fn, 1500)` 第二个参数应是 `{timeout}`；写成数字会抛错，且曾导致 osu 打开即关闭。
+
+**测试 / 截图**
+- 静态服务器在会话之间会被回收，跑测试前先 `curl -s -o /dev/null -w "%{http_code}" http://localhost:8770/load.html`，不是 200 就 `nohup python3 -m http.server 8770 &`。
+- 必须带 `CHROMIUM=/usr/local/bin/chromium` 运行，默认路径找不到浏览器。
+- 测试脚本前缀不统一：`tests/77-wiki.py` 打 `PASS`，`55/87/88` 打 `ok`，用 `grep -c "^ok"` 统计 77 会得到 0，别误判为失败。
+- 截图前先 `document.querySelectorAll('#preloader,#lzx-boot').forEach(e=>e.remove())` 再等 400ms，否则拍到启动屏。
+- 手机上下文用 `viewport={390,844}, is_mobile=True, has_touch=True, device_scale_factor=2`；判横向溢出用 `scrollWidth - clientWidth`。
+- Playwright `evaluate("function…")` 字符串会把函数当结果返回，写成 `()=>{…}`。
+- 一次性跑太多套 playwright 会撞 143（进程被杀），分套跑、单套 `timeout 200~280`。
+
+**其它**
 - 文本节点 i18n：`data-en` 里不能含 HTML。
 - iframe 内多段 IIFE 之间不共享变量（vpn 工具曾因此 `apply is not defined`）；跨段通信挂 `window.__xxx`。
-- Playwright `evaluate("function…")` 字符串会把函数当结果返回，写成 `()=>{…}`。
-- 静态服务器在会话间会被回收，测试前确认 `localhost:8770` 活着。
-- osu 导入必须走 `OsuBeatmap.readOsz`（JSZip 晚加载时会回调），导入阶段**不要解码音频**，选中后再空闲解码。
+- 404 页保持现在的极简版（描边 404 + 一行链接 + 中英切换），**不要重新设计**；只需要保证链接按 BASE 正确拼接。
+- 首页不要加装饰性网格 / 光晕 / 圆环 / 超大字母间距，用户明确否决过；控制台输出要紧凑（`/help` 已改成网格，别再退回一行一条）。
+- 只给方案不给动作是不被接受的：说明之后必须真的改文件、跑构建、跑测试。
 
 ## 11. 提交前自检
 ```bash
@@ -100,3 +142,44 @@ bash tests/run.sh     # 全部应为绿色（依赖外网的检查离线会自�
 - 第 2 批新增：归档 `#/archive`、图片灯箱、博客快捷键（s 搜索，j/k 下一篇/上一篇）、打印样式、404 相近文章推荐、终端 `/errors` `/remind` `/projects`；页面 `html/projects/projects.html`（手写）、`html/licenses/licenses.html`（`tools/build-licenses.mjs` 生成，别手改）。
 - 歌单巡检 `tools/check-music.mjs` + `.github/workflows/music-check.yml`（每周，失效自动开 Issue）。
 - 本地键：`lzx.errlog`（最近 20 条错误）、`lzx.backup.last` / `lzx.backup.remind`（导出提醒）——**设备本地，不进存档码**。
+
+## 13. 一次发版的完整动作
+
+```bash
+# 1. 升版本：version.json 的 version + changelog 首条（note / noteEn 都要有）
+# 2. 构建（会改 sw.js、load.html、各 loader 的 ?v=、package.json、sitemap、search-index）
+npm run build
+# 3. 起本地服务并跑测试（见 §11b）
+# 4. 提交 + 推送（PAT 见 §10）
+# 5. 等 GitHub Pages：status=built 且 version.json 已更新
+```
+
+- 版本号只认 `version.json`；`CHANGELOG.txt` 是给人看的长流水，也要同步补一条。
+- 每次发版至少跑：`tests/88-tools-i18n.py`（工具页）、`tests/87-tools-gamehub.py`（覆盖层）、`tests/55-play.py`（celeste + osu 冒烟），改了 wiki 再跑 `tests/77-wiki.py`。
+- 发布后回读 `curl -s https://loopzlx.github.io/loopzlx/version.json | head -2` 确认线上版本号真的变了，不要只看 push 成功。
+
+## 14. 自适应层（`js/app/adaptive.js` + `css/adaptive.css`）
+
+- `adaptive.js` 测量视口后往 `<html>` 写 CSS 变量：`--vw --vh --vh1 --dpr --ui --gutter --container --section-y --card-min --edge-top`，同时打状态类 `bp-xxs…bp-3xl / is-short / is-landscape / is-portrait / is-touch / is-zoom`；需要重算时监听 `lzx:resize`，或 `window.LZXAdapt.subscribe(fn)`；另有 `LZXAdapt.info()` / `px(n)` / `refresh()`。
+- `adaptive.css` 只放「跨模块的系统性规则」（根字号、容器、栅格、覆盖层高度、超宽屏、矮屏），**具体组件的样式仍写在各自模块 CSS 里**，别把这里当地毯。
+- 根字号是 `clamp(15px, 0.35vw + 10.9px, 18.5px)`，Tailwind 的 `rem` 工具类因此能连续缩放；想改整体密度调这一行，不要逐条改 `text-*`。
+- 覆盖层高度用 `--vh`，不要 `100vh`。
+- 已知的旧断点冲突见 §10「自适应层」，改字号务必检查是否被 `style.css` 的 `!important` 压掉。
+- 自检分辨率清单：320×568、360×740、390×844、414×896、768×1024、1024×768、1280×800、1440×900、1920×1080、2560×1440、3440×1440、844×390（横屏）、390×390（正方）。要求全部 `scrollWidth - clientWidth === 0`。
+
+## 15. 工具页双语层（`js/tools/tool-i18n.js`）
+
+- 覆盖范围：`desk / speed / songid / ascii / unicode / media` 走本层；`lan-share`、`vpn-node-manager` 有自己的开关（本层检测到即早退）；`toolkit` 用 `data-i` + 自己的一套 `T` 字典。
+- 新接一页的做法：① 在 `tool-i18n.js` 的 `DICTS` 里加一张「中文 → 英文」表并登记到 `DICTS`；② 页面在 `tool-shared.js` 之后引入 `tool-i18n.js`；③ 页面 JS 里所有**动态**文案改成 `TP('中文','English')` 或 `TP.set(el,'中文','English')`；④ 把页面加进 `tests/88-tools-i18n.py` 的 `PAGES`。
+- `TP.set` 会记住每个元素的中英对，切换语言时自动重刷，适合状态栏、进度、按钮文案；纯函数式的地方用 `TP()`。
+- 不要给中文按钮/选项加英文键之外的「语言名」翻译（`中文` / `EN` 这类保持原样）。
+- 切语言时本层会 `postMessage('lzx-tools-request-lang')` 给父页，覆盖层再把 `lzx-vpn-lang` 广播回所有 iframe——改协议要三处一起改（`tool-i18n.js`、`js/loaders/tools.js`、页面自带开关）。
+
+## 16. 音乐仓库（`loopzlx-music`，与本站分离）
+
+- 站点仓库只放歌单元数据（`js/app/audio-player.js` 顶部 `playlists`），音频文件在另一个仓库 `https://github.com/loopzlx/loopzlx-music`，通过 `https://loopzlx.github.io/loopzlx-music/audio/<slug>.m4a` 直链引用。
+- 加歌流程：`ffmpeg -i in.mp3 -c:a aac -b:a 192k -movflags +faststart audio/<slug>.m4a` → 把七个左右的条目插到 `FOLDER1` 末尾 → 音乐仓库先 push（Pages 构建约 1 分钟）→ 用 `curl -o /dev/null -w "%{http_code}"` 逐个确认 200 → 再提站点仓库。
+- `curl` 返回 `000` 多半是瞬时网络问题，隔几秒重试；持续 404 才是构建没完成或路径写错。
+- slug 用「标题小写 + 连字符」，去掉 `(Slowed + Reverb)` 里的 `+`；同名冲突先查 `ls audio | grep`。
+- `duration` 写 `mm:ss`，取自 `ffprobe -show_entries format=duration`；写错只会显示错，不影响播放。
+- 首页 `PLAYLIST // N TRACKS` 的 `#track-count` 是运行时按 `tracks.length` 算的，不用手改数字。
