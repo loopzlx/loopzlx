@@ -24,8 +24,8 @@ var OSU = window.Osu = window.Osu || {};
     var impl = OSU.modes[S.mode];
     if (!impl) return;
     S.held[lane] = true;
-    /* 用事件真实时间戳换算歌曲时间，不再用上一帧的缓存值 */
-    impl.press(lane, tAt(perfTs));
+    /* 用事件真实时间戳换算歌曲时间，不再用上一帧的缓存值；fromPad=触屏/屏幕按键（taiko 大音符靠它放宽按住要求） */
+    impl.press(lane, tAt(perfTs), !!fromPad);
   };
 
   I.release = function (lane, perfTs) {
@@ -128,26 +128,91 @@ var OSU = window.Osu = window.Osu || {};
     });
   }
 
+  /* std：触点是否落在「现在还能判定的圈」上（官方 OsuTouchInputMapper 的直接触点判定） */
+  function isDirectTouch(x, y) {
+    if (S.mode !== 'std' || !S.notes || !S.notes.length) return false;
+    var M = OSU.modes.std;
+    if (!M || !M.radius) return false;
+    var rad = M.radius() * 1.1;
+    var t = S.songTime, meh = U.win('MEH') / 1000;
+    for (var i = 0; i < S.notes.length; i++) {
+      var n = S.notes[i];
+      if (n.judged || n.type === 'spinner') continue;
+      if (n.time > t + meh * 0.5 || n.time < t - meh) { if (n.time > t + meh * 0.5) break; else continue; }
+      var nx = M.mx(n.x), ny = M.my(n.y);
+      var dx = x - nx, dy = y - ny;
+      if (dx * dx + dy * dy <= rad * rad) return true;
+    }
+    return false;
+  }
+
+  function applyTouch(evs, perfTs) {
+    if (!evs || !evs.length) return;
+    for (var i = 0; i < evs.length; i++) {
+      var v = evs[i];
+      if (v.k === 'move') {
+        I.pointer(v.x, v.y);
+      } else if (v.k === 'down') {
+        S.cursor.down = true;
+        I.press(v.lane, true, perfTs);
+      } else if (v.k === 'up') {
+        I.release(v.lane, perfTs);
+        if (!OSU.touch || !OSU.touch.map || !OSU.touch.map.touches || !OSU.touch.map.touches.length) S.cursor.down = false;
+      }
+    }
+  }
+
   function bindCanvas() {
     var cv = document.getElementById('osu-cv');
     if (!cv) return;
 
     function pos(e) { return OSU.game.toCanvas(e); }
 
+    function geo(p) {
+      var l = OSU.game.view || { w: cv.width || cv.clientWidth, h: cv.height || cv.clientHeight };
+      var impl = OSU.modes[S.mode];
+      return {
+        mode: S.mode, w: l.w, h: l.h,
+        cols: (impl && impl.cols) ? impl.cols : 4,
+        direct: isDirectTouch,
+        x: p ? p.x : 0, y: p ? p.y : 0
+      };
+    }
+
+    cv.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      var p = pos(e);
+      try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+      /* catch：盘子直接跟手，不需要按下 */
+      if (S.mode === 'catch') { I.pointer(p.x, p.y); S.cursor.down = true; return; }
+      applyTouch(OSU.touch.down(e.pointerId, p.x, p.y, geo(p)), e.timeStamp);
+    });
+
     cv.addEventListener('pointermove', function (e) {
       var p = pos(e);
-      I.pointer(p.x, p.y);
+      if (S.mode === 'catch') { I.pointer(p.x, p.y); return; }
+      var evs = OSU.touch.move(e.pointerId, p.x, p.y, geo(p));
+      if (!evs || !evs.length) {
+        /* 鼠标/没有跟踪的指针：光标照常跟随（std 靠它瞄准） */
+        if (e.pointerType === 'mouse') I.pointer(p.x, p.y);
+        return;
+      }
+      applyTouch(evs, e.timeStamp);
     });
-    cv.addEventListener('pointerdown', function (e) {
-      e.preventDefault(); S.cursor.down=true;
-      var p = pos(e);
-      I.pointer(p.x, p.y);
-      if (S.mode === 'std') I.tap();
-      else if (S.mode === 'catch') { /* 盘子跟随光标，无需点击 */ }
-      else I.press(0, false);
-    });
-    cv.addEventListener('pointerup', function () { S.cursor.down=false; I.release(0); });
-    cv.addEventListener('pointerleave', function () { S.cursor.down=false; I.release(0); });
+
+    function endPointer(e) {
+      try { cv.releasePointerCapture(e.pointerId); } catch (err) {}
+      if (S.mode === 'catch') { S.cursor.down = false; return; }
+      applyTouch(OSU.touch.up(e.pointerId), e.timeStamp);
+    }
+    cv.addEventListener('pointerup', endPointer);
+    cv.addEventListener('pointercancel', endPointer);
+
+    /* 失焦 / 切后台：把所有手指松开，避免卡键 */
+    function dropAll() { applyTouch(OSU.touch.releaseAll()); S.cursor.down = false; }
+    window.addEventListener('blur', dropAll);
+    document.addEventListener('visibilitychange', function () { if (document.hidden) dropAll(); });
+    OSU.dropTouches = dropAll;
   }
 
   /* ---------------- 初始化 ---------------- */

@@ -1,7 +1,12 @@
 {
-  "version": "7.19.0",
+  "version": "7.20.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.20.0",
+      "date": "2026-12-12",
+      "note": "osu! 照 osu!lazer 源码口径还原：判定窗口全部走官方 difficultyRange（std 49.5/99.5/149.5 @OD5、taiko 34.5/79.5/94.5、mania 320 制），修 std 100 档错位与 OD0 被吞；触屏重做多指输入（std 官方 OsuTouchInputMapper：直接触点接管 / 100 单位锁定 / 左右键交替；mania 按下锁列、同列多指只收发一次；taiko 四区 KDDK 中心 don 两侧 ka），大音符第二击 30ms 窗口"
+    },
     {
       "version": "7.19.0",
       "date": "2026-12-12",

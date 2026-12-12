@@ -50,7 +50,15 @@ var OSU = window.Osu = window.Osu || {};
     /* 判定圈命中闪光 */
     flash: function (isKat) { if (isKat) M.flashKat = performance.now(); else M.flashDon = performance.now(); },
 
-    press: function (lane, t) {
+    /* 官方只有 2 档：300 = GREAT / 100 = OK，超出 OK 窗口即 MISS（U.win 里 4 档按半径展开） */
+    tierUp: function (res) {
+      if (res === 'PERFECT') return 'GREAT';
+      if (res === 'GOOD') return 'OK';
+      if (res === 'OK' || res === 'MEH') return 'MISS';
+      return res;
+    },
+
+    press: function (lane, t, fromPad) {
       var color = (lane === 1 || lane === 3) ? 1 : 0;
       /* 进行中的 drumroll：取最近的一段记一次命中，但不再 return —— 滚奏期间照样能打普通音符 */
       var targetRoll = null, rollGap = 1e9;
@@ -77,17 +85,22 @@ var OSU = window.Osu = window.Osu || {};
       }
       if (!best) return;
       var diffMs = (t - best.time) * 1000;
-      var res = U.judge(diffMs);
+      var res = M.tierUp(U.judge(diffMs));
       if (res === 'MISS') return;
       if (best.big) {
-        /* Finish 大音符需左右两侧同色键在 100ms 内都击中；单击暂存，不误算成绩。 */
+        /* 官方 TaikoHitObject.SECOND_HIT_WINDOW_MS = 30：第二击须落在第一击 ±30ms 内，
+           且第一击那个键此时仍按着（两指同时 / 键位按住）。触屏（fromPad）不要求按住，
+           否则手机上没法打大音符。单击只暂存，不误算成绩。 */
         var side = (lane >= 2) ? 1 : 0;
-        if (best.bigFirst == null) { best.bigFirst = { side: side, time: t, diff: diffMs }; return; }
-        if (best.bigFirst.side === side || Math.abs(t - best.bigFirst.time) > 0.10) {
-          best.bigFirst = { side: side, time: t, diff: diffMs }; return;
+        if (best.bigFirst == null) { best.bigFirst = { side: side, lane: lane, time: t, diff: diffMs }; return; }
+        var tooLate = Math.abs(t - best.bigFirst.time) > 0.030;
+        var firstHeld = !!fromPad || !!S.held[best.bigFirst.lane];
+        if (best.bigFirst.side === side || tooLate || !firstHeld) {
+          best.bigFirst = { side: side, lane: lane, time: t, diff: diffMs }; return;
         }
         diffMs = (best.bigFirst.diff + diffMs) / 2;
-        res = U.judge(diffMs);
+        res = M.tierUp(U.judge(diffMs));
+        if (res === 'MISS') return;
       }
       best.judged = true;
       var p = M.hitPoint(best);

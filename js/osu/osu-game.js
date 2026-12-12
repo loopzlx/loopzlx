@@ -448,6 +448,7 @@ var OSU = window.Osu = window.Osu || {};
     S.countdown = 0;
     OSU.ui.showCountdown(0);
     S.paused = true;
+    if (OSU.dropTouches) OSU.dropTouches();   /* 暂停时松开所有触点，免得住手卡键 */
     OSU.audio.suspend();
     OSU.ui.showPause(true);
   };
@@ -486,6 +487,7 @@ var OSU = window.Osu = window.Osu || {};
     OSU.ui.showCountdown(0);
     S.running = false;
     S.paused = false;
+    if (OSU.dropTouches) OSU.dropTouches();
     S.loopId++;
     OSU.audio.stopBuffer();
     OSU.ui.showPause(false);

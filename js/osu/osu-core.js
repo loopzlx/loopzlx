@@ -196,38 +196,50 @@ var OSU = window.Osu = window.Osu || {};
       }
       return ans;
     },
-    /** 判定窗口（毫秒，单边），按 osu! 原版公式推导：
-        std   300 总宽 79.5-3.5*OD、100 139.5-8*OD、50 199.5-10*OD
-        mania 320 64-3*OD、100 97-3*OD、50 127-3*OD
-        taiko 用比 std 略宽的同形公式（和 taiko 手感接近）
+    /** 判定窗口（毫秒，单边/半径；判定处直接 |diff| ≤ win，不要再除 2）
+        全部走 osu! 官方 difficultyRange 插值再向下取整减 0.5（与 lazer / suwebo 的 difficultyRanges.ts 完全一致）：
+          std   GREAT (80,50,20) / OK (140,100,60) / MEH (200,150,100)
+          taiko GREAT (50,35,20) / OK (120,80,50)  / MISS (135,95,70)
+          mania GREAT (64,49,34) / GOOD (97,82,67) / OK (127,112,97) / MEH (151,136,121)，PERFECT 固定 16
+        OD5 基准：std 49.5 / 99.5 / 149.5；taiko 34.5 / 79.5 / 94.5；mania 49 / 82 / 112 / 136。
         EZ 让 OD 减半、HR 让 OD ×1.4（封顶 10）；DT/HT 不改变真实毫秒窗口。 */
+    difficultyRange: function (od, min, mid, max) {
+      if (od > 5) return mid + (max - mid) * (od - 5) / 5;
+      if (od < 5) return mid - (mid - min) * (5 - od) / 5;
+      return mid;
+    },
     win: function (res) {
-      var od = S.od || 5;
+      var od = (typeof S.od === 'number' && S.od >= 0) ? S.od : 5;   /* OD0 是合法值，不能被 || 吃掉 */
       if (S.mods.EZ) od = od * 0.5;
       if (S.mods.HR) od = Math.min(10, od * 1.4);
-      var a, b, c, d;
+      var DR = U.difficultyRange, a, b, c, d;
       if (S.mode === 'mania') {
-        /* osu!mania 官方窗口（值是「半径」，判定用 |diff| ≤ win 比较，不要再除 2）：
-           GREAT 64-3OD / GOOD 97-3OD / OK 127-3OD / MEH 151-3OD，PERFECT 固定 ±16ms 不随 OD 变。
-           旧版 PERFECT 取 a*0.55（OD5 只有 13.5ms）+ 这里又除 2，等于把窗口砍一半，
-           踩得很准也只给 GREAT —— 现已按官方半径恢复。 */
-        a = 64 - 3 * od; b = 97 - 3 * od; c = 127 - 3 * od; d = 151 - 3 * od;
+        a = Math.floor(DR(od, 64, 49, 34)) - 0.5;
+        b = Math.floor(DR(od, 97, 82, 67)) - 0.5;
+        c = Math.floor(DR(od, 127, 112, 97)) - 0.5;
+        d = Math.floor(DR(od, 151, 136, 121)) - 0.5;
       } else if (S.mode === 'taiko') {
-        a = (58 - 3.5 * od) / 2; b = (130 - 8 * od) / 2; c = (190 - 10 * od) / 2;
+        a = Math.floor(DR(od, 50, 35, 20)) - 0.5;
+        b = Math.floor(DR(od, 120, 80, 50)) - 0.5;
+        c = Math.floor(DR(od, 135, 95, 70)) - 0.5;
         d = c;
       } else {
-        a = (79.5 - 3.5 * od) / 2; b = (139.5 - 8 * od) / 2; c = (199.5 - 10 * od) / 2;
+        a = Math.floor(DR(od, 80, 50, 20)) - 0.5;
+        b = Math.floor(DR(od, 140, 100, 60)) - 0.5;
+        c = Math.floor(DR(od, 200, 150, 100)) - 0.5;
         d = c;
       }
       a = Math.max(6, a); b = Math.max(a + 3, b); c = Math.max(b + 4, c); d = Math.max(c + 2, d);
-      var w = {
-        PERFECT: S.mode === 'mania' ? 16 : a,   /* mania 固定 16ms，其余模式最高档就是 a */
-        GREAT: a,
-        GOOD: b,
-        OK: c,
-        MEH: d,
-        MISS: d
-      };
+      var w;
+      if (S.mode === 'std' || S.mode === 'catch') {
+        /* std/catch 只有 3 档，U.judge 按 C.JUDGE 的档名走：PERFECT=300 / GREAT=100 / GOOD=50 */
+        w = { PERFECT: a, GREAT: b, GOOD: c, OK: c, MEH: c, MISS: c };
+      } else if (S.mode === 'taiko') {
+        /* taiko 只有 2 档：PERFECT(=300) / GOOD(=100)，再外面就是 MISS */
+        w = { PERFECT: a, GREAT: a, GOOD: b, OK: c, MEH: c, MISS: c };
+      } else {
+        w = { PERFECT: 16, GREAT: a, GOOD: b, OK: c, MEH: d, MISS: d };   /* mania 320 固定 16ms */
+      }
       var v = w[res];
       return v != null ? v : d;
     },

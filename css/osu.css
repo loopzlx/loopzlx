@@ -331,6 +331,8 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
 .osu-pads.pads-catch { display: grid; grid-template-columns: 1fr 1fr; }
 .osu-pad {
   height: 54px; border-radius: 10px;
+  touch-action: none; -webkit-user-select: none; user-select: none;
+  -webkit-tap-highlight-color: transparent;
   display: grid; place-items: center;
   font-size: 13px; font-weight: 700;
   border: 1px solid var(--glass-border, rgba(138,43,226,.4));
