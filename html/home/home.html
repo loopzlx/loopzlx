@@ -17,13 +17,13 @@
         </a>
 
         <div class="nav-links hidden xl:flex items-center gap-6 xl:gap-8 text-[11px] font-bold uppercase tracking-widest whitespace-nowrap">
-            <a href="#home"     data-en="Home"     data-zh="主页" class="text-white/60 hover:text-white hover:drop-shadow-[0_0_8px_var(--primary)] transition-all">Home</a>
+            <a href="#home"     data-i18n="home" class="text-white/60 hover:text-white hover:drop-shadow-[0_0_8px_var(--primary)] transition-all">Home</a>
             
             
-            <a href="#projects" data-nav-secondary data-en="Projects" data-zh="项目" class="text-white/60 hover:text-white hover:drop-shadow-[0_0_8px_var(--primary)] transition-all">Projects</a>
+            <a href="#projects" data-nav-secondary data-i18n="projects" class="text-white/60 hover:text-white hover:drop-shadow-[0_0_8px_var(--primary)] transition-all">Projects</a>
             <div class="more-menu" data-nav-secondary>
                 <button type="button" class="more-btn" id="more-btn" aria-expanded="false" aria-controls="more-panel" aria-haspopup="true">
-                    <span data-en="More" data-zh="更多">More</span><i class="fas fa-chevron-down"></i>
+                    <span data-i18n="more">More</span><i class="fas fa-chevron-down"></i>
                 </button>
                 <div class="more-panel" id="more-panel"><!-- 菜单项由 js/app/site-nav.js 从单一数据源统一渲染 --></div>
             </div>
@@ -33,7 +33,7 @@
                 <button type="button" class="lang-btn" id="btn-zh" data-lang="zh">ZH</button>
             </div>
             <button id="theme-toggle" class="theme-toggle" title="Switch Theme"><i class="fas fa-palette"></i></button>
-            <a href="mailto:yq6751@outlook.com" class="px-5 py-2 rounded-full border border-white/20 hover:bg-white hover:text-black transition-all" data-en="Contact" data-zh="联系">Contact</a>
+            <a href="mailto:yq6751@outlook.com" class="px-5 py-2 rounded-full border border-white/20 hover:bg-white hover:text-black transition-all" data-i18n="contact">Contact</a>
         </div>
 
         <div class="flex items-center gap-3 xl:hidden">
@@ -45,24 +45,24 @@
     </div>
 
     <div id="mobile-menu" class="hidden xl:hidden flex-col gap-4 max-w-7xl mx-auto mt-4 p-5 border border-white/10 rounded-2xl backdrop-blur-xl text-[11px] font-bold uppercase tracking-widest">
-        <a href="#home"     data-en="Home"     data-zh="主页" class="m-nav-link">Home</a>
+        <a href="#home"     data-i18n="home" class="m-nav-link">Home</a>
 
 
-        <a href="#projects" data-nav-secondary data-en="Projects" data-zh="项目" class="m-nav-link">Projects</a>
+        <a href="#projects" data-nav-secondary data-i18n="projects" class="m-nav-link">Projects</a>
         <div id="m-nav-list"><!-- 折叠菜单由 js/app/site-nav.js 统一渲染，与桌面 More 同步 --></div>
         <div class="lang-switch font-mono self-start">
             <button type="button" class="lang-btn active" id="m-btn-en" data-lang="en">EN</button>
             <span class="text-gray-700">/</span>
             <button type="button" class="lang-btn" id="m-btn-zh" data-lang="zh">ZH</button>
         </div>
-        <a href="mailto:yq6751@outlook.com" class="self-start px-6 py-2 rounded-full border border-white/20 hover:bg-white hover:text-black transition-all" data-en="Contact" data-zh="联系">Contact</a>
+        <a href="mailto:yq6751@outlook.com" class="self-start px-6 py-2 rounded-full border border-white/20 hover:bg-white hover:text-black transition-all" data-i18n="contact">Contact</a>
     </div>
 </nav>
 
 <!-- 首页大标题 -->
 <section id="home" class="w-full hero-screen flex flex-col justify-center relative px-5 sm:px-6 py-24">
     <div id="hero-meta" class="absolute top-20 sm:top-28 left-0 right-0 max-w-7xl mx-auto px-5 sm:px-12 flex justify-between items-start opacity-40 pointer-events-none">
-        <div class="text-[7px] sm:text-[10px] font-mono uppercase tracking-[0.2em] sm:tracking-[0.3em] text-left" style="color:var(--primary)" data-en="Neural Link: Stable" data-zh="神经连接：稳定">Neural Link: Stable</div>
+        <div class="text-[7px] sm:text-[10px] font-mono uppercase tracking-[0.2em] sm:tracking-[0.3em] text-left" style="color:var(--primary)" data-i18n="neural_link_stable">Neural Link: Stable</div>
         <div class="text-right font-mono">
             <div id="live-clock" class="text-xs sm:text-sm font-bold text-white tracking-widest opacity-80">00:00:00 <span class="text-[9px] font-normal opacity-50">UTC</span></div>
             <div id="live-date" class="text-[7px] sm:text-[9px] text-gray-500 mt-0.5 uppercase tracking-wider sm:tracking-widest opacity-80">----.--.-- ---</div>
@@ -89,7 +89,7 @@
                 <a href="https://bsky.app/profile/loopelx.bsky.social" target="_blank" rel="noopener noreferrer" class="social-link text-xl sm:text-2xl" title="Bluesky" aria-label="Bluesky"><i class="fab fa-bluesky"></i></a>
             </div>
             <a href="https://github.com/sponsors/loopzlx" target="_blank" rel="noopener" class="hero-sponsor reveal">
-                <i class="fas fa-heart"></i><span data-en="Sponsor this" data-zh="赞助支持">Sponsor this</span>
+                <i class="fas fa-heart"></i><span data-i18n="sponsor_this">Sponsor this</span>
                 <em>↗</em>
             </a>
 
@@ -101,31 +101,31 @@
             <div class="hero-launch" id="hero-launch">
                 <div class="hl-head">
                     <span class="hl-title">QUICK<span>LAUNCH</span></span>
-                    <span class="hl-sub" data-en="straight in · no scroll" data-zh="免翻 · 直接进">straight in · no scroll</span>
+                    <span class="hl-sub" data-i18n="straight_in_no_scroll">straight in · no scroll</span>
                 </div>
                 <div class="hl-grid">
                     <button type="button" class="hl-card" data-gamehub-open>
                         <i class="fas fa-dice"></i>
                         <span class="hl-name">GameHub</span>
-                        <span class="hl-meta" data-en="osu! · Celeste" data-zh="osu! · 蔚蓝">osu! · Celeste</span>
+                        <span class="hl-meta" data-i18n="osu_celeste">osu! · Celeste</span>
                         <em>PLAY</em>
                     </button>
                     <a class="hl-card" href="html/wiki/wiki.html" target="_blank" rel="noopener">
                         <i class="fas fa-book-open"></i>
                         <span class="hl-name">Celeste Wiki</span>
-                        <span class="hl-meta" data-en="77 techs · frames" data-zh="77 项技巧 · 帧数">77 techs · frames</span>
+                        <span class="hl-meta" data-i18n="77_techs_frames">77 techs · frames</span>
                         <em>READ</em>
                     </a>
                     <button type="button" class="hl-card" data-tools-open>
                         <i class="fas fa-toolbox"></i>
                         <span class="hl-name">Tools</span>
-                        <span class="hl-meta" data-en="subpixel · save editor" data-zh="亚像素 · 存档编辑">subpixel · save editor</span>
+                        <span class="hl-meta" data-i18n="subpixel_save_editor">subpixel · save editor</span>
                         <em>OPEN</em>
                     </button>
                     <button type="button" class="hl-card" data-blog-open>
                         <i class="fas fa-pen-nib"></i>
                         <span class="hl-name">Blog</span>
-                        <span class="hl-meta" data-en="dev notes" data-zh="开发笔记">dev notes</span>
+                        <span class="hl-meta" data-i18n="dev_notes">dev notes</span>
                         <em>OPEN</em>
                     </button>
                 </div>
@@ -134,12 +134,12 @@
             <!-- 最近更新：读 version.json 的 changelog 前三条 -->
             <div class="hero-updates" id="hero-updates">
                 <div class="hl-head">
-                    <span class="hl-title"><span data-en="LATEST" data-zh="最近">LATEST</span><span data-en="UPDATES" data-zh="更新">UPDATES</span></span>
+                    <span class="hl-title"><span data-i18n="latest">LATEST</span><span data-i18n="updates">UPDATES</span></span>
                     <span class="hl-sub">V<b id="hu-ver">—</b></span>
                 </div>
                 <ol class="hu-list" id="hu-list"><li class="hu-item hu-empty">loading…</li></ol>
                 <div class="hu-foot">
-                    <a href="https://github.com/loopzlx/loopzlx/commits/main" target="_blank" rel="noopener" data-en="FULL LOG ↗" data-zh="全部更新记录 ↗">FULL LOG ↗</a>
+                    <a href="https://github.com/loopzlx/loopzlx/commits/main" target="_blank" rel="noopener" data-i18n="full_log">FULL LOG ↗</a>
                 </div>
             </div>
 
@@ -152,7 +152,7 @@
         <span class="ht-tag">NEXT <em>//</em> ABOUT</span>
         <div class="ht-main">
             <b>KINETIC BY DESIGN.</b>
-            <i data-en="Code shapes the logic. Movement defies gravity." data-zh="代码塑造逻辑，运动对抗重力。">Code shapes the logic. Movement defies gravity.</i>
+            <i data-i18n="code_shapes_the_logic_movement">Code shapes the logic. Movement defies gravity.</i>
         </div>
     </div>
 </section>
@@ -161,13 +161,13 @@
 <section id="projects" class="py-20 md:py-32 px-5 sm:px-6 max-w-7xl mx-auto">
     <div class="flex flex-col md:flex-row justify-between md:items-end mb-10 md:mb-16 gap-6 reveal">
         <div>
-            <h2 class="text-4xl sm:text-5xl font-black text-white mb-2 uppercase italic" data-en="Selected Works" data-zh="精选作品">Selected Works</h2>
+            <h2 class="text-4xl sm:text-5xl font-black text-white mb-2 uppercase italic" data-i18n="selected_works">Selected Works</h2>
             <div class="w-20 h-1.5" style="background-color:var(--primary); box-shadow: 0 0 10px var(--primary);"></div>
         </div>
         <div class="flex flex-wrap gap-4 md:gap-8 text-[10px] font-bold uppercase tracking-widest">
-            <button class="filter-btn active" data-filter="all" data-en="All" data-zh="全部" aria-pressed="true">All</button>
-            <button class="filter-btn text-gray-500 hover:text-white" data-filter="dev" data-en="Dev" data-zh="开发" aria-pressed="false">Dev</button>
-            <button class="filter-btn text-gray-500 hover:text-white" data-filter="parkour" data-en="Parkour" data-zh="跑酷" aria-pressed="false">Parkour</button>
+            <button class="filter-btn active" data-filter="all" data-i18n="all" aria-pressed="true">All</button>
+            <button class="filter-btn text-gray-500 hover:text-white" data-filter="dev" data-i18n="dev" aria-pressed="false">Dev</button>
+            <button class="filter-btn text-gray-500 hover:text-white" data-filter="parkour" data-i18n="parkour" aria-pressed="false">Parkour</button>
         </div>
     </div>
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8" id="project-grid"></div>
@@ -178,81 +178,81 @@
     <div class="tools-shell">
         <header class="tools-top">
             <div class="tools-top-left">
-                <button type="button" id="tools-back" class="tools-btn" hidden><i class="fas fa-arrow-left"></i><span data-en="ALL TOOLS" data-zh="全部工具">ALL TOOLS</span></button>
-                <div class="tools-brand"><i class="fas fa-toolbox"></i><span><b>TOOL</b>BOX</span><small data-en="LOOPZLX · UTILITY HUB" data-zh="LOOPZLX · 工具中心">LOOPZLX · UTILITY HUB</small></div>
+                <button type="button" id="tools-back" class="tools-btn" hidden><i class="fas fa-arrow-left"></i><span data-i18n="all_tools">ALL TOOLS</span></button>
+                <div class="tools-brand"><i class="fas fa-toolbox"></i><span><b>TOOL</b>BOX</span><small data-i18n="loopzlx_utility_hub">LOOPZLX · UTILITY HUB</small></div>
             </div>
             <div class="tools-top-actions">
                 <div class="tools-palette-wrap">
-                    <button type="button" id="tools-theme" class="tools-btn" aria-expanded="false" aria-controls="tools-palette" title="Theme"><i class="fas fa-palette"></i><span data-en="THEME" data-zh="主题">THEME</span></button>
+                    <button type="button" id="tools-theme" class="tools-btn" aria-expanded="false" aria-controls="tools-palette" title="Theme"><i class="fas fa-palette"></i><span data-i18n="theme">THEME</span></button>
                     <div id="tools-palette" class="tools-palette" hidden>
-                        <button type="button" data-site-palette="theme-cyber"><i></i><span data-en="Cyber" data-zh="赛博">Cyber</span></button>
-                        <button type="button" data-site-palette="theme-hacker"><i></i><span data-en="Hacker" data-zh="终端绿">Hacker</span></button>
-                        <button type="button" data-site-palette="theme-sweet-pink"><i></i><span data-en="Sweet" data-zh="樱粉">Sweet</span></button>
-                        <button type="button" data-site-palette="theme-sunset"><i></i><span data-en="Sunset" data-zh="落日">Sunset</span></button>
-                        <button type="button" data-site-palette="theme-ocean"><i></i><span data-en="Ocean" data-zh="深海">Ocean</span></button>
-                        <button type="button" data-site-palette="theme-synthwave"><i></i><span data-en="Synth" data-zh="合成波">Synth</span></button>
-                        <button type="button" data-site-palette="theme-sneaker"><i></i><span data-en="Sneaker" data-zh="浅灰">Sneaker</span></button>
-                        <button type="button" data-site-palette="theme-paper"><i></i><span data-en="Swiss" data-zh="瑞士">Swiss</span></button>
+                        <button type="button" data-site-palette="theme-cyber"><i></i><span data-i18n="cyber">Cyber</span></button>
+                        <button type="button" data-site-palette="theme-hacker"><i></i><span data-i18n="hacker">Hacker</span></button>
+                        <button type="button" data-site-palette="theme-sweet-pink"><i></i><span data-i18n="sweet">Sweet</span></button>
+                        <button type="button" data-site-palette="theme-sunset"><i></i><span data-i18n="sunset">Sunset</span></button>
+                        <button type="button" data-site-palette="theme-ocean"><i></i><span data-i18n="ocean">Ocean</span></button>
+                        <button type="button" data-site-palette="theme-synthwave"><i></i><span data-i18n="synth">Synth</span></button>
+                        <button type="button" data-site-palette="theme-sneaker"><i></i><span data-i18n="sneaker">Sneaker</span></button>
+                        <button type="button" data-site-palette="theme-paper"><i></i><span data-i18n="swiss">Swiss</span></button>
                     </div>
                 </div>
                 <button type="button" id="tools-lang" class="tools-btn tools-lang-btn" aria-label="Language" aria-live="polite"><i class="fas fa-language"></i><span id="tools-lang-label">EN</span></button>
-                <button type="button" id="tools-close" class="tools-btn" aria-label="Close"><i class="fas fa-xmark"></i><span data-en="CLOSE" data-zh="关闭">CLOSE</span></button>
+                <button type="button" id="tools-close" class="tools-btn" aria-label="Close"><i class="fas fa-xmark"></i><span data-i18n="close">CLOSE</span></button>
             </div>
         </header>
 
         <div id="tools-home" class="tools-home">
-            <div class="tools-hero"><h1 data-en="TOOLS" data-zh="工具箱">TOOLS</h1><p data-en="SELECT A UTILITY" data-zh="选择一项工具">SELECT A UTILITY</p></div>
+            <div class="tools-hero"><h1 data-i18n="tools">TOOLS</h1><p data-i18n="select_a_utility">SELECT A UTILITY</p></div>
             <div class="tools-cards">
                 <button type="button" class="tools-card" data-tool="vpn">
                     <span class="tools-card-ico"><i class="fas fa-network"></i></span>
-                    <span class="tools-card-name" data-en="VPN NODE MANAGER" data-zh="VPN 节点管理器">VPN NODE MANAGER</span>
-                    <span class="tools-card-desc" data-en="Inspect subscriptions · filter nodes · test latency · export YAML" data-zh="解析订阅 · 筛选节点 · 测试延迟 · 导出 YAML">Inspect subscriptions · filter nodes · test latency · export YAML</span>
-                    <span class="tools-card-status"><i></i><span data-en="READY" data-zh="就绪">READY</span></span>
+                    <span class="tools-card-name" data-i18n="vpn_node_manager">VPN NODE MANAGER</span>
+                    <span class="tools-card-desc" data-i18n="inspect_subscriptions_filter_nodes_test">Inspect subscriptions · filter nodes · test latency · export YAML</span>
+                    <span class="tools-card-status"><i></i><span data-i18n="ready">READY</span></span>
                 </button>
                 <button type="button" class="tools-card" data-tool="suite">
                     <span class="tools-card-ico"><i class="fas fa-sliders"></i></span>
-                    <span class="tools-card-name" data-en="UTILITY SUITE" data-zh="综合工具箱">UTILITY SUITE</span>
-                    <span class="tools-card-desc" data-en="Developer · Network · Files · Security · QR &amp; Clipboard" data-zh="开发者 · 网络 · 文件 · 安全 · 二维码与剪贴板">Developer · Network · Files · Security · QR &amp; Clipboard</span>
-                    <span class="tools-card-status"><i></i><span data-en="NEW" data-zh="新增">NEW</span></span>
+                    <span class="tools-card-name" data-i18n="utility_suite">UTILITY SUITE</span>
+                    <span class="tools-card-desc" data-i18n="developer_network_files_security_qr">Developer · Network · Files · Security · QR &amp; Clipboard</span>
+                    <span class="tools-card-status"><i></i><span data-i18n="new">NEW</span></span>
                 </button>
                 <button type="button" class="tools-card" data-tool="share">
                     <span class="tools-card-ico"><i class="fas fa-lan-share"></i></span>
-                    <span class="tools-card-name" data-en="LAN SHARE" data-zh="局域网分享">LAN SHARE</span>
-                    <span class="tools-card-desc" data-en="Peer-to-peer file transfer · WebRTC · No file server" data-zh="设备直连传文件 · WebRTC · 不经过文件服务器">Peer-to-peer file transfer · WebRTC · No file server</span>
-                    <span class="tools-card-status"><i></i><span data-en="BETA" data-zh="测试版">BETA</span></span>
+                    <span class="tools-card-name" data-i18n="lan_share">LAN SHARE</span>
+                    <span class="tools-card-desc" data-i18n="peer_to_peer_file_transfer">Peer-to-peer file transfer · WebRTC · No file server</span>
+                    <span class="tools-card-status"><i></i><span data-i18n="beta">BETA</span></span>
                 </button>
                 <button type="button" class="tools-card" data-tool="utils">
                     <span class="tools-card-ico">Aa</span>
-                    <span class="tools-card-name" data-en="DESK UTILITIES" data-zh="桌面小工具">DESK UTILITIES</span>
-                    <span class="tools-card-desc" data-en="Typing speed · metronome · frame monitor · CSS gradient" data-zh="打字测速 · 节拍器 · 帧率监视 · CSS 渐变">Typing speed · metronome · frame monitor · CSS gradient</span>
+                    <span class="tools-card-name" data-i18n="desk_utilities">DESK UTILITIES</span>
+                    <span class="tools-card-desc" data-i18n="typing_speed_metronome_frame_monitor">Typing speed · metronome · frame monitor · CSS gradient</span>
                 </button>
                 <button type="button" class="tools-card" data-tool="media">
                     <span class="tools-card-ico">▶</span>
-                    <span class="tools-card-name" data-en="AUDIO / VIDEO" data-zh="音视频处理">AUDIO / VIDEO</span>
-                    <span class="tools-card-desc" data-en="Trim · convert · compress · GIF · batch (local only)" data-zh="裁剪 · 转码 · 压缩 · GIF · 批量，全程本地">Trim · convert · compress · GIF · batch (local only)</span>
+                    <span class="tools-card-name" data-i18n="audio_video">AUDIO / VIDEO</span>
+                    <span class="tools-card-desc" data-i18n="trim_convert_compress_gif_batch">Trim · convert · compress · GIF · batch (local only)</span>
                 </button>
                 <button type="button" class="tools-card" data-tool="songid">
                     <span class="tools-card-ico">♪</span>
-                    <span class="tools-card-name" data-en="SONG ID" data-zh="识歌">SONG ID</span>
-                    <span class="tools-card-desc" data-en="Record or drop a clip, identify the track" data-zh="录一段或丢个文件，识别是什么歌">Record or drop a clip, identify the track</span>
+                    <span class="tools-card-name" data-i18n="song_id">SONG ID</span>
+                    <span class="tools-card-desc" data-i18n="record_or_drop_a_clip">Record or drop a clip, identify the track</span>
                 </button>
                 <button type="button" class="tools-card" data-tool="speed">
                     <span class="tools-card-ico">↯</span>
-                    <span class="tools-card-name" data-en="SPEED TEST" data-zh="网络测速">SPEED TEST</span>
-                    <span class="tools-card-desc" data-en="Latency · jitter · download · upload" data-zh="延迟 · 抖动 · 下载 · 上传">Latency · jitter · download · upload</span>
+                    <span class="tools-card-name" data-i18n="speed_test">SPEED TEST</span>
+                    <span class="tools-card-desc" data-i18n="latency_jitter_download_upload">Latency · jitter · download · upload</span>
                 </button>
                 <button type="button" class="tools-card" data-tool="ascii">
                     <span class="tools-card-ico">▒</span>
-                    <span class="tools-card-name" data-en="ASCII TOOLBOX" data-zh="ASCII 工具箱">ASCII TOOLBOX</span>
-                    <span class="tools-card-desc" data-en="Image / GIF / text to ASCII · encoders" data-zh="图片 / GIF / 文字转字符画 · 编码">Image / GIF / text to ASCII · encoders</span>
+                    <span class="tools-card-name" data-i18n="ascii_toolbox">ASCII TOOLBOX</span>
+                    <span class="tools-card-desc" data-i18n="image_gif_text_to_ascii">Image / GIF / text to ASCII · encoders</span>
                 </button>
                 <button type="button" class="tools-card" data-tool="unicode">
                     <span class="tools-card-ico">U+</span>
-                    <span class="tools-card-name" data-en="UNICODE" data-zh="字符查询">UNICODE</span>
-                    <span class="tools-card-desc" data-en="Look up any character, block or code point" data-zh="查任意字符、区块与码位">Look up any character, block or code point</span>
+                    <span class="tools-card-name" data-i18n="unicode">UNICODE</span>
+                    <span class="tools-card-desc" data-i18n="look_up_any_character_block">Look up any character, block or code point</span>
                 </button>
             </div>
-            <div class="tools-log" aria-live="polite"><span>[TOOLS]</span> <span data-en="3 utilities available · Runs locally in your browser" data-zh="3 项工具可用 · 在浏览器本地运行">3 utilities available · Runs locally in your browser</span></div>
+            <div class="tools-log" aria-live="polite"><span>[TOOLS]</span> <span data-i18n="3_utilities_available_runs_locally">3 utilities available · Runs locally in your browser</span></div>
         </div>
 
         <section class="tools-view" data-view="vpn" hidden><iframe id="vpn-frame" title="VPN Node Manager" data-src="html/tools/vpn-node-manager.html" src="about:blank"></iframe></section>
@@ -292,26 +292,26 @@
 
 <!-- Contact -->
 <section id="transmission" class="py-20 md:py-32 px-5 sm:px-6 max-w-7xl mx-auto reveal">
-    <h2 class="text-4xl sm:text-5xl font-black text-white mb-2 uppercase italic" data-en="I/O Interface" data-zh="信号接口">I/O Interface</h2>
+    <h2 class="text-4xl sm:text-5xl font-black text-white mb-2 uppercase italic" data-i18n="i_o_interface">I/O Interface</h2>
     <div class="w-20 h-1.5 mb-8 md:mb-12" style="background-color:var(--primary); box-shadow: 0 0 10px var(--primary);"></div>
     <!-- 终端：窗口头 + 输出区 + 命令行，合成一张卡 -->
     <div id="log-window">
         <div class="log-head">
             <span class="log-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-            <span class="log-title" data-en="CONSOLE" data-zh="控制台">CONSOLE</span>
-            <span id="kernel-ver" class="log-ver">KERNEL_V7.38.0_OS</span>
-            <span class="log-head-mid" data-en="SYSTEM OUTPUT" data-zh="系统输出">SYSTEM OUTPUT</span>
+            <span class="log-title" data-i18n="console">CONSOLE</span>
+            <span id="kernel-ver" class="log-ver">KERNEL_V7.38.1_OS</span>
+            <span class="log-head-mid" data-i18n="system_output">SYSTEM OUTPUT</span>
             <span id="log-mode">STABLE</span>
-            <button type="button" id="log-clear" class="log-clear" data-en="CLEAR" data-zh="清空">CLEAR</button>
+            <button type="button" id="log-clear" class="log-clear" data-i18n="clear">CLEAR</button>
         </div>
         <div id="log-content"></div>
         <div class="console-row">
             <span class="terminal-prompt" aria-hidden="true">❯</span>
             <input type="text" id="danmaku-input" maxlength="30" aria-label="Command input"
-                   data-en-ph="Type /help for command list..." data-zh-ph="输入 /help 查看命令列表..."
+                   data-i18n-ph="type_help_for_command_list"
                    placeholder="Type /help for command list..."
                    class="console-input" autocomplete="off" autocapitalize="off" spellcheck="false">
-            <button id="broadcast-btn" class="console-run" data-en="RUN" data-zh="执行">RUN</button>
+            <button id="broadcast-btn" class="console-run" data-i18n="run">RUN</button>
         </div>
     </div>
 </section>
@@ -321,7 +321,7 @@
 
 <footer class="site-footer">
     <div class="footer-social-wrap">
-        <div class="footer-social-head"><span data-en="SOCIAL LINKS" data-zh="社交主页">SOCIAL LINKS</span><small>LOOPZLX // CONNECT</small></div>
+        <div class="footer-social-head"><span data-i18n="social_links">SOCIAL LINKS</span><small>LOOPZLX // CONNECT</small></div>
         <nav class="footer-socials" aria-label="Social accounts">
             <a href="https://github.com/loopzlx" target="_blank" rel="noopener noreferrer"><i class="fab fa-github"></i><span>GitHub</span><em>↗</em></a>
             <a href="https://x.com/LoopelZ" target="_blank" rel="noopener noreferrer"><i class="fab fa-x-twitter"></i><span>X</span><em>↗</em></a>
@@ -330,7 +330,7 @@
             <a href="https://bsky.app/profile/loopelx.bsky.social" target="_blank" rel="noopener noreferrer"><i class="fab fa-bluesky"></i><span>Bluesky</span><em>↗</em></a>
         </nav>
     </div>
-    <div class="footer-copy">© 2026 LOOPZLX <span>//</span> <span data-en="ALL SYSTEMS ONLINE" data-zh="系统运行正常">ALL SYSTEMS ONLINE</span></div>
+    <div class="footer-copy">© 2026 LOOPZLX <span>//</span> <span data-i18n="all_systems_online">ALL SYSTEMS ONLINE</span></div>
 </footer>
 
 <!-- 播放器 & 歌单 -->

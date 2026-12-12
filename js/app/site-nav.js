@@ -6,7 +6,7 @@
  *
  * 数据项字段：
  *   icon  : Font Awesome 图标后缀（拼进 <i class="fas fa-xxx">），可空
- *   en/zh : 中英文案（<span data-en data-zh> 供语言切换读取）
+ *   en/zh : 中英文案（<span data-nav="英文串"> 由 lzx-language-change 事件回写）
  *   href  : 链接地址；type='button' 时可省略
  *   type  : 'button' 渲染成 <button>，否则 <a>
  *   target: <a> 的 target（如 '_blank'），可空
@@ -23,6 +23,18 @@
         { icon: 'fa-user',   en: 'About me · Guestbook',     zh: '关于我 · 留言板', href: 'html/about/about.html' },
         { icon: 'fa-sliders',en: 'Console',                  zh: '控制台',         href: '#about',  attrs: { 'data-lzx-tool': 'about' } }
     ];
+
+    var BY_EN = {};
+    NAV.forEach(function (item) { BY_EN[item.en] = item; });
+
+    /* 主站切语言时（main.js 派发 lzx-language-change）就地回写菜单文案，不再依赖 data-en 属性 */
+    window.addEventListener('lzx-language-change', function (e) {   /* main.js 在 window 上派发，挂在 document 上收不到 */
+        var lang = (e.detail && e.detail.lang) === 'zh' ? 'zh' : 'en';
+        document.querySelectorAll('[data-nav]').forEach(function (span) {
+            var item = BY_EN[span.getAttribute('data-nav')];
+            if (item) span.textContent = lang === 'zh' ? item.zh : item.en;
+        });
+    });
 
     function currentLang() {
         try { return localStorage.getItem('lzx.lang') === 'zh' ? 'zh' : 'en'; }
@@ -49,8 +61,7 @@
             el.appendChild(i);
         }
         var span = document.createElement('span');
-        span.setAttribute('data-en', item.en);
-        span.setAttribute('data-zh', item.zh);
+        span.setAttribute('data-nav', item.en);
         span.textContent = currentLang() === 'zh' ? item.zh : item.en;
         el.appendChild(span);
         return el;
@@ -71,8 +82,7 @@
             el.appendChild(i);
         }
         var span = document.createElement('span');
-        span.setAttribute('data-en', item.en);
-        span.setAttribute('data-zh', item.zh);
+        span.setAttribute('data-nav', item.en);
         span.textContent = currentLang() === 'zh' ? item.zh : item.en;
         el.appendChild(span);
         return el;

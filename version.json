@@ -1,7 +1,13 @@
 {
-  "version": "7.38.0",
+  "version": "7.38.1",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.38.1",
+      "date": "2026-12-12",
+      "note": "把主页那套旧的 data-en / data-zh 双语属性整个撤掉，换成统一的字典（data-i18n + UI_TEXT）和运行时 biText()。以后加文案只有两种写法：静态的进字典、动态的交给 biText，不会再出现「新加的按钮切语言不跟着变」；导航菜单改成监听语言事件回写，VPN 节点管理器的标题也归到自己的语言逻辑里",
+      "noteEn": "Removed the legacy data-en / data-zh attribute mechanism from the home page and replaced it with one dictionary (data-i18n + UI_TEXT) plus a runtime biText(). New copy now has exactly two paths: dictionary for static markup, biText for generated text, so newly added buttons can no longer stay Chinese in English mode. The nav menu rewrites itself on the language event, and the VPN Node Manager title now follows its own switcher."
+    },
     {
       "version": "7.38.0",
       "date": "2026-12-12",

@@ -9,7 +9,7 @@
 |---|---|
 | `load.html` / `index.html` / `404.html` | 壳页面。`load.html` 取 `html/home/home.html` 片段注入；`index.html` 是入口跳转 |
 | `html/<模块>/` | 各模块 HTML 片段：`home` 主页 + Tools 覆盖层结构、`gamehub`、`osu`、`celeste`、`tools/*`（三个独立 iframe 小工具）、`wiki/`（中英文独立整页） |
-| `js/app/` | 主站逻辑：`main.js`（主页/命令面板/主题）、`effects.js`（滚动、播放器显隐、低功耗）、`achievements.js`、`audio-player.js`（歌单在文件顶部 `playlists`）、`savecode.js`（存档码 `LZXTool`）、`qr.js`、`adaptive.js`（自适应层，见 §14） |
+| `js/app/` | 主站逻辑：`main.js`（主页/命令面板/主题/`UI_TEXT` 字典）、`effects.js`（滚动、播放器显隐、低功耗）、`achievements.js`、`audio-player.js`（歌单在文件顶部 `playlists`）、`savecode.js`（存档码 `LZXTool`）、`qr.js`、`adaptive.js`（自适应层，见 §14） |
 | `js/tools/tool-i18n.js` | 工具页双语层（见 §15）：按文件名选字典 + `TP()` / `TP.set()` |
 | `js/loaders/` | 四个懒加载器 `osu.js / gamehub.js / celeste.js / tools.js`：首次点击入口才加载对应 css/js/html |
 | `js/osu/` `js/celeste/` `js/gamehub/` | 各模块自己的脚本，按文件名前缀分工，**加载顺序写在对应 loader 里** |
@@ -43,10 +43,15 @@
 - 中文不打包：`'Noto Sans SC'` 在 fonts.css 里映射到系统中文字体（`local()`），所以原有 `font-family` 写法保持有效。
 
 ## 6. 多语言
-- 静态文本：元素带 `data-en` / `data-zh`，切换时**只换文本节点**——元素内的图标 `<i>` 要保留，别把 `innerHTML` 整个塞进 `data-*`。
+- 主站只有两条写法，别再造第三种：
+  1. **静态文案**：元素写 `data-i18n="key"`，字典是 `js/app/main.js` 顶部的 `UI_TEXT`（`key: [中文, 英文]`）。占位符用 `data-i18n-ph="key"`。
+  2. **JS 拼出来的文案**（列表、卡片、状态行）：调 `biText(el, 中文, 英文)`，内部用 WeakMap 记住中英对，`setLang` 时统一回刷。模板字符串里临时写 `data-bi-zh` / `data-bi-en`，插入 DOM 后调 `hydrateBi(root)` 转成 `biText` 并清掉属性。
+- 切换时**只换文本节点**，保留元素里的图标 `<i>` 等子元素（`setNodeText` 已处理）；`UI_TEXT` 的英文值里不要带 HTML。
+- 旧的 `data-en` / `data-zh` 属性机制已在 7.38.1 删除，全仓 `grep -rn "data-en"` 应为 0（`tests/89-home-i18n.py` 会断言）。
 - GameHub / osu 各有自己的字典（`gamehub-i18n.js` / `osu-i18n.js`，`data-i18n="key"`）。
 - Tools 独立工具页走统一双语层 `js/tools/tool-i18n.js`（`DICTS` + `TP()` / `TP.set()`，见 §15）；`toolkit` 自带 `T{en,zh}`，LAN Share / VPN 自带 `.lang-switch` / `#lang-zh`。
 - 语言存 `localStorage['lzx.lang']`，**缺省英文**（只有等于 `'zh'` 才是中文）。页面内切换后要写回这个键并发 `lzx-tools-request-lang`，别自己造私有键。
+- 主站切语言时 `main.js` 在 **window** 上派发 `lzx-language-change`（detail.lang）；监听要挂在 window，挂 document 收不到（`site-nav.js` 踩过）。导航菜单靠这个事件回写文案。
 
 ## 7. 覆盖层（overlay）规则
 - Tools / GameHub / osu / Celeste 都是 `body` 上的覆盖层：`tools-open / gamehub-open / osu-open` 类。**一次只开一个**；打开另一个前先 close 当前（GameHub 里点 osu / Celeste 卡片会先收起自己）。
@@ -107,7 +112,7 @@
 - 一次性跑太多套 playwright 会撞 143（进程被杀），分套跑、单套 `timeout 200~280`。
 
 **其它**
-- 文本节点 i18n：`data-en` 里不能含 HTML。
+- 文本节点 i18n：`UI_TEXT` 的英文值里不能含 HTML；子元素（图标）靠 `setNodeText` 保留，不要整块 `innerHTML`。
 - iframe 内多段 IIFE 之间不共享变量（vpn 工具曾因此 `apply is not defined`）；跨段通信挂 `window.__xxx`。
 - 404 页保持现在的极简版（描边 404 + 一行链接 + 中英切换），**不要重新设计**；只需要保证链接按 BASE 正确拼接。
 - 首页不要加装饰性网格 / 光晕 / 圆环 / 超大字母间距，用户明确否决过；控制台输出要紧凑（`/help` 已改成网格，别再退回一行一条）。
@@ -156,7 +161,7 @@ npm run build
 ```
 
 - 版本号只认 `version.json`；`CHANGELOG.txt` 是给人看的长流水，也要同步补一条。
-- 每次发版至少跑：`tests/88-tools-i18n.py`（工具页）、`tests/87-tools-gamehub.py`（覆盖层）、`tests/55-play.py`（celeste + osu 冒烟），改了 wiki 再跑 `tests/77-wiki.py`。
+- 每次发版至少跑：`tests/89-home-i18n.py`（主页双语）、`tests/88-tools-i18n.py`（工具页）、`tests/87-tools-gamehub.py`（覆盖层）、`tests/55-play.py`（celeste + osu 冒烟），改了 wiki 再跑 `tests/77-wiki.py`。
 - 发布后回读 `curl -s https://loopzlx.github.io/loopzlx/version.json | head -2` 确认线上版本号真的变了，不要只看 push 成功。
 
 ## 14. 自适应层（`js/app/adaptive.js` + `css/adaptive.css`）

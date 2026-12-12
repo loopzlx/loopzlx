@@ -82,11 +82,109 @@
         en: { quote: '"Code shapes the logic. Movement defies gravity. Design bridges the gap."', words: ["Frontend Engineer", "Traceur", "Interface Architect"] }
     };
 
+    /* 静态文案字典：key -> [中文, 英文]。home.html 里用 data-i18n="key" 引用，切语言只换文本节点 */
+    const UI_TEXT = {
+        type_help_for_command_list: ['输入 /help 查看命令列表...', 'Type /help for command list...'],
+        home: ['主页', 'Home'],
+        projects: ['项目', 'Projects'],
+        more: ['更多', 'More'],
+        contact: ['联系', 'Contact'],
+        neural_link_stable: ['神经连接：稳定', 'Neural Link: Stable'],
+        sponsor_this: ['赞助支持', 'Sponsor this'],
+        straight_in_no_scroll: ['免翻 · 直接进', 'straight in · no scroll'],
+        osu_celeste: ['osu! · 蔚蓝', 'osu! · Celeste'],
+        '77_techs_frames': ['77 项技巧 · 帧数', '77 techs · frames'],
+        subpixel_save_editor: ['亚像素 · 存档编辑', 'subpixel · save editor'],
+        dev_notes: ['开发笔记', 'dev notes'],
+        latest: ['最近', 'LATEST'],
+        updates: ['更新', 'UPDATES'],
+        full_log: ['全部更新记录 ↗', 'FULL LOG ↗'],
+        code_shapes_the_logic_movement: ['代码塑造逻辑，运动对抗重力。', 'Code shapes the logic. Movement defies gravity.'],
+        selected_works: ['精选作品', 'Selected Works'],
+        all: ['全部', 'All'],
+        dev: ['开发', 'Dev'],
+        parkour: ['跑酷', 'Parkour'],
+        all_tools: ['全部工具', 'ALL TOOLS'],
+        loopzlx_utility_hub: ['LOOPZLX · 工具中心', 'LOOPZLX · UTILITY HUB'],
+        theme: ['主题', 'THEME'],
+        cyber: ['赛博', 'Cyber'],
+        hacker: ['终端绿', 'Hacker'],
+        sweet: ['樱粉', 'Sweet'],
+        sunset: ['落日', 'Sunset'],
+        ocean: ['深海', 'Ocean'],
+        synth: ['合成波', 'Synth'],
+        sneaker: ['浅灰', 'Sneaker'],
+        swiss: ['瑞士', 'Swiss'],
+        close: ['关闭', 'CLOSE'],
+        tools: ['工具箱', 'TOOLS'],
+        select_a_utility: ['选择一项工具', 'SELECT A UTILITY'],
+        vpn_node_manager: ['VPN 节点管理器', 'VPN NODE MANAGER'],
+        inspect_subscriptions_filter_nodes_test: ['解析订阅 · 筛选节点 · 测试延迟 · 导出 YAML', 'Inspect subscriptions · filter nodes · test latency · export YAML'],
+        ready: ['就绪', 'READY'],
+        utility_suite: ['综合工具箱', 'UTILITY SUITE'],
+        developer_network_files_security_qr: ['开发者 · 网络 · 文件 · 安全 · 二维码与剪贴板', 'Developer · Network · Files · Security · QR &amp; Clipboard'],
+        new: ['新增', 'NEW'],
+        lan_share: ['局域网分享', 'LAN SHARE'],
+        peer_to_peer_file_transfer: ['设备直连传文件 · WebRTC · 不经过文件服务器', 'Peer-to-peer file transfer · WebRTC · No file server'],
+        beta: ['测试版', 'BETA'],
+        desk_utilities: ['桌面小工具', 'DESK UTILITIES'],
+        typing_speed_metronome_frame_monitor: ['打字测速 · 节拍器 · 帧率监视 · CSS 渐变', 'Typing speed · metronome · frame monitor · CSS gradient'],
+        audio_video: ['音视频处理', 'AUDIO / VIDEO'],
+        trim_convert_compress_gif_batch: ['裁剪 · 转码 · 压缩 · GIF · 批量，全程本地', 'Trim · convert · compress · GIF · batch (local only)'],
+        song_id: ['识歌', 'SONG ID'],
+        record_or_drop_a_clip: ['录一段或丢个文件，识别是什么歌', 'Record or drop a clip, identify the track'],
+        speed_test: ['网络测速', 'SPEED TEST'],
+        latency_jitter_download_upload: ['延迟 · 抖动 · 下载 · 上传', 'Latency · jitter · download · upload'],
+        ascii_toolbox: ['ASCII 工具箱', 'ASCII TOOLBOX'],
+        image_gif_text_to_ascii: ['图片 / GIF / 文字转字符画 · 编码', 'Image / GIF / text to ASCII · encoders'],
+        unicode: ['字符查询', 'UNICODE'],
+        look_up_any_character_block: ['查任意字符、区块与码位', 'Look up any character, block or code point'],
+        '3_utilities_available_runs_locally': ['3 项工具可用 · 在浏览器本地运行', '3 utilities available · Runs locally in your browser'],
+        i_o_interface: ['信号接口', 'I/O Interface'],
+        console: ['控制台', 'CONSOLE'],
+        system_output: ['系统输出', 'SYSTEM OUTPUT'],
+        clear: ['清空', 'CLEAR'],
+        run: ['执行', 'RUN'],
+        social_links: ['社交主页', 'SOCIAL LINKS'],
+        all_systems_online: ['系统运行正常', 'ALL SYSTEMS ONLINE'],
+    };
+
     const radarData = [
         { en: "Code", zh: "编程", val: 0.95 }, { en: "Design", zh: "设计", val: 0.82 },
         { en: "Motion", zh: "动效", val: 0.75 }, { en: "Flow", zh: "流动", val: 0.90 },
         { en: "Visual", zh: "视觉", val: 0.85 }, { en: "Logic", zh: "逻辑", val: 0.88 }
     ];
+
+
+    /* ---- 双语小工具 ---- */
+    function uiText(key) {
+        const row = UI_TEXT[key];
+        if (!row) return null;
+        return currentLang === 'zh' ? row[0] : row[1];
+    }
+    /* 只换文本节点，保留元素里的图标等子元素 */
+    function setNodeText(el, v) {
+        let hasEl = false;
+        el.childNodes.forEach(n => { if (n.nodeType === 1) hasEl = true; });
+        if (hasEl) el.childNodes.forEach(n => { if (n.nodeType === 3 && n.textContent.trim()) n.textContent = v; });
+        else el.textContent = v;
+    }
+    /* JS 拼出来的文案用这个登记：biText(el, '中文', 'English') */
+    const biPairs = new WeakMap();
+    function biText(el, zh, en) {
+        if (!el) return;
+        biPairs.set(el, { zh: zh, en: en });
+        el.classList.add('i18n-bi');
+        setNodeText(el, currentLang === 'zh' ? zh : en);
+    }
+    function writeBi(el) { const p = biPairs.get(el); if (p) setNodeText(el, currentLang === 'zh' ? p.zh : p.en); }
+    /* 模板里临时写 data-bi-zh / data-bi-en，插入 DOM 后调一次，转成 biText 并清掉属性 */
+    function hydrateBi(root) {
+        (root || document).querySelectorAll('[data-bi-zh]').forEach(el => {
+            biText(el, el.getAttribute('data-bi-zh'), el.getAttribute('data-bi-en'));
+            el.removeAttribute('data-bi-zh'); el.removeAttribute('data-bi-en');
+        });
+    }
 
     function makeColorSvg(base, accent, mark) {
         const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400"><rect width="600" height="400" fill="${base}"/><circle cx="480" cy="90" r="170" fill="${accent}" opacity=".13"/><path d="M0 300 L600 170 L600 400 L0 400Z" fill="${accent}" opacity=".10"/><rect x="44" y="44" width="512" height="312" fill="none" stroke="${accent}" opacity=".32"/><text x="60" y="330" font-family="monospace" font-size="26" fill="${accent}" opacity=".8">LZX / ${mark}</text></svg>`;
@@ -240,24 +338,23 @@
         window.dispatchEvent(new CustomEvent('lzx-language-change', { detail: { lang } }));
         document.documentElement.lang = (lang === 'zh') ? 'zh-CN' : 'en';
         applyPageMeta(lang);
-        const els = document.querySelectorAll('[data-en], [data-en-ph], #about-quote');
+        const els = document.querySelectorAll('[data-i18n], [data-i18n-ph], .i18n-bi, #about-quote');
         els.forEach(el => el.classList.add('lang-fade-out'));
 
         setTimeout(() => {
             document.querySelectorAll('[data-original]').forEach(n => { n.textContent = n.dataset.original; delete n.dataset.original; });
             document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.lang === lang));
-            document.querySelectorAll('[data-en]').forEach(el => {
-                const v = el.getAttribute('data-' + lang);
-                if (v === null) return;
-                let hasElementChild = false;
-                el.childNodes.forEach(n => { if (n.nodeType === 1) hasElementChild = true; });
-                if (hasElementChild) { el.childNodes.forEach(n => { if (n.nodeType === 3 && n.textContent.trim()) n.textContent = v; }); } 
-                else { el.textContent = v; }
+            /* 静态文案：data-i18n="key" → UI_TEXT[key][中文?0:1] */
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const v = uiText(el.getAttribute('data-i18n'));
+                if (v !== null) setNodeText(el, v);
             });
-            document.querySelectorAll('[data-en-ph]').forEach(el => {
-                const v = el.getAttribute('data-' + lang + '-ph');
+            document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+                const v = uiText(el.getAttribute('data-i18n-ph'));
                 if (v !== null) el.placeholder = v;
             });
+            /* 运行时生成的文案：biText() 登记过中英对，这里统一重刷 */
+            document.querySelectorAll('.i18n-bi').forEach(el => { writeBi(el); });
             const quote = $('about-quote');
             if (quote) quote.textContent = config[lang].quote;
             
@@ -399,15 +496,17 @@
     async function initRepos(grid) {
         const f = document.querySelector('#projects .filter-btn'); if (f && f.parentElement) f.parentElement.style.display = 'none';
         const h = document.querySelector('#projects h2');
-        if (h) { h.setAttribute('data-en', 'GitHub Repositories'); h.setAttribute('data-zh', 'GitHub 仓库'); h.textContent = currentLang === 'zh' ? 'GitHub 仓库' : 'GitHub Repositories'; }
+        if (h) biText(h, 'GitHub 仓库', 'GitHub Repositories');
         grid.innerHTML = '<p class="text-gray-400 text-sm font-mono" id="repo-state">loading…</p>';
         try {
             const list = await fetchTopRepos();
             if (!list.length) throw new Error('empty');
             grid.innerHTML = list.map(repoCard).join('');
+            hydrateBi(grid);
             grid.querySelectorAll('.reveal').forEach(el => el.classList.add('active', 'visible', 'is-visible', 'in'));
         } catch (e) {
-            grid.innerHTML = `<a class="project-item repo-card glass-card rounded-2xl overflow-hidden" data-act="repo" href="https://github.com/${GH_USER}?tab=repositories" target="_blank" rel="noopener noreferrer"><div class="p-6 md:p-8"><h3 class="text-lg font-bold text-white mb-2">github.com/${GH_USER}</h3><p class="text-gray-400 text-sm" data-en="Could not load repositories right now — open GitHub ↗" data-zh="暂时读取不到仓库列表，点此打开 GitHub ↗">${currentLang === 'zh' ? '暂时读取不到仓库列表，点此打开 GitHub ↗' : 'Could not load repositories right now — open GitHub ↗'}</p></div></a>`;
+            grid.innerHTML = `<a class="project-item repo-card glass-card rounded-2xl overflow-hidden" data-act="repo" href="https://github.com/${GH_USER}?tab=repositories" target="_blank" rel="noopener noreferrer"><div class="p-6 md:p-8"><h3 class="text-lg font-bold text-white mb-2">github.com/${GH_USER}</h3><p class="text-gray-400 text-sm" data-bi-zh="暂时读取不到仓库列表，点此打开 GitHub ↗" data-bi-en="Could not load repositories right now — open GitHub ↗">${currentLang === 'zh' ? '暂时读取不到仓库列表，点此打开 GitHub ↗' : 'Could not load repositories right now — open GitHub ↗'}</p></div></a>`;
+            hydrateBi(grid);
         }
     }
 
@@ -422,10 +521,11 @@
                 </div>
                 <div class="p-6 md:p-8">
                     <h3 class="text-lg md:text-xl font-bold text-white mb-2 uppercase tracking-wide">${p.title}</h3>
-                    <p class="text-gray-400 text-sm font-light mb-0" data-en="${p.en}" data-zh="${p.zh}">${p.en}</p>
-                    <span class="project-open" data-en="OPEN ↗" data-zh="打开 ↗">OPEN ↗</span>
+                    <p class="text-gray-400 text-sm font-light mb-0" data-bi-zh="${p.zh}" data-bi-en="${p.en}">${p.en}</p>
+                    <span class="project-open" data-bi-zh="打开 ↗" data-bi-en="OPEN ↗">OPEN ↗</span>
                 </div>
             </div>`).join('');
+        hydrateBi(grid);
         const run = (card) => { const fn = PROJECT_ACTIONS[card.dataset.act]; if (fn) { try { fn(); addLog('Open: ' + (card.getAttribute('aria-label') || card.dataset.act)); } catch (e) {} } };
         grid.addEventListener('click', (e) => { const c = e.target.closest('.project-item'); if (c) run(c); });
         grid.addEventListener('keydown', (e) => { if (e.key !== 'Enter' && e.key !== ' ') return; const c = e.target.closest('.project-item'); if (c) { e.preventDefault(); run(c); } });
