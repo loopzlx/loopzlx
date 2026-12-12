@@ -1013,7 +1013,7 @@
         'index.html', 'js/celeste/celeste-boot.js', 'js/celeste/celeste-core.js',
         'js/celeste/celeste-editor.js', 'js/celeste/celeste-level.js', 'js/celeste/celeste-player.js',
         'js/celeste/celeste-render.js', 'js/celeste/celeste-settings.js', 'js/celeste/celeste-ui.js',
-        'js/gamehub/game-2048.js', 'js/gamehub/gamehub-core.js', 'js/gamehub/gamehub-i18n.js',
+        'js/gamehub/game-2048.js', 'js/gamehub/gamehub-core.js', 'js/gamehub/gamehub-i18n.js', 'js/gamehub/game-lab-lang.js',
         'js/gamehub/game-minesweeper.js', 'js/gamehub/game-snake.js', 'js/app/achievements.js',
         'js/app/audio-player.js', 'js/loaders/celeste.js', 'js/loaders/gamehub.js',
         'js/app/main.js',

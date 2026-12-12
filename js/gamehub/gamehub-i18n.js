@@ -159,26 +159,28 @@
     var I = GH.i18n = {};
     var cur = 'zh';
 
+    /* 站点语言是唯一真相：lzx.lang（main.js 写入）→ 导航栏 active 键 → <html lang>，缺省英文 */
     function siteLang() {
         try {
-            var saved = window.localStorage.getItem('lang') || window.localStorage.getItem('site_lang');
-            if (saved && /en/i.test(saved)) return 'en';
-            if (saved && /zh/i.test(saved)) return 'zh';
+            var saved = window.localStorage.getItem('lzx.lang');
+            if (saved === 'zh' || saved === 'en') return saved;
         } catch (e) {}
         var active = document.querySelector('.lang-btn.active');
         if (active) {
+            var l = active.getAttribute('data-lang');
+            if (l === 'zh' || l === 'en') return l;
             var txt = (active.textContent || '').toLowerCase();
             if (/en/.test(txt)) return 'en';
             if (/中|zh/.test(txt)) return 'zh';
         }
         var htmlLang = (document.documentElement.lang || '').toLowerCase();
-        return htmlLang.indexOf('en') === 0 ? 'en' : 'zh';
+        return htmlLang.indexOf('zh') === 0 ? 'zh' : 'en';
     }
 
     I.load = function () {
-        var saved = null;
-        try { saved = window.localStorage.getItem(KEY); } catch (e) {}
-        cur = (saved === 'en' || saved === 'zh') ? saved : siteLang();
+        /* 不再单独记 gh_lang：以前独立存会残留中文，导致站点英文而 GameHub 中文 */
+        try { window.localStorage.removeItem(KEY); } catch (e) {}
+        cur = siteLang();
         I.apply();
         /* DOM 可能刚注入，下一帧再刷一遍，保证首屏文案和语言一致 */
         setTimeout(function () { I.apply(); }, 0);
@@ -202,7 +204,14 @@
         if (GH.Snake && GH.Snake.onLang) GH.Snake.onLang();
     };
 
-    I.toggle = function () { I.set(cur === 'zh' ? 'en' : 'zh'); };
+    /* 顶栏语言键 = 切站点语言，让全站（含 GameHub）一起变 */
+    I.toggle = function () {
+        var l = cur === 'zh' ? 'en' : 'zh';
+        var btn = document.querySelector('.lang-btn[data-lang="' + l + '"]');
+        if (btn) { btn.click(); return; }
+        I.set(l);
+    };
+    window.addEventListener('lzx-language-change', function () { I.load(); });
 
     /* 静态文本（data-i18n）与属性（data-i18n-ph / data-i18n-title） */
     I.apply = function () {

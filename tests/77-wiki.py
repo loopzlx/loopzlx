@@ -58,7 +58,7 @@ async def main():
         check("wiki has cards", await ep.evaluate("()=>document.querySelectorAll('details.card').length") >= 200)
         np = await ctx.new_page(); nerrs = []; np.on("pageerror", lambda e: nerrs.append(str(e)))
         await np.goto(f"http://localhost:{PORT}/404.html"); await np.wait_for_timeout(300)
-        check("404 shows code", "404" in await np.title() and await np.evaluate("()=>!!document.querySelector('svg')"))
+        check("404 shows code", "404" in await np.title() and await np.evaluate("()=>{const c=document.querySelector('.code');return !!c && c.textContent.trim()==='404'}"))
         await np.click("[data-set=zh]")
         check("404 switches to zh", await np.evaluate("()=>document.documentElement.lang") == "zh-CN" and "404" in await np.title())
         check("404 home link", await np.evaluate("()=>[...document.querySelectorAll(' a[href]')].filter(a=>a.offsetParent).map(a=>a.getAttribute('href')).includes('/')"))

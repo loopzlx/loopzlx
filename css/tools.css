@@ -204,3 +204,12 @@ body.tools-open #preloader { display: none !important; }
 @media (min-width: 861px) {
   .tools-home { justify-content: center; }
 }
+
+/* ---- v7.32：顶栏语言键（站点语言唯一入口在导航栏，这里只是快捷开关）---- */
+.tools-lang-btn span { text-transform: none; letter-spacing: .02em; }
+.tools-lang-btn i { font-size: 12px; }
+@media (max-width: 760px) {
+  #tools-layer .tools-lang-btn span { display: inline; font-size: 10px; letter-spacing: .02em; }
+  #tools-layer .tools-lang-btn i { display: none; }
+  #tools-layer .tools-lang-btn { min-width: 0; padding: 0 10px; }
+}

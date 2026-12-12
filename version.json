@@ -1,7 +1,13 @@
 {
-  "version": "7.31.0",
+  "version": "7.32.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.32.0",
+      "date": "2026-12-12",
+      "note": "404 页重做并修好 wiki 跳转（GitHub Pages 子路径下也能跳对，还会按地址猜你想找哪页）；选曲卡的收藏与删除按钮分开，不再互相遮挡；Tools 顶栏加了中英文切换键，GameHub 不再单独记语言、默认跟站点英文，脑力与反应两个游戏区补上英文文案；顺手做了性能：Service Worker 预缓存按体积瘦身（约 4MB → 2.5MB），首屏不再等懒加载图片，字体提前预载",
+      "noteEn": "Rebuilt the 404 page and fixed its wiki links so they work under the GitHub Pages sub-path (it also suggests the page you were after). The favourite and delete buttons on song cards no longer overlap. Tools gained a language toggle, GameHub now follows the site language instead of remembering its own (English by default), and the brain/reflex arcades got English copy. Performance pass: the service worker precache is trimmed by file size (~4MB to ~2.5MB), the boot screen no longer waits on lazy images, and key fonts are preloaded"
+    },
     {
       "version": "7.31.0",
       "date": "2026-12-12",

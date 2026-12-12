@@ -66,14 +66,22 @@ patch('blog/data/config.json', (s) => {
 /* 2) 预缓存清单：全站静态文件（不含测试 / 工具 / 文档 / 构建产物） */
 const skipDir = new Set(['content', 'node_modules', 'tests', 'tools', '.git', '.github']);
 const skipFile = new Set(['404.html', 'sw.js', 'version.json', 'robots.txt', 'sitemap.xml', 'package.json', 'package-lock.json', 'README.md', 'FIXES.txt', 'CHANGELOG.txt', '.gitignore', 'oauth-worker.js']);
-const core = ['./'];
+/* 预缓存只放"首屏与小体积"文件：大件（wiki 正文、音频编解码器、osu 模式大图、分享图）
+   留给运行时缓存，第一次用到才下载，SW 安装时不再一次拉 4MB。 */
+const LAZY_MIN = 100 * 1024;
+const KEEP_BIG = [/^\.\/css\//, /^\.\/data\//];
+const core = ['./'], lazy = [];
 (function walk(dir) {
   for (const f of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
     if (dir === ROOT && skipDir.has(f.name)) continue;
     if (dir === path.join(ROOT, 'blog') && (f.name === 'p' || f.name === 'og')) continue;   // 分享页与分享图只给爬虫，不预缓存
     const p = path.join(dir, f.name);
     if (f.isDirectory()) walk(p);
-    else if (!skipFile.has(f.name) && !f.name.endsWith('.md')) core.push('./' + path.relative(ROOT, p).split(path.sep).join('/'));
+    else if (!skipFile.has(f.name) && !f.name.endsWith('.md')) {
+      const rel = './' + path.relative(ROOT, p).split(path.sep).join('/');
+      const big = fs.statSync(p).size > LAZY_MIN && !KEEP_BIG.some((rx) => rx.test(rel));
+      (big ? lazy : core).push(rel);
+    }
   }
 })(ROOT);
 
@@ -82,4 +90,5 @@ const sw = rd('tools/sw.template.js')
   .replace('__CORE__', JSON.stringify(core, null, 2));
 if (!fs.existsSync(path.join(ROOT, 'sw.js')) || rd('sw.js') !== sw) { wr('sw.js', sw); changed.push('sw.js'); }
 
-console.log('version', VERSION, '| precache', core.length, 'files | updated:', changed.join(', ') || '(none)');
+const kb = (list) => Math.round(list.reduce((n, rel) => n + fs.statSync(path.join(ROOT, rel)).size, 0) / 1024);
+console.log('version', VERSION, '| precache', core.length, 'files /', kb(core) + 'KB', '| lazy', lazy.length, 'files /', kb(lazy) + 'KB | updated:', changed.join(', ') || '(none)');

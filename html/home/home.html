@@ -73,7 +73,7 @@
         <!-- 左：头像 / 名字 / 社交 / 打字机 -->
         <div class="hero-left">
             <div class="hero-id">
-                <img id="hero-avatar" src="assets/avatar.png" alt="loopzlx avatar" class="w-20 h-20 sm:w-24 sm:h-24 rounded-full border-2 border-white/20 p-1 mx-auto reveal hover:border-[var(--primary)] transition-colors duration-300" onerror="this.style.display='none'">
+                <img id="hero-avatar" src="assets/avatar.png" decoding="async" fetchpriority="high" alt="loopzlx avatar" class="w-20 h-20 sm:w-24 sm:h-24 rounded-full border-2 border-white/20 p-1 mx-auto reveal hover:border-[var(--primary)] transition-colors duration-300" onerror="this.style.display='none'">
                 <div class="hero-id-meta reveal">
                     <span class="hero-id-tag">PORTFOLIO<span>//</span>2026</span>
                     <span class="hero-id-role">UI · WEB · MOTION</span>
@@ -195,6 +195,7 @@
                         <button type="button" data-site-palette="theme-paper"><i></i><span data-en="Swiss" data-zh="瑞士">Swiss</span></button>
                     </div>
                 </div>
+                <button type="button" id="tools-lang" class="tools-btn tools-lang-btn" aria-label="Language" aria-live="polite"><i class="fas fa-language"></i><span id="tools-lang-label">EN</span></button>
                 <button type="button" id="tools-close" class="tools-btn" aria-label="Close"><i class="fas fa-xmark"></i><span data-en="CLOSE" data-zh="关闭">CLOSE</span></button>
             </div>
         </header>
@@ -298,7 +299,7 @@
         <div class="log-head">
             <span class="log-dots" aria-hidden="true"><i></i><i></i><i></i></span>
             <span class="log-title" data-en="CONSOLE" data-zh="控制台">CONSOLE</span>
-            <span id="kernel-ver" class="log-ver">KERNEL_V7.31.0_OS</span>
+            <span id="kernel-ver" class="log-ver">KERNEL_V7.32.0_OS</span>
             <span class="log-head-mid" data-en="SYSTEM OUTPUT" data-zh="系统输出">SYSTEM OUTPUT</span>
             <span id="log-mode">STABLE</span>
             <button type="button" id="log-clear" class="log-clear" data-en="CLEAR" data-zh="清空">CLEAR</button>

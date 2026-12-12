@@ -15,10 +15,12 @@
     if (!layer) return;
 
     var THEMES = ['theme-cyber', 'theme-hacker', 'theme-sweet-pink', 'theme-sunset', 'theme-ocean', 'theme-synthwave', 'theme-sneaker', 'theme-paper'];
-    var CSS_HREF = 'css/tools.css?v=7.31.0';
+    var CSS_HREF = 'css/tools.css?v=7.32.0';
     var home = document.getElementById('tools-home');
     var backBtn = document.getElementById('tools-back');
     var themeBtn = document.getElementById('tools-theme');
+    var langBtn = document.getElementById('tools-lang');
+    var langLabel = document.getElementById('tools-lang-label');
     var palette = document.getElementById('tools-palette');
     var views = {};
     layer.querySelectorAll('.tools-view').forEach(function (v) { views[v.dataset.view] = v; });
@@ -54,7 +56,10 @@
         frame.contentWindow.postMessage({ type: 'lzx-vpn-lang', lang: lang() }, '*');
     }
     function syncAll() {
-        layer.dataset.lang = lang();
+        var l = lang();
+        layer.dataset.lang = l;
+        if (langLabel) langLabel.textContent = l === 'zh' ? '中文' : 'EN';
+        if (langBtn) { langBtn.title = l === 'zh' ? 'Switch to English' : '切换到中文'; langBtn.setAttribute('aria-label', langBtn.title); }
         var t = theme();
         layer.dataset.siteTheme = t;
         palette.querySelectorAll('[data-site-palette]').forEach(function (b) { b.classList.toggle('active', b.dataset.sitePalette === t); });
@@ -104,6 +109,14 @@
         document.body.classList.remove('tools-open');
     }
 
+    /* 站点语言的唯一入口是导航栏那对 .lang-btn，这里直接触发它们，行为与手动点一致 */
+    function setLang(l) {
+        var btn = document.querySelector('.lang-btn[data-lang="' + l + '"]');
+        if (btn) { btn.click(); return; }
+        try { localStorage.setItem('lzx.lang', l); } catch (e) {}
+        syncAll();
+    }
+
     function setTheme(t) {
         if (THEMES.indexOf(t) < 0) return;
         if (window.CyberTheme && window.CyberTheme.set) window.CyberTheme.set(t);
@@ -131,6 +144,7 @@
         if (t.closest('#tools-back')) return show(null);
         if (t.closest('#tools-close')) return close();
         if (t.closest('#tools-theme')) return togglePalette();
+        if (t.closest('#tools-lang')) return setLang(lang() === 'zh' ? 'en' : 'zh');
         var pal = t.closest('[data-site-palette]');
         if (pal) { setTheme(pal.dataset.sitePalette); return closePalette(); }
         if (!palette.hidden && !t.closest('.tools-palette-wrap')) closePalette();

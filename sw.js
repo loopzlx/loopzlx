@@ -1,6 +1,6 @@
 /* LOOPZLX service worker —— 由 tools/build.mjs 生成，请改本模板而不是 sw.js
  * 预缓存全站静态文件（离线可用 osu / Celeste / GameHub），运行时按需补缓存。 */
-var CACHE = 'lzx-v7.31.0';
+var CACHE = 'lzx-v7.32.0';
 var CORE = [
   "./",
   "./admin.html",
@@ -14,8 +14,6 @@ var CORE = [
   "./assets/fonts/space-grotesk-var.woff2",
   "./assets/icon-192.png",
   "./assets/icon-512.png",
-  "./assets/og-wiki.png",
-  "./assets/og.png",
   "./assets/uploads/202612/1000094886-mx9xuwmc.png",
   "./blog/data/config.json",
   "./blog/data/friends.json",
@@ -63,8 +61,6 @@ var CORE = [
   "./html/tools/unicode.html",
   "./html/tools/vpn-node-manager.html",
   "./html/wiki/css/celeste.css",
-  "./html/wiki/js/celeste.js",
-  "./html/wiki/wiki.html",
   "./img/celeste/terrain-1a-orig-bg.png",
   "./img/celeste/terrain-1a-orig.png",
   "./img/celeste/terrain-1a.png",
@@ -73,8 +69,6 @@ var CORE = [
   "./img/celeste/terrain-tower.png",
   "./img/osu/mode-catch.jpg",
   "./img/osu/mode-mania.jpg",
-  "./img/osu/mode-std.jpg",
-  "./img/osu/mode-taiko.jpg",
   "./img/projects/celeste-layer-cyber.svg",
   "./img/projects/celeste-layer-light.svg",
   "./img/projects/cyber-terminal-cyber.svg",
@@ -120,6 +114,7 @@ var CORE = [
   "./js/gamehub/game-snake.js",
   "./js/gamehub/gamehub-core.js",
   "./js/gamehub/gamehub-i18n.js",
+  "./js/gamehub/gamehub-lab-lang.js",
   "./js/gamehub/gamehub-lb.js",
   "./js/loaders/blog.js",
   "./js/loaders/celeste.js",
@@ -148,13 +143,10 @@ var CORE = [
   "./js/tools/songid.js",
   "./js/tools/speed.js",
   "./js/tools/tool-shared.js",
-  "./js/tools/unicode.js",
   "./js/vendor/BLOG-LICENSES.txt",
-  "./js/vendor/highlight.min.js",
   "./js/vendor/JSZIP-LICENSE.txt",
   "./js/vendor/jszip.min.js",
   "./js/vendor/LAME-LICENSE.txt",
-  "./js/vendor/lame.min.js",
   "./js/vendor/marked.min.js",
   "./js/vendor/purify.min.js",
   "./load.html",

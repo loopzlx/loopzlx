@@ -1,5 +1,9 @@
 /* game-lab.js —— GameHub 的两个游戏区：BRAIN（数字华容道 / 舒尔特 / 记忆翻牌）与 REFLEX（反应 / 手速 / 瞄准 / 序列 / 成绩）
    每块是独立 IIFE，DOM 在 html/gamehub/gamehub.html 的 #gl-brain / #gl-reflex，样式 css/gamehub-lab.css（限定在 .gl 下）。 */
+/* 动态文案：中文随站点语言切换（静态文案见 gamehub-lab-lang.js）。
+   文件里每个游戏都是独立 IIFE，所以 L 挂在顶层，别塞进第一个 IIFE。 */
+var L = function (zh, en) { return (window.GH && window.GH.i18n && window.GH.i18n.lang && window.GH.i18n.lang() === 'en') ? en : zh; };
+
 (function () {
     'use strict';
     /* 子页签：按钮 data-tab → 面板 #p-<tab>（只在各自根节点内切换） */
@@ -66,7 +70,7 @@ function pzNew(){
   clearInterval(PZ.timer);
   $('#pzMoves').textContent = 0;
   $('#pzTime').textContent = '00:00';
-  $('#pzState').textContent = '开始移动';
+  $('#pzState').textContent = L('开始移动', 'Start moving');
   pzRender();
   pzBest();
 }
@@ -91,7 +95,7 @@ function pzMove(i){
   $('#pzMoves').textContent = PZ.moves;
   if (!PZ.running){
     PZ.running = true; PZ.start = performance.now();
-    $('#pzState').textContent = '进行中';
+    $('#pzState').textContent = L('进行中', 'Running');
     PZ.timer = setInterval(() => {
       $('#pzTime').textContent = mmss((performance.now() - PZ.start) / 1000);
     }, 200);
@@ -103,7 +107,7 @@ function pzMove(i){
     PZ.running = false;
     const sec = (performance.now() - PZ.start) / 1000;
     $('#pzTime').textContent = mmss(sec);
-    $('#pzState').textContent = `完成！${PZ.moves} 步 / ${mmss(sec)}`;
+    $('#pzState').textContent = L('完成！' + PZ.moves + ' 步 / ' + mmss(sec), 'Solved! ' + PZ.moves + ' moves / ' + mmss(sec));
     const key = 'lz_pz_' + PZ.size;
     const b = store.get(key, null);
     if (!b || PZ.moves < b.moves) store.set(key, { moves: PZ.moves, sec: Math.round(sec) });
@@ -149,7 +153,7 @@ function scNew(){
   $('#scTime').textContent = '0.00';
   $('#scNext').textContent = '1';
   $('#scErr').textContent = '0';
-  $('#scState').textContent = '点 1 开始';
+  $('#scState').textContent = L('点 1 开始', 'Tap 1 to start');
   const g = $('#scGrid');
   g.style.gridTemplateColumns = `repeat(${SC.size},1fr)`;
   g.innerHTML = '';
@@ -174,10 +178,10 @@ function scClick(el, v){
   }
   el.classList.add('hit');
   SC.next++;
-  $('#scNext').textContent = SC.next > SC.size * SC.size ? '完成' : SC.next;
+  $('#scNext').textContent = SC.next > SC.size * SC.size ? L('完成', 'Done') : SC.next;
   if (!SC.running){
     SC.running = true; SC.start = performance.now();
-    $('#scState').textContent = '进行中';
+    $('#scState').textContent = L('进行中', 'Running');
     SC.timer = setInterval(() => { $('#scTime').textContent = ((performance.now() - SC.start) / 1000).toFixed(2); }, 50);
   }
   if (SC.next > SC.size * SC.size){
@@ -185,7 +189,7 @@ function scClick(el, v){
     SC.running = false;
     const sec = (performance.now() - SC.start) / 1000;
     $('#scTime').textContent = sec.toFixed(2);
-    $('#scState').textContent = `完成 ${sec.toFixed(2)} 秒`;
+    $('#scState').textContent = L('完成 ' + sec.toFixed(2) + ' 秒', 'Done in ' + sec.toFixed(2) + ' s');
     const key = 'lz_sc_' + SC.size;
     const b = store.get(key, 0);
     if (!b || sec < b) store.set(key, sec);
@@ -232,9 +236,9 @@ function mNew(){
   MEM.open = []; MEM.locked = false; MEM.moves = 0; MEM.done = 0; MEM.running = false;
   clearInterval(MEM.timer);
   $('#mTime').textContent = '0.0';
-  $('#mState').textContent = '点牌开始';
+  $('#mState').textContent = L('点牌开始', 'Tap a card to start');
   const b = store.get('lz_mem_' + MEM.pairs, 0);
-  $('#mBest').textContent = b ? b + ' 次' : '--';
+  $('#mBest').textContent = b ? b + L(' 次', ' flips') : '--';
   mRender();
 }
 function mFlip(i){
@@ -242,7 +246,7 @@ function mFlip(i){
   if (MEM.locked || c.open || c.done) return;
   if (!MEM.running){
     MEM.running = true; MEM.start = performance.now();
-    $('#mState').textContent = '进行中';
+    $('#mState').textContent = L('进行中', 'Running');
     MEM.timer = setInterval(() => {
       $('#mTime').textContent = ((performance.now() - MEM.start) / 1000).toFixed(1);
     }, 100);
@@ -262,11 +266,11 @@ function mFlip(i){
         clearInterval(MEM.timer);
         MEM.running = false;
         const sec = ((performance.now() - MEM.start) / 1000).toFixed(1);
-        $('#mState').textContent = `完成 · ${MEM.moves} 次 / ${sec} 秒`;
+        $('#mState').textContent = L('完成 · ' + MEM.moves + ' 次 / ' + sec + ' 秒', 'Done · ' + MEM.moves + ' flips / ' + sec + ' s');
         const key = 'lz_mem_' + MEM.pairs;
         const best = store.get(key, 0);
         if (!best || MEM.moves < best) store.set(key, MEM.moves);
-        $('#mBest').textContent = Math.min(best || 1e9, MEM.moves) + ' 次';
+        $('#mBest').textContent = Math.min(best || 1e9, MEM.moves) + L(' 次', ' flips');
       }
     } else {
       MEM.locked = true;
@@ -315,7 +319,7 @@ function renderHist(){
   const h = store.get('lz_test_hist', []);
   $('#hBody').innerHTML = h.length ? h.map(x =>
     `<tr><td class="mono">${fmtTime(x.t)}</td><td>${x.type}</td><td class="mono"><b>${x.value}</b></td><td class="hint">${x.note || ''}</td></tr>`).join('')
-    : '<tr><td colspan="4" class="hint">还没有记录</td></tr>';
+    : '<tr><td colspan="4" class="hint">' + L('还没有记录', 'No records yet') + '</td></tr>';
 }
 $('#hClear').onclick = () => { store.set('lz_test_hist', []); renderHist(); };
 renderHist();
@@ -348,32 +352,32 @@ function summarize(){
   const hist = store.get('lz_reaction_best', 0);
   $('#rHist').textContent = hist ? hist + ' ms' : '--';
   let rate = '', color = 'var(--dim)';
-  if (avg < 200) { rate = '职业级反应'; color = 'var(--good)'; }
-  else if (avg < 250) { rate = '很快'; color = 'var(--good)'; }
-  else if (avg < 300) { rate = '正常偏快'; color = 'var(--accent)'; }
-  else if (avg < 380) { rate = '大众平均'; color = 'var(--warn)'; }
-  else { rate = '偏慢'; color = 'var(--bad)'; }
+  if (avg < 200) { rate = L('职业级反应', 'Pro reaction'); color = 'var(--good)'; }
+  else if (avg < 250) { rate = L('很快', 'Very fast'); color = 'var(--good)'; }
+  else if (avg < 300) { rate = L('正常偏快', 'Above average'); color = 'var(--accent)'; }
+  else if (avg < 380) { rate = L('大众平均', 'Average'); color = 'var(--warn)'; }
+  else { rate = L('偏慢', 'Slow'); color = 'var(--bad)'; }
   $('#rRate').innerHTML = `<span class="badge" style="color:${color};border-color:${color}">${rate}</span>`;
   if (!hist || avg < hist) { store.set('lz_reaction_best', avg); $('#rHist').textContent = avg + ' ms'; }
-  pushHist('反应力 · 5 轮平均', avg + ' ms', `最快 ${best} / 最慢 ${worst}`);
+  pushHist(L('反应力 · 5 轮平均', 'Reaction · 5-round avg'), avg + ' ms', L('最快 ' + best + ' / 最慢 ' + worst, 'Fastest ' + best + ' / Slowest ' + worst));
 }
 
 function nextRound(){
   if (R.round >= R.total) { finish(); return; }
   R.go = false;
-  setStage('wait', '等待绿色…', '看到绿色马上点，别急');
-  $('#rRound').textContent = `第 ${R.round + 1} / ${R.total} 轮`;
+  setStage('wait', L('等待绿色…', 'Wait for green…'), L('看到绿色马上点，别急', 'Click the moment it turns green'));
+  $('#rRound').textContent = L('第 ' + (R.round + 1) + ' / ' + R.total + ' 轮', 'Round ' + (R.round + 1) + ' / ' + R.total);
   const delay = 1200 + Math.random() * 2800;
   R.timer = setTimeout(() => {
     R.go = true; R.t0 = performance.now();
-    setStage('go', '点！', '');
+    setStage('go', L('点！', 'GO!'), '');
   }, delay);
 }
 function finish(){
   R.running = false;
   const avg = Math.round(R.list.reduce((a, b) => a + b, 0) / R.list.length);
-  setStage('', `平均 ${avg} ms`, '点「重来」可以再测一次');
-  $('#rRound').textContent = `完成 ${R.total} 轮`;
+  setStage('', L('平均 ' + avg + ' ms', 'Avg ' + avg + ' ms'), L('点「重来」可以再测一次', 'Hit Retry to run it again'));
+  $('#rRound').textContent = L('完成 ' + R.total + ' 轮', 'Done · ' + R.total + ' rounds');
   $('#rStart').disabled = false;
   summarize();
 }
@@ -382,7 +386,7 @@ function hit(){
   if (!R.go) {                        // 抢跑
     clearTimeout(R.timer);
     R.go = false;
-    setStage('bad', '抢跑了', '等画面变绿再点，这轮重来');
+    setStage('bad', L('抢跑了', 'Too soon'), L('等画面变绿再点，这轮重来', 'Wait for green — this round restarts'));
 
     setTimeout(() => { if (R.running) nextRound(); }, 900);
     return;
@@ -392,7 +396,7 @@ function hit(){
   R.list.push(ms);
   R.round++;
   renderBars();
-  setStage('', ms + ' ms', R.round < R.total ? '下一轮马上开始…' : '五次完成');
+  setStage('', ms + ' ms', R.round < R.total ? L('下一轮马上开始…', 'Next round starting…') : L('五次完成', 'Five rounds done'));
   if (R.round < R.total) setTimeout(() => { if (R.running) nextRound(); }, 750);
   else setTimeout(finish, 500);
 }
@@ -408,11 +412,11 @@ $('#rReset').onclick = () => {
   clearTimeout(R.timer);
   R.running = false; R.go = false; R.list = []; R.round = 0;
   $('#rStart').disabled = false;
-  $('#rRound').textContent = '第 0 / 5 轮';
+  $('#rRound').textContent = L('第 0 / 5 轮', 'Round 0 / 5');
   $('#rAvg').textContent = $('#rBest').textContent = $('#rWorst').textContent = '--';
   $('#rRate').innerHTML = '';
   $('#rBars').innerHTML = '';
-  setStage('', '反应力测试', '点「开始测试」。画面变绿时立刻点击，五次取平均。');
+  setStage('', L('反应力测试', 'Reaction test'), L('点「开始测试」。画面变绿时立刻点击，五次取平均。', 'Hit Start test, click the moment it turns green. Average of five rounds.'));
 };
 stage.addEventListener('pointerdown', e => { e.preventDefault(); hit(); });
 document.addEventListener('keydown', e => {
@@ -454,13 +458,13 @@ function drawChart(){
 
 function startCps(){
   C.running = true; C.clicks = []; C.t0 = performance.now();
-  $('#cState').textContent = '点击中…';
+  $('#cState').textContent = L('点击中…', 'Clicking…');
   $('#cBig').textContent = '0';
-  $('#cLab').textContent = '快点！';
+  $('#cLab').textContent = L('快点！', 'Faster!');
   C.timer = setInterval(() => {
     const el = (performance.now() - C.t0) / 1000;
     const left = Math.max(0, C.dur - el);
-    $('#cState').textContent = `剩余 ${left.toFixed(1)} 秒`;
+    $('#cState').textContent = L('剩余 ' + left.toFixed(1) + ' 秒', left.toFixed(1) + ' s left');
     if (left <= 0) endCps();
   }, 100);
   drawChart();
@@ -482,9 +486,9 @@ function endCps(){
   $('#cTotal').textContent = total;
   $('#cGap').textContent = gap ? Math.round(gap) + ' ms' : '--';
   $('#cBig').textContent = total;
-  $('#cLab').textContent = `${C.dur} 秒内 ${total} 次，再来一次？`;
-  $('#cState').textContent = '已结束';
-  pushHist(`手速 · ${C.dur} 秒`, total + ' 次', `平均 ${avg}/s · 峰值 ${peak}/s`);
+  $('#cLab').textContent = L(C.dur + ' 秒内 ' + total + ' 次，再来一次？', total + ' clicks in ' + C.dur + ' s — again?');
+  $('#cState').textContent = L('已结束', 'Finished');
+  pushHist(L('手速 · ' + C.dur + ' 秒', 'Speed · ' + C.dur + ' s'), total + L(' 次', ' clicks'), L('平均 ' + avg + '/s · 峰值 ' + peak + '/s', 'Avg ' + avg + '/s · Peak ' + peak + '/s'));
 }
 area.addEventListener('pointerdown', e => {
   e.preventDefault();
@@ -492,15 +496,15 @@ area.addEventListener('pointerdown', e => {
   C.clicks.push(performance.now());
   const el = (performance.now() - C.t0) / 1000;
   $('#cBig').textContent = C.clicks.length;
-  $('#cLab').textContent = `${el.toFixed(1)} 秒 · ${(C.clicks.length / Math.max(el, .1)).toFixed(1)} CPS`;
+  $('#cLab').textContent = L(el.toFixed(1) + ' 秒 · ' + (C.clicks.length / Math.max(el, .1)).toFixed(1) + ' CPS', (C.clicks.length / Math.max(el, .1)).toFixed(1) + ' CPS · ' + el.toFixed(1) + ' s');
 });
 document.querySelectorAll('[data-dur]').forEach(b => b.onclick = () => {
   if (C.running) return;
   document.querySelectorAll('[data-dur]').forEach(x => x.classList.toggle('on', x === b));
   C.dur = Number(b.dataset.dur);
-  $('#cState').textContent = '准备就绪';
+  $('#cState').textContent = L('准备就绪', 'Ready');
   $('#cBig').textContent = '0';
-  $('#cLab').textContent = `点这里开始 ${C.dur} 秒计时`;
+  $('#cLab').textContent = L('点这里开始 ' + C.dur + ' 秒计时', 'Tap here to start the ' + C.dur + ' s timer');
   $('#cAvg').textContent = $('#cPeak').textContent = $('#cTotal').textContent = $('#cGap').textContent = '--';
   drawChart();
 });
@@ -559,8 +563,8 @@ function aimFinish(){
   const hist = store.get(key, 0);
   if (!hist || avg < hist) store.set(key, avg);
   $('#aimHist').textContent = Math.min(hist || 1e9, avg) + ' ms';
-  $('#aimState').textContent = `完成 ${AIM.hits} 个 · 平均 ${avg}ms`;
-  pushHist('瞄准 · ' + AIM.total + ' 个', avg + ' ms', `命中率 ${acc}% · 最快 ${best}ms`);
+  $('#aimState').textContent = L('完成 ' + AIM.hits + ' 个 · 平均 ' + avg + 'ms', 'Done · ' + AIM.hits + ' targets · avg ' + avg + ' ms');
+  pushHist(L('瞄准 · ' + AIM.total + ' 个', 'Aim · ' + AIM.total + ' targets'), avg + ' ms', L('命中率 ' + acc + '% · 最快 ' + best + 'ms', 'Accuracy ' + acc + '% · Best ' + best + ' ms'));
 }
 $('#aimStart').onclick = () => {
   if (AIM.running) return;
@@ -600,7 +604,7 @@ function seqBuild(){
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function seqPlay(){
   SEQ.playing = true;
-  $('#seqState').textContent = '记住顺序…';
+  $('#seqState').textContent = L('记住顺序…', 'Watch the order…');
   await sleep(400);
   for (const idx of SEQ.seq){
     const d = $('#seqGrid').children[idx];
@@ -611,7 +615,7 @@ async function seqPlay(){
   }
   SEQ.playing = false;
   SEQ.input = [];
-  $('#seqState').textContent = '轮到你了';
+  $('#seqState').textContent = L('轮到你了', 'Your turn');
 }
 async function seqNext(){
   SEQ.level++;
@@ -639,11 +643,11 @@ function seqPress(i, el){
 function seqOver(){
   SEQ.running = false;
   const reached = SEQ.level - 1;
-  $('#seqState').textContent = `结束 · 记住 ${Math.max(0, reached)} 个`;
+  $('#seqState').textContent = L('结束 · 记住 ' + Math.max(0, reached) + ' 个', 'Over · ' + Math.max(0, reached) + ' steps');
   const best = store.get('lz_seq_best', 0);
   if (reached > best) store.set('lz_seq_best', reached);
-  $('#seqBest').textContent = Math.max(best, reached) + ' 个';
-  if (reached > 0) pushHist('序列记忆', reached + ' 个', SEQ.size + '×' + SEQ.size);
+  $('#seqBest').textContent = Math.max(best, reached) + L(' 个', ' steps');
+  if (reached > 0) pushHist(L('序列记忆', 'Sequence'), reached + L(' 个', ' steps'), SEQ.size + '×' + SEQ.size);
 }
 $('#seqStart').onclick = () => {
   SEQ.seq = []; SEQ.input = []; SEQ.level = 0; SEQ.running = true; SEQ.playing = false;

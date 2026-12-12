@@ -1567,3 +1567,71 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
 .osu-lb-pan:not(:empty) { margin-top: 8px; }
 #osu-classics-btn.is-busy { opacity: .6; }
 html.theme-paper .osu-classics .cl-box, html.theme-paper .cl-tier { border-radius: 0; border-color: #0a0a0a; }
+
+/* ================= v7.32：选曲卡右上角两个按钮分开，不再互相遮挡 ================= */
+/* 原来 .song-fav 在 right:7 top:7、.song-del 在 right:8 top:6，正好叠在一起，
+   收藏的点击判定又优先，导致删除基本点不到。现在改成「☆ 收藏 + × 删除」并排成一组。 */
+.osu-song-card { padding-right: 70px; }
+.osu-song-card .song-fav,
+.osu-song-card .song-del {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  margin: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  line-height: 1;
+  padding: 0;
+}
+.osu-song-card .song-fav {
+  right: 36px;
+  z-index: 4;
+  color: rgba(255, 255, 255, .40);
+  background: rgba(255, 255, 255, .055);
+  text-shadow: none;
+  opacity: .9;
+}
+.osu-song-card .song-fav:hover { color: rgba(255, 255, 255, .85); background: rgba(255, 255, 255, .12); }
+.osu-song-card .song-fav.is-on { color: #ffd166; background: rgba(255, 209, 102, .13); opacity: 1; }
+.osu-song-card .song-del {
+  right: 7px;
+  z-index: 5;
+  font-size: 14px;
+  color: rgba(255, 255, 255, .34);
+  background: rgba(255, 255, 255, .055);
+  border: 0;
+  opacity: .9;
+}
+.osu-song-card:hover .song-del { opacity: 1; color: rgba(255, 255, 255, .6); }
+.osu-song-card .song-del:hover { color: #fff; background: #ff5c7a; }
+.osu-song-card .song-del.is-armed {
+  width: auto;
+  min-width: 24px;
+  padding: 0 8px;
+  height: 22px;
+  border-radius: 11px;
+  font-size: 9px;
+  letter-spacing: .08em;
+  color: #fff;
+  background: #ff5c7a;
+}
+.osu-song-card .song-badge { margin-right: 0; }
+/* 触屏：按钮做大一点，且常亮，避免要“先划过去才有按钮” */
+@media (hover: none) {
+  .osu-song-card .song-fav, .osu-song-card .song-del { width: 28px; height: 28px; font-size: 15px; opacity: 1; }
+  .osu-song-card .song-fav { right: 38px; }
+  .osu-song-card { padding-right: 76px; }
+}
+/* 手机：卡片本来就窄，OSZ/DEMO 标签让位给两个操作按钮，标题别再被截断 */
+@media (max-width: 700px) {
+  .osu-song-card { padding-right: 64px; }
+  .osu-song-card .song-fav { right: 34px; }
+  .osu-song-card .song-del { right: 5px; }
+  .osu-song-card .song-badge { display: none; }
+  .osu-song-card .song-title { font-size: 12.5px; }
+}

@@ -1448,6 +1448,22 @@
         const themeObs=new MutationObserver(()=>{cur.style.display=document.documentElement.classList.contains('theme-synthwave')?'block':'none';});themeObs.observe(document.documentElement,{attributes:true,attributeFilter:['class']});cur.style.display=document.documentElement.classList.contains('theme-synthwave')?'block':'none';
     })();
 
+    /* 深链：404 页与外部链接用 ?tools / ?gamehub / ?osu / ?celeste 直开对应模块 */
+    (function deepLink() {
+        var q;
+        try { q = new URLSearchParams(location.search); } catch (e) { return; }
+        var want = null;
+        ['tools', 'gamehub', 'osu', 'celeste'].some(function (k) { if (q.has(k)) { want = k; return true; } return false; });
+        if (!want) return;
+        var tries = 0, tick = setInterval(function () {
+            var W = want === 'tools' ? window.ToolsWarp : want === 'gamehub' ? window.GameHubWarp : want === 'osu' ? window.OsuWarp : window.CelesteWarp;
+            if (W && W.open) { clearInterval(tick); try { W.open(); } catch (e) {} }
+            else if (++tries > 40) clearInterval(tick);
+            else return;
+            try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
+        }, 200);
+    })();
+
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', init);
     } else {
