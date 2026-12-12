@@ -4,99 +4,52 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light dark">
 <title>404 · LOOPZLX</title>
-<style>
-  :root { --bg: #050507; --fg: #e8e8ee; --muted: #8b8b97; --line: #23232c; --accent: #a78bfa; }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; min-height: 100vh; display: flex; flex-direction: column;
-    align-items: center; justify-content: center; gap: 0;
-    background: radial-gradient(60% 46% at 50% 34%, rgba(167,139,250,.10), transparent 72%), var(--bg);
-    color: var(--fg);
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Share Tech Mono', monospace;
-    padding: 32px 22px; text-align: center;
-  }
-  .mark { font-size: 11px; letter-spacing: .38em; color: var(--muted); text-transform: uppercase; margin-bottom: 26px; }
-  .mark b { color: var(--fg); font-weight: 600; letter-spacing: .34em; }
-  .code {
-    font-size: clamp(80px, 22vw, 144px); font-weight: 700; line-height: .9; letter-spacing: -.04em;
-    color: transparent; -webkit-text-stroke: 1.5px rgba(167,139,250,.28); user-select: none;
-  }
-  h1 { font-size: 15px; font-weight: 500; letter-spacing: .02em; margin: 22px 0 6px; }
-  p.sub { font-size: 12px; line-height: 1.8; color: var(--muted); margin: 0 0 26px; max-width: 30em; }
-  .acts { display: flex; flex-wrap: wrap; gap: 9px; justify-content: center; }
-  .btn {
-    display: inline-flex; align-items: center; gap: 7px; padding: 9px 16px;
-    border: 1px solid var(--line); border-radius: 9px; background: transparent;
-    color: var(--fg); font: inherit; font-size: 11.5px; letter-spacing: .06em; text-decoration: none;
-    transition: border-color .15s, color .15s, background .15s;
-  }
-  .btn:hover { border-color: var(--accent); color: var(--accent); }
-  .btn.primary { border-color: rgba(167,139,250,.55); color: var(--accent); background: rgba(167,139,250,.08); }
-  .sug { margin: 30px 0 0; max-width: 34em; width: 100%; border-top: 1px solid var(--line); padding-top: 18px; }
-  .sug small { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
-  .sug ul { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
-  .sug a { font-size: 12px; color: var(--fg); text-decoration: none; border-bottom: 1px solid transparent; }
-  .sug a:hover { color: var(--accent); border-color: var(--accent); }
-  .langs { margin-top: 30px; display: flex; gap: 6px; align-items: center; font-size: 10.5px; color: var(--muted); }
-  .langs button {
-    background: none; border: 1px solid var(--line); color: var(--muted); font: inherit;
-    border-radius: 6px; padding: 4px 9px; cursor: pointer;
-  }
-  .langs button[aria-pressed="true"] { color: var(--accent); border-color: rgba(167,139,250,.55); }
-  @media (prefers-reduced-motion: no-preference) {
-    .code { animation: float 6s ease-in-out infinite; }
-    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-  }
-</style>
+<style>a{color:inherit}hr{width:220px;border:0;border-top:1px solid}</style>
 </head>
 <body>
-  <div class="mark"><b>LOOPZLX</b> · 404</div>
-  <div class="code" aria-hidden="true">404</div>
+<div align="center">
+  <br><br>
+  <svg viewBox="0 0 260 110" width="260" height="110" role="img" aria-label="404">
+    <text x="130" y="84" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+      font-size="92" font-weight="700" letter-spacing="-4" fill="currentColor">404</text>
+  </svg>
 
-  <h1><span data-l="en">This page went off the map</span><span data-l="zh">这个页面掉出地图了</span></h1>
-  <p class="sub">
-    <span data-l="en">The link may be outdated, or the file moved. Try one of these instead.</span>
-    <span data-l="zh">链接可能过期，或者文件换位置了。从下面挑一个入口试试。</span>
+  <p>
+    <span data-l="en">This page doesn't exist.</span>
+    <span data-l="zh">这个页面不存在。</span>
   </p>
 
-  <div class="acts">
-    <a class="btn primary" id="home" href="./"><span data-l="en">← Back to home</span><span data-l="zh">← 回到主页</span></a>
-    <a class="btn" id="wiki" href="#"><span data-l="en">Celeste Wiki</span><span data-l="zh">蔚蓝百科</span></a>
-    <a class="btn" id="tools" href="#"><span data-l="en">Toolbox</span><span data-l="zh">工具箱</span></a>
-    <a class="btn" id="gamehub" href="#"><span data-l="en">GameHub</span><span data-l="zh">游戏厅</span></a>
-  </div>
+  <p>
+    <a id="home-link" href="/"><b data-l="en">Back to home</b><b data-l="zh">回到主页</b></a>
+    &nbsp;·&nbsp;
+    <a id="wiki-link" href="html/wiki/wiki.html" data-l="en">Wiki</a><a id="wiki-link-zh" href="html/wiki/wiki.html" data-l="zh">看看百科</a>
+  </p>
 
-  <div class="sug" id="sg" hidden>
-    <small data-l="en">Maybe you were looking for</small><small data-l="zh">你是不是想找</small>
-    <ul id="sg-list"></ul>
-  </div>
+  <div id="sg" hidden><p><small data-l="en">Maybe you were looking for:</small><small data-l="zh">你是不是想找：</small></p><p id="sg-list"></p></div>
+  <hr>
 
-  <div class="langs" role="group" aria-label="Language / 语言">
-    <button type="button" data-set="en">EN</button>
+  <p><small role="group" aria-label="Language / 语言">
+    <button type="button" data-set="en">EN</button> /
     <button type="button" data-set="zh">中文</button>
-  </div>
-
+  </small></p>
+</div>
 <script>
 (function () {
   var root = document.documentElement, KEY = 'lzx.lang';
 
-  /* GitHub Pages 站点挂在 /loopzlx/ 下，Vercel 在根目录：按当前路径推断基准，别写死绝对路径 */
+  /* 站点可能挂在根目录（Vercel），也可能挂在 GitHub Pages 的 /loopzlx/ 子路径下：
+     按当前地址推断基准，别写死 "/"，否则子路径下会跳到根域的空白页 */
   var BASE = (function () {
-    var p = location.pathname;
-    var m = p.match(/^\/([^\/]+)\/(?:404\.html)?$/);
-    if (m && m[1] && m[1] !== 'loopzlx' ) return '/' + m[1] + '/';
-    if (m && m[1] === 'loopzlx') return '/loopzlx/';
-    return '/';
+    var m = location.pathname.match(/^\/([^\/]+)\/(?:404\.html)?$/);
+    return (m && m[1] && m[1] !== '404.html') ? '/' + m[1] + '/' : '/';
   })();
-
-  function link(id, rel) { var el = document.getElementById(id); if (el) el.href = BASE + rel; }
-  link('home', '');
-  link('wiki', 'html/wiki/wiki.html');
-  link('tools', 'load.html?tools=1');
-  link('gamehub', 'load.html?gamehub=1');
-
+  function abs(rel) { return BASE + String(rel || '').replace(/^\/+/, ''); }
+  (function fixLinks() {
+    var h = document.getElementById('home-link'); if (h) h.href = BASE;
+    ['wiki-link', 'wiki-link-zh'].forEach(function (id) { var a = document.getElementById(id); if (a) a.href = abs('html/wiki/wiki.html'); });
+  })();
   function stored() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
   function pick() { var s = stored(); if (s === 'zh' || s === 'en') return s; return /^zh/i.test(navigator.language || '') ? 'zh' : 'en'; }
   function apply(l) {
@@ -110,21 +63,15 @@
     var l = b.getAttribute('data-set'); apply(l); try { localStorage.setItem(KEY, l); } catch (x) {}
   });
   apply(pick());
-
   /* 按地址里的词在搜索索引里找最接近的页面 */
   try {
-    var words = decodeURIComponent(location.pathname + ' ' + location.hash).toLowerCase().split(/[^a-z0-9\u4e00-\u9fff]+/).filter(function (w) { return w.length > 1 && !/^(html|index|blog|post|loopzlx)$/.test(w); });
-    if (words.length) fetch(BASE + 'data/search-index.json').then(function (r) { return r.json(); }).then(function (d) {
+    var words = decodeURIComponent(location.pathname + ' ' + location.hash).toLowerCase().split(/[^a-z0-9\u4e00-\u9fff]+/).filter(function (w) { return w.length > 1 && !/^(html|index|blog|post)$/.test(w); });
+    if (words.length) fetch(abs('data/search-index.json')).then(function (r) { return r.json(); }).then(function (d) {
       var sc = (d.items || []).map(function (it) { var s = 0; words.forEach(function (w) { if (it.text.indexOf(w) >= 0) s++; if (String(it.t).toLowerCase().indexOf(w) >= 0) s += 2; }); return { it: it, s: s }; })
         .filter(function (x) { return x.s > 0; }).sort(function (a, b) { return b.s - a.s; }).slice(0, 3);
       if (!sc.length) return;
       var box = document.getElementById('sg-list');
-      sc.forEach(function (x) {
-        var li = document.createElement('li'), a = document.createElement('a');
-        a.textContent = x.it.t;
-        a.href = BASE + (x.it.k === 'post' ? 'blog/' : '') + x.it.u;
-        li.appendChild(a); box.appendChild(li);
-      });
+      sc.forEach(function (x, i) { var a = document.createElement('a'); a.textContent = x.it.t; a.href = abs((x.it.k === 'post' ? 'blog/' : '') + x.it.u); if (i) box.appendChild(document.createTextNode('  ·  ')); box.appendChild(a); });
       document.getElementById('sg').hidden = false;
     }).catch(function () {});
   } catch (e) {}
