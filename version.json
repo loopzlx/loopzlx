@@ -1,7 +1,13 @@
 {
-  "version": "7.40.1",
+  "version": "7.40.2",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.40.2",
+      "date": "2026-12-12",
+      "note": "主页继续收细节：右上时钟和日期并成一行，和左边的 NEURAL LINK 对齐；QuickLaunch 的 PLAY / READ / OPEN 从卡片右下角挪到右上角，卡片因此矮了一截，四张不再显空；手机上那 47px 其实是内容本来就往下延伸，留白恢复原样",
+      "noteEn": "More homepage detail work: the clock and date now share one line, sitting level with NEURAL LINK on the left; QuickLaunch's PLAY / READ / OPEN moved from the card's bottom-right corner to the top-right, so the cards lost their hollow bottom; the mobile 47px turned out to be content that's meant to keep flowing, so the original spacing is back."
+    },
     {
       "version": "7.40.1",
       "date": "2026-12-12",
