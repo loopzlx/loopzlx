@@ -260,6 +260,15 @@
         } catch (e) { st.classList.toggle('is-full'); }
     };
 
+    /* ---------------- Toy 前置条件说明弹层 ---------------- */
+    function toggleUnlock(on) {
+        var box = $('gh-unlock');
+        if (!box) return;
+        if (on) { box.hidden = false; requestAnimationFrame(function () { box.classList.add('is-on'); }); }
+        else { box.classList.remove('is-on'); setTimeout(function () { box.hidden = true; }, 160); }
+    }
+    GH.toggleUnlock = toggleUnlock;
+
     /* ---------------- 顶栏 / 卡片（事件委托：DOM 被重建也不会丢绑定） ---------------- */
     function bindTop() {
         var app = $('gamehub-app');
@@ -305,6 +314,9 @@
             if (id === 'gh-toy-back') { GH.show('hub'); return; }
             if (id === 'gh-toy-reload') { GH.reloadToy(); return; }
             if (id === 'gh-toy-full') { GH.toyFullscreen(); return; }
+            if (id === 'gh-toy-unlock') { toggleUnlock(true); return; }
+            if (id === 'gh-unlock-x') { toggleUnlock(false); return; }
+            if (t.closest('#gh-unlock') && !t.closest('.gh-unlock-card')) { toggleUnlock(false); return; }
             if (id === 'gh-top-home') {
                 if (window.GameHubWarp && window.GameHubWarp.close) window.GameHubWarp.close();
                 return;
@@ -328,6 +340,7 @@
         if (GH.Mines && GH.Mines.boot) GH.Mines.boot();
         if (GH.Snake && GH.Snake.boot) GH.Snake.boot();
         document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') { var ub = $('gh-unlock'); if (ub && !ub.hidden) { toggleUnlock(false); return; } }
             if (!GH.isOpen) return;
             if (e.key === 'Escape') {
                 e.preventDefault();

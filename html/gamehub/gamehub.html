@@ -93,9 +93,10 @@
         <div class="gh-toy-acts">
           <button type="button" class="gh-btn" id="gh-toy-reload" data-i18n="toy.reload">↻ 重载</button>
           <button type="button" class="gh-btn" id="gh-toy-full" data-i18n="toy.full">⛶ 全屏</button>
+          <button type="button" class="gh-btn gh-btn-unlock" id="gh-toy-unlock" data-i18n="toy.unlock">🔓 解锁</button>
           <a class="gh-btn" id="gh-toy-open" href="#" target="_blank" rel="noopener noreferrer" data-i18n="toy.open">↗ 新标签</a>
-          <button type="button" class="gh-btn" id="gh-toy-back" data-i18n="toy.back">← 返回</button>
         </div>
+        <button type="button" class="gh-btn" id="gh-toy-back" data-i18n="toy.back">← 返回</button>
       </div>
       <div class="gh-toy-stage" id="gh-toy-stage">
         <iframe id="gh-toy-frame" title="Bilibili Toy" allow="fullscreen; autoplay; gamepad; accelerometer; gyroscope; magnetometer; pointer-lock" referrerpolicy="no-referrer" allowfullscreen></iframe>
@@ -108,6 +109,27 @@
       </div>
       <p class="gh-toy-credit" data-i18n="toy.credit">游戏由哔哩哔哩 toy 官方提供并托管，本站只做页面内嵌，版权归原作者与 B 站所有。</p>
     </section>
+
+    <!-- Toy 前置条件拦截的说明弹层（跨域 iframe 里注入不了脚本，只能引导用户装油猴） -->
+    <div class="gh-unlock" id="gh-unlock" hidden>
+      <div class="gh-unlock-card" role="dialog" aria-modal="true" aria-labelledby="gh-unlock-title">
+        <div class="gh-unlock-head">
+          <b id="gh-unlock-title" data-i18n="unlock.title">被「三连」拦住了？</b>
+          <button type="button" class="gh-unlock-x" id="gh-unlock-x" aria-label="Close">×</button>
+        </div>
+        <p class="gh-unlock-why" data-i18n="unlock.why">这里加载的是 B 站自己的页面，跨域 iframe 里插不进脚本（浏览器同源策略），所以绕过只能发生在你的浏览器这侧：装一个油猴脚本，之后打开任何 Toy 都直接进。</p>
+        <ol class="gh-unlock-steps">
+          <li><span data-i18n="unlock.s1">装 Tampermonkey（桌面 Chrome / Edge；安卓用 Kiwi 或 Lemur；iOS 用 App Store 的 Userscripts 扩展）</span></li>
+          <li><span data-i18n="unlock.s2">打开下面的脚本地址，点安装</span></li>
+          <li><span data-i18n="unlock.s3">回到这个页面刷新，右上角出现绿色标记就是生效了</span></li>
+        </ol>
+        <div class="gh-unlock-acts">
+          <a class="gh-btn gh-btn-primary" href="https://raw.githubusercontent.com/Transcriptase730/Bilibili-NoToyKidnapping/main/toy-universal-unlock.user.js" target="_blank" rel="noopener noreferrer" data-i18n="unlock.install">安装脚本 ↗</a>
+          <a class="gh-btn" href="https://github.com/Transcriptase730/Bilibili-NoToyKidnapping" target="_blank" rel="noopener noreferrer" data-i18n="unlock.repo">脚本仓库 ↗</a>
+        </div>
+        <small class="gh-unlock-note" data-i18n="unlock.note">脚本由第三方作者维护（关注 / 三连 / 充电 / 登录态一起解），本站只做说明与跳转，不托管也不修改它。</small>
+      </div>
+    </div>
 
 
     <!-- 排行榜：GitHub Issues + OAuth（js/app/leaderboard.js） -->

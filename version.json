@@ -1,7 +1,13 @@
 {
-  "version": "7.29.0",
+  "version": "7.30.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.30.0",
+      "date": "2026-12-12",
+      "note": "控制台重做成一整张终端卡：窗口头（三点 + CONSOLE + 内核版本 + STABLE + CLEAR）+ 输出区 + 底部命令行，输入框聚焦时整卡描主色边，日志自动滚到底；GameHub 的 B 站 toy 加「🔓 解锁」说明弹层，讲清跨域 iframe 里没法插脚本、要装油猴，并给出脚本地址；手机端 toy 工具栏改成「标题+返回」一行、操作条另一行横滑，不再挤成两排",
+      "noteEn": "The console is now a single terminal card — window header (dots, CONSOLE, kernel version, STABLE, CLEAR), output area, and a prompt row at the bottom that lights the whole card border on focus. GameHub's Bilibili toy gained an Unlock panel explaining that cross-origin iframes cannot be scripted, with the userscript link. On phones the toy toolbar is now one row of title + back with a horizontally scrolling action row."
+    },
     {
       "version": "7.29.0",
       "date": "2026-12-12",

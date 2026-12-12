@@ -13,7 +13,7 @@
     ];
     var JSZIP = ['js/vendor/jszip.min.js'];   /* 已本地化，不再回退 CDN */
 
-    var VER = '?v=7.29.0';
+    var VER = '?v=7.30.0';
 
     /* 强制横屏模块：loader 一载入就预加载（全屏必须趁用户点击的手势内触发） */
     if (!window.MobileLandscape) {
@@ -32,7 +32,7 @@
     function loadScript(src) {
         return new Promise(function (resolve, reject) {
             var s = document.createElement('script');
-            s.src = src + '?v=7.29.0';  /* 版本号：避免浏览器拿旧的缓存脚本 */
+            s.src = src + '?v=7.30.0';  /* 版本号：避免浏览器拿旧的缓存脚本 */
             s.async = false;
             s.onload = function () { resolve(); };
             s.onerror = function () { reject(new Error('script fail: ' + src)); };
@@ -47,7 +47,7 @@
         if (document.querySelector('link[data-osu-css]')) return;
         var l = document.createElement('link');
         l.rel = 'stylesheet';
-        l.href = CSS_PATH + '?v=7.29.0';
+        l.href = CSS_PATH + '?v=7.30.0';
         l.setAttribute('data-osu-css', '1');
         document.head.appendChild(l);
     }

@@ -858,8 +858,7 @@
             if (!rows.length) addLog('  (none yet — go play something)');
         },
         '/clear': () => {
-            const box = $('log-window');
-            if (box) box.innerHTML = '';
+            if (logContent) logContent.innerHTML = '';
             addLog('Log cleared');
         },
         '/whoami': () => {
