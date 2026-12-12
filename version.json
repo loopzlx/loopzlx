@@ -1,7 +1,13 @@
 {
-  "version": "7.34.0",
+  "version": "7.35.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.35.0",
+      "date": "2026-12-12",
+      "note": "工具页开始双语化：打字测速 / 网络测速 / 识歌 三页现在跟着站点语言走，默认英文，右上角一个「中 / EN」小药丸随时切换，切完会同步回 Tools 覆盖层；页面里由脚本实时生成的状态文案（计时中、下载测试…、录音中…）也跟着变，不用刷新",
+      "noteEn": "Tools pages are going bilingual: the typing test, speed test and song ID pages now follow the site language, default to English, and carry a small 中 / EN pill in the top-right that also syncs back to the Tools overlay. Status text generated at runtime (timing, testing download, recording…) switches too, no reload needed."
+    },
     {
       "version": "7.34.0",
       "date": "2026-12-12",

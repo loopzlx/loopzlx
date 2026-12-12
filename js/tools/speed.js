@@ -23,7 +23,7 @@ function drawChart(){
     ctx.beginPath(); ctx.moveTo(30, y); ctx.lineTo(w - 6, y); ctx.stroke();
     ctx.fillText(String(Math.round(maxV * (4 - i) / 4)), 2, y + 3);
   }
-  ctx.fillText('秒', w - 16, h - 6);
+  ctx.fillText(TP('秒', 's'), w - 16, h - 6);
   const X = t => 30 + (w - 36) * t / maxT;
   const Y = v => pad + (h - pad * 1.6) * (1 - v / maxV);
   if (state.samples.length > 1){
@@ -39,7 +39,7 @@ function drawChart(){
     }
   }
   ctx.fillStyle = 'rgba(150,160,175,.6)';
-  ctx.fillText(maxT + ' 秒', w - 46, h - 6);
+  ctx.fillText(maxT + TP(' 秒', ' s'), w - 46, h - 6);
 }
 window.addEventListener('resize', drawChart);
 
@@ -56,7 +56,7 @@ function logReq(kind, name, size, ms, ok, pct){
     <td>${mbps ? mbps.toFixed(1) : '-'}</td>
     <td class="bar"><div style="width:${Math.max(2, Math.min(100, pct || (ms / 60)))}%"></div></td>`;
   $('#log').prepend(tr);
-  $('#reqcount').textContent = reqN + ' 个请求';
+  TP.set($('#reqcount'), reqN + ' 个请求', reqN + ' requests');
 }
 
 /* ---------- 采样 ---------- */
@@ -70,7 +70,7 @@ function startSample(){
     lastBytes = state.total; lastT = now;
     state.samples.push({ t: (now - state.t0) / 1000, v, up: state.phase === 'up' });
     const peak = Math.max(0, ...state.samples.map(s => s.v));
-    $('#peak').textContent = '峰值 ' + peak.toFixed(1) + ' Mbps';
+    TP.set($('#peak'), '峰值 ' + peak.toFixed(1) + ' Mbps', 'Peak ' + peak.toFixed(1) + ' Mbps');
     drawChart();
   }, 200);
 }
@@ -78,7 +78,7 @@ function stopSample(){ clearInterval(sampler); }
 
 /* ---------- 延迟 ---------- */
 async function pingPhase(){
-  state.phase = 'ping'; $('#phase').textContent = '延迟测试…';
+  state.phase = 'ping'; TP.set($('#phase'), '延迟测试…', 'Testing latency…');
   const rs = [];
   let fails = 0;
   for (let i = 0; i < 10; i++){
@@ -109,7 +109,7 @@ async function pingPhase(){
 
 /* ---------- 下载 ---------- */
 async function downPhase(){
-  state.phase = 'down'; $('#phase').textContent = '下载测试…';
+  state.phase = 'down'; TP.set($('#phase'), '下载测试…', 'Testing download…');
   const custom = $('#custom').value.trim();
   const url = custom || `${CF}/__down?bytes=`;
   let chunk = custom ? 0 : 4 * 1024 * 1024;
@@ -175,7 +175,7 @@ function uploadChunk(blob){
 }
 
 async function upPhase(){
-  state.phase = 'up'; $('#phase').textContent = '上传测试…';
+  state.phase = 'up'; TP.set($('#phase'), '上传测试…', 'Testing upload…');
   const DUR = Math.min(6000, Number($('#dur').value) * 1000), CONC = 3;
   const blob = new Blob([new Uint8Array(1024 * 1024)]);
   const t0 = performance.now();
@@ -204,7 +204,7 @@ $('#go').onclick = async () => {
   state.samples = []; state.total = 0; reqN = 0;
   $('#log').innerHTML = '';
   $('#kDown').textContent = $('#kUp').textContent = $('#kPing').textContent = $('#kJitter').textContent = '--';
-  $('#peak').textContent = '峰值 --';
+  TP.set($('#peak'), '峰值 --', 'Peak --');
   $('#go').disabled = true; $('#stop').disabled = false;
   $('#bar').style.width = '3%';
   state.t0 = performance.now();
@@ -215,13 +215,13 @@ $('#go').onclick = async () => {
     res.ping = Math.round(p.med); res.jitter = +p.jit.toFixed(1); res.loss = p.loss;
     if (state.running){ res.down = +(await downPhase()).toFixed(1); }
     if (state.running){ res.up = +(await upPhase()).toFixed(1); }
-    $('#phase').textContent = '完成';
+    TP.set($('#phase'), '完成', 'Done');
     if (state.running){
       saveResult(res);
       state.last = res;
     }
   } catch(e){
-    $('#phase').textContent = '出错：' + (e.message || e);
+    TP.set($('#phase'), '出错：' + (e.message || e), 'Error: ' + (e.message || e));
   } finally {
     stopSample();
     state.running = false;
@@ -232,7 +232,7 @@ $('#go').onclick = async () => {
 $('#stop').onclick = () => {
   state.running = false;
   try { state.abort.abort(); } catch(e){}
-  $('#phase').textContent = '已停止';
+  TP.set($('#phase'), '已停止', 'Stopped');
   stopSample();
   $('#go').disabled = false; $('#stop').disabled = true;
 };
@@ -251,7 +251,7 @@ function saveResult(res){
 function renderHist(){
   const list = store.get('lz_speed_hist', []);
   const tb = $('#hist');
-  if (!list.length){ tb.innerHTML = '<tr><td colspan="7" style="color:var(--dim)">还没有记录</td></tr>'; return; }
+  if (!list.length){ tb.innerHTML = '<tr><td colspan="7" style="color:var(--dim)">' + TP('还没有记录', 'No records yet') + '</td></tr>'; return; }
   tb.innerHTML = list.map(r => {
     const d = new Date(r.t);
     const p = n => String(n).padStart(2, '0');
@@ -273,7 +273,7 @@ $('#exp').onclick = () => {
 $('#clr').onclick = () => { store.set('lz_speed_hist', []); renderHist(); };
 $('#dur').onchange = () => {
   const d = Number($('#dur').value);
-  $('#useHint').textContent = `约 ${d + 12} 秒，消耗 ${Math.round(d * 2.5 + 5)}–${Math.round(d * 5 + 10)} MB 流量`;
+  TP.set($('#useHint'), `约 ${d + 12} 秒，消耗 ${Math.round(d * 2.5 + 5)}–${Math.round(d * 5 + 10)} MB 流量`, `About ${d + 12}s, ${Math.round(d * 2.5 + 5)}–${Math.round(d * 5 + 10)} MB of data`);
 };
 renderHist();
 
@@ -285,9 +285,9 @@ renderHist();
     const colo = res.headers.get('cf-meta-colo') || '';
     const country = res.headers.get('cf-meta-country') || '';
     state.colo = colo || '';
-    $('#site').textContent = [colo && '节点 ' + colo, country, ip].filter(Boolean).join(' · ') || '节点信息不可用';
+    TP.set($('#site'), [colo && '节点 ' + colo, country, ip].filter(Boolean).join(' · ') || '节点信息不可用', [colo && 'Node ' + colo, country, ip].filter(Boolean).join(' · ') || 'Node info unavailable');
   } catch(e){
-    $('#site').textContent = '节点信息不可用（可能离线或被拦截）';
+    TP.set($('#site'), '节点信息不可用（可能离线或被拦截）', 'Node info unavailable (offline or blocked)');
   }
   drawChart();
 })();

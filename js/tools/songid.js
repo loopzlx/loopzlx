@@ -28,11 +28,11 @@ function paint(){
   const el = $('#cfgState');
   if (cfg.provider === 'audd'){
     const t = cfg.audd.token || 'test';
-    el.textContent = t === 'test' ? 'AudD · 测试 token（10 次/天）' : 'AudD · 已配置';
+    TP.set(el, t === 'test' ? 'AudD · 测试 token（10 次/天）' : 'AudD · 已配置', t === 'test' ? 'AudD · test token (10/day)' : 'AudD · configured');
     el.className = 'badge ' + (t === 'test' ? 'warn' : 'ok');
   } else {
     const ok = cfg.acr.host && cfg.acr.key && cfg.acr.secret;
-    el.textContent = ok ? 'ACRCloud · ' + cfg.acr.host : 'ACRCloud · 未配置';
+    TP.set(el, ok ? 'ACRCloud · ' + cfg.acr.host : 'ACRCloud · 未配置', ok ? 'ACRCloud · ' + cfg.acr.host : 'ACRCloud · not configured');
     el.className = 'badge ' + (ok ? 'ok' : '');
   }
 }
@@ -109,9 +109,9 @@ async function startRec(){
   try {
     S.stream = await navigator.mediaDevices.getUserMedia({ audio:{ echoCancellation:false, noiseSuppression:false, autoGainControl:false } });
   } catch(e){
-    $('#recState').textContent = '麦克风不可用';
+    TP.set($('#recState'), '麦克风不可用', 'Microphone unavailable');
     $('#recState').className = 'badge bad';
-    alert('拿不到麦克风：' + e.message + '\n可以改用下面上传文件。');
+    alert(TP('拿不到麦克风：' + e.message + '\n可以改用下面上传文件。', 'No microphone access: ' + e.message + '\nTry uploading a file instead.'));
     return;
   }
   S.ac = new AudioContext();
@@ -131,7 +131,7 @@ async function startRec(){
     $('#prev').style.display = 'block';
     $('#recPlay').disabled = false;
     $('#recGo').disabled = false;
-    $('#recState').textContent = '录好了 · ' + (S.blob.size / 1024).toFixed(0) + ' KB';
+    TP.set($('#recState'), '录好了 · ' + (S.blob.size / 1024).toFixed(0) + ' KB', 'Recorded · ' + (S.blob.size / 1024).toFixed(0) + ' KB');
     $('#recState').className = 'badge ok';
     stopAll();
   };
@@ -139,9 +139,9 @@ async function startRec(){
 
   const secs = Number($('#recSec').value);
   const t0 = performance.now();
-  $('#recBtn').textContent = '停止';
+  TP.set($('#recBtn'), '停止', 'Stop');
   $('#recBtn').classList.remove('rec');
-  $('#recState').textContent = '录音中…';
+  TP.set($('#recState'), '录音中…', 'Recording…');
   $('#recState').className = 'badge warn';
   S.timer = requestAnimationFrame(function tick(){
     const p = Math.min(1, (performance.now() - t0) / (secs * 1000));
@@ -161,7 +161,7 @@ function stopAll(){
 function stopRec(){
   if (S.rec && S.rec.state === 'recording') S.rec.stop();
   else stopAll();
-  $('#recBtn').textContent = '开始录音';
+  TP.set($('#recBtn'), '开始录音', 'Start recording');
   $('#recBtn').classList.add('rec');
   $('#recProg').style.width = '0';
 }
@@ -184,18 +184,18 @@ async function identify(blob){
   $('#recGo').disabled = true;
   $('#fileBtn').disabled = true;
   $('#idProg').style.width = '10%';
-  $('#result').innerHTML = '<div class="hint">转成 16kHz 单声道…</div>';
+  $('#result').innerHTML = '<div class="hint">' + TP('转成 16kHz 单声道…', 'Converting to 16kHz mono…') + '</div>';
   try {
     const wav = await toWav(blob, 12);
     $('#idProg').style.width = '35%';
-    $('#result').innerHTML = `<div class="hint">上传 ${(wav.size / 1024).toFixed(0)} KB，等云端比对…</div>`;
+    $('#result').innerHTML = `<div class="hint">${TP('上传', 'Uploading')} ${(wav.size / 1024).toFixed(0)} KB，${TP('等云端比对…', 'waiting for the cloud match…')}</div>`;
     if (cfg.provider === 'audd') await identifyAudd(wav);
     else await identifyAcr(wav);
     $('#idProg').style.width = '100%';
   } catch(e){
     $('#idProg').style.width = '0';
     const cors = /Failed to fetch|NetworkError|Load failed/i.test(e.message);
-    fail('出错了', e.message, cors ? '这类报错一般是网络或浏览器扩展拦截，接口本身是允许浏览器直连的。' : '');
+    fail(TP('出错了', 'Something went wrong'), e.message, cors ? TP('这类报错一般是网络或浏览器扩展拦截，接口本身是允许浏览器直连的。', 'Errors like this are usually a network or extension block; the API itself allows direct browser calls.') : '');
   } finally {
     $('#recGo').disabled = !S.blob;
     $('#fileBtn').disabled = false;
@@ -215,16 +215,16 @@ async function identifyAudd(wav){
   $('#idProg').style.width = '80%';
   if (j.status !== 'success'){
     const m = (j.error && j.error.error_message) || '未知错误';
-    fail('没识别成功', m, /token/i.test(m) ? 'token 无效或这个 token 今天次数用完了。' : '');
+    fail(TP('没识别成功', 'Identification failed'), m, /token/i.test(m) ? TP('token 无效或这个 token 今天次数用完了。', 'The token is invalid or has hit its daily limit.') : '');
     return;
   }
-  if (!j.result){ fail('没认出这首歌', 'AudD 库里没有匹配到。换一段更靠中间、伴奏别太吵的片段再试。'); return; }
+  if (!j.result){ fail(TP('没认出这首歌', 'No match found'), TP('AudD 库里没有匹配到。换一段更靠中间、伴奏别太吵的片段再试。', 'Nothing matched in the AudD library. Try a clip from the middle of the song with less background noise.')); return; }
   renderAudd(j.result);
 }
 
 function renderAudd(x){
-  const title = x.title || '未知曲名';
-  const artist = x.artist || '未知艺人';
+  const title = x.title || TP('未知曲名', 'Unknown title');
+  const artist = x.artist || TP('未知艺人', 'Unknown artist');
   const album = x.album || '';
   const sp = x.spotify || {}, am = x.apple_music || {};
   let cover = '';
@@ -233,8 +233,8 @@ function renderAudd(x){
   const q = encodeURIComponent(title + ' ' + artist);
   const links = [
     x.song_link ? `<a href="${x.song_link}" target="_blank">song_link</a>` : '',
-    `<a href="https://music.163.com/#/search/m/?s=${q}" target="_blank">网易云</a>`,
-    `<a href="https://y.qq.com/n/ryqq/search?w=${q}" target="_blank">QQ 音乐</a>`,
+    `<a href="https://music.163.com/#/search/m/?s=${q}" target="_blank">${TP('网易云', 'NetEase')}</a>`,
+    `<a href="https://y.qq.com/n/ryqq/search?w=${q}" target="_blank">${TP('QQ 音乐', 'QQ Music')}</a>`,
     `<a href="https://www.youtube.com/results?search_query=${q}" target="_blank">YouTube</a>`,
     sp.external_urls && sp.external_urls.spotify ? `<a href="${sp.external_urls.spotify}" target="_blank">Spotify</a>` : ''
   ].join('');
@@ -243,7 +243,7 @@ function renderAudd(x){
   const prev = (am.previews && am.previews[0] && am.previews[0].url) || sp.preview_url || '';
   $('#result').innerHTML = `
     <div class="res">
-      <div class="cover">${cover ? `<img src="${cover}" alt="">` : '无封面'}</div>
+      <div class="cover">${cover ? `<img src="${cover}" alt="">` : TP('无封面', 'No cover')}</div>
       <div style="flex:1">
         <h3>${title}</h3>
         <div class="meta">${meta}</div>
@@ -255,7 +255,7 @@ function renderAudd(x){
 
 async function identifyAcr(wav){
   const c = cfg.acr;
-  if (!c.host || !c.key || !c.secret){ fail('还没配 ACRCloud', '补上 host / access key / access secret 再点保存。'); return; }
+  if (!c.host || !c.key || !c.secret){ fail(TP('还没配 ACRCloud', 'ACRCloud is not configured'), TP('补上 host / access key / access secret 再点保存。', 'Fill in host / access key / access secret, then save.')); return; }
   const ts = Math.floor(Date.now() / 1000);
   const sign = await hmacSha1(c.secret, `POST\n/v1/identify\n${c.key}\naudio\n1\n${ts}`);
   const fd = new FormData();
@@ -276,19 +276,19 @@ async function identifyAcr(wav){
   if (code !== 0){ fail('没识别成功', (ACR_ERR[code] || j.status.msg || '未知错误') + ' · code ' + code); return; }
   const md = j.metadata || {};
   const m = (md.music && md.music[0]) || (md.humming && md.humming[0]);
-  if (!m){ fail('认出来了但没曲目信息', '返回里没有 music 字段'); return; }
-  const title = m.title || '未知曲名';
-  const artist = (m.artists || []).map(a => a.name).filter(Boolean).join(' / ') || '未知艺人';
+  if (!m){ fail(TP('认出来了但没曲目信息', 'Matched, but no track metadata'), TP('返回里没有 music 字段', 'The response has no music field')); return; }
+  const title = m.title || TP('未知曲名', 'Unknown title');
+  const artist = (m.artists || []).map(a => a.name).filter(Boolean).join(' / ') || TP('未知艺人', 'Unknown artist');
   const q = encodeURIComponent(title + ' ' + artist);
   $('#result').innerHTML = `
     <div class="res">
-      <div class="cover">无封面</div>
+      <div class="cover">${TP('无封面', 'No cover')}</div>
       <div>
         <h3>${title}</h3>
         <div class="meta">${[artist, m.album && m.album.name ? '《' + m.album.name + '》' : '', m.release_date || '', m.score ? '匹配 ' + m.score : ''].filter(Boolean).join(' · ')}</div>
         <div class="links">
-          <a href="https://music.163.com/#/search/m/?s=${q}" target="_blank">网易云</a>
-          <a href="https://y.qq.com/qqmusic/search?w=${q}" target="_blank">QQ 音乐</a>
+          <a href="https://music.163.com/#/search/m/?s=${q}" target="_blank">${TP('网易云', 'NetEase')}</a>
+          <a href="https://y.qq.com/qqmusic/search?w=${q}" target="_blank">${TP('QQ 音乐', 'QQ Music')}</a>
           <a href="https://www.youtube.com/results?search_query=${q}" target="_blank">YouTube</a>
         </div>
       </div>
@@ -301,7 +301,7 @@ $('#file').onchange = async e => {
   const f = e.target.files[0];
   if (!f) return;
   $('#fileName').textContent = f.name + ' · ' + (f.size / 1024 / 1024).toFixed(2) + ' MB';
-  $('#result').innerHTML = '<div class="hint">解析中…</div>';
+  $('#result').innerHTML = '<div class="hint">' + TP('解析中…', 'Parsing…') + '</div>';
   try { await identify(f); }
   catch(err){ fail('这个文件读不了', err.message); }
   e.target.value = '';

@@ -1,6 +1,6 @@
 /* LOOPZLX service worker —— 由 tools/build.mjs 生成，请改本模板而不是 sw.js
  * 预缓存全站静态文件（离线可用 osu / Celeste / GameHub），运行时按需补缓存。 */
-var CACHE = 'lzx-v7.34.0';
+var CACHE = 'lzx-v7.35.0';
 var CORE = [
   "./",
   "./admin.html",
@@ -144,6 +144,7 @@ var CORE = [
   "./js/tools/media.js",
   "./js/tools/songid.js",
   "./js/tools/speed.js",
+  "./js/tools/tool-i18n.js",
   "./js/tools/tool-shared.js",
   "./js/vendor/BLOG-LICENSES.txt",
   "./js/vendor/JSZIP-LICENSE.txt",

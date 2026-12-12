@@ -33,7 +33,7 @@ function tyNew(){
   clearInterval(TY.timer);
   $('#tyInput').value = '';
   $('#tyInput').disabled = false;
-  $('#tyState').textContent = '准备';
+  TP.set($('#tyState'), '准备', 'Ready');
   $('#tySpeed').textContent = '--';
   $('#tyAcc').textContent = '--';
   $('#tyProg').textContent = '0%';
@@ -72,7 +72,7 @@ $('#tyInput').addEventListener('input', () => {
   if (!TY.started && val.length){
     TY.started = true;
     TY.start = performance.now();
-    $('#tyState').textContent = '计时中';
+    TP.set($('#tyState'), '计时中', 'Timing');
     TY.timer = setInterval(tyTick, 200);
   }
   tyRender();
@@ -81,7 +81,7 @@ $('#tyInput').addEventListener('input', () => {
     TY.started = false;
     const sec = Math.max(0.5, (performance.now() - TY.start) / 1000);
     const speed = TY.lang === 'zh' ? val.length / sec * 60 : (val.length / 5) / sec * 60;
-    $('#tyState').textContent = `完成 · ${sec.toFixed(1)} 秒`;
+    TP.set($('#tyState'), `完成 · ${sec.toFixed(1)} 秒`, `Done · ${sec.toFixed(1)}s`);
     $('#tySpeed').textContent = speed.toFixed(0);
     $('#tyInput').disabled = true;
     if (TY.lang !== 'custom'){
@@ -96,12 +96,23 @@ $$('[data-lang]').forEach(b => b.onclick = () => {
   $$('[data-lang]').forEach(x => x.classList.toggle('on', x === b));
   TY.lang = b.dataset.lang;
   if (TY.lang === 'custom'){
-    const t = prompt('粘贴一段要打的文字（20–500 字）：');
-    if (t && t.trim().length > 5){ TY.text = t.trim(); TY.started = false; TY.typed = 0; clearInterval(TY.timer); $('#tyInput').value = ''; $('#tyInput').disabled = false; $('#tyState').textContent = '自定义文本'; $('#tyBest').textContent = '--'; tyRender(); }
+    const t = prompt(TP('粘贴一段要打的文字（20–500 字）：', 'Paste the text to type (20–500 characters):'));
+    if (t && t.trim().length > 5){ TY.text = t.trim(); TY.started = false; TY.typed = 0; clearInterval(TY.timer); $('#tyInput').value = ''; $('#tyInput').disabled = false; TP.set($('#tyState'), '自定义文本', 'Custom text'); $('#tyBest').textContent = '--'; tyRender(); }
   } else tyNew();
 });
 $('#tyNew').onclick = tyNew;
+// 默认打字语言跟界面语言走；界面切语言时如果还没开始打，顺手换一篇
+if (window.TP && TP.lang() === 'en'){
+  TY.lang = 'en';
+  $$('[data-lang]').forEach(x => x.classList.toggle('on', x.dataset.lang === 'en'));
+}
 tyNew();
+if (window.TP) TP.onChange(l => {
+  if (TY.started) return;
+  TY.lang = l === 'zh' ? 'zh' : 'en';
+  $$('[data-lang]').forEach(x => x.classList.toggle('on', x.dataset.lang === TY.lang));
+  tyNew();
+});
 
 
 /* ==================== 节拍器 ==================== */
@@ -165,14 +176,14 @@ function mtStart(){
   MT.playing = true;
   MT.beat = 0;
   MT.next = MT.ctx.currentTime + 0.1;
-  $('#mtToggle').textContent = '停止';
+  TP.set($('#mtToggle'), '停止', 'Stop');
   mtSchedule();
   MT.timer = setInterval(mtSchedule, TICK);
 }
 function mtStop(){
   MT.playing = false;
   clearInterval(MT.timer);
-  $('#mtToggle').textContent = '开始';
+  TP.set($('#mtToggle'), '开始', 'Start');
   $('#mtBeats').querySelectorAll('.beat').forEach(d => d.classList.remove('on', 'accent'));
 }
 $('#mtToggle').onclick = () => MT.playing ? mtStop() : mtStart();
@@ -249,7 +260,7 @@ function pfLoop(ts){
     $('#pfMed').textContent = med.toFixed(1) + 'ms';
     $('#pfP95').textContent = p95.toFixed(1) + 'ms';
     $('#pfLong').textContent = long;
-    $('#pfInfo').textContent = `已采样 ${n} 帧 · 约 ${(n * avg / 1000).toFixed(1)} 秒 · 最大间隔 ${Math.max(...PF.deltas).toFixed(0)}ms`;
+    TP.set($('#pfInfo'), `已采样 ${n} 帧 · 约 ${(n * avg / 1000).toFixed(1)} 秒 · 最大间隔 ${Math.max(...PF.deltas).toFixed(0)}ms`, `${n} frames · about ${(n * avg / 1000).toFixed(1)}s · worst gap ${Math.max(...PF.deltas).toFixed(0)}ms`);
   }
   PF.raf = requestAnimationFrame(pfLoop);
 }
@@ -257,19 +268,19 @@ $('#pfToggle').onclick = () => {
   if (PF.running){
     PF.running = false;
     cancelAnimationFrame(PF.raf);
-    $('#pfToggle').textContent = '开始测量';
-    $('#pfState').textContent = '已停止';
+    TP.set($('#pfToggle'), '开始测量', 'Start');
+    TP.set($('#pfState'), '已停止', 'Stopped');
     return;
   }
   PF.running = true; PF.deltas = []; PF.last = 0;
-  $('#pfToggle').textContent = '结束测量';
-  $('#pfState').textContent = '测量中';
+  TP.set($('#pfToggle'), '结束测量', 'Stop');
+  TP.set($('#pfState'), '测量中', 'Measuring');
   PF.raf = requestAnimationFrame(pfLoop);
 };
 $('#pfReset').onclick = () => {
   PF.deltas = []; PF.last = 0;
   ['#pfFps', '#pfMed', '#pfP95', '#pfLong'].forEach(s => $(s).textContent = '--');
-  $('#pfInfo').textContent = '还没采样。';
+  TP.set($('#pfInfo'), '还没采样。', 'No samples yet.');
   pfDraw();
 };
 window.addEventListener('resize', pfDraw);
@@ -295,7 +306,7 @@ function gdStopsRender(){
   GD.colors.forEach((c, i) => {
     const row = document.createElement('div');
     row.className = 'swatch';
-    row.innerHTML = `<input type="color" value="${c}"><input type="text" value="${c}"><span class="hint">色标 ${i + 1}</span>`;
+    row.innerHTML = `<input type="color" value="${c}"><input type="text" value="${c}"><span class="hint">${TP('色标', 'Stop')} ${i + 1}</span>`;
     const [cp, tx] = row.querySelectorAll('input');
     cp.oninput = () => { GD.colors[i] = cp.value; tx.value = cp.value; gdBuild(); };
     tx.oninput = () => {
@@ -317,8 +328,8 @@ $('#gdRandom').onclick = () => {
   gdStopsRender(); gdBuild();
 };
 $('#gdCopy').onclick = async () => {
-  try { await navigator.clipboard.writeText('background: ' + gdBuild() + ';'); $('#gdCopy').textContent = '已复制'; setTimeout(() => $('#gdCopy').textContent = '复制 CSS', 1200); }
-  catch(e){ alert('复制失败，手动选中下面这行吧'); }
+  try { await navigator.clipboard.writeText('background: ' + gdBuild() + ';'); TP.set($('#gdCopy'), '已复制', 'Copied'); setTimeout(() => TP.set($('#gdCopy'), '复制 CSS', 'Copy CSS'), 1200); }
+  catch(e){ alert(TP('复制失败，手动选中下面这行吧', 'Copy failed — select the line below manually')); }
 };
 gdStopsRender();
 gdBuild();
