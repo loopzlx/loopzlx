@@ -2080,3 +2080,55 @@ html.theme-paper #transmission .console-run { background: #fff; color: #e10600; 
 
 /* 聚焦时给整张终端卡描个主色边 */
 #transmission #log-window:focus-within { border-color: color-mix(in srgb, var(--primary) 46%, transparent) !important; }
+
+/* ================= v7.33：/help 从"一行一个命令"改成一张紧凑的命令网格 ================= */
+.log-entry-block { align-items: flex-start; }
+.log-entry-block .log-time { padding-top: 1px; }
+.log-block { flex: 1 1 auto; min-width: 0; }
+.log-block-head {
+  font: 500 9.5px/1.5 'Share Tech Mono', ui-monospace, monospace;
+  letter-spacing: .16em; text-transform: uppercase;
+  color: var(--text-muted); margin-bottom: 6px;
+}
+.log-block-head em { font-style: normal; text-transform: none; letter-spacing: 0; opacity: .72; }
+
+.cmd-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(184px, 1fr));
+  gap: 1px 12px;
+  padding: 6px 8px;
+  border: 1px solid var(--glass-border);
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--bg-base) 55%, transparent);
+  max-height: 240px; overflow-y: auto; overscroll-behavior: contain;
+}
+.cmd-cell {
+  display: flex; align-items: baseline; gap: 7px;
+  min-width: 0; padding: 3px 4px; border: 0; border-radius: 4px;
+  background: none; color: inherit; text-align: left; cursor: pointer;
+  font: inherit;
+}
+.cmd-cell:hover, .cmd-cell:focus-visible { background: color-mix(in srgb, var(--primary) 12%, transparent); outline: none; }
+.cmd-cell b {
+  flex: 0 0 auto;
+  font: 500 11px/1.5 'Share Tech Mono', ui-monospace, monospace;
+  color: var(--primary);
+}
+.cmd-cell span {
+  flex: 1 1 auto; min-width: 0;
+  font-size: 10px; line-height: 1.5; color: var(--text-muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+@media (max-width: 620px) {
+  .cmd-grid { grid-template-columns: 1fr; max-height: 210px; padding: 5px 6px; }
+  .cmd-cell b { font-size: 10.5px; }
+  .cmd-cell span { font-size: 9.5px; }
+}
+/* 手机：命令网格不要再套一层滚动，交给控制台自己的滚动条 */
+@media (max-width: 620px) {
+  /* 手机卡片窄，说明文字截成"半截"反而不如不显示：三列纯命令，点一下就能填进输入框 */
+  .cmd-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); max-height: none; overflow: visible; gap: 0 6px; padding: 5px 6px; }
+  .cmd-cell { padding: 2px 3px; }
+  .cmd-cell span { display: none; }
+  .cmd-cell b { font-size: 10.5px; }
+}

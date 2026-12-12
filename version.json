@@ -1,7 +1,13 @@
 {
-  "version": "7.32.1",
+  "version": "7.33.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.33.0",
+      "date": "2026-12-12",
+      "note": "控制台的 /help 不再一行一条慢慢刷：改成一张紧凑的命令网格，桌面五列、手机三列，带中文说明（手机只留命令名），点任意一条直接把命令填进输入框；顺手补齐 /blog /search /admin 三条缺失的说明",
+      "noteEn": "/help no longer types one command per line: it now renders a compact grid — five columns on desktop, three on mobile — with Chinese descriptions (command names only on phones). Click any entry to drop it straight into the input, and the three missing descriptions (/blog /search /admin) are filled in"
+    },
     {
       "version": "7.32.1",
       "date": "2026-12-12",

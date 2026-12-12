@@ -163,7 +163,6 @@
     let matrixColor = '#8a2be2'; 
     let discoTimer = null, gravityTimer = null;
     let glitchTimer = null, vibrateTimer = null, echoTimer = null;
-    let helpRunning = false;
     let mDrops = [];
 
     const $ = id => document.getElementById(id);
@@ -192,8 +191,32 @@
         text.textContent = String(msg).toUpperCase();
         entry.append(time, document.createTextNode(' '), text);
         logContent.appendChild(entry);
+        trimLog();
+    }
+
+    /* 块状日志：标题 + 任意 DOM，用于 /help 这种一次要多行但不想刷屏的输出 */
+    function addLogBlock(title, node, sub) {
+        if (!logContent) return;
+        const now = new Date().toLocaleTimeString('en-GB', { hour12: false });
+        const entry = document.createElement('div');
+        entry.className = 'log-entry log-entry-block';
+        const time = document.createElement('span');
+        time.className = 'log-time';
+        time.textContent = '[' + now + ']';
+        const box = document.createElement('div');
+        box.className = 'log-block';
+        const head = document.createElement('div');
+        head.className = 'log-block-head';
+        head.textContent = title;
+        if (sub) { const em = document.createElement('em'); em.textContent = sub; head.append(' · ', em); }
+        box.append(head, node);
+        entry.append(time, document.createTextNode(' '), box);
+        logContent.appendChild(entry);
+        trimLog();
+    }
+
+    function trimLog() {
         while (logContent.children.length > 100) logContent.removeChild(logContent.firstChild);
-        logContent.scrollTop = logContent.scrollHeight;
         logContent.scrollTop = logContent.scrollHeight;
     }
 
@@ -795,15 +818,29 @@
             } else { addLog('Error: Unknown warp target — try "warp osu / warp gamehub / warp celeste"'); }
         },
         '/exit': () => { resetAll(); addLog('Session reset'); },
-        '/help': async () => {
-            if (helpRunning) return;
-            helpRunning = true;
-            addLog('Available commands:');
-            for (const key of Object.keys(commands).filter(k => k !== '/help')) {
-                await new Promise(r => setTimeout(r, 120));
-                addLog('Cmd: ' + key);
-            }
-            helpRunning = false;
+        '/help': () => {
+            const keys = Object.keys(commands).filter(k => k !== '/help').sort();
+            const grid = document.createElement('div');
+            grid.className = 'cmd-grid';
+            keys.forEach(k => {
+                const cell = document.createElement('button');
+                cell.type = 'button';
+                cell.className = 'cmd-cell';
+                cell.title = '点击填入 ' + k;
+                const b = document.createElement('b'); b.textContent = k;
+                const desc = String(PALETTE_DESC[k] || '').replace(/^[^：]*：/, '');
+                const sp = document.createElement('span'); sp.textContent = desc || '—';
+                cell.append(b, sp);
+                cell.addEventListener('click', () => {
+                    const el = $('danmaku-input');
+                    if (!el) return;
+                    el.value = k + ' ';
+                    el.focus({ preventScroll: true });
+                    try { el.setSelectionRange(el.value.length, el.value.length); } catch (e) {}
+                });
+                grid.appendChild(cell);
+            });
+            addLogBlock('Available commands · ' + keys.length, grid, 'Click a command to fill it in.');
         },
 
         /* ---- 实用命令（v4.9） ---- */
@@ -1000,6 +1037,9 @@
     /* ---- 命令面板（Cmd/Ctrl+K）与快捷键速查（?） ---- */
     const PALETTE_DESC = {
         '/s': '站内搜索：博客文章 + 全站页面（/s 关键词）',
+        '/search': '同上，/search 关键词',
+        '/blog': '打开博客（文章列表 + 评论）',
+        '/admin': '站长入口（本地标记）',
         '/errors': '查看最近的页面错误（/errors clear 清空）',
         '/remind': '存档导出提醒（/remind on|off|天数）',
         '/projects': '作品页',
