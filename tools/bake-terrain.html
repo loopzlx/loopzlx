@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>bake-terrain</title></head>
+<body style="margin:0;background:#000">
+<script>
+/* 把原版字符网格丢给 toy 的 terrain worker，渲出一张整图。
+   worker 文件需与本页同目录（从 toy 的 assets 里拷 terrain-worker-*.js 过来）。 */
+window.renderTerrain = function (worker, grid, size, layer) {
+  return new Promise(function (resolve, reject) {
+    var w = new Worker(worker);
+    var cols = grid.cols, rows = grid.rows;
+    var cv = document.createElement('canvas');
+    cv.width = cols * 8; cv.height = rows * 8;
+    var ctx = cv.getContext('2d');
+    var ni = Math.ceil(cv.width / size), nj = Math.ceil(cv.height / size);
+    var total = ni * nj, done = 0;
+    var timer = setTimeout(function () { w.terminate(); reject(new Error('timeout')); }, 30000);
+    w.onmessage = function (e) {
+      var d = e.data;
+      if (d.i === undefined) return;
+      if (d.bmp) ctx.drawImage(d.bmp, d.i * size, d.j * size);
+      else if (d.buf) ctx.putImageData(new ImageData(new Uint8ClampedArray(d.buf), size, size), d.i * size, d.j * size);
+      if (++done >= total) { clearTimeout(timer); w.terminate(); resolve(cv.toDataURL('image/png')); }
+    };
+    function flat(rowsArr) { var a = []; rowsArr.forEach(function (r) { for (var i = 0; i < r.length; i++) a.push(r[i]); }); return a; }
+    w.postMessage({ t: 'map', id: 'lv', grid: { cols: cols, rows: rows, ign: {}, fg: flat(grid.fg), bg: flat(grid.bg) } });
+    for (var j = 0; j < nj; j++) for (var i = 0; i < ni; i++) w.postMessage({ id: 'lv', layer: layer || 'fg', i: i, j: j, size: size });
+  });
+};
+window.__ready = true;
+</script>
+</body></html>

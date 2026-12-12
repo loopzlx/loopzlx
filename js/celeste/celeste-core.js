@@ -19,7 +19,8 @@
         VarJumpTime: 0.2, JumpGraceTime: 0.1, JumpBuffer: 0.15,
         CeilingVarJumpGrace: 0.05,
         UpwardCornerCorrection: 4,
-        WallJumpCheckDist: 3, WallJumpForceTime: 0.16,
+        DashingUpwardCornerCorrection: 5,   /* 上冲撞天花板时允许横移 5px 钻角 */
+        WallJumpCheckDist: 3, SuperWallJumpCheckDist: 5, WallJumpForceTime: 0.16,
         WallJumpHSpeed: 130,                 /* MaxRun + JumpHBoost */
         WallSlideStartMax: 20, WallSlideTime: 1.2, WallSpeedRetentionTime: 0.06,
         DashboardMoveTime: 0.3,
@@ -41,6 +42,14 @@
         ClimbTiredThreshold: 20,
         ClimbHopY: -120, ClimbHopX: 100, ClimbHopForceTime: 0.2,
         ClimbJumpBoostTime: 0.2, ClimbHopNoWindTime: 0.3,
+        LiftXCap: 250, LiftYCap: -130,
+        /* ---- 本轮补的实体类机制常量（Player.cs / 原版玩具版同名） ---- */
+        DreamDashSpeed: 240, DreamDashMinTime: 0.1, DreamDashEndWiggle: 5,
+        StarFlySpeedLerp: 0.14, StarFlyTimer: 4.0, StarFlySpeed: 240,
+        HoldingMaxRun: 70, HoldMinTime: 0.35,
+        WindMultiplier: 1,
+        WaterSpeed: 60, WaterSpeedUnder: 80, WaterSurfaceJump: -120,
+        ConveyorSpeed: 60,
         SpringSpeed: -330, SpringVarJumpTime: 0.2,
         LaunchSpeed: 280, LaunchCancelThreshold: 220,
 

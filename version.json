@@ -1,7 +1,12 @@
 {
-  "version": "7.15.3",
+  "version": "7.17.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.17.0",
+      "date": "2026-12-12",
+      "note": "蔚蓝：解出 B 站 toy 版内置原版关卡文件（raw deflate），1:1 转成矩形关卡，新增「1A 原版（真实地图）」；地形改用 toy 的 procedural terrain 离线烘焙贴图（img/celeste/terrain-*.png），材质与原版一致；引擎新增 jumpThru 单向薄板物理与渲染"
+    },
     {
       "version": "7.15.3",
       "date": "2026-12-06",

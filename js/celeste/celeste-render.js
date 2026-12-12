@@ -114,6 +114,14 @@
         var tx0 = Math.floor(camX / T), tx1 = Math.ceil((camX + C.VW) / T);
         var ty0 = Math.floor(camY / T), ty1 = Math.ceil((camY + C.VH) / T);
         var map = level.map;
+        /* 有预烘焙地形图就直接贴图（材质来自原版章节贴图，见 tools/bake-terrain） */
+        if (level.terrain && level.terrain.complete && level.terrain.naturalWidth) {
+            ctx.imageSmoothingEnabled = false;
+            if (level.terrainBg && level.terrainBg.complete && level.terrainBg.naturalWidth) {
+                ctx.drawImage(level.terrainBg, -camX, -camY);
+            }
+            ctx.drawImage(level.terrain, -camX, -camY);
+        } else {
         for (var ty = ty0; ty <= ty1; ty++) {
             for (var tx = tx0; tx <= tx1; tx++) {
                 if (!map.tileSolid(tx, ty)) continue;
@@ -150,6 +158,31 @@
                     ctx.fillRect(px2 + T - 1, py2, 1, T);
                 }
             }
+        }
+        }
+
+        /* 单向薄板（原版 jumpThru）：8px 厚的一块板，顶面亮线，看得出能踩 */
+        if (level.oneway && level.oneway.length) {
+            for (i = 0; i < level.oneway.length; i++) {
+                var ow = level.oneway[i];
+                var ox2 = ow.x - camX, oy2 = ow.y - camY;
+                if (ox2 > C.VW || ox2 + ow.w < 0) continue;
+                ctx.fillStyle = pal.tile;
+                ctx.fillRect(ox2, oy2, ow.w, 8);
+                ctx.fillStyle = pal.tileTop;
+                ctx.fillRect(ox2, oy2, ow.w, 2);
+                ctx.fillStyle = 'rgba(0,0,0,.25)';
+                ctx.fillRect(ox2, oy2 + 7, ow.w, 1);
+                for (var oxi = 0; oxi < ow.w; oxi += 8) {
+                    ctx.fillStyle = 'rgba(0,0,0,.18)';
+                    ctx.fillRect(ox2 + oxi, oy2, 1, 8);
+                }
+            }
+        }
+
+        /* 动态物件（升降台 / 梦境块 / 开关块 / 电梯墙 / 传送带 / 风 / 水 / 羽毛 / 箱子） */
+        if (Celeste.drawEntities && level.entities) {
+            Celeste.drawEntities(ctx, level.entities, level, camX, camY, level.time);
         }
 
         /* -------------- 实体 -------------- */

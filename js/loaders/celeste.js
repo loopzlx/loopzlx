@@ -9,13 +9,15 @@
         'js/celeste/celeste-core.js',
         'js/celeste/celeste-settings.js',
         'js/celeste/celeste-player.js',
+        'js/celeste/celeste-entities.js',
         'js/celeste/celeste-level.js',
+        'js/celeste/celeste-level-1a.js',
         'js/celeste/celeste-render.js',
         'js/celeste/celeste-ui.js',
         'js/celeste/celeste-boot.js',
         'js/celeste/celeste-editor.js'
     ];
-    var VER = '?v=7.15.3';
+    var VER = '?v=7.17.0';
 
     var loaded = false;
     var isOpen = false;

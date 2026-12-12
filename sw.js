@@ -1,6 +1,6 @@
 /* LOOPZLX service worker —— 由 tools/build.mjs 生成，请改本模板而不是 sw.js
  * 预缓存全站静态文件（离线可用 osu / Celeste / GameHub），运行时按需补缓存。 */
-var CACHE = 'lzx-v7.15.2';
+var CACHE = 'lzx-v7.17.0';
 var CORE = [
   "./",
   "./admin.html",
@@ -22,6 +22,8 @@ var CORE = [
   "./blog/data/posts.json",
   "./blog/feed.xml",
   "./blog/index.html",
+  "./blog/worker/vercel/api/callback.js",
+  "./blog/worker/vercel/api/login.js",
   "./blog/write.html",
   "./CONTRIBUTING.txt",
   "./css/about.css",
@@ -62,6 +64,12 @@ var CORE = [
   "./html/tools/vpn-node-manager.html",
   "./html/wiki/wiki.en.html",
   "./html/wiki/wiki.html",
+  "./img/celeste/terrain-1a-orig-bg.png",
+  "./img/celeste/terrain-1a-orig.png",
+  "./img/celeste/terrain-1a.png",
+  "./img/celeste/terrain-gap.png",
+  "./img/celeste/terrain-lab.png",
+  "./img/celeste/terrain-tower.png",
   "./img/osu/mode-catch.jpg",
   "./img/osu/mode-mania.jpg",
   "./img/osu/mode-std.jpg",
@@ -84,11 +92,12 @@ var CORE = [
   "./js/app/achievements.js",
   "./js/app/audio-player.js",
   "./js/app/effects.js",
-  "./js/app/oauth.js",
   "./js/app/leaderboard.js",
   "./js/app/main.js",
+  "./js/app/oauth.js",
   "./js/app/qr.js",
   "./js/app/savecode.js",
+  "./js/app/site-nav.js",
   "./js/blog/blog-app.js",
   "./js/blog/blog-comments.js",
   "./js/blog/blog-i18n.js",
@@ -97,6 +106,8 @@ var CORE = [
   "./js/celeste/celeste-boot.js",
   "./js/celeste/celeste-core.js",
   "./js/celeste/celeste-editor.js",
+  "./js/celeste/celeste-entities.js",
+  "./js/celeste/celeste-level-1a.js",
   "./js/celeste/celeste-level.js",
   "./js/celeste/celeste-player.js",
   "./js/celeste/celeste-render.js",
@@ -144,7 +155,8 @@ var CORE = [
   "./js/vendor/marked.min.js",
   "./js/vendor/purify.min.js",
   "./load.html",
-  "./manifest.json"
+  "./manifest.json",
+  "./vercel.json"
 ];
 
 self.addEventListener('install', function (e) {

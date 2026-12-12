@@ -15,6 +15,7 @@
        上方留一个悬空平台放草莓。整间不设尖刺，对应原版开局的教学房间。 */
     var LEVEL = {
         name: 'FORSAKEN CITY 1A',
+        img: 'img/celeste/terrain-1a.png',
         w: 40, h: 23,
         spawn: [4 * 8, 20 * 8 - 11],
 
@@ -66,6 +67,20 @@
         this.checkpoints = (data.checkpoints || []).map(function (s) {
             return { x: s[0] * C.TILE, y: s[1] * C.TILE, w: 8, h: 8, on: false, t: 0 };
         });
+        /* 动态物件：平台 / 梦境块 / 开关块 / 电梯墙 / 传送带 / 风 / 水 / 羽毛 / 箱子 */
+        this.entities = Celeste.buildEntities ? Celeste.buildEntities(data) : [];
+        this.map.entities = this.entities;
+        this.terrain = null;
+        this.terrainBg = null;
+        if (data.img && typeof Image !== 'undefined') {
+            var im = new Image(); im.src = data.img; this.terrain = im;
+            if (data.imgBg) { var ib = new Image(); ib.src = data.imgBg; this.terrainBg = ib; }
+        }
+        /* 单向薄板（原版 jumpThru）：只能从上面踩，从下面可以穿过去 */
+        this.oneway = (data.oneway || []).map(function (s) {
+            return { x: s[0] * C.TILE, y: s[1] * C.TILE, w: s[2] * C.TILE, h: C.TILE };
+        });
+        this.map.oneway = this.oneway;
         this.goal = { x: data.goal[0] * C.TILE, y: data.goal[1] * C.TILE, w: 8, h: 32 };
         this.time = 0;
         this.deaths = 0;
@@ -83,6 +98,8 @@
         this.crystals.forEach(function (c) { c.cd = 0; c.pop = 1; });
         this.springs.forEach(function (s) { s.t = 0; s.cd = 0; });
         this.activeCheckpoint = null;
+        this.entities = Celeste.buildEntities ? Celeste.buildEntities(this.data) : [];
+        this.map.entities = this.entities;
     };
 
     function overlap(a, b) {
@@ -95,6 +112,13 @@
         /* 关卡计时在 celeste-boot.js 里统一推进，这里不再重复累加 */
         var ev = [];
         var p = player.rect();
+
+        /* 动态物件先动，玩家被升降台带走 */
+        if (Celeste.updateEntities) {
+            player.onLift = null;
+            ev = ev.concat(Celeste.updateEntities(this.entities, dt, player, particles));
+            if (!player.onLift) { player.liftSpeed.x = 0; player.liftSpeed.y = 0; }
+        }
 
         /* 尖刺：内缩 2px 判定，避免擦边就死 */
         for (var i = 0; i < this.spikes.length; i++) {
@@ -109,9 +133,9 @@
             sp.t = Math.max(0, sp.t - dt * 6);
             if (sp.cd > 0) sp.cd -= dt;
             if (sp.cd <= 0 && overlap(p, { x: sp.x, y: sp.y - 2, w: sp.w, h: sp.h })) {
-                player.vy = C.SPRING_SPEED;
-                player.varJumpTimer = 0.2; player.varJumpSpeed = player.vy;
-                player.state = 'normal';
+                /* 原版 Player.Bounce：补满冲刺与体力，AutoJump 起跳 */
+                if (player.bounce) player.bounce(C.SPRING_SPEED);
+                else { player.vy = C.SPRING_SPEED; player.state = 'normal'; }
                 sp.t = 1; sp.cd = 0.3;
                 particles.burst(sp.x + sp.w / 2, sp.y, 10, 50, C.PAL.spring);
                 ev.push('spring');
@@ -183,6 +207,7 @@
     /* ---------------- 额外内置图（v5.1） ---------------------------- */
     var GAP = {
         name: 'GAP GAUNTLET',
+        img: 'img/celeste/terrain-gap.png',
         w: 64, h: 26,
         spawn: [16, 149],
         rects: [
@@ -202,6 +227,7 @@
 
     var TOWER = {
         name: 'TOWER CLIMB',
+        img: 'img/celeste/terrain-tower.png',
         w: 48, h: 40,
         spawn: [16, 261],
         rects: [
@@ -219,11 +245,46 @@
         goal: [44, 14]
     };
 
+
+    /* ---------------- 机制演示关（v7.16）：九套实体机制一条线 -----------------
+       走一遍就能碰到：升降台 → 梦境块 → 开关块 → 风区 → 电梯墙 → 传送带 → 水面 → 羽毛 → 箱子 */
+    var LAB = {
+        name: 'MECHANISM LAB',
+        img: 'img/celeste/terrain-lab.png',
+        w: 48, h: 30,
+        spawn: [24, 26 * 8 - 11],
+        rects: [
+            [0, 26, 33, 4],                  /* 主地面（顶 208） */
+            [33, 28, 6, 2],                  /* 水池底（顶 224） */
+            [39, 26, 9, 4],                  /* 出水后的地面 */
+            [19, 21, 4, 1],                  /* 开关块上方的平台（顶 168） */
+            [28, 17, 4, 1],                  /* 电梯墙顶平台（顶 136） */
+            [0, 0, 1, 30], [47, 0, 1, 30]    /* 左右边界 */
+        ],
+        spikes: [],
+        springs: [],
+        crystals: [],
+        berries: [[25, 15], [44, 24]],
+        checkpoints: [],
+        goal: [45, 24],
+
+        lifts: [[5, 24, 3, 1, 'h', 6, 40]],       /* 悬空横移平台：跳上去被带走 */
+        dream: [[14, 22, 2, 4]],                  /* 挡路的梦境块：冲刺穿过 */
+        swap: [[20, 24, 3, 1, 'v', 1]],           /* 冲刺一下抬 8px 的开关块 */
+        boosters: [[28, 18, 8, 1]],               /* 电梯墙：8 格高，贴住被往上推 */
+        conveyors: [[30, 25, 3, 1, 60]],          /* 传送带：往水池方向送 */
+        wind: [[24, 13, 2, 13, 0, -1.4]],         /* 上升气流（顶到平台面） */
+        water: [[33, 24, 6, 4]],                  /* 水池 */
+        feathers: [[36, 25]],                     /* 水里那颗羽毛 */
+        boxes: [[42, 25]]                         /* 可搬的箱子 */
+    };
+
     /* 关卡选择用：点一下直接载入 */
     Celeste.LEVELS = [
         { id: '1a', name: LEVEL.name, data: LEVEL },
         { id: 'gap', name: GAP.name, data: GAP },
-        { id: 'tower', name: TOWER.name, data: TOWER }
+        { id: 'tower', name: TOWER.name, data: TOWER },
+        { id: 'lab', name: LAB.name, data: LAB }
     ];
 
     Celeste.Level = Level;
