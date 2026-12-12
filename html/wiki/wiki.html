@@ -8006,6 +8006,98 @@ namespace Celeste
 
 
 
+<button type="button" class="mtoc-btn" id="mtoc-btn" aria-controls="mtoc" aria-expanded="false">
+  <i>≡</i><span id="mtoc-cur" data-zh="目录" data-en="Index">目录</span>
+</button>
+<div class="mtoc" id="mtoc" hidden>
+  <div class="mtoc-mask" data-close></div>
+  <div class="mtoc-card" role="dialog" aria-modal="true" aria-label="目录">
+    <div class="mtoc-head">
+      <b data-zh="目录 · 7 组 26 章" data-en="Index · 7 groups &middot; 26 sections">目录 · 7 组 26 章</b>
+      <button type="button" class="mtoc-x" data-close aria-label="关闭">✕</button>
+    </div>
+    <div class="mtoc-body" id="mtoc-body"></div>
+    <button type="button" class="mtoc-top-btn" data-close data-top>↑ <span data-zh="回到顶部" data-en="Back to top">回到顶部</span></button>
+  </div>
+</div>
+<script>
+/* 手机端快捷目录：悬浮按钮 → 底部抽屉，列表从 aside 目录实时同步（含自动高亮） */
+(function () {
+  var btn = document.getElementById('mtoc-btn');
+  var sheet = document.getElementById('mtoc');
+  var body = document.getElementById('mtoc-body');
+  var cur = document.getElementById('mtoc-cur');
+  var aside = document.querySelector('aside');
+  if (!btn || !sheet || !body || !aside) return;
+
+  var secs = document.querySelectorAll('main section.sec');
+  function currentSec() {
+    var found = null;
+    for (var i = 0; i < secs.length; i++) {
+      if (secs[i].getBoundingClientRect().top <= 170) found = secs[i];
+      else break;
+    }
+    return found;
+  }
+  function rebuild() {
+    var box = aside.querySelector('.navbox') || aside;
+    body.innerHTML = '';
+    Array.prototype.forEach.call(box.children, function (el) {
+      if (el.tagName === 'SUMMARY') return;
+      body.appendChild(el.cloneNode(true));
+    });
+    // 高亮当前章节，并把目录滚到它附近（目录很长，一打开就看到自己在哪）
+    body.querySelectorAll('a.on').forEach(function (a) { a.classList.remove('on'); });
+    var sec = currentSec();
+    var on = sec ? body.querySelector('a[href="#' + sec.id + '"]') : null;
+    if (on) {
+      on.classList.add('on');
+      requestAnimationFrame(function () {
+        body.scrollTop = Math.max(0, on.offsetTop - body.offsetTop - 72);
+      });
+    }
+  }
+  function open() {
+    rebuild();
+    sheet.hidden = false;
+    btn.setAttribute('aria-expanded', 'true');
+    document.documentElement.classList.add('mtoc-open');
+  }
+  function close() {
+    sheet.hidden = true;
+    btn.setAttribute('aria-expanded', 'false');
+    document.documentElement.classList.remove('mtoc-open');
+  }
+  btn.addEventListener('click', function () { sheet.hidden ? open() : close(); });
+  sheet.addEventListener('click', function (e) {
+    var hit = e.target.closest('[data-close]');
+    if (hit) {
+      if (hit.hasAttribute('data-top')) window.scrollTo({ top: 0, behavior: 'smooth' });
+      close();
+      return;
+    }
+    if (e.target.closest('a[href^="#"]')) close();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !sheet.hidden) {
+      e.stopPropagation();
+      e.preventDefault();
+      close();
+    }
+  }, true);
+
+  // 悬浮按钮上显示当前章节（自己算，别依赖 aside 的高亮）
+  var last = '';
+  function sync() {
+    var sec = currentSec();
+    var t = sec ? (sec.querySelector('.sech h2') || {}).textContent : '';
+    t = (t || '').replace(/\s+/g, ' ').trim();
+    if (t && t !== last) { last = t; cur.textContent = t; }
+  }
+  window.addEventListener('scroll', sync, { passive: true });
+  setTimeout(sync, 500);
+})();
+</script>
 <script src="js/celeste.js"></script>
 <script>
 /* 手机屏幕窄，没被 .tw 包住的表格会挤成竖条：统一套一层横向滚动容器 */
