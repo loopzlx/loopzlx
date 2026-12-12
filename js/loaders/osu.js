@@ -13,6 +13,16 @@
     ];
     var JSZIP = ['js/vendor/jszip.min.js'];   /* 已本地化，不再回退 CDN */
 
+    var VER = '?v=7.19.0';
+
+    /* 强制横屏模块：loader 一载入就预加载（全屏必须趁用户点击的手势内触发） */
+    if (!window.MobileLandscape) {
+        var mlScript = document.createElement('script');
+        mlScript.src = 'js/mobile-landscape.js' + VER;
+        mlScript.onerror = function () { console.warn('[osu] mobile-landscape 加载失败'); };
+        document.head.appendChild(mlScript);
+    }
+
     var loaded = false;     // 片段 + 脚本是否已就绪
     var busy = false;       // 正在加载
     var isOpen = false;
@@ -22,7 +32,7 @@
     function loadScript(src) {
         return new Promise(function (resolve, reject) {
             var s = document.createElement('script');
-            s.src = src + '?v=7.18.0';  /* 版本号：避免浏览器拿旧的缓存脚本 */
+            s.src = src + '?v=7.19.0';  /* 版本号：避免浏览器拿旧的缓存脚本 */
             s.async = false;
             s.onload = function () { resolve(); };
             s.onerror = function () { reject(new Error('script fail: ' + src)); };
@@ -37,7 +47,7 @@
         if (document.querySelector('link[data-osu-css]')) return;
         var l = document.createElement('link');
         l.rel = 'stylesheet';
-        l.href = CSS_PATH + '?v=7.18.0';
+        l.href = CSS_PATH + '?v=7.19.0';
         l.setAttribute('data-osu-css', '1');
         document.head.appendChild(l);
     }
@@ -110,6 +120,8 @@
         document.body.style.overflow = 'hidden';
         var cmd = document.getElementById('danmaku-input');
         if (cmd) cmd.blur();
+        /* 手机：全屏 + 锁横屏（安卓）；iOS 给旋转提示 */
+        if (window.MobileLandscape) window.MobileLandscape.enter(layer);
 
         if (loaded) {
             layer.classList.add('is-open');
@@ -163,6 +175,7 @@
         document.body.classList.remove('osu-open');
         document.body.style.overflow = '';
         if (window.OsuApp && window.OsuApp.onClose) window.OsuApp.onClose();
+        if (window.MobileLandscape) window.MobileLandscape.exit();
         siteLog('System: osu! kernel unmounted');
     }
 

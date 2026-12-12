@@ -1,7 +1,12 @@
 {
-  "version": "7.18.0",
+  "version": "7.19.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.19.0",
+      "date": "2026-12-12",
+      "note": "手机强制横屏：进 osu / 蔚蓝自动全屏 + 锁横屏（安卓），iOS 退化为「把手机横过来」提示层，设置里可关"
+    },
     {
       "version": "7.18.0",
       "date": "2026-12-12",

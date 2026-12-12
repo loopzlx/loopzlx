@@ -408,7 +408,28 @@ var OSUS = window.Osu = window.Osu || {};
       addToggle(page, 'showFps', '显示帧率', '游玩界面右下角显示实时 FPS');
     }
 
-    if (tab === 'input') addKeys(page);
+    if (tab === 'input') {
+      addKeys(page);
+      /* 手机强制横屏（全局开关，和蔚蓝共用 site.landscape.v1） */
+      if (window.MobileLandscape) {
+        var landRow = rowBox('强制横屏 + 全屏', '进 osu 时自动全屏并锁横屏（安卓 Chrome 生效；iOS 会提示把手机横过来）');
+        var landSw = el('button', 'osu-switch');
+        landSw.type = 'button';
+        function paintLand() {
+          var on = window.MobileLandscape.isEnabled();
+          landSw.classList.toggle('is-on', on);
+          landSw.setAttribute('aria-pressed', on ? 'true' : 'false');
+          landSw.innerHTML = '<i></i>';
+        }
+        paintLand();
+        landSw.addEventListener('click', function () {
+          window.MobileLandscape.setEnabled(!window.MobileLandscape.isEnabled());
+          paintLand();
+        });
+        landRow.appendChild(landSw);
+        page.appendChild(landRow);
+      }
+    }
 
     if (tab === 'maintenance') {
       addAction(page, '恢复默认设置', '音效、画面、游玩选项全部回到默认', 'RESTORE', function () { SET.reset(); });

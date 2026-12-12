@@ -67,9 +67,11 @@
         document.getElementById('cl-restart').addEventListener('click', function () { app.restart(); });
         document.getElementById('cl-pause').addEventListener('click', function () { app.togglePause(); });
         document.getElementById('cl-full').addEventListener('click', function () {
-            var stage = document.getElementById('cl-stage');
+            var layer = document.getElementById('celeste-layer') || document.getElementById('cl-stage');
+            /* 手机：一次点击同时给全屏 + 横屏锁；桌面退化成普通全屏开关 */
+            if (window.MobileLandscape) { window.MobileLandscape.toggle(layer); return; }
             if (document.fullscreenElement) { document.exitFullscreen(); return; }
-            if (stage && stage.requestFullscreen) stage.requestFullscreen();
+            if (layer && layer.requestFullscreen) layer.requestFullscreen();
         });
         var theme = document.getElementById('cl-theme');
         if (theme) theme.addEventListener('click', function () {
@@ -762,6 +764,13 @@
                 if (!S.pad.stick) S.pad.stick = { x: 0.055, y: 0.56, w: 0.30, dead: 0.20, on: true };
                 S.pad.stick.dynamic = dynBox.checked;
                 S.save();
+            });
+        }
+        var landBox = document.getElementById('cl-pad-land');
+        if (landBox && window.MobileLandscape) {
+            landBox.checked = window.MobileLandscape.isEnabled();
+            landBox.addEventListener('change', function () {
+                window.MobileLandscape.setEnabled(landBox.checked);
             });
         }
         var edit = document.getElementById('cl-pad-edit');

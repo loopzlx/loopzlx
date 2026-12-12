@@ -17,11 +17,20 @@
         'js/celeste/celeste-boot.js',
         'js/celeste/celeste-editor.js'
     ];
-    var VER = '?v=7.18.0';
+    var VER = '?v=7.19.0';
 
     var loaded = false;
     var isOpen = false;
     var app = null;
+
+    /* 强制横屏模块必须在「点击进游戏」之前就绪（全屏要趁这手用户手势），
+       所以在 loader 载入时就预加载，而不是等片段构建时才拉 */
+    if (!window.MobileLandscape) {
+        var mlScript = document.createElement('script');
+        mlScript.src = 'js/mobile-landscape.js' + VER;
+        mlScript.onerror = function () { console.warn('[celeste] mobile-landscape 加载失败'); };
+        document.head.appendChild(mlScript);
+    }
 
     function $(s) { return document.querySelector(s); }
 
@@ -80,6 +89,8 @@
         layer.setAttribute('aria-hidden', 'false');
         var cmd = document.getElementById('danmaku-input');
         if (cmd) cmd.blur();
+        /* 手机：趁着这手点击的用户手势，直接全屏 + 锁横屏（安卓）；iOS 退化成旋转提示 */
+        if (window.MobileLandscape) window.MobileLandscape.enter(layer);
 
         if (loaded) {
             app.start();
@@ -110,6 +121,7 @@
         document.body.classList.remove('celeste-open');
         document.body.style.overflow = '';
         if (app && app.running) app.stop();
+        if (window.MobileLandscape) window.MobileLandscape.exit();
         log('CELESTE · 已退出，回到主页');
     }
 
