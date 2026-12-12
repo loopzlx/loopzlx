@@ -1,7 +1,13 @@
 {
-  "version": "7.40.2",
+  "version": "7.41.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.41.0",
+      "date": "2026-12-13",
+      "note": "工具页和 Wiki 的手机端不再藏东西：Toolkit 的 EN/中文 从各占整行的两个大按钮收成标题右侧一枚小胶囊，分类行改成换行排满（QR / CLIPBOARD 不再被切一半）；格式选择去掉外框只留一条底线，和上面的分类按钮区分开；桌面输入输出框从 130px 拉到 270px 上下，输出框空着时显示一行灰字提示。Wiki 的快捷入口和工具栏同样改成换行，四张快捷卡和第二行的「A / 打印」都完整可见；手机上表格上方多一行「左右滑动看完整表格」，目录悬浮按钮抬高 16px，不再压住表格文字。顺手补了 VPN 工具页中文占位符在英文模式下没翻译的问题",
+      "noteEn": "Tools and the wiki stop hiding things on phones. Toolkit's EN/中文 went from two full-width buttons to one small pill next to the title, and the category row wraps instead of scroll-cutting QR / CLIPBOARD. The format switch drops its boxes for a single underline so it reads differently from the category tabs; the desktop input/output boxes grow from 130px to about 270px, and the empty output box now says so in grey. In the wiki the quick links and the toolbar wrap, so all four shortcut cards plus the second toolbar row (A / Print) are fully visible; tables get a one-line \"swipe sideways\" hint, and the floating contents button moves up 16px so it stops covering table text. Also fixed the VPN tool page, whose Chinese placeholder never translated in English mode."
+    },
     {
       "version": "7.40.2",
       "date": "2026-12-12",
