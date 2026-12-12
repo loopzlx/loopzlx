@@ -344,15 +344,24 @@ var OSU = window.Osu = window.Osu || {};
               n.lastAngle = angle; n.lastMoveTime = t; n.active = true;
             }
           } else if (!S.cursor.down) { n.lastAngle = null; }
-          var required = duration * (1.8 + Math.max(0, (S.od || 5) - 5) * .045);
-          required = Math.max(1.15, required);
-          n.requiredSpins = required;
-          n.bonusRotations = Math.max(0, Math.floor(n.spins - required));
+          /* 官方 DrawableSpinner：minRps = difficultyRange(od, 90, 150, 225)/60，
+             spinsRequired = trunc(minRps * 时长)；进度 = 累计角度/360 / spinsRequired。
+             结束判定 progress ≥ 1 → 300；> 0.9 → 100；> 0.75 → 50；否则 Miss。 */
+          var odW = S.od || 5;
+          if (S.mods.EZ) odW = odW * 0.5;
+          if (S.mods.HR) odW = Math.min(10, odW * 1.4);
+          var minRps = U.difficultyRange(odW, 90, 150, 225) / 60;
+          var rawDur = Math.max(0, n.endTime - n.time);
+          n.requiredSpins = Math.max(1, Math.trunc(minRps * rawDur + 1e-4));
+          n.spinsDone = n.rotation / (Math.PI * 2);
+          n.progress = n.spinsDone / n.requiredSpins;
+          n.bonusRotations = Math.max(0, Math.floor(n.spinsDone - n.requiredSpins));
           if (t > n.endTime) {
             n.judged = true;
-            var ratio = n.spins / required;
+            var ratio = n.progress;
             if (S.mods.AT || ratio >= 1) OSU.addHit('PERFECT', p.x, p.y);
-            else if (ratio >= .55) OSU.addHit('GOOD', p.x, p.y);
+            else if (ratio > .9) OSU.addHit('GOOD', p.x, p.y);
+            else if (ratio > .75) OSU.addHit('OK', p.x, p.y);
             else OSU.addMiss(p.x, p.y);
           }
         }

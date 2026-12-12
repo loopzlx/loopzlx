@@ -44,8 +44,16 @@ var OSU = window.Osu = window.Osu || {};
     var boxW = wrapEl ? wrapEl.clientWidth : 860;
     var boxH = wrapEl ? wrapEl.clientHeight : 520;
     var ratio = base.w / base.h;
-    var w = boxW, h = boxW / ratio;
-    if (h > boxH) { h = boxH; w = boxH * ratio; }
+    var w, h;
+    if (S.full === false) {                 /* 旧版「画布留边」模式，保留给设置里关掉全屏时用 */
+      w = boxW; h = boxW / ratio;
+      if (h > boxH) { h = boxH; w = boxH * ratio; }
+    } else {
+      /* 全屏：画布铺满可用区域（和 osu! 一样，playfield 自己按比例居中，四周是背景）。
+         mania 的轨道宽度按高度算，避免超宽屏把四列拉成四根柱子。 */
+      w = boxW; h = boxH;
+      if (S.mode === 'mania') w = Math.min(boxW, h * 0.82);
+    }
     G.view = { w: w, h: h };
     if (!cv) return;
     cv.width = Math.round(w * dpr);
@@ -53,6 +61,13 @@ var OSU = window.Osu = window.Osu || {};
     cv.style.width = Math.round(w) + 'px';
     cv.style.height = Math.round(h) + 'px';
     if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    /* 屏幕按键对齐画布宽度（mania 的轨道是居中的窄条，鼓键不该铺满整屏） */
+    try {
+      document.documentElement.style.setProperty('--osu-cv-w', Math.round(w) + 'px');
+      /* 鼓键现在占独立一行，HUD 要贴着它上沿 */
+      var padEl = document.getElementById('osu-pads');
+      document.documentElement.style.setProperty('--osu-pads-h', (padEl ? padEl.offsetHeight : 0) + 'px');
+    } catch (e) {}
     bgKey = '';   /* 尺寸变了，背景缓存失效 */
   };
 
@@ -84,7 +99,7 @@ var OSU = window.Osu = window.Osu || {};
     S.comboParams = 0; S.accSum = 0; S.vSum = 0; S.scoreV1 = 0; S.scoreCatchBonus = 0; S.catchBonusCounts = {};
     S.maxComboParams = OSU.maxComboParams(Math.max(1, Math.round(OSU.totalObjects())));
     S.countdown = 0;
-    S.hitErrors = []; S.health = 70; S.displayHealth = 70; S.failed = false; S.paused = false;
+    S.hitErrors = []; S.health = 100; S.displayHealth = 100; S.failed = false; S.paused = false;
     S.songTime = 0;
     if (G.view) { S.cursor.x = G.view.w / 2; S.cursor.y = G.view.h * 0.45; }
     fpsFrames = 0; fpsT0 = 0; fpsTimes = []; fpsLastRenderAt = 0; fpsPrevAt = 0;
@@ -98,6 +113,9 @@ var OSU = window.Osu = window.Osu || {};
       var n = S.notes[i];
       last = Math.max(last, n.endTime || n.time);
     }
+    /* 按官方拟合出这条谱的每秒掉血率（完美打完刚好落到 HP 对应下限） */
+    S.drainRate = OSU.drainRateFor ? OSU.drainRateFor(S.notes, S.hp) : 0;
+    S.drainFrom = S.notes.length ? S.notes[0].time : 0;
     S.songEnd = last + 2.2;
 
     var lead = chart.demo ? 1.0 : 1.6;   /* 演示谱前导缩短，进游戏 2 秒内就能看见第一批音符 */
@@ -144,7 +162,16 @@ var OSU = window.Osu = window.Osu || {};
         S.clockSkew = (S.songTime || 0) - raw;
         S.clockMode = 'audio';
       }
-      S.songTime = raw + (S.clockSkew || 0);
+      var next = raw + (S.clockSkew || 0);
+      /* 时钟同步：音频上下文被系统挂起 / 切后台回来时，raw 会突然跳一大段。
+         与其让音符整块跳过（判定全乱），不如把这一帧当作「刚恢复」，重新锚定后接着走。 */
+      var prev = S.songTime || 0;
+      if (S.lastFrame && Math.abs(next - prev) > 0.35) {
+        var step = Math.min(0.05, Math.max(0, (performance.now() - S.lastFrame) / 1000));
+        S.clockSkew = (prev + step) - raw;
+        next = prev + step;
+      }
+      S.songTime = next;
     } else {
       /* 音频上下文未运行：墙钟回退使用绝对锚点，而非每次调用累加。
          G.songTime 可能在一帧内被 HUD / 输入多次读取；增量累加会重复计时。 */
@@ -177,6 +204,17 @@ var OSU = window.Osu = window.Osu || {};
 
   G.timeNow = function () { return G.songTime(); };
 
+  /* 和音频时钟重新对齐（切回标签页 / 音频恢复后调用）：保持当前歌曲时间，不跳、不倒退 */
+  G.resync = function () {
+    S.clockMode = '';
+    S.clockSkew = 0;
+    S.lastFrame = performance.now();
+  };
+
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && S.running) G.resync();
+  });
+
   G.loop = function () {
     if (!S.running || S.paused) return;
     if (document.hidden) {            /* 后台标签页不推谱面，省电；回来不跳时间 */
@@ -207,6 +245,13 @@ var OSU = window.Osu = window.Osu || {};
     S.songTime = G.songTime();
     S.lastFrame = now;
     var impl = OSU.modes[S.mode];
+
+    /* ---- 被动掉血（官方 DrainingHealthProcessor.Update）----
+       每秒按拟合出的 drainRate 掉，判定回血由 addHit 负责；NF 不掉死。 */
+    if (S.drainRate > 0 && !S.failed && S.songTime > (S.drainFrom || 0)) {
+      S.health = U.clamp(S.health - S.drainRate * dt, 0, 100);
+      if (S.health <= 0 && !S.mods.NF) S.failed = true;
+    }
 
     /* ---- FPS 统计：数值 + 帧时间 + 波形 ---- */
     if (fpsPrevAt) {

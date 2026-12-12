@@ -271,20 +271,7 @@
     }
 
     /* ============================== 导出 / 导入 API ============================== */
-    /* ---- 分享链接 / 二维码 ---- */
-    var QR_SRC = (function () {
-        var s = document.currentScript, q = (s && s.src && s.src.match(/\?v=[0-9.]+/)) || [''];
-        return 'js/app/qr.js' + q[0];
-    })();
-    function loadQR() {
-        if (window.LZXQR) return Promise.resolve(window.LZXQR);
-        return new Promise(function (resolve, reject) {
-            var s = document.createElement('script');
-            s.src = QR_SRC; s.onload = function () { resolve(window.LZXQR); };
-            s.onerror = function () { reject(new Error('二维码模块加载失败')); };
-            document.head.appendChild(s);
-        });
-    }
+    /* ---- 分享链接（二维码已移除：直接导出 save.txt）---- */
     /* 存档放在 URL 的 # 片段里：片段不会随请求发给任何服务器，只有打开链接的浏览器能读到 */
     T.shareLink = function (code) { return location.href.split('#')[0].split('?')[0] + '#lzx=' + code; };
 
@@ -468,11 +455,12 @@
             '    <div class="lzx-tool-tabs">' +
             '      <button data-tab="about" class="on">概览</button>' +
             '      <button data-tab="look">外观</button>' +
-            '      <button data-tab="save">存档码</button>' +
+            '      <button data-tab="save">存档</button>' +
             '      <button data-tab="account">账号</button>' +
             '      <button data-tab="data">数据</button>' +
             '      <button data-tab="diag">自检</button>' +
             '    </div>' +
+            '    <button class="lzx-tool-full" aria-label="全屏" title="全屏 / 退出全屏">⛶</button>' +
             '    <button class="lzx-tool-x" aria-label="关闭">×</button>' +
             '  </div>' +
             '  <div class="lzx-tool-body"></div>' +
@@ -484,8 +472,20 @@
             var tabBtn = e.target.closest('[data-tab]');
             if (tabBtn) switchTab(tabBtn.getAttribute('data-tab'));
             if (e.target.closest('.lzx-tool-x')) close();
+            if (e.target.closest('.lzx-tool-full')) toggleFull();
         });
         document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !wrap.hidden) close(); });
+
+        /* 控制台全屏：面板铺满屏幕，长列表（存档 / 自检）看起来舒服得多 */
+        var FULL_KEY = 'lzx.console.full';
+        function toggleFull(force) {
+            var on = typeof force === 'boolean' ? force : !wrap.classList.contains('is-full');
+            wrap.classList.toggle('is-full', on);
+            try { localStorage.setItem(FULL_KEY, on ? '1' : '0'); } catch (e) {}
+            var b = wrap.querySelector('.lzx-tool-full');
+            if (b) b.textContent = on ? '⤡' : '⛶';
+        }
+        try { if (localStorage.getItem(FULL_KEY) === '1') toggleFull(true); } catch (e) {}
 
         switchTab(curTab);
     }
@@ -636,27 +636,25 @@
     function renderSave(body) {
         body.innerHTML =
             '<div class="lzx-tool-pane">' +
-            '  <div class="lzx-save-note">存档码把成绩、成就、自制图打包成一段文本，贴到另一台设备就能导回来；也可以生成<b>分享链接 / 二维码</b>，手机扫一下就能打开并提示导入。<b>不会上传任何服务器</b>（链接把存档放在 # 之后，只有打开它的浏览器能读到）。</div>' +
-            '  <label class="lzx-save-opt"><input type="checkbox" id="lzx-save-heavy" checked> 包含大件数据：自制图、Celeste 图库、osu 回放与导入曲库（可能很长）</label>' +
-            '  <div class="lzx-save-btns">' +
-            '    <button id="lzx-do-export">生成存档码</button>' +
-            '    <button id="lzx-do-copy" disabled>复制</button>' +
-            '    <button id="lzx-do-dl" disabled>下载 .txt</button>' +
-            '    <button id="lzx-do-link" disabled>复制分享链接</button>' +
-            '    <button id="lzx-do-qr" disabled>二维码</button>' +
-            '  </div>' +
+            '  <div class="lzx-save-note">存档把成绩、成就、自制图打包成一个 <b>save.txt</b> 文件：导出后存到手机或电脑，换设备时把这个文件导回来就行。<b>不会上传任何服务器</b>。文件名带导出时的系统时间，方便区分版本。</div>' +
+            '  <label class="lzx-save-opt"><input type="checkbox" id="lzx-save-heavy" checked> 包含大件数据：自制图、Celeste 图库、osu 回放与导入曲库（文件会很大）</label>' +
             '  <label class="lzx-save-opt lzx-save-pass">口令（可选）<input type="password" id="lzx-save-pass" autocomplete="new-password" placeholder="填了就加密；导入加密存档时也填这里"></label>' +
-            '  <div id="lzx-qr-box" class="lzx-qr-box" hidden></div>' +
-            '  <textarea id="lzx-code-out" class="lzx-code" readonly placeholder="点「生成存档码」"></textarea>' +
-            '  <div class="lzx-save-sep"></div>' +
-            '  <textarea id="lzx-code-in" class="lzx-code" placeholder="在这里粘贴存档码，或把 .txt 存档文件拖进来"></textarea>' +
             '  <div class="lzx-save-btns">' +
-            '    <button id="lzx-do-paste">粘贴</button>' +
-            '    <button id="lzx-do-file">选择文件</button>' +
+            '    <button id="lzx-do-export">导出 save.txt</button>' +
+            '    <button id="lzx-do-copy" disabled>复制文本</button>' +
+            '  </div>' +
+            '  <textarea id="lzx-code-out" class="lzx-code" readonly placeholder="导出后这里会显示存档内容（点上方按钮直接下载文件）"></textarea>' +
+            '  <div class="lzx-save-sep"></div>' +
+            '  <div class="lzx-save-btns">' +
+            '    <button id="lzx-do-file">导入 save.txt</button>' +
+            '    <button id="lzx-do-paste">从剪贴板粘贴</button>' +
+            '    <input type="file" id="lzx-file-in" accept=".txt,.lzx,text/plain" hidden>' +
+            '  </div>' +
+            '  <textarea id="lzx-code-in" class="lzx-code" placeholder="也可以把 save.txt 拖进来，或直接粘贴存档内容"></textarea>' +
+            '  <div class="lzx-save-btns">' +
             '    <button id="lzx-do-check">校验</button>' +
             '    <button id="lzx-do-import" disabled>导入并合并</button>' +
             '    <button id="lzx-do-undo" hidden>撤销上次导入</button>' +
-            '    <input type="file" id="lzx-file-in" accept=".txt,.lzx,text/plain" hidden>' +
             '  </div>' +
             '  <div id="lzx-save-msg" class="lzx-save-msg"></div>' +
             '</div>';
@@ -666,11 +664,7 @@
         var msg = body.querySelector('#lzx-save-msg');
         var heavy = body.querySelector('#lzx-save-heavy');
         var copyBtn = body.querySelector('#lzx-do-copy');
-        var dlBtn = body.querySelector('#lzx-do-dl');
         var impBtn = body.querySelector('#lzx-do-import');
-        var linkBtn = body.querySelector('#lzx-do-link');
-        var qrBtn = body.querySelector('#lzx-do-qr');
-        var qrBox = body.querySelector('#lzx-qr-box');
 
         var passEl = body.querySelector('#lzx-save-pass');
         var undoBtn = body.querySelector('#lzx-do-undo');
@@ -700,13 +694,29 @@
         });
         function say(text, cls) { msg.className = 'lzx-save-msg' + (cls ? ' ' + cls : ''); msg.textContent = text; }
 
+        /* 存档文件名：save-20261212-101530.txt（系统本地时间，精确到秒） */
+        function saveFileName(enc) {
+            var d = new Date(), p = function (v) { return String(v).padStart(2, '0'); };
+            var ts = d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds());
+            return 'save-' + ts + (enc ? '.enc' : '') + '.txt';
+        }
+        function download(text, name) {
+            var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+            var a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = name;
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(function () { URL.revokeObjectURL(a.href); }, 3000);
+        }
         body.querySelector('#lzx-do-export').addEventListener('click', async function () {
             try {
                 var r = await T.exportCode(heavy.checked, passEl.value);
                 out.value = r.code;
-                copyBtn.disabled = dlBtn.disabled = linkBtn.disabled = qrBtn.disabled = false;
-                qrBox.hidden = true; qrBox.innerHTML = '';
-                say((r.encrypted ? '已加密 · ' : '') + '已打包 ' + r.count + ' 项' + (r.libraryCount ? ' · osu 曲库 ' + r.libraryCount + ' 套' : '') + '，' + (r.bytes / 1024).toFixed(1) + ' KB 文本', 'ok');
+                copyBtn.disabled = false;
+                try { localStorage.setItem('lzx.backup.last', String(Date.now())); } catch (e) {}
+                var name = saveFileName(r.encrypted);
+                download(r.code, name);
+                say((r.encrypted ? '已加密 · ' : '') + '已导出 ' + name + ' · ' + r.count + ' 项' + (r.libraryCount ? ' · osu 曲库 ' + r.libraryCount + ' 套' : '') + '，' + (r.bytes / 1024).toFixed(1) + ' KB', 'ok');
             } catch (e) { say(String(e.message || e), 'bad'); }
         });
         copyBtn.addEventListener('click', async function () {
@@ -715,32 +725,6 @@
             catch (e) {
                 out.select(); document.execCommand('copy'); say('已复制（兼容模式）', 'ok');
             }
-        });
-        linkBtn.addEventListener('click', async function () {
-            var link = T.shareLink(out.value);
-            var note = link.length > 8000 ? '（链接很长 ' + (link.length / 1024).toFixed(1) + ' KB，部分聊天软件会截断，建议改用下载 / 取消大件数据）' : '';
-            try { await navigator.clipboard.writeText(link); say('分享链接已复制' + note, link.length > 8000 ? 'bad' : 'ok'); }
-            catch (e) { out.value = link; out.select(); document.execCommand('copy'); out.value = link.split('#lzx=')[1]; say('分享链接已复制（兼容模式）' + note, 'ok'); }
-        });
-        qrBtn.addEventListener('click', async function () {
-            if (!qrBox.hidden) { qrBox.hidden = true; return; }
-            try {
-                var Q = await loadQR();
-                var svg = Q.svg(T.shareLink(out.value), { border: 3 });
-                if (!svg) { say('存档太大，二维码装不下（上限约 2.9 KB）。取消勾选「包含大件数据」再生成，或改用复制 / 下载。', 'bad'); return; }
-                qrBox.innerHTML = svg + '<div class="lzx-qr-cap">用手机相机扫码 → 打开页面 → 核对后点「导入并合并」</div>';
-                qrBox.hidden = false;
-                say('二维码已生成（含 ' + (out.value.length / 1024).toFixed(1) + ' KB 存档）', 'ok');
-            } catch (e) { say(String(e.message || e), 'bad'); }
-        });
-        dlBtn.addEventListener('click', function () {
-            try { localStorage.setItem('lzx.backup.last', String(Date.now())); } catch (e) {}
-            var blob = new Blob([out.value], { type: 'text/plain' });
-            var a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = 'loopzlx-save-' + new Date().toISOString().slice(0, 10) + (out.value.indexOf('LZX1E-') === 0 ? '.enc' : '') + '.txt';
-            a.click();
-            setTimeout(function () { URL.revokeObjectURL(a.href); }, 3000);
         });
         body.querySelector('#lzx-do-check').addEventListener('click', async function () {
             try {

@@ -706,6 +706,14 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; -moz-user
     padding: 7px 14px; border-radius: 999px; border: 1px solid transparent; background: transparent;
     color: var(--text-muted); cursor: pointer; transition: all .2s; }
 .lzx-tool-tabs button.on { border-color: var(--primary); color: var(--primary); background: rgba(138,43,226,.1); }
+.lzx-tool-full { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--glass-border);
+    background: transparent; color: var(--text-muted); font-size: 14px; line-height: 1; cursor: pointer; transition: all .2s; margin-left: auto; }
+.lzx-tool-full:hover { border-color: var(--secondary); color: var(--secondary); }
+/* 全屏控制台：面板铺满屏幕，头栏吸顶、正文自己滚 */
+.lzx-tool.is-full { padding: 0; }
+.lzx-tool.is-full .lzx-tool-box { width: 100%; height: 100%; max-height: none; border-radius: 0; border: 0; }
+.lzx-tool.is-full .lzx-tool-body { padding: 22px clamp(16px, 4vw, 48px) 40px; }
+.lzx-tool.is-full .lzx-code { min-height: 220px; }
 .lzx-tool-x { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--glass-border);
     background: transparent; color: var(--text-muted); font-size: 18px; line-height: 1; cursor: pointer; transition: all .2s; }
 .lzx-tool-x:hover { border-color: var(--secondary); color: var(--secondary); transform: rotate(90deg); }

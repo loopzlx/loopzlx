@@ -28,27 +28,44 @@
         let intervalId = null;
         let lang = 'en';
 
+        /* 时钟跟系统时间同步：以前写死 UTC，国内看着永远差 8 小时；现在显示本机时间，标签给时区偏移 */
+        function tzLabel() {
+            var off = -new Date().getTimezoneOffset() / 60;
+            var sign = off >= 0 ? '+' : '-';
+            var abs = Math.abs(off);
+            return 'UTC' + sign + (abs % 1 ? abs.toFixed(1) : abs);
+        }
+
         function render() {
             const clock = document.getElementById('live-clock');
             const dateEl = document.getElementById('live-date');
             if (!clock || !dateEl) return;
 
             const now = new Date();
-            const h = String(now.getUTCHours()).padStart(2, '0');
-            const m = String(now.getUTCMinutes()).padStart(2, '0');
-            const s = String(now.getUTCSeconds()).padStart(2, '0');
-            
-            clock.innerHTML = `${h}:${m}:${s} <span class="text-[9px] font-normal opacity-50">UTC</span>`;
+            const h = String(now.getHours()).padStart(2, '0');
+            const m = String(now.getMinutes()).padStart(2, '0');
+            const s = String(now.getSeconds()).padStart(2, '0');
+
+            clock.innerHTML = `${h}:${m}:${s} <span class="text-[9px] font-normal opacity-50">${tzLabel()}</span>`;
 
             const weeks = { en: ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'], zh: ['周日', '周一', '周二', '周三', '周四', '周五', '周六'] };
-            const y = now.getUTCFullYear(), mo = String(now.getUTCMonth() + 1).padStart(2, '0'), d = String(now.getUTCDate()).padStart(2, '0');
-            
-            dateEl.textContent = `${y}.${mo}.${d} ${weeks[lang][now.getUTCDay()]}`;
+            const y = now.getFullYear(), mo = String(now.getMonth() + 1).padStart(2, '0'), d = String(now.getDate()).padStart(2, '0');
+
+            dateEl.textContent = `${y}.${mo}.${d} ${weeks[lang][now.getDay()]}`;
         }
 
         return {
-            start() { render(); if (intervalId) clearInterval(intervalId); intervalId = setInterval(render, 1000); },
-            stop() { if (intervalId) clearInterval(intervalId); },
+            start() {
+                render();
+                if (intervalId) clearInterval(intervalId);
+                /* 对齐到系统时间的下一个整秒，秒数不会越走越偏 */
+                var tick = function () {
+                    render();
+                    intervalId = setTimeout(tick, 1000 - (Date.now() % 1000));
+                };
+                intervalId = setTimeout(tick, 1000 - (Date.now() % 1000));
+            },
+            stop() { if (intervalId) { clearTimeout(intervalId); clearInterval(intervalId); } },
             setLang(newLang) { lang = newLang; render(); }
         };
     })();

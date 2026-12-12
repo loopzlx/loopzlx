@@ -14,18 +14,20 @@ var OSU = window.Osu = window.Osu || {};
     MODE_COLOR: { std: '#ff66aa', taiko: '#ffcc22', catch: '#66ccff', mania: '#b066ff' },
     /* 五档判定（基于 OD=5），随 OD 缩放 */
     /* v = ScoreV2 的判定数值（300 / 100 / 50 体系），与 osu! 一致 */
+    /* hp = 官方 Judgement.HealthIncreaseFor × 100（血条 0–100）：Great .05 → 5、Ok .025 → 2.5、
+       Meh .0025 → 0.25、Miss −.1 → −10。以前用的 1.2 / −1.2 是自拟比例，血条随连击乱跳。 */
     JUDGE: [
-      { key: 'PERFECT', ms: 40, color: '#ff66aa', hp: 1.2, v: 300 },
-      { key: 'GREAT', ms: 80, color: '#b066ff', hp: 0.8, v: 300 },
-      { key: 'GOOD', ms: 130, color: '#33ff66', hp: 0.3, v: 100 },
-      { key: 'OK', ms: 190, color: '#a78bcc', hp: 0.0, v: 50 },
-      { key: 'MEH', ms: 240, color: '#888888', hp: -1.2, v: 25 }
+      { key: 'PERFECT', ms: 40, color: '#ff66aa', hp: 5.25, v: 320 },
+      { key: 'GREAT', ms: 80, color: '#b066ff', hp: 5, v: 300 },
+      { key: 'GOOD', ms: 130, color: '#33ff66', hp: 3.75, v: 200 },
+      { key: 'OK', ms: 190, color: '#a78bcc', hp: 2.5, v: 100 },
+      { key: 'MEH', ms: 240, color: '#888888', hp: 0.25, v: 50 }
     ],
     /* std / catch 用 3 档判定（对应 osu! 的 300 / 100 / 50）：最高是 GREAT，没有 PERFECT */
     JUDGE_STD: [
-      { key: 'GREAT', ms: 40, color: '#ff66aa', hp: 1.2, v: 300 },
-      { key: 'OK', ms: 130, color: '#ffd166', hp: 0.3, v: 100 },
-      { key: 'MEH', ms: 200, color: '#8a8a8a', hp: 0.0, v: 50 }
+      { key: 'GREAT', ms: 40, color: '#ff66aa', hp: 5, v: 300 },
+      { key: 'OK', ms: 130, color: '#ffd166', hp: 2.5, v: 100 },
+      { key: 'MEH', ms: 200, color: '#8a8a8a', hp: 0.25, v: 50 }
     ],
     /* 模式内部档位 → std 判定名的映射（std/catch 的 addHit 传的是老档名） */
     STD_MAP: { PERFECT: 'GREAT', GREAT: 'OK', GOOD: 'MEH' },
@@ -377,6 +379,58 @@ var OSU = window.Osu = window.Osu || {};
     S.score = OSU.scoreNow();
   };
 
+  /* ---------- 血条（官方 DrainingHealthProcessor） ----------
+     完美打完一条谱，血条应当刚好落在 difficultyRange(hp, 0.99, 0.9, 0.4) 附近；
+     官方做法是二分拟合出「每秒掉血率」，而不是写死一个常数。
+     这里把官方 0–1 的血量换算到 0–100（×100），拟合循环逐行照 ComputeDrainRate。 */
+  OSU.healthTarget = function (hpSetting) {
+    return 100 * U.difficultyRange(hpSetting == null ? 5 : hpSetting, 0.99, 0.9, 0.4);
+  };
+
+  OSU.fitDrainRate = function (increases, startTime, target) {
+    if (!increases || increases.length <= 1) return 0;
+    var adjustment = 1, result = 1, MAX = 31;
+    for (var iter = 0; iter < MAX && adjustment > 0; iter++) {
+      var h = 100, lowest = 100;
+      for (var i = 0; i < increases.length; i++) {
+        var t = increases[i].time;
+        var last = i > 0 ? increases[i - 1].time : startTime;
+        h -= (t - last) * result;
+        if (h < lowest) lowest = h;
+        h = Math.min(100, h + increases[i].amount);
+        if (lowest < 0) break;
+      }
+      if (Math.abs(lowest - target) <= 1) break;            /* 0–1 刻度下的 0.01 = 这里的 1 */
+      adjustment *= 2;
+      result += (1 / adjustment) * Math.sign(lowest - target);
+    }
+    return Math.max(0, result);
+  };
+
+  /* 完美谱面的回血序列：圆 = 一次 Great(5)，滑条 = 头 + 每个 tick/repeat + 尾，转盘 = 结束一次 */
+  OSU.drainRateFor = function (notes, hpSetting) {
+    var inc = [], i, n;
+    for (i = 0; i < notes.length; i++) {
+      n = notes[i];
+      if (!n) continue;
+      if (n.type === 'spinner') {
+        inc.push({ time: n.endTime || n.time, amount: 5 });
+      } else if (n.type === 'slider') {
+        inc.push({ time: n.time, amount: 5 });
+        if (n.events) for (var k = 0; k < n.events.length; k++) inc.push({ time: n.events[k].time, amount: 5 });
+        inc.push({ time: n.endTime || n.time, amount: 5 });
+      } else if (n.type === 'hold' || n.type === 'roll') {
+        inc.push({ time: n.time, amount: 5 });
+        inc.push({ time: n.endTime || n.time, amount: 5 });
+      } else {
+        inc.push({ time: n.time, amount: 5 });
+      }
+    }
+    if (!inc.length) return 0;
+    inc.sort(function (a, b) { return a.time - b.time; });
+    return OSU.fitDrainRate(inc, inc[0].time, OSU.healthTarget(hpSetting));
+  };
+
   OSU.addHit = function (res, x, y) {
     res = OSU.normJudge(res);
     var j = U.judgeOf(res);
@@ -407,9 +461,8 @@ var OSU = window.Osu = window.Osu || {};
     S.counts[isBreak ? 'BREAK' : 'MISS'] = (S.counts[isBreak ? 'BREAK' : 'MISS'] || 0) + 1;
     /* Slider break 只断 combo/扣血，不作为 accuracy 的一个 Miss 判定。 */
     if (!isBreak) S.judged++;
-    /* 扣血量随谱面的 HP drain 走：HP5 约 -5，HP10 约 -8 */
-    var drain = 2.4 + (S.hp || 5) * 0.55;
-    S.health = U.clamp(S.health - (isBreak ? 2 : drain), 0, 100);
+    /* 官方：Miss −0.1（血条 0–100 即 −10），滑条断连按 LargeTickMiss −5 */
+    S.health = U.clamp(S.health - (isBreak ? 5 : 10), 0, 100);
     S.score = OSU.scoreNow();
     OSU.popup(isBreak ? 'BREAK' : 'MISS', C.MISS_COLOR, x, y);
     OSU.spark(x, y, C.MISS_COLOR);

@@ -42,6 +42,11 @@ var OSU = window.Osu = window.Osu || {};
 
   UI.showView = function (name) {
     S.view = name;
+    /* 游玩时进入真全屏：藏掉站点顶栏，画布铺满整屏（和 osu! 一样） */
+    var appEl = $('osu-app');
+    if (appEl) appEl.classList.toggle('is-playing', name === 'play');
+    document.documentElement.classList.toggle('osu-playing', name === 'play');
+    if (OSU.game && OSU.game.resize) setTimeout(function () { OSU.game.resize(); }, 30);
     VIEWS.forEach(function (v) {
       var el = $('osu-' + v);
       if (el) { el.classList.toggle('is-on', v === name); if (v === name) { el.classList.remove('osu-view-enter'); void el.offsetWidth; el.classList.add('osu-view-enter'); } }

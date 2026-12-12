@@ -276,7 +276,44 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
 .osu-mult b { color: var(--osu-accent2); }
 
 /* ---------------- 游戏 ---------------- */
-#osu-play { position: relative; padding: 8px 0 0; gap: 6px; }
+#osu-play { position: relative; padding: 0; gap: 0; overflow: hidden; }
+
+/* 全屏游玩：canvas 铺满整个视图，顶栏 / HUD / 鼓键都浮在上面（和 osu! 一样没有边框留白） */
+#osu-play.is-on {
+  position: relative;
+  display: grid; grid-template-rows: minmax(0, 1fr) auto; grid-template-columns: 100%;
+}
+#osu-play .osu-play-top {
+  position: absolute; left: 0; right: 0; top: 0; z-index: 7;
+  padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 14px;
+  background: linear-gradient(180deg, rgba(6,4,10,.72), rgba(6,4,10,0));
+  pointer-events: none;
+}
+#osu-play .osu-play-top > * { pointer-events: auto; }
+
+#osu-play .osu-board-wrap {
+  position: relative; inset: auto; padding: 0; margin: 0; min-height: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+#osu-play .osu-cv-box { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+#osu-play #osu-cv { border-radius: 0; border: 0; box-shadow: none; }
+
+#osu-play .osu-hud {
+  position: absolute; left: 0; right: 0; bottom: var(--osu-pads-h, 0px); top: auto; z-index: 6;
+  width: 100%; max-width: none; margin: 0;
+  padding: 26px 16px 10px;
+  background: linear-gradient(0deg, rgba(6,4,10,.6), rgba(6,4,10,0));
+  pointer-events: none;
+}
+/* 游玩中把站点头栏收起来，画布才是真的全屏 */
+#osu-app.is-playing > .osu-shell > .osu-top { display: none; }
+#osu-app.is-playing > .osu-shell { padding: 0; max-width: none; width: 100%; }
+#osu-play .osu-pads {
+  position: static; transform: none; justify-self: center; z-index: 8;
+  width: min(100%, var(--osu-cv-w, 100%)); max-width: none; margin: 0;
+  padding: 4px 6px calc(4px + env(safe-area-inset-bottom, 0px));
+}
+#osu-play .osu-pad { height: 56px; background: color-mix(in srgb, var(--glass-bg, rgba(15,8,25,.7)) 78%, transparent); }
 .osu-play-top {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
   flex: 0 0 auto;
