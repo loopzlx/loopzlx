@@ -24,6 +24,46 @@ async def cjk_texts(page):
         return out;
     }""")
 
+
+async def native_pages(b):
+    """自带语言开关的两页：默认英文、跟随 lzx.lang、点自己的按钮会写回站点语言。"""
+    fails = []
+    for name in ["lan-share", "vpn-node-manager"]:
+        for preset in [None, "zh"]:
+            ctx = await b.new_context(viewport={"width": 1100, "height": 900})
+            pg = await ctx.new_page()
+            errs = []
+            pg.on("pageerror", lambda e: errs.append(str(e)))
+            script = "try{localStorage.clear();"
+            if preset:
+                script += "localStorage.setItem('lzx.lang','zh');"
+            script += "}catch(e){}"
+            await pg.add_init_script(script)
+            await pg.goto(f"{BASE}/html/tools/{name}.html")
+            await pg.wait_for_timeout(1000)
+            label = f"{name}@{preset or 'unset'}"
+            want = "zh-CN" if preset == "zh" else "en"
+            got = await pg.evaluate("() => document.documentElement.lang")
+            if got != want:
+                fails.append(f"{label}: 期望 {want}，实际 {got}")
+            else:
+                print("ok", label, "lang", got)
+            sel = "#langEn, #lang-en" if preset == "zh" else "#langZh, #lang-zh"
+            btn = await pg.query_selector(sel)
+            if btn:
+                await btn.click()
+                await pg.wait_for_timeout(400)
+                back = await pg.evaluate("() => localStorage.getItem('lzx.lang')")
+                expect = "en" if preset == "zh" else "zh"
+                if back != expect:
+                    fails.append(f"{label}: 切换未写回 lzx.lang（{back}）")
+                else:
+                    print("ok", label, "writes back lzx.lang =", back)
+            if errs:
+                fails.append(f"{label}: JS 报错 {errs[:1]}")
+            await ctx.close()
+    return fails
+
 async def main():
     fails = []
     async with async_playwright() as pw:
@@ -75,6 +115,7 @@ async def main():
                 if errs:
                     fails.append(f"{label}: JS 报错 {errs[:1]}")
                 await ctx.close()
+        fails += await native_pages(b)
         await b.close()
     if fails:
         print("FAIL", len(fails))

@@ -1,7 +1,13 @@
 {
-  "version": "7.36.0",
+  "version": "7.37.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.37.0",
+      "date": "2026-12-12",
+      "note": "LAN Share 和 VPN 节点管理器不再自己记语言：默认跟站点一致（英文），站点切中文它们跟着切，页内点「中文 / EN」也会把语言写回站点，别的标签页和覆盖率一起变；这两个页原来把语言存在各自的 key 里，现在统一到 lzx.lang",
+      "noteEn": "LAN Share and VPN Node Manager no longer keep their own language: they start with the site language (English by default), follow site switches, and clicking their in-page 中文 / EN writes the choice back to the site so other tabs and overlays follow too. Both previously stored a private key; now it is the shared lzx.lang."
+    },
     {
       "version": "7.36.0",
       "date": "2026-12-12",

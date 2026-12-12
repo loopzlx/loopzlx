@@ -1,7 +1,7 @@
 {
   "name": "loopzlx-site",
   "private": true,
-  "version": "7.36.0",
+  "version": "7.37.0",
   "description": "LOOPZLX cyber portfolio（纯静态站）。版本号以 version.json 为准。",
   "scripts": {
     "build:css": "node tools/build-tailwind.mjs",
