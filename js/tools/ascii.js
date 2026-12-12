@@ -277,7 +277,7 @@ function renderImage(){
   else out.textContent = lastImageResult.text;
 
   fitFont(out, cols);
-  $('#stat').textContent = `${cols} × ${rows} 字符 · ${(lastImageResult.text.length / 1024).toFixed(1)} KB`;
+  TP.set($('#stat'), `${cols} × ${rows} 字符 · ${(lastImageResult.text.length / 1024).toFixed(1)} KB`, `${cols} × ${rows} chars · ${(lastImageResult.text.length / 1024).toFixed(1)} KB`);
 }
 
 $('#cols').addEventListener('input', e => {
@@ -713,7 +713,7 @@ function showGifFrame(i){
   if (gifColoredFlag) out.innerHTML = res.html;
   else out.textContent = res.text;
   $('#gifProgress').value = gifCurrentFrame;
-  $('#gifFrameInfo').textContent = `帧 ${gifCurrentFrame + 1} / ${asciiFrames.length}`;
+  TP.set($('#gifFrameInfo'), `帧 ${gifCurrentFrame + 1} / ${asciiFrames.length}`, `Frame ${gifCurrentFrame + 1} / ${asciiFrames.length}`);
 }
 
 function gifLoop(t){
@@ -1260,7 +1260,7 @@ async function bAdd(files){
     if (!img.naturalWidth){ URL.revokeObjectURL(url); toast('无法解码：' + f.name); continue; }
     bItems.push({ file: f, name: f.name, url, img, w: img.naturalWidth, h: img.naturalHeight, exif: await readExif(f), out: null });
   }
-  $('#bInfo').textContent = `${bItems.length} 张待处理`;
+  TP.set($('#bInfo'), `${bItems.length} 张待处理`, `${bItems.length} queued`);
   bRender();
 }
 

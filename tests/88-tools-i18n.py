@@ -3,9 +3,12 @@ import asyncio, sys
 from playwright.async_api import async_playwright
 
 BASE = "http://localhost:8770"
-PAGES = ["desk", "speed", "songid"]
+PAGES = ["desk", "speed", "songid", "ascii", "unicode", "media"]
+# lan-share / vpn-node-manager 自带语言开关，不接本层（见 tool-i18n.js 的早退）
 # 允许保留的中文：语言名按钮 / 切换器本身
 WHITELIST = {"中文", "中", "English"}
+# 数据本身带中文：识歌无；unicode 页的样式演示文本（"Hello 世界 123" 及其变体）属于内容而非界面
+DATA_OK = ("世界", "界世")
 
 async def cjk_texts(page):
     return await page.evaluate("""() => {
@@ -40,7 +43,7 @@ async def main():
                 # 1. 默认英文
                 if await pg.evaluate("() => document.documentElement.lang") != "en":
                     fails.append(f"{label}: 默认不是 en")
-                left = [t for t in await cjk_texts(pg) if t not in WHITELIST]
+                left = [t for t in await cjk_texts(pg) if t not in WHITELIST and not any(k in t for k in DATA_OK)]
                 if left:
                     fails.append(f"{label}: 英文模式残留中文 {left[:4]}")
                 else:
@@ -58,7 +61,7 @@ async def main():
                 # 3. 切回英文
                 await pg.click('#tp-lang button[data-l="en"]')
                 await pg.wait_for_timeout(500)
-                left2 = [t for t in await cjk_texts(pg) if t not in WHITELIST]
+                left2 = [t for t in await cjk_texts(pg) if t not in WHITELIST and not any(k in t for k in DATA_OK)]
                 if left2:
                     fails.append(f"{label}: 切回英文残留 {left2[:4]}")
                 else:

@@ -14,7 +14,7 @@
   --tp-r: 10px;
 }
 html.theme-paper { --tp-r: 0px; --bg2: #fff; --bg3: #f4f4f4; --line: #0a0a0a; --border: #0a0a0a; }
-html { color-scheme: dark; }
+html { color-scheme: dark; overflow-x: hidden; }
 html.theme-sneaker, html.theme-paper { color-scheme: light; }
 body.tp { margin: 0; background: var(--bg-base); color: var(--text-main); font: 14px/1.6 Inter, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; min-height: 100vh; overflow-x: hidden; }
 body.tp::before, body.tp::after { display: none !important; }   /* 主站背景特效不进工具页 */

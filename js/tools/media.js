@@ -80,7 +80,7 @@ window.addEventListener('pointerup', () => {
 
 async function loadAudioFile(file){
   A.file = file;
-  $('#aMeta').innerHTML = `读取中… ${file.name}`;
+  $('#aMeta').innerHTML = TP('读取中… ', 'Reading… ') + file.name;
   const ab = await file.arrayBuffer();
   const ctx = new (window.AudioContext || window.webkitAudioContext)();
   try {
@@ -303,12 +303,12 @@ $('#aExport').onclick = async () => {
     $('#aOut').innerHTML = '';
     const b = document.createElement('button');
     b.className = 'act';
-    b.textContent = `下载 ${name}-edit.${ext} · ${fmtSize(blob.size)}`;
+    TP.set(b, `下载 ${name}-edit.${ext} · ${fmtSize(blob.size)}`, `Download ${name}-edit.${ext} · ${fmtSize(blob.size)}`);
     b.onclick = () => download(blob, `${name}-edit.${ext}`);
     $('#aOut').appendChild(b);
     const info = document.createElement('span');
     info.className = 'hint';
-    info.textContent = `时长 ${buf.duration.toFixed(2)} 秒 · ${buf.sampleRate} Hz · ${buf.numberOfChannels} 声道${fmt === 'mp3' ? ' · ' + kbps + ' kbps' : ''}`;
+    TP.set(info, `时长 ${buf.duration.toFixed(2)} 秒 · ${buf.sampleRate} Hz · ${buf.numberOfChannels} 声道${fmt === 'mp3' ? ' · ' + kbps + ' kbps' : ''}`, `${buf.duration.toFixed(2)}s · ${buf.sampleRate} Hz · ${buf.numberOfChannels} ch${fmt === 'mp3' ? ' · ' + kbps + ' kbps' : ''}`);
     $('#aOut').appendChild(info);
     download(blob, `${name}-edit.${ext}`);
   } catch(e){
@@ -445,7 +445,7 @@ $('#vGo').onclick = async () => {
       ctx.drawImage(v, sx, sy, sw, sh, 0, 0, W, H);
       const p = Math.min(1, (v.currentTime - start) / span);
       $('#vProg').style.width = (p * 100).toFixed(1) + '%';
-      $('#vState').textContent = `处理中 ${Math.round(p * 100)}% · ${fmtTime(Math.max(0, v.currentTime - start))} / ${fmtTime(span)}`;
+      TP.set($('#vState'), `处理中 ${Math.round(p * 100)}% · ${fmtTime(Math.max(0, v.currentTime - start))} / ${fmtTime(span)}`, `Encoding ${Math.round(p * 100)}% · ${fmtTime(Math.max(0, v.currentTime - start))} / ${fmtTime(span)}`);
       if (v.currentTime >= end - 0.02 || v.ended) return resolve();
       requestAnimationFrame(tick);
     };
@@ -469,7 +469,7 @@ $('#vGo').onclick = async () => {
   $('#vOut').innerHTML = '';
   const b = document.createElement('button');
   b.className = 'act';
-  b.textContent = `下载 ${name}-compressed.${ext} · ${fmtSize(blob.size)}`;
+  TP.set(b, `下载 ${name}-compressed.${ext} · ${fmtSize(blob.size)}`, `Download ${name}-compressed.${ext} · ${fmtSize(blob.size)}`);
   b.onclick = () => download(blob, `${name}-compressed.${ext}`);
   $('#vOut').appendChild(b);
   vLog('完成：' + fmtSize(blob.size));
@@ -487,7 +487,7 @@ $('#vSnap').onclick = () => {
     download(b, `${name}-frame-${stamp}s.png`);
     const info = document.createElement('span');
     info.className = 'hint';
-    info.textContent = `已截取 ${stamp}s 处画面 · ${c.width}×${c.height} · ${fmtSize(b.size)}`;
+    TP.set(info, `已截取 ${stamp}s 处画面 · ${c.width}×${c.height} · ${fmtSize(b.size)}`, `Grabbed frame at ${stamp}s · ${c.width}×${c.height} · ${fmtSize(b.size)}`);
     $('#vOut').appendChild(info);
   }, 'image/png');
 };
@@ -698,11 +698,11 @@ $('#vGif').onclick = async () => {
   await new Promise(r => setTimeout(r, 30));
   const blob = gifEncode(frames, w, h, gap);
   const name = (V.file.name || 'video').replace(/\.[^.]+$/, '');
-  $('#vState').textContent = `GIF 完成 · ${frames.length} 帧`;
+  TP.set($('#vState'), `GIF 完成 · ${frames.length} 帧`, `GIF done · ${frames.length} frames`);
   $('#vProg').style.width = '100%';
   const b = document.createElement('button');
   b.className = 'act';
-  b.textContent = `下载 ${name}.gif · ${fmtSize(blob.size)}`;
+  TP.set(b, `下载 ${name}.gif · ${fmtSize(blob.size)}`, `Download ${name}.gif · ${fmtSize(blob.size)}`);
   b.onclick = () => download(blob, `${name}.gif`);
   $('#vOut').innerHTML = '';
   $('#vOut').appendChild(b);
@@ -885,7 +885,7 @@ $('#bJoin').onclick = async () => {
     $('#bProg').style.width = '100%';
     const btn = document.createElement('button');
     btn.className = 'act';
-    btn.textContent = `下载 ${name} · ${fmtTime(merged.duration)} · ${fmtSize(blob.size)}`;
+    TP.set(btn, `下载 ${name} · ${fmtTime(merged.duration)} · ${fmtSize(blob.size)}`, `Download ${name} · ${fmtTime(merged.duration)} · ${fmtSize(blob.size)}`);
     btn.onclick = () => download(blob, name);
     $('#bOut').innerHTML = '';
     $('#bOut').appendChild(btn);

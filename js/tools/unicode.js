@@ -194,7 +194,9 @@ function showList(cps, note){
     frag.appendChild(d);
   }
   grid.appendChild(frag);
-  document.getElementById('gnote').textContent = note || (cps.length ? `共 ${cps.length} 个结果` + (cps.length > 600 ? '，只显示前 600 个' : '') : '没找到，试试英文名或 U+ 码位');
+  document.getElementById('gnote').textContent = note || (cps.length
+    ? TP(`共 ${cps.length} 个结果` + (cps.length > 600 ? '，只显示前 600 个' : ''), `${cps.length} results` + (cps.length > 600 ? ', showing the first 600' : ''))
+    : TP('没找到，试试英文名或 U+ 码位', 'Nothing found — try an English name or a U+ code point'));
 }
 
 function parseQuery(q){
