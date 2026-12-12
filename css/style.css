@@ -1732,3 +1732,6 @@ html.theme-paper .lzx-co-me img { border-radius: 0; }
     .hl-card { padding: 10px 11px 22px; }
     .hl-name { font-size: 10.5px; }
 }
+
+/* 最近更新：标题两段式，中文「最近 + 更新」也要正常着色 */
+.hl-title span:first-child { color: inherit; margin-left: 0; }

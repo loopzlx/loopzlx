@@ -1151,35 +1151,43 @@
         });
     }
 
-    /* 首屏「最近更新」：读 version.json 的 changelog 前三条 */
+    /* 首屏「最近更新」：读 version.json 的 changelog 前三条，跟着站点语言切中英 */
     function initHeroLaunch() {
         const list = $('hu-list'), ver = $('hu-ver');
         if (!list) return;
-        const empty = () => { list.innerHTML = '<li class="hu-item hu-empty">—</li>'; };
+        let payload = null;
+        const isZh = () => (document.documentElement.lang || 'en').indexOf('zh') === 0;
+        function paint() {
+            if (!payload) return;
+            const items = (payload.changelog || []).slice(0, 3);
+            if (!items.length) { list.innerHTML = '<li class="hu-item hu-empty">—</li>'; return; }
+            const zh = isZh();
+            list.innerHTML = '';
+            items.forEach(c => {
+                const li = document.createElement('li');
+                li.className = 'hu-item';
+                const v = document.createElement('span');
+                v.className = 'hu-v';
+                v.textContent = c.version || '';
+                const dt = document.createElement('em');
+                dt.textContent = (c.date || '').slice(5).replace('-', '.');
+                v.appendChild(dt);
+                const note = document.createElement('span');
+                note.className = 'hu-note';
+                note.textContent = (zh ? c.note : (c.noteEn || c.note)) || '';
+                li.appendChild(v); li.appendChild(note);
+                list.appendChild(li);
+            });
+        }
         fetch('version.json', { cache: 'no-store' })
             .then(r => r.json())
             .then(d => {
+                payload = d;
                 if (ver && d.version) ver.textContent = d.version;
-                const items = (d.changelog || []).slice(0, 3);
-                if (!items.length) return empty();
-                list.innerHTML = '';
-                items.forEach(c => {
-                    const li = document.createElement('li');
-                    li.className = 'hu-item';
-                    const v = document.createElement('span');
-                    v.className = 'hu-v';
-                    v.textContent = c.version || '';
-                    const dt = document.createElement('em');
-                    dt.textContent = (c.date || '').slice(5).replace('-', '.');
-                    v.appendChild(dt);
-                    const note = document.createElement('span');
-                    note.className = 'hu-note';
-                    note.textContent = c.note || '';
-                    li.appendChild(v); li.appendChild(note);
-                    list.appendChild(li);
-                });
+                paint();
             })
-            .catch(empty);
+            .catch(() => { list.innerHTML = '<li class="hu-item hu-empty">—</li>'; });
+        window.addEventListener('lzx-language-change', () => setTimeout(paint, 220));
     }
 
     function initMenu() {

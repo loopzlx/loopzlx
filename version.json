@@ -1,31 +1,42 @@
 {
-  "version": "7.26.2",
+  "version": "7.27.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
     {
+      "version": "7.27.0",
+      "date": "2026-12-12",
+      "note": "首页「最近更新」支持中英切换：标题改成「最近更新 / LATEST UPDATES」，底部链接随语言变「全部更新记录 / FULL LOG」，更新说明按语言取 changelog 的 note / noteEn，切换语言即时重渲染（近几版都补了英文说明，缺英文时回落到中文）",
+      "noteEn": "The home Latest Updates card is now bilingual: the heading switches between LATEST UPDATES and 最近更新, the footer link follows the language, and each entry uses note or noteEn from version.json, re-rendering instantly when you switch language. Recent releases got English notes; entries without one fall back to Chinese."
+    },
+    {
       "version": "7.26.2",
       "date": "2026-12-12",
-      "note": "首页右栏继续精简：拿掉 STACK MIX 语言占比卡，只留「快捷直达」四宫格与「最近更新」两块；相关样式与统计脚本一并删除，首页少一次 GitHub 仓库请求"
+      "note": "首页右栏继续精简：拿掉 STACK MIX 语言占比卡，只留「快捷直达」四宫格与「最近更新」两块；相关样式与统计脚本一并删除，首页少一次 GitHub 仓库请求",
+      "noteEn": "Home right column trimmed again: the STACK MIX language-share card is gone, leaving only Quick Launch and Latest Updates; its styles and stats script were removed too, so the page makes one fewer GitHub request."
     },
     {
       "version": "7.26.1",
       "date": "2026-12-12",
-      "note": "首页数据探测清理：去掉根本不存在的 README.txt（线上一路 404），GitHub API 限流时自动落到 ungh.cc 取仓库数/星数"
+      "note": "首页数据探测清理：去掉根本不存在的 README.txt（线上一路 404），GitHub API 限流时自动落到 ungh.cc 取仓库数/星数",
+      "noteEn": "Home data probing cleanup: dropped the nonexistent README.txt (404 on every load), and GitHub API rate limits now fall back to ungh.cc for repo and star counts."
     },
     {
       "version": "7.26.0",
       "date": "2026-12-12",
-      "note": "首页右栏换血：下线 GitHub 贪吃蛇贡献墙，换成「快捷直达」四宫格（GameHub · 蔚蓝百科 · 工具箱 · 博客，点一下直接开，不用翻菜单）与「最近更新」卡片（直接读 version.json 的 changelog 前三条，版本号 + 日期 + 内容，附全部提交入口）；STACK MIX 拆出来独立初始化；作品区 Neural Matrix 卡改为 Build Log，点击滚到更新卡"
+      "note": "首页右栏换血：下线 GitHub 贪吃蛇贡献墙，换成「快捷直达」四宫格（GameHub · 蔚蓝百科 · 工具箱 · 博客，点一下直接开，不用翻菜单）与「最近更新」卡片（直接读 version.json 的 changelog 前三条，版本号 + 日期 + 内容，附全部提交入口）；STACK MIX 拆出来独立初始化；作品区 Neural Matrix 卡改为 Build Log，点击滚到更新卡",
+      "noteEn": "Home right column rebuilt: the GitHub snake contribution wall is retired and replaced by a Quick Launch grid (GameHub, Celeste Wiki, Tools, Blog — one tap, no menu) plus a Latest Updates card reading the top three entries of version.json, with a link to the full commit log. The Neural Matrix project card became Build Log."
     },
     {
       "version": "7.25.0",
       "date": "2026-12-12",
-      "note": "手机端蔚蓝百科加「快捷目录」：右下角悬浮按钮显示当前章节（如 2.1 亚像素·原理），点开是底部抽屉目录——按 7 组 26 章分组、自动高亮并滚到当前章节、点条目直接跳转后自动收起、带「回到顶部」；页面顶部那块内嵌目录在手机上收起，省出一屏空间；代码块字号同步收小"
+      "note": "手机端蔚蓝百科加「快捷目录」：右下角悬浮按钮显示当前章节（如 2.1 亚像素·原理），点开是底部抽屉目录——按 7 组 26 章分组、自动高亮并滚到当前章节、点条目直接跳转后自动收起、带「回到顶部」；页面顶部那块内嵌目录在手机上收起，省出一屏空间；代码块字号同步收小",
+      "noteEn": "Mobile Celeste Wiki gets a quick table of contents: a floating pill shows the current chapter; tapping it opens a bottom sheet grouped by the 7 parts / 26 sections, highlights where you are, jumps on tap and closes itself, with a back-to-top button. The inline TOC is hidden on phones and code blocks use a smaller font."
     },
     {
       "version": "7.24.0",
       "date": "2026-12-12",
-      "note": "手机端 UI 优化：wiki 工具栏不再折三行（搜索独占一行、按钮一行横滑，高度 175→96px），表格按屏宽自适应不再被截断、表头不换行、卡片与正文行高收紧，目录/图例/首屏描述精简；汉堡菜单改实底 + 打开时锁滚动并模糊背景、菜单项改双列卡片、支持 Esc 关闭；首页手机首屏收紧（头像 64px、标题 clamp、间距压紧），GitHub 贡献墙更早出现在首屏"
+      "note": "手机端 UI 优化：wiki 工具栏不再折三行（搜索独占一行、按钮一行横滑，高度 175→96px），表格按屏宽自适应不再被截断、表头不换行、卡片与正文行高收紧，目录/图例/首屏描述精简；汉堡菜单改实底 + 打开时锁滚动并模糊背景、菜单项改双列卡片、支持 Esc 关闭；首页手机首屏收紧（头像 64px、标题 clamp、间距压紧），GitHub 贡献墙更早出现在首屏",
+      "noteEn": "Mobile UI pass: the wiki toolbar no longer wraps into three rows (search on its own line, buttons in one scrollable row, 175 to 96px), tables fit the screen instead of being clipped, headers stay on one line and cards are tighter; the hamburger menu is solid, locks scroll, blurs the page, uses two-column cards and closes with Esc; the home hero is more compact so the activity card showed up sooner."
     },
     {
       "version": "7.23.0",
