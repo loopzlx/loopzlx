@@ -1159,8 +1159,10 @@
             menu.classList.toggle('flex', show);
             toggle.innerHTML = show ? '<i class="fas fa-times"></i>' : '<i class="fas fa-bars"></i>';
             toggle.setAttribute('aria-expanded', String(show));
+            document.body.classList.toggle('nav-open', show);
         }
         toggle.addEventListener('click', () => setMenu(menu.classList.contains('hidden')));
+        document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.classList.contains('hidden')) setMenu(false); });
         menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
     }
 
