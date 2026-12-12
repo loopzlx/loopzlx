@@ -1523,6 +1523,11 @@ body.blog-open #app > :not(#blog-layer) { content-visibility: hidden; }
 /* 去掉大标题后内容不再居中，改成从顶部排 */
 #gh-hub.gh-view { justify-content: flex-start !important; padding-top: clamp(16px, 3vh, 32px); }
 .tools-home { justify-content: flex-start !important; padding-top: clamp(16px, 3vh, 32px); gap: 0 !important; }
+/* 桌面屏幕高、卡片少，垂直居中更平衡；手机仍然从顶部排，方便一眼看到全部 */
+@media (min-width: 861px) {
+  #gh-hub.gh-view { justify-content: center !important; padding-top: 0; }
+  .tools-home { justify-content: center !important; padding-top: 0; }
+}
 
 /* ---------- 站内搜索结果（终端内 /s 关键词） ---------- */
 .lzx-sr { display: grid; gap: 6px; margin: 2px 0 10px; }

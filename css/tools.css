@@ -140,3 +140,67 @@ body.tools-open #preloader { display: none !important; }
   #tools-layer, .tools-card, .tools-card::after, .tools-btn { transition: none !important; }
 }
 #tools-layer:focus{outline:none}
+
+/* ===== v7.29 极简皮肤：平面卡片、去掉光晕与圆环、信息密度提高 ===== */
+.tools-shell { font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif; }
+.tools-shell::before {                    /* 背景只留极淡的一层光 */
+  background: radial-gradient(80% 50% at 50% -10%, color-mix(in srgb, var(--primary) 20%, transparent), transparent 70%);
+  opacity: .45;
+}
+.tools-top { height: 56px; }
+.tools-brand { font-family: 'Share Tech Mono', Consolas, monospace; font-size: 14px; letter-spacing: .12em; }
+.tools-brand small { display: none; }
+.tools-btn {
+  height: 32px; padding: 0 11px; border-radius: 8px;
+  font-size: 11px; font-weight: 500; letter-spacing: .02em; text-transform: none;
+  background: color-mix(in srgb, var(--bg-base) 55%, transparent);
+}
+
+.tools-home { justify-content: flex-start; gap: 14px; padding: clamp(16px, 2.4vw, 26px) clamp(14px, 2.6vw, 34px) 22px; }
+.tools-hero { text-align: left; display: flex; align-items: baseline; gap: 10px; }
+.tools-hero h1 { font-size: 15px; font-weight: 650; letter-spacing: .06em; text-shadow: none; }
+.tools-hero p { margin: 0; font-size: 11px; letter-spacing: .02em; color: var(--text-muted); }
+
+.tools-cards { width: 100%; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.tools-card {
+  min-height: 0; padding: 14px 15px 13px; gap: 6px; border-radius: 12px;
+  border-color: color-mix(in srgb, var(--glass-border) 70%, transparent);
+  background: color-mix(in srgb, #fff 4%, var(--bg-base));
+  transition: border-color .18s, background .18s;
+}
+.tools-card::after { display: none; }
+.tools-card:hover { transform: none; box-shadow: none;
+  border-color: color-mix(in srgb, var(--primary) 55%, transparent);
+  background: color-mix(in srgb, var(--primary) 7%, var(--bg-base)); }
+.tools-card-ico { width: 30px; height: 30px; margin: 0 0 2px; font-size: 14px; border-radius: 8px;
+  border-color: color-mix(in srgb, var(--primary) 28%, transparent); background: color-mix(in srgb, var(--primary) 9%, transparent); }
+.tools-card-name { font-family: 'Share Tech Mono', Consolas, monospace; font-size: 12.5px; font-weight: 600; letter-spacing: .04em; }
+.tools-card-desc { font-size: 11px; line-height: 1.5; letter-spacing: 0; }
+.tools-card-status { top: 13px; right: 13px; gap: 5px; font-size: 9px; letter-spacing: .1em; font-weight: 500; }
+.tools-card-status i { width: 5px; height: 5px; box-shadow: none; }
+.tools-log { display: none; }
+
+.theme-sneaker .tools-card, .theme-paper .tools-card { background: color-mix(in srgb, #fff 94%, var(--primary)); }
+
+@media (max-width: 640px) {
+  .tools-top { height: 52px; min-height: 0; padding: 10px 12px; }
+  .tools-brand { font-size: 12px; }
+  .tools-btn { min-width: 0; height: 32px; padding: 0 9px; font-size: 10px; }
+  .tools-home { padding: 14px 12px calc(18px + env(safe-area-inset-bottom)); gap: 10px; }
+  .tools-hero h1 { font-size: 13px; }
+  .tools-hero p { font-size: 10px; }
+  .tools-cards { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .tools-card { padding: 12px 13px; }
+  .tools-card-name { font-size: 12px; max-width: calc(100% - 54px); }
+  .tools-card-desc { font-size: 10.5px; }
+}
+
+/* v7.29 补丁：桌面 4 列，别挤成 6 列小方块 */
+@media (min-width: 641px) {
+  .tools-cards { max-width: 1040px; margin: 0 auto; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); }
+}
+
+/* v7.29 补丁：桌面内容垂直居中 */
+@media (min-width: 861px) {
+  .tools-home { justify-content: center; }
+}

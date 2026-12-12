@@ -1,7 +1,13 @@
 {
-  "version": "7.28.0",
+  "version": "7.28.1",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.28.1",
+      "date": "2026-12-12",
+      "note": "GameHub 与工具箱换极简皮肤：去掉背景网格、光晕、卡片右上角圆环、霓虹描边与底部日志条；字体换成常规无衬线（只保留等宽做小标签），卡片降到 12px 圆角、统一 232px 栅格、桌面四列并垂直居中；手机端 GameHub 改成「图标 + 名称 + 一行说明」的紧凑列表，工具箱单列更密，一屏能看全",
+      "noteEn": "GameHub and Toolbox got a minimal skin: no more grid overlay, glow, corner arcs, neon borders or log bar. Type switched to a normal sans stack (mono kept for small labels), cards use a 12px radius on one 232px grid, four per row and vertically centred on desktop. On phones GameHub becomes a compact icon + name + one-line list, and Toolbox gets denser single-column cards so everything fits on one screen."
+    },
     {
       "version": "7.28.0",
       "date": "2026-12-12",
