@@ -35,15 +35,13 @@ for (const f of ['index.html', 'load.html']) {
     .replace(/(<meta (?:property="og:image"|name="twitter:image") content=")[^"]*(")/g, '$1' + SITE + 'assets/og.png$2')
     .replace(/\d+ 项成就/g, achCount + ' 项成就'));
 }
-/* Wiki（单文件，中 / 英）：canonical / og / hreflang 跟着域名走 */
-for (const f of ['html/wiki/wiki.html', 'html/wiki/wiki.en.html']) {
-  patch(f, (s) => s
-    .replace(/(<meta property="og:url" content=")[^"]*(")/, '$1' + SITE + f + '$2')
-    .replace(/(<link rel="canonical" href=")[^"]*(")/, '$1' + SITE + f + '$2')
-    .replace(/(<link rel="alternate" hreflang="zh-CN" href=")[^"]*(")/, '$1' + SITE + 'html/wiki/wiki.html$2')
-    .replace(/(<link rel="alternate" hreflang="en" href=")[^"]*(")/, '$1' + SITE + 'html/wiki/wiki.en.html$2')
-    .replace(/(<meta (?:property="og:image"|name="twitter:image") content=")[^"]*(")/g, '$1' + SITE + 'assets/og-wiki.png$2'));
-}
+/* Celeste Wiki（单文件，页内自带中 / 英切换）：canonical / og 跟着域名走 */
+patch('html/wiki/wiki.html', (s) => s
+  .replace(/(<meta property="og:url" content=")[^"]*(")/, '$1' + SITE + 'html/wiki/wiki.html$2')
+  .replace(/(<link rel="canonical" href=")[^"]*(")/, '$1' + SITE + 'html/wiki/wiki.html$2')
+  .replace(/(<link rel="alternate" hreflang="zh-CN" href=")[^"]*(")/, '$1' + SITE + 'html/wiki/wiki.html$2')
+  .replace(/(<link rel="alternate" hreflang="x-default" href=")[^"]*(")/, '$1' + SITE + 'html/wiki/wiki.html$2')
+  .replace(/(<meta (?:property="og:image"|name="twitter:image") content=")[^"]*(")/g, '$1' + SITE + 'assets/og-wiki.png$2'));
 function writeIfChanged(file, text) {
   const p = path.join(ROOT, file);
   if (!fs.existsSync(p) || fs.readFileSync(p, 'utf8') !== text) { fs.writeFileSync(p, text); changed.push(file); }
@@ -54,7 +52,7 @@ writeIfChanged('sitemap.xml',
   '  <url><loc>' + SITE + '</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>\n' +
   '  <url><loc>' + SITE + 'blog/</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>\n' +
   '  <url><loc>' + SITE + 'html/wiki/wiki.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>\n' +
-  '  <url><loc>' + SITE + 'html/wiki/wiki.en.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>\n</urlset>\n');
+  '</urlset>\n');
 
 /* 1c) 博客配置里的域名跟随 siteUrl（后台生成链接、OAuth/阅读量来源校验） */
 patch('blog/data/config.json', (s) => {

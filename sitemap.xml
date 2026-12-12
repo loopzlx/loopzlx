@@ -3,5 +3,4 @@
   <url><loc>https://loopzlx.vercel.app/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
   <url><loc>https://loopzlx.vercel.app/blog/</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://loopzlx.vercel.app/html/wiki/wiki.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
-  <url><loc>https://loopzlx.vercel.app/html/wiki/wiki.en.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
 </urlset>

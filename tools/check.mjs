@@ -26,7 +26,7 @@ for (const p of posts) {
   if (p.cover && !/^https?:/.test(p.cover) && !fs.existsSync(path.join(ROOT, 'blog', p.cover))) errs.push(`${p.slug}: 封面不存在 ${p.cover}`);
   if (!fs.existsSync(path.join(ROOT, 'blog/p', p.slug + '.html'))) errs.push(`${p.slug}: 缺少分享页 blog/p/${p.slug}.html（先运行 node tools/build-blog.mjs）`);
 }
-for (const f of ['index.html', 'load.html', 'html/wiki/wiki.html', 'html/wiki/wiki.en.html']) {
+for (const f of ['index.html', 'load.html', 'html/wiki/wiki.html']) {
   const s = rd(f);
   for (const m of s.matchAll(/<(?:link rel="(?:canonical|alternate)"[^>]*href|meta (?:property="og:(?:url|image)"|name="twitter:image") content)="(https?:[^"]+)"/g)) {
     if (new URL(m[1]).origin !== ORIGIN) errs.push(`${f}: 域名 ${m[1]} 与 siteUrl(${ORIGIN}) 不一致`);

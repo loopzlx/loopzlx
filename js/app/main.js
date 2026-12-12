@@ -98,7 +98,7 @@
           imgCyber: 'img/projects/game-hub-cyber.svg', imgSneaker: 'img/projects/game-hub-light.svg' },
         { cat: 'dev', act: 'wall', title: 'Neural Matrix', en: 'SVG & canvas data viz', zh: 'SVG / Canvas 数据可视化',
           imgCyber: 'img/projects/neural-matrix-cyber.svg', imgSneaker: 'img/projects/neural-matrix-light.svg' },
-        { cat: 'dev', act: 'wiki', title: 'Site Wiki', en: 'Docs: commands, modules, save codes', zh: '站点百科 · 命令 / 模块 / 存档码',
+        { cat: 'dev', act: 'wiki', title: 'Celeste Wiki', en: '77 techs · frames · decompiled source', zh: '蔚蓝百科 · 77 项技巧 / 帧数 / 源码',
           imgCyber: 'img/projects/wiki-cyber.svg', imgSneaker: 'img/projects/wiki-light.svg' }
     ];
 
@@ -107,11 +107,11 @@
     function openWiki() {
         if (!wikiWin) {
             const w = document.createElement('div');
-            w.className = 'lzx-wiki'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', 'LOOPZLX Wiki');
-            w.innerHTML = '<div class="lzx-wiki-box"><div class="lzx-wiki-bar"><b>WIKI</b><span></span>' +
+            w.className = 'lzx-wiki'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', 'Celeste Wiki');
+            w.innerHTML = '<div class="lzx-wiki-box"><div class="lzx-wiki-bar"><b>CELESTE WIKI</b><span></span>' +
                 '<a class="lzx-wiki-ext" href="html/wiki/wiki.html" target="_blank" rel="noopener">新标签页 ↗</a>' +
                 '<button type="button" class="lzx-wiki-x" aria-label="关闭">✕</button></div>' +
-                '<iframe class="lzx-wiki-frame" title="LOOPZLX Wiki" loading="lazy"></iframe></div>';
+                '<iframe class="lzx-wiki-frame" title="Celeste Wiki" loading="lazy"></iframe></div>';
             document.body.appendChild(w);
             w.addEventListener('click', e => { if (e.target === w) closeWiki(); });
             w.querySelector('.lzx-wiki-x').addEventListener('click', closeWiki);
@@ -119,8 +119,8 @@
         }
         const light = /theme-(sneaker|paper)/.test(document.documentElement.className);
         const f = wikiWin.querySelector('iframe');
-        const page = currentLang === 'zh' ? 'html/wiki/wiki.html' : 'html/wiki/wiki.en.html';
-        const url = page + '?embed=1&t=' + (light ? 'light' : 'dark');
+        const page = 'html/wiki/wiki.html';
+        const url = page + '?embed=1&t=' + (light ? 'light' : 'dark') + '&lang=' + (currentLang === 'zh' ? 'zh' : 'en');
         const ext = wikiWin.querySelector('.lzx-wiki-ext');
         ext.setAttribute('href', page); ext.textContent = currentLang === 'zh' ? '新标签页 ↗' : 'New tab ↗';
         wikiWin.querySelector('.lzx-wiki-x').setAttribute('aria-label', currentLang === 'zh' ? '关闭' : 'Close');
