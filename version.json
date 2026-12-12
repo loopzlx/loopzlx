@@ -1,7 +1,13 @@
 {
-  "version": "7.39.2",
+  "version": "7.40.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.40.0",
+      "date": "2026-12-12",
+      "note": "WASM 街机面板重做了一遍：顶上一个 WASM 方块标识、小节标题带细线；预设从一枚小按钮变成带缩略块的卡片；zip 从普通按钮变成虚线投放区，拖文件进来整块高亮；信任提醒换成小感叹号条；最近玩过那几行也有了自己的悬停反馈",
+      "noteEn": "Rebuilt the WASM arcade panel: a WASM badge up top, section labels with hairline rules, the preset is now a card with a thumbnail tile instead of a bare chip, the zip button became a dashed dropzone that highlights on drag, the trust note sits behind a small \"!\" bar, and recent packs get hover states."
+    },
     {
       "version": "7.39.2",
       "date": "2026-12-12",
