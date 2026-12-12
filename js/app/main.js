@@ -10,18 +10,25 @@
     const percentText = document.getElementById('load-percent');
     const preloader = document.getElementById('preloader');
     if (progressBar && percentText) {
+        let finished = false;
+        const finish = () => {
+            if (finished) return;
+            finished = true;
+            progressBar.style.width = '100%';
+            percentText.textContent = '100%';
+            if (preloader) preloader.classList.add('hidden');
+        };
         const loadInterval = setInterval(() => {
-            progress += Math.random() * 20;
-            /* 页面（含字体/图片）没完全加载完之前停在 96%，不提前退出 */
-            if (progress > 96 && document.readyState !== 'complete') progress = 96;
-            if (progress >= 100) {
-                progress = 100;
-                clearInterval(loadInterval);
-                if (preloader) preloader.classList.add('hidden');
-            }
+            progress += Math.random() * 17 + 5;
+            const complete = document.readyState === 'complete';
+            /* 页面（含字体/图片）没加载完先停在 92%，但不再无限等 */
+            if (!complete && progress > 92) progress = 92;
+            if (progress >= 100 || complete) { clearInterval(loadInterval); finish(); }
             progressBar.style.width = progress + '%';
             percentText.textContent = Math.floor(progress) + '%';
-        }, 100);
+        }, 110);
+        /* 兜底：外链字体 / 接口卡住时最多 8 秒也让用户进站 */
+        setTimeout(() => { clearInterval(loadInterval); finish(); }, 8000);
     }
 
     const CyberClock = (function () {
@@ -186,6 +193,7 @@
         entry.append(time, document.createTextNode(' '), text);
         logContent.appendChild(entry);
         while (logContent.children.length > 100) logContent.removeChild(logContent.firstChild);
+        logContent.scrollTop = logContent.scrollHeight;
         logContent.scrollTop = logContent.scrollHeight;
     }
 
@@ -1241,6 +1249,11 @@
 
             const bc = $('broadcast-btn');
             if (bc) bc.addEventListener('click', sendDanmaku);
+            const lc = $('log-clear');
+            if (lc) lc.addEventListener('click', () => {
+                if (logContent) logContent.textContent = '';
+                addLog('System: Console cleared');
+            });
             const di = $('danmaku-input');
             if (di) {
                 /* ↑↓ 翻历史、Tab 补全命令（v4.9） */

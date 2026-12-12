@@ -1,7 +1,13 @@
 {
-  "version": "7.28.1",
+  "version": "7.29.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.29.0",
+      "date": "2026-12-12",
+      "note": "加载、外观面板、控制台三处重做：首屏加载屏换成一行字标 + 细进度条（去掉描边字与粗进度块），第二级加载不再露出 INITIALIZING_KERNEL，8 秒兜底不会卡死；外观面板改成两列紧凑主题卡 + 真开关，手机上从底部弹出；控制台输入栏加 ❯ 提示符与描边 RUN 按钮，系统输出改成带窗口头、STABLE 标签和 CLEAR 按钮的终端卡片，日志自动滚到底",
+      "noteEn": "Redesigned the boot screen, appearance panel and console. Boot is now a single wordmark with a thin progress bar (no glitch outline, no chunky bar) and the second-stage loader no longer flashes INITIALIZING_KERNEL, with an 8s fallback so it can never hang. The appearance panel uses compact two-column theme cards with real switches and becomes a bottom sheet on phones. The console gains a ❯ prompt, an outlined RUN button, and a terminal-style output card with window header, STABLE pill and CLEAR button; new log lines scroll into view."
+    },
     {
       "version": "7.28.1",
       "date": "2026-12-12",

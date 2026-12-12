@@ -493,3 +493,22 @@ body.gamehub-open #log-window { opacity: 0; pointer-events: none; }
 @media (min-width: 641px) {
   .gh-cards-toy { grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); }
 }
+
+/* v7.29 toy 加载层：细环 spinner + 慢加载兜底按钮 */
+.gh-toy-load { gap: 12px; }
+.gh-toy-ring { position: relative; width: 34px; height: 34px; }
+.gh-toy-ring::before {
+  content: ''; position: absolute; inset: 0; border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--text-main, #fff) 12%, transparent);
+}
+.gh-toy-ring i {
+  position: absolute; inset: 0; border-radius: 50%; border: 2px solid transparent;
+  border-top-color: var(--gh-accent, #8a2be2);
+  border-right-color: color-mix(in srgb, var(--gh-accent, #8a2be2) 45%, transparent);
+  animation: gh-toy-spin 900ms linear infinite;
+}
+.gh-toy-load b { font-size: 12.5px; font-weight: 600; letter-spacing: .02em; }
+.gh-toy-load .gh-toy-load-tip { font-size: 10.5px; letter-spacing: .02em; color: var(--text-muted, #a78bcc); }
+.gh-toy-load-open { display: none; margin-top: 2px; height: 30px; font-size: 10.5px; letter-spacing: .04em; }
+.gh-toy-load.is-slow .gh-toy-load-open { display: inline-flex; }
+.gh-toy-load.is-slow .gh-toy-ring i { animation-duration: 1.5s; }

@@ -187,6 +187,7 @@
     };
     GH.toy = '';
 
+    var toySlowTimer = 0;
     function toyFrame() { return $('gh-toy-frame'); }
     function toyStage() { return $('gh-toy-stage'); }
 
@@ -195,6 +196,9 @@
         if (f && f.getAttribute('src')) f.removeAttribute('src');   /* 停掉后台音乐 / 循环 */
         var st = toyStage();
         if (st) st.classList.remove('is-ready');
+        clearTimeout(toySlowTimer);
+        var load = $('gh-toy-load');
+        if (load) load.classList.remove('is-slow');
         GH.toy = '';
     };
 
@@ -206,10 +210,21 @@
         if (title) title.textContent = t.name;
         if (open) open.href = t.url;
         if (st) st.classList.remove('is-ready');
+        var load = $('gh-toy-load'), loadOpen = $('gh-toy-load-open');
+        if (load) load.classList.remove('is-slow');
+        if (loadOpen) loadOpen.href = t.url;
         if (f) {
-            f.onload = function () { if (st) st.classList.add('is-ready'); };
+            f.onload = function () {
+                if (st) st.classList.add('is-ready');
+                if (load) load.classList.remove('is-slow');
+            };
             f.src = t.url;                                          /* 不加 ?v=：外站地址原样使用 */
         }
+        /* 8 秒还没出来，就把「在新标签打开」露出来，别让人干等 */
+        clearTimeout(toySlowTimer);
+        toySlowTimer = setTimeout(function () {
+            if (GH.view === 'toy' && load) load.classList.add('is-slow');
+        }, 8000);
         GH.show('toy');
         GH.log('TOY · ' + id);
     };
@@ -219,6 +234,8 @@
         var f = toyFrame(), st = toyStage();
         if (!t || !f) return;
         if (st) st.classList.remove('is-ready');
+        var load = $('gh-toy-load');
+        if (load) load.classList.remove('is-slow');
         f.src = 'about:blank';
         setTimeout(function () { f.src = t.url; }, 80);
         GH.log('TOY · reload');
