@@ -1142,7 +1142,8 @@
         initThemePicker();
         initAchEntry();
         initPWA();
-        initGHWall();
+        initGHWall();   /* 首页贡献墙已下线，这里会立刻返回 */
+        renderStack();  /* 贡献墙没了，STACK MIX 得单独初始化 */
         /* 语言切换时若成就墙正开着，直接重绘一遍（不再显示中英混排） */
         setInterval(function () {
             if (!wallOpen || !wall) return;

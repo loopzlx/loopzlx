@@ -95,40 +95,52 @@
 
         </div>
 
-        <!-- 右：GitHub 贡献墙（可在上面玩贪吃蛇） -->
+        <!-- 右：一键直达 + 最近更新（原 GitHub 贪吃蛇贡献墙已下线） -->
         <div class="hero-right reveal">
-            <div class="gh-wall" id="gh-wall">
-                <div class="gh-wall-head">
-                    <div class="gh-wall-head-l">
-                        <div class="gh-wall-title">GITHUB<span>ACTIVITY</span></div>
-                        <div class="gh-wall-sub" id="gh-sub">CONTRIBUTIONS · PAST YEAR</div>
-                    </div>
-                    <div class="gh-wall-head-r">
-                        <div class="gh-wall-score" id="gh-score"><b>0</b><span>SCORE</span></div>
-                        <div class="gh-wall-tools">
-                            <button type="button" class="gh-tool on" id="gh-snake-toggle" title="Snake (auto)"><i class="fas fa-gamepad"></i></button>
-                            <button type="button" class="gh-tool" id="gh-src-toggle" title="Use my GitHub data">GH</button>
-                        </div>
-                    </div>
+            <!-- 一键直达：首屏直接进 GameHub / 百科 / 工具箱 / 博客 -->
+            <div class="hero-launch" id="hero-launch">
+                <div class="hl-head">
+                    <span class="hl-title">QUICK<span>LAUNCH</span></span>
+                    <span class="hl-sub" data-en="straight in · no scroll" data-zh="免翻 · 直接进">straight in · no scroll</span>
                 </div>
-                <div class="gh-wall-months" id="gh-months"></div>
-                <div class="gh-wall-body">
-                    <div class="gh-wall-days"><span>MON</span><span>WED</span><span>FRI</span></div>
-                    <div class="gh-wall-canvas-wrap"><canvas id="gh-canvas" width="1060" height="140"></canvas></div>
+                <div class="hl-grid">
+                    <button type="button" class="hl-card" data-gamehub-open>
+                        <i class="fas fa-dice"></i>
+                        <span class="hl-name">GameHub</span>
+                        <span class="hl-meta" data-en="osu! · Celeste" data-zh="osu! · 蔚蓝">osu! · Celeste</span>
+                        <em>PLAY</em>
+                    </button>
+                    <a class="hl-card" href="html/wiki/wiki.html" target="_blank" rel="noopener">
+                        <i class="fas fa-book-open"></i>
+                        <span class="hl-name">Celeste Wiki</span>
+                        <span class="hl-meta" data-en="77 techs · frames" data-zh="77 项技巧 · 帧数">77 techs · frames</span>
+                        <em>READ</em>
+                    </a>
+                    <button type="button" class="hl-card" data-tools-open>
+                        <i class="fas fa-toolbox"></i>
+                        <span class="hl-name">Tools</span>
+                        <span class="hl-meta" data-en="subpixel · save editor" data-zh="亚像素 · 存档编辑">subpixel · save editor</span>
+                        <em>OPEN</em>
+                    </button>
+                    <button type="button" class="hl-card" data-blog-open>
+                        <i class="fas fa-pen-nib"></i>
+                        <span class="hl-name">Blog</span>
+                        <span class="hl-meta" data-en="dev notes" data-zh="开发笔记">dev notes</span>
+                        <em>OPEN</em>
+                    </button>
                 </div>
-                <div class="gh-wall-foot">
-                    <span class="gh-wall-total" id="gh-total">— contributions</span>
-                    <div class="gh-legend"><em data-en="Less" data-zh="少">Less</em>
-                        <i class="lv0"></i><i class="lv1"></i><i class="lv2"></i><i class="lv3"></i><i class="lv4"></i>
-                        <em data-en="More" data-zh="多">More</em>
-                    </div>
+            </div>
+
+            <!-- 最近更新：读 version.json 的 changelog 前三条 -->
+            <div class="hero-updates" id="hero-updates">
+                <div class="hl-head">
+                    <span class="hl-title">LATEST<span>UPDATES</span></span>
+                    <span class="hl-sub">V<b id="hu-ver">—</b></span>
                 </div>
-                <div class="gh-wall-stats">
-                    <div><b id="gh-stat-streak">—</b><span data-en="STREAK" data-zh="连续">STREAK</span></div>
-                    <div><b id="gh-stat-best">—</b><span data-en="BEST DAY" data-zh="单日">BEST DAY</span></div>
-                    <div><b id="gh-stat-rate">—</b><span data-en="ACTIVE" data-zh="活跃">ACTIVE</span></div>
+                <ol class="hu-list" id="hu-list"><li class="hu-item hu-empty">loading…</li></ol>
+                <div class="hu-foot">
+                    <a href="https://github.com/loopzlx/loopzlx/commits/main" target="_blank" rel="noopener">FULL LOG ↗</a>
                 </div>
-                <div class="gh-wall-hint" id="gh-hint" data-en="AUTO SNAKE · eats the grid and lights it up" data-zh="自动贪吃蛇 · 吃掉格子就点亮">AUTO SNAKE · eats the grid and lights it up</div>
             </div>
 
             <!-- 右栏第二块：技术栈占比 -->
@@ -312,7 +324,7 @@
     <!-- 系统日志：终端命令行的输出区，随页面滚动，不再浮在卡片上 -->
     <div id="log-window">
         <div class="log-head">
-            <span id="kernel-ver">KERNEL_V7.25.0_OS</span>
+            <span id="kernel-ver">KERNEL_V7.26.0_OS</span>
             <span class="log-head-mid" data-en="SYSTEM OUTPUT" data-zh="系统输出">SYSTEM OUTPUT</span>
             <span id="log-mode">STABLE</span>
         </div>

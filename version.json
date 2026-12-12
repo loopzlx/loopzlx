@@ -1,7 +1,12 @@
 {
-  "version": "7.25.0",
+  "version": "7.26.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.26.0",
+      "date": "2026-12-12",
+      "note": "首页右栏换血：下线 GitHub 贪吃蛇贡献墙，换成「快捷直达」四宫格（GameHub · 蔚蓝百科 · 工具箱 · 博客，点一下直接开，不用翻菜单）与「最近更新」卡片（直接读 version.json 的 changelog 前三条，版本号 + 日期 + 内容，附全部提交入口）；STACK MIX 拆出来独立初始化；作品区 Neural Matrix 卡改为 Build Log，点击滚到更新卡"
+    },
     {
       "version": "7.25.0",
       "date": "2026-12-12",

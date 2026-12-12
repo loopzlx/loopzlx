@@ -96,7 +96,7 @@
           imgCyber: 'img/projects/celeste-layer-cyber.svg', imgSneaker: 'img/projects/celeste-layer-light.svg' },
         { cat: 'dev', act: 'gamehub', title: 'Game Hub', en: '2048 · Snake · Minesweeper', zh: '2048 · 贪吃蛇 · 扫雷',
           imgCyber: 'img/projects/game-hub-cyber.svg', imgSneaker: 'img/projects/game-hub-light.svg' },
-        { cat: 'dev', act: 'wall', title: 'Neural Matrix', en: 'SVG & canvas data viz', zh: 'SVG / Canvas 数据可视化',
+        { cat: 'dev', act: 'changelog', title: 'Build Log', en: 'Version notes, straight from version.json', zh: '版本更新 · 直接读 version.json',
           imgCyber: 'img/projects/neural-matrix-cyber.svg', imgSneaker: 'img/projects/neural-matrix-light.svg' },
         { cat: 'dev', act: 'wiki', title: 'Celeste Wiki', en: '77 techs · frames · decompiled source', zh: '蔚蓝百科 · 77 项技巧 / 帧数 / 源码',
           imgCyber: 'img/projects/wiki-cyber.svg', imgSneaker: 'img/projects/wiki-light.svg' }
@@ -143,7 +143,7 @@
     /* 精选作品卡片的动作表：模块没加载 / 失败时静默跳过，不抛错 */
     const PROJECT_ACTIONS = {
         terminal: () => { const el = $('danmaku-input'); const sec = $('transmission'); if (sec) sec.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' }); setTimeout(() => el && el.focus({ preventScroll: true }), 450); },
-        wall: () => { const el = $('gh-wall'); if (el) el.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' }); },
+        changelog: () => { const el = $('hero-updates'); if (el) el.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' }); },
         wiki: () => openWiki(),
         osu: () => window.OsuWarp && window.OsuWarp.open(),
         celeste: () => window.CelesteWarp && window.CelesteWarp.open(),
@@ -1151,6 +1151,37 @@
         });
     }
 
+    /* 首屏「最近更新」：读 version.json 的 changelog 前三条 */
+    function initHeroLaunch() {
+        const list = $('hu-list'), ver = $('hu-ver');
+        if (!list) return;
+        const empty = () => { list.innerHTML = '<li class="hu-item hu-empty">—</li>'; };
+        fetch('version.json', { cache: 'no-store' })
+            .then(r => r.json())
+            .then(d => {
+                if (ver && d.version) ver.textContent = d.version;
+                const items = (d.changelog || []).slice(0, 3);
+                if (!items.length) return empty();
+                list.innerHTML = '';
+                items.forEach(c => {
+                    const li = document.createElement('li');
+                    li.className = 'hu-item';
+                    const v = document.createElement('span');
+                    v.className = 'hu-v';
+                    v.textContent = c.version || '';
+                    const dt = document.createElement('em');
+                    dt.textContent = (c.date || '').slice(5).replace('-', '.');
+                    v.appendChild(dt);
+                    const note = document.createElement('span');
+                    note.className = 'hu-note';
+                    note.textContent = c.note || '';
+                    li.appendChild(v); li.appendChild(note);
+                    list.appendChild(li);
+                });
+            })
+            .catch(empty);
+    }
+
     function initMenu() {
         const toggle = $('menu-toggle'), menu = $('mobile-menu');
         if (!toggle || !menu) return;
@@ -1173,6 +1204,7 @@
             initFilters();
             initRadar();
             initMenu();
+            initHeroLaunch();
             initPalette();
             initHotkeys();
             
