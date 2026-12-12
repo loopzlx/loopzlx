@@ -21,11 +21,6 @@
             name: 'PvZ PORTABLE',
             url: 'https://wszqkzqk.github.io/PvZ-Portable/pvz-portable.html',
             note: 'PvZ-Portable'
-        },
-        pixelvszombies: {
-            name: 'PIXEL VS ZOMBIES',
-            url: 'https://wasm4.org/play/pixelvszombies/',
-            note: 'WASM-4'
         }
     };
 

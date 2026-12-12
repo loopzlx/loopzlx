@@ -1,7 +1,13 @@
 {
-  "version": "7.39.1",
+  "version": "7.39.2",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.39.2",
+      "date": "2026-12-12",
+      "note": "WASM 加载器移掉 PIXEL VS ZOMBIES 预设，只留 PvZ；自己的游戏还是走 URL 或 zip 两条路",
+      "noteEn": "Removed the PIXEL VS ZOMBIES preset from the WASM loader — only PvZ stays built in. Your own builds still load via URL or zip."
+    },
     {
       "version": "7.39.1",
       "date": "2026-12-12",
