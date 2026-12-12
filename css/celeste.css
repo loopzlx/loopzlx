@@ -202,6 +202,9 @@ body.celeste-open #preloader { display: none; }
   transition: border-color .1s, background .1s;
   z-index: 6;
 }
+/* 浮动底座：按下即在指尖生成，松手弹回原布局位置 */
+.cl-stick.float { z-index: 7; opacity: .92; transition: none; }
+.cl-stick.float .cl-stick-knob { transition: none; }
 .cl-stick.hot { border-color: rgba(255,255,255,.42); background: radial-gradient(circle at 50% 50%, rgba(165,108,255,.16) 0%, rgba(10,6,20,.8) 70%, rgba(10,6,20,.55) 100%); }
 .cl-stick-ring {
   position: absolute; left: 50%; top: 50%; width: 62%; height: 62%;

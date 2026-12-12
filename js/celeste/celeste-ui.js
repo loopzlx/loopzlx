@@ -88,7 +88,22 @@
         });
     };
 
-    /* ---------------- 触屏按键：从 settings.pad 生成，支持拖动编辑 ---------------- */
+/* ---------------- 触屏按键：输入模型照搬 B 站 toy 版 ----------------
+       ① 几何命中而不是 DOM 命中：按键外扩 25%（再兜 14px），拇指偏一点也算按到；
+       ② 按住不抬手指横向滑过，直接在按键之间换键；
+       ③ 摇杆浮动底座：按在左下任意位置就在指尖长出来，划出 0.6R 底座跟着走；
+       ④ 方向锁 8 向 + 迟滞（进 0.30 / 出 0.20）+ ±10° 分区宽容，斜向不抖；
+       ⑤ 被打断（来电 / 切后台 / 系统手势 / capture 丢失）一律清空，绝不留粘键。 */
+
+    var SQ = Math.SQRT1_2;
+    var DIR8 = [
+        { x: 1, y: 0 }, { x: SQ, y: SQ }, { x: 0, y: 1 }, { x: -SQ, y: SQ },
+        { x: -1, y: 0 }, { x: -SQ, y: -SQ }, { x: 0, y: -1 }, { x: SQ, y: -SQ }
+    ];
+    var SNAP_SLACK = 10 * Math.PI / 180;      /* 斜向分区宽容度，toy 同款 10° */
+
+    function snap8(a) { return (Math.round(a / (Math.PI / 4)) + 8) % 8; }
+
     UI.prototype.buildPad = function () {
         var self = this;
         var frame = document.querySelector('.cl-frame');
@@ -98,158 +113,276 @@
         pad.className = 'cl-pad';
         frame.appendChild(pad);
         this.padEl = pad;
+        this.contacts = {};                   /* pointerId → { x, y, kind, key } */
+        this.latched = {};                    /* 本帧按下过的动作（极短点按 / 滑键都不丢） */
         this.held = {};
-        this.ptrs = {};                       /* pointerId → 动作名，多点各自独立 */
         this.stickVec = { x: 0, y: 0, len: 0 };
-        this.stickPid = null;
+        this.stickOrigin = null;
+        this.dir = null;
+        this._geom = null;
         this.applyForce();
         this.renderPad();
 
         document.addEventListener('celeste:padchange', function () { self.renderPad(); });
 
-        /* 绑在整个 app 上而不是 pad 上：pad 空白处 pointer-events:none 会穿透，
-           而且真实手机画布外还有黑边，拇指点在黑边上也要能起摇杆 */
+        /* 绑在整个 app 上：pad 空白处 pointer-events:none 会穿透，画布外黑边也要能起摇杆 */
         var host = this.appEl || frame;
-        host.addEventListener('pointerdown', function (e) {
-            if (!self.padEl || getComputedStyle(self.padEl).display === 'none') return;   /* 桌面不用虚拟键 */
-            if (e.pointerType === 'mouse' && e.button !== 0) return;
-            if (e.target.closest('.cl-sheet') || e.target.closest('.cl-pad-editbar') ||
-                e.target.closest('.cl-top') || e.target.closest('.cl-hud')) return;
-            var stickEl = e.target.closest('.cl-stick');
-            var btn = e.target.closest('.cl-pad-btn');
 
-            if (self.editing) {                        /* 编辑态：拖位置 / 拖把手 */
-                if (stickEl) self.startDrag(e, stickEl);
-                else if (btn) self.startDrag(e, btn);
-                return;
-            }
+        host.addEventListener('pointerdown', function (e) { self.onDown(e); }, { passive: false });
+        host.addEventListener('pointermove', function (e) { self.onMove(e); }, { passive: false });
+        /* up 挂 window 捕获：手指滑出画面外再抬起也不会漏（断触的主因之一） */
+        function up(e) { self.onUp(e); }
+        window.addEventListener('pointerup', up, true);
+        window.addEventListener('pointercancel', up, true);
+        window.addEventListener('lostpointercapture', up, true);
+        host.addEventListener('contextmenu', function (e) {
+            if (self.padVisible()) e.preventDefault();      /* 长按不出菜单 */
+        });
 
-            if (btn) {
-                e.preventDefault();
-                var k = btn.getAttribute('data-k');
-                if (!self.held[k]) {
-                    if (k === 'jump' || k === 'dash' || k === 'demo') self.press(k);
-                    if (navigator.vibrate) { try { navigator.vibrate(8); } catch (er) {} }
-                }
-                self.ptrs[e.pointerId] = k;
-                try { btn.setPointerCapture(e.pointerId); } catch (er) {}
-                self.recalcHeld();
-                return;
-            }
+        /* 系统打断后不能把按键留在按下状态 */
+        window.addEventListener('blur', function () { self.clearTouch(); });
+        document.addEventListener('visibilitychange', function () { if (document.hidden) self.clearTouch(); });
+        window.addEventListener('resize', function () { self.invalidateGeom(); });
+        window.addEventListener('orientationchange', function () {
+            self.invalidateGeom();
+            setTimeout(function () { self.invalidateGeom(); }, 320);
+        });
+        window.addEventListener('scroll', function () { self.invalidateGeom(); }, true);
 
-            /* 摇杆：按在摇杆上用它自己的底座，按在左下屏幕任意位置就地生成 */
-            var rect = host.getBoundingClientRect();
-            if (stickEl) {
-                e.preventDefault();
-                if (self.stickPid !== null) return;
-                self.startStick(e, null);
-            } else if (e.clientX < rect.left + rect.width * 0.55 && e.clientY > rect.top + rect.height * 0.32 && self.stickPid === null) {
-                e.preventDefault();
-                self.startStick(e, { x: e.clientX, y: e.clientY });
-            }
-        }, { passive: false });
-
-        function pointerUp(e) {
-            if (self.ptrs[e.pointerId] === undefined) return;
-            delete self.ptrs[e.pointerId];
-            self.recalcHeld();
-        }
-        host.addEventListener('pointerup', pointerUp, true);
-        host.addEventListener('pointercancel', pointerUp, true);
-
-        this.touchRefresh = function () { self.recalcHeld(); };
+        this.touchRefresh = function () { self.refreshTouch(); };
     };
 
-    /* 从指针表重算哪些动作被按住 */
-    UI.prototype.recalcHeld = function () {
-        var h = {};
-        for (var id in this.ptrs) {
-            if (!Object.prototype.hasOwnProperty.call(this.ptrs, id)) continue;
-            h[this.ptrs[id]] = true;
-        }
-        this.held = h;
+    UI.prototype.padVisible = function () {
+        var p = this.padEl;
+        return !!p && getComputedStyle(p).display !== 'none';
+    };
+
+    UI.prototype.invalidateGeom = function () { this._geom = null; };
+
+    /* 每个元素的位置缓存一次：pointermove 里再调 getBoundingClientRect 会掉帧 */
+    UI.prototype.geom = function () {
+        if (this._geom) return this._geom;
         var pad = this.padEl;
-        if (pad) {
-            Array.prototype.forEach.call(pad.querySelectorAll('.cl-pad-btn'), function (b) {
-                b.classList.toggle('hot', !!h[b.getAttribute('data-k')]);
+        if (!pad) return null;
+        var pr = pad.getBoundingClientRect();
+        if (!pr.width) return null;
+        var out = { rect: pr, buttons: [], stick: null };
+        var st = pad.querySelector('.cl-stick');
+        if (st) {
+            var r = st.getBoundingClientRect();
+            out.stick = { el: st, x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width / 2 };
+        }
+        Array.prototype.forEach.call(pad.querySelectorAll('.cl-pad-btn'), function (b) {
+            var br = b.getBoundingClientRect();
+            out.buttons.push({
+                key: b.getAttribute('data-k'), el: b,
+                x: br.left + br.width / 2, y: br.top + br.height / 2,
+                hw: br.width / 2, hh: br.height / 2
             });
+        });
+        this._geom = out;
+        return out;
+    };
+
+    /* 命中最近的按键；外扩 25%（小键再兜 14px），返回动作名 */
+    UI.prototype.hitButton = function (g, x, y) {
+        if (!g) return null;
+        var best = null, bestD = Infinity;
+        for (var i = 0; i < g.buttons.length; i++) {
+            var b = g.buttons[i];
+            var ex = Math.max(b.hw * 1.25, b.hw + 14);
+            var ey = Math.max(b.hh * 1.25, b.hh + 14);
+            var nx = Math.abs(x - b.x) / ex, ny = Math.abs(y - b.y) / ey;
+            var d = Math.max(nx, ny);
+            if (d <= 1 && d < bestD) { bestD = d; best = b.key; }
+        }
+        return best;
+    };
+
+    UI.prototype.inStickZone = function (g, x, y) {
+        if (!g) return false;
+        var r = g.rect;
+        var cx = g.stick ? g.stick.x : r.left + r.width * 0.2;
+        var cr = g.stick ? g.stick.r : r.width * 0.15;
+        var limit = Math.max(r.left + r.width * 0.45, cx + cr * 1.6);
+        return x < limit && y > r.top + r.height * 0.15;
+    };
+
+    UI.prototype.hasStick = function () {
+        for (var id in this.contacts) {
+            if (this.contacts[id].kind === 'stick') return true;
+        }
+        return false;
+    };
+
+    UI.prototype.latch = function (k) {
+        if (!k) return;
+        this.latched[k] = true;
+        if (navigator.vibrate) { try { navigator.vibrate(8); } catch (er) {} }
+    };
+
+    UI.prototype.onDown = function (e) {
+        if (!this.padVisible()) return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        var t = e.target;
+        if (t && t.closest && (t.closest('.cl-sheet') || t.closest('.cl-pad-editbar') ||
+            t.closest('.cl-top') || t.closest('.cl-hud') || t.closest('.cl-over'))) return;
+
+        if (this.editing) {
+            var el = t && t.closest && (t.closest('.cl-stick') || t.closest('.cl-pad-btn'));
+            if (el) { e.preventDefault(); this.startDrag(e, el); }
+            return;
+        }
+
+        e.preventDefault();                       /* 挡掉滚动 / 双击缩放 / 选择 */
+        this.invalidateGeom();
+        var g = this.geom();
+        if (!g) return;
+
+        var key = this.hitButton(g, e.clientX, e.clientY);
+        var kind = 'ignore';
+        if (key) kind = 'button';
+        else if (!this.hasStick() && this.inStickZone(g, e.clientX, e.clientY)) kind = 'stick';
+
+        var c = this.contacts[e.pointerId] = { x: e.clientX, y: e.clientY, kind: kind, key: key };
+
+        if (kind === 'button') {
+            this.latch(key);
+        } else if (kind === 'stick') {
+            var st = Celeste.settings.pad.stick || {};
+            this.dir = null;
+            this.stickOrigin = (st.dynamic === false)
+                ? { x: g.stick ? g.stick.x : c.x, y: g.stick ? g.stick.y : c.y }
+                : { x: c.x, y: c.y };
+            if (st.dynamic !== false) this.placeStick(this.stickOrigin.x, this.stickOrigin.y);
+            this.updateDir();
+            if (navigator.vibrate) { try { navigator.vibrate(6); } catch (er) {} }
         }
         this.refreshTouch();
     };
 
-    /* 摇杆：origin 为空 = 用固定底座；给了坐标 = 底座挪到指尖（松手弹回） */
-    UI.prototype.startStick = function (e, origin) {
-        var self = this;
+    UI.prototype.onMove = function (e) {
+        var c = this.contacts[e.pointerId];
+        if (!c) return;
+        e.preventDefault();
+        c.x = e.clientX; c.y = e.clientY;
+
+        if (c.kind === 'stick') {
+            var g = this.geom();
+            var sr = g && g.stick ? g.stick.r : 60;
+            var o = this.stickOrigin;
+            if (o) {
+                var need = Math.max(18, sr * 0.6);     /* 划出 0.6R 底座跟着走 */
+                var dx = c.x - o.x, dy = c.y - o.y;
+                var d = Math.sqrt(dx * dx + dy * dy);
+                if (d > need) {
+                    o.x = c.x - dx / d * need;
+                    o.y = c.y - dy / d * need;
+                    this.placeStick(o.x, o.y);
+                }
+            }
+            this.updateDir();
+        } else if (c.kind === 'button') {
+            var k = this.hitButton(this.geom(), c.x, c.y);
+            if (k !== c.key) {
+                c.key = k;
+                if (k) this.latch(k);                 /* 滑过就换键，不用抬手 */
+            }
+        }
+        this.refreshTouch();
+    };
+
+    UI.prototype.onUp = function (e) {
+        var c = this.contacts[e.pointerId];
+        if (!c) return;
+        delete this.contacts[e.pointerId];
+        if (c.kind === 'stick') {
+            this.stickOrigin = null;
+            this.dir = null;
+            this.parkStick();
+        }
+        this.refreshTouch();
+    };
+
+    UI.prototype.clearTouch = function () {
+        this.contacts = {};
+        this.stickOrigin = null;
+        this.dir = null;
+        this.latched = {};
+        this.parkStick();
+        this.refreshTouch();
+    };
+
+    /* 浮动底座：跟到指尖 */
+    UI.prototype.placeStick = function (x, y) {
+        var el = this.stickEl;
+        var g = this.geom();
+        if (!el || !g || !g.stick) return;
+        el.style.left = (x - g.rect.left - g.stick.r) + 'px';
+        el.style.top = (y - g.rect.top - g.stick.r) + 'px';
+        el.classList.add('float');
+    };
+
+    /* 松手弹回布局位置 */
+    UI.prototype.parkStick = function () {
         var el = this.stickEl;
         if (!el) return;
-
-        var rect = el.getBoundingClientRect();
-        var radius = rect.width / 2;
-        var cx, cy;
-        if (origin) {
-            var hostRect = (this.padEl || el).getBoundingClientRect();
-            if (el.__lx === undefined) { el.__lx = el.style.left; el.__ly = el.style.top; }
-            el.style.left = (origin.x - hostRect.left - radius) + 'px';
-            el.style.top = (origin.y - hostRect.top - radius) + 'px';
-            el.classList.add('float');
-            cx = origin.x; cy = origin.y;
-        } else {
-            cx = rect.left + radius;
-            cy = rect.top + radius;
+        var st = Celeste.settings.pad.stick || {};
+        el.classList.remove('float', 'hot');
+        if (st.x !== undefined) {
+            el.style.left = (st.x * 100) + '%';
+            el.style.top = (st.y * 100) + '%';
         }
-
-        var pid = e.pointerId;
-        this.stickPid = pid;
-        el.classList.add('hot');
         var knob = el.querySelector('.cl-stick-knob');
+        if (knob) knob.style.transform = '';
+        this.stickVec = { x: 0, y: 0, len: 0 };
+    };
 
-        function vec(dx, dy) {
-            var len = Math.sqrt(dx * dx + dy * dy);
-            if (len > 1) { dx /= len; dy /= len; len = 1; }
-            self.stickVec = { x: dx, y: dy, len: len };
-            if (knob) knob.style.transform = 'translate(' + Math.round(dx * radius) + 'px,' + Math.round(dy * radius) + 'px)';
-            self.refreshTouch();
+    /* 摇杆原始向量（已归一到 1） */
+    UI.prototype.stickRaw = function () {
+        if (!this.stickOrigin) return { x: 0, y: 0, len: 0 };
+        var c = null, id;
+        for (id in this.contacts) {
+            if (this.contacts[id].kind === 'stick') { c = this.contacts[id]; break; }
         }
-        function move(ev) {
-            if (ev.pointerId !== pid) return;
-            ev.preventDefault();
-            vec((ev.clientX - cx) / radius, (ev.clientY - cy) / radius);
-        }
-        function up(ev) {
-            if (ev.pointerId !== pid) return;
-            window.removeEventListener('pointermove', move);
-            window.removeEventListener('pointerup', up, true);
-            window.removeEventListener('pointercancel', up, true);
-            self.stickPid = null;
-            el.classList.remove('hot');
-            if (el.__lx !== undefined) {
-                el.classList.remove('float');
-                el.style.left = el.__lx;
-                el.style.top = el.__ly;
-                el.__lx = el.__ly = undefined;
-            }
-            if (knob) knob.style.transform = '';
-            vec(0, 0);
-        }
-        window.addEventListener('pointermove', move, { passive: false });
-        window.addEventListener('pointerup', up, true);
-        window.addEventListener('pointercancel', up, true);
-        if (origin) vec(0, 0);
-        else vec((e.clientX - cx) / radius, (e.clientY - cy) / radius);
+        if (!c) return { x: 0, y: 0, len: 0 };
+        var g = this.geom();
+        var r = Math.max(14, (g && g.stick ? g.stick.r : 60) * 0.6);
+        var dx = (c.x - this.stickOrigin.x) / r;
+        var dy = (c.y - this.stickOrigin.y) / r;
+        var len = Math.sqrt(dx * dx + dy * dy);
+        if (len > 1) { dx /= len; dy /= len; len = 1; }
+        return { x: dx, y: dy, len: len };
+    };
+
+    /* 8 向锁定 + 迟滞 + 分区宽容 */
+    UI.prototype.updateDir = function () {
+        var v = this.stickRaw();
+        var st = Celeste.settings.pad.stick || {};
+        var enter = clamp((st.dead === undefined ? 0.2 : st.dead) + 0.08, 0.2, 0.9);
+        var hold = Math.max(0.1, enter * 0.66);
+        if (v.len < (this.dir === null ? enter : hold)) { this.dir = null; return; }
+        var a = Math.atan2(v.y, v.x);
+        var n = snap8(a);
+        if (this.dir === null || n === this.dir) { this.dir = n; return; }
+        /* 已经在某个方向里，只有明确越过 ±10° 才换，拇指在 45° 边界抖动不会乱跳 */
+        if (snap8(a - SNAP_SLACK) === this.dir || snap8(a + SNAP_SLACK) === this.dir) return;
+        this.dir = n;
     };
 
     UI.prototype.applyForce = function () {
         if (!this.padEl) return;
         var S = Celeste.settings;
         this.padEl.setAttribute('data-force', (S.padOn || 'auto'));
+        this.invalidateGeom();
     };
 
     UI.prototype.renderPad = function () {
-        var self = this;
         var pad = this.padEl;
         if (!pad) return;
         var S = Celeste.settings;
         pad.innerHTML = '';
+        this.stickEl = null;
 
         /* 摇杆 */
         var stick = S.pad.stick;
@@ -289,6 +422,10 @@
             pad.appendChild(btn);
         });
         if (this.editing) pad.classList.add('editing');
+        this.invalidateGeom();
+        this.contacts = {};                       /* 重建 DOM 后旧触点作废，避免粘键 */
+        this.stickOrigin = null;
+        this.dir = null;
         this.recalcHeld();
     };
 
@@ -351,6 +488,37 @@
         return (v < 0 ? -1 : 1) * clamp((a - dead) / Math.max(0.01, 1 - dead), 0, 1);
     };
 
+    /* 从指针表重算哪些动作被按住 */
+    UI.prototype.recalcHeld = function () {
+        var h = {};
+        for (var id in this.contacts) {
+            if (!Object.prototype.hasOwnProperty.call(this.contacts, id)) continue;
+            var c = this.contacts[id];
+            if (c.kind === 'button' && c.key) h[c.key] = true;
+        }
+        this.held = h;
+        var pad = this.padEl;
+        if (pad) {
+            Array.prototype.forEach.call(pad.querySelectorAll('.cl-pad-btn'), function (b) {
+                b.classList.toggle('hot', !!h[b.getAttribute('data-k')]);
+            });
+        }
+        if (this.stickEl) {
+            var v = this.stickRaw();
+            var hot = !!(this.stickOrigin);
+            this.stickEl.classList.toggle('hot', hot);
+            var knob = this.stickEl.querySelector('.cl-stick-knob');
+            var g = this.geom();
+            var r = g && g.stick ? g.stick.r : 0;
+            if (knob && r) {
+                /* 帽子半径是 0.42R，满舵最多挪 0.58R 才不会探出底座 */
+                var kx = Math.round(v.x * r * 0.58), ky = Math.round(v.y * r * 0.58);
+                knob.style.transform = (kx || ky) ? 'translate(' + kx + 'px,' + ky + 'px)' : '';
+            }
+        }
+        return h;
+    };
+
     UI.prototype.refreshTouch = function () {
         var p = this.appEl._press || {};
         this.appEl._press = {};
@@ -358,22 +526,34 @@
            轻点往往在 16ms 内就抬起，抬指时重建 _touch 会把刚按下的信号吃掉 */
         var prev = this.appEl._touch || {};
         var S = Celeste.settings;
-        var h = this.held || {};
+        var latched = this.latched;
+        this.latched = {};
+        var h = this.recalcHeld();
+
+        /* 方向：dpad 按键 + 摇杆（8 向锁定，可选模拟） */
         var kx = (h.right ? 1 : 0) - (h.left ? 1 : 0);
         var ky = (h.down ? 1 : 0) - (h.up ? 1 : 0);
-        var st = this.stickVec || { x: 0, y: 0 };
-        var dead = (S.pad.stick && S.pad.stick.dead) || 0.26;
-        var sx = this.axisOf(st.x, dead), sy = this.axisOf(st.y, dead);
-        var tx = clamp(kx + sx, -1, 1), ty = clamp(ky + sy, -1, 1);
+        var st = S.pad.stick || {};
+        var sv;
+        if (st.analog) {
+            var raw = this.stickRaw();
+            var dead = (st.dead === undefined ? 0.2 : st.dead);
+            sv = { x: this.axisOf(raw.x, dead), y: this.axisOf(raw.y, dead) };
+        } else {
+            sv = this.dir === null ? { x: 0, y: 0 } : DIR8[this.dir];
+        }
+        this.stickVec = { x: sv.x, y: sv.y, len: Math.sqrt(sv.x * sv.x + sv.y * sv.y) };
+        var tx = clamp(kx + sv.x, -1, 1), ty = clamp(ky + sv.y, -1, 1);
         var tl = Math.sqrt(tx * tx + ty * ty); if (tl > 1) { tx /= tl; ty /= tl; }
+
         this.appEl._touch = {
             x: tx,
             y: ty,
             jump: !!h.jump,
             grab: !!h.grab,
-            jumpPressed: !!p.jump || !!prev.jumpPressed,
-            dashPressed: !!p.dash || !!prev.dashPressed,
-            demoPressed: !!p.demo || !!prev.demoPressed
+            jumpPressed: !!latched.jump || !!p.jump || !!prev.jumpPressed,
+            dashPressed: !!latched.dash || !!p.dash || !!prev.dashPressed,
+            demoPressed: !!latched.demo || !!p.demo || !!prev.demoPressed
         };
     };
 
@@ -564,6 +744,24 @@
                 S.pad.stick.dead = +deadR.value;
                 if (deadV) deadV.textContent = (+deadR.value).toFixed(2);
                 S.save(); self.refreshTouch();
+            });
+        }
+        var dirSel = document.getElementById('cl-pad-dir');
+        if (dirSel) {
+            dirSel.value = (S.pad.stick && S.pad.stick.analog) ? 'analog' : '8';
+            dirSel.addEventListener('change', function () {
+                if (!S.pad.stick) S.pad.stick = { x: 0.055, y: 0.56, w: 0.30, dead: 0.20, on: true };
+                S.pad.stick.analog = dirSel.value === 'analog';
+                S.save(); self.dir = null; self.refreshTouch();
+            });
+        }
+        var dynBox = document.getElementById('cl-pad-dyn');
+        if (dynBox) {
+            dynBox.checked = !(S.pad.stick && S.pad.stick.dynamic === false);
+            dynBox.addEventListener('change', function () {
+                if (!S.pad.stick) S.pad.stick = { x: 0.055, y: 0.56, w: 0.30, dead: 0.20, on: true };
+                S.pad.stick.dynamic = dynBox.checked;
+                S.save();
             });
         }
         var edit = document.getElementById('cl-pad-edit');

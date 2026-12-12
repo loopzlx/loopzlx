@@ -26,7 +26,7 @@
        坐标 x/y 是相对画面宽高的 0–1；按钮 w/h 也是比例；
        stick.w 是「短边百分比」（0.26 = 26vmin），保证任何屏幕比例下都是正圆。 */
     var DEFAULT_PAD = {
-        stick: { x: 0.055, y: 0.56, w: 0.30, dead: 0.20, on: true },
+        stick: { x: 0.055, y: 0.56, w: 0.30, dead: 0.20, on: true, dynamic: true, analog: false },
         buttons: [
             { k: 'jump', x: 0.835, y: 0.66, w: 0.145, h: 0.235, label: 'JUMP' },
             { k: 'dash', x: 0.685, y: 0.49, w: 0.125, h: 0.165, label: 'DASH' },
@@ -86,7 +86,13 @@
             });
         });
         if (d && d.stick) {
-            out.stick = { x: +d.stick.x || 0, y: +d.stick.y || 0, w: +d.stick.w || 0.26, dead: +d.stick.dead || 0.26, on: d.stick.on !== false };
+            out.stick = {
+                x: +d.stick.x || 0, y: +d.stick.y || 0,
+                w: +d.stick.w || 0.26, dead: +d.stick.dead || 0.26,
+                on: d.stick.on !== false,
+                dynamic: d.stick.dynamic !== false,      /* 浮动底座：按哪儿就在哪儿长 */
+                analog: d.stick.analog === true          /* 默认 8 向锁定，打开才给模拟量 */
+            };
         }
         return out;
     }
