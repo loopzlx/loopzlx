@@ -6,7 +6,19 @@
 <meta name="robots" content="noindex">
 <meta name="color-scheme" content="light dark">
 <title>404 · LOOPZLX</title>
-<style>a{color:inherit}hr{width:220px;border:0;border-top:1px solid}</style>
+<style>
+a{color:inherit}
+hr{width:220px;border:0;border-top:1px solid}
+#q{width:min(300px,72vw);padding:5px 2px;font:inherit;color:inherit;text-align:center;
+  background:none;border:0;border-bottom:1px solid;opacity:.8;border-radius:0;-webkit-appearance:none}
+#q:focus{outline:0;opacity:1;border-bottom-width:2px}
+#q::placeholder{color:inherit;opacity:.5}
+#q::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+#qr{margin:14px 0 0;padding:0;list-style:none;font-size:14px;line-height:1.9}
+#qr a{text-decoration:none;border-bottom:1px solid transparent}
+#qr a:hover,#qr a:focus{border-bottom-color:currentColor}
+#qr small{opacity:.55;margin-left:.5em;font-size:12px}
+</style>
 </head>
 <body>
 <div align="center">
@@ -26,6 +38,12 @@
     &nbsp;·&nbsp;
     <a id="wiki-link" href="html/wiki/wiki.html" data-l="en">Wiki</a><a id="wiki-link-zh" href="html/wiki/wiki.html" data-l="zh">看看百科</a>
   </p>
+
+  <p>
+    <input id="q" type="search" autocomplete="off" spellcheck="false" role="searchbox"
+      data-ph-en="Search the site…" data-ph-zh="搜索站内内容…" aria-label="Search the site / 搜索站内内容">
+  </p>
+  <ul id="qr" aria-live="polite"></ul>
 
   <div id="sg" hidden><p><small data-l="en">Maybe you were looking for:</small><small data-l="zh">你是不是想找：</small></p><p id="sg-list"></p></div>
   <hr>
@@ -57,12 +75,94 @@
     document.title = l === 'zh' ? '404 · 页面不存在 · LOOPZLX' : '404 · Not found · LOOPZLX';
     Array.prototype.forEach.call(document.querySelectorAll('[data-l]'), function (n) { n.hidden = n.getAttribute('data-l') !== l; });
     Array.prototype.forEach.call(document.querySelectorAll('[data-set]'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-set') === l ? 'true' : 'false'); });
+    var q = document.getElementById('q');
+    if (q) { q.placeholder = q.getAttribute('data-ph-' + l) || ''; q.dispatchEvent(new Event('input')); }
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-set]'); if (!b) return;
     var l = b.getAttribute('data-set'); apply(l); try { localStorage.setItem(KEY, l); } catch (x) {}
   });
   apply(pick());
+
+  /* ---------- 站内搜索（数据来自 ⌘K 那份索引，按需加载） ---------- */
+  var TOOL = { suite: 'toolkit', share: 'lan-share', vpn: 'vpn-node-manager', ascii: 'ascii', media: 'media',
+               songid: 'songid', speed: 'speed', unicode: 'unicode', utils: 'desk' };
+  var input = document.getElementById('q'), list = document.getElementById('qr'), items = null, loading = false;
+  function lang() { return root.lang === 'zh-CN' ? 'zh' : 'en'; }
+  function href(it) {
+    var a = (it && it.a) || {};
+    /* cmdk 里的 wiki 锚点已经带 sec- 前缀（sec-frames），别再拼一层 */
+    if (a.type === 'wiki') return abs('html/wiki/wiki.html') + (a.v ? '#' + a.v : '');
+    if (a.type === 'tool') return abs('html/tools/' + (TOOL[a.v] || 'toolkit') + '.html');
+    if (a.type === 'game') return abs('load.html');
+    if (a.v) return abs(a.v);
+    return abs('load.html');
+  }
+  function load() {
+    if (items || loading) return;
+    loading = true;
+    fetch(abs('data/cmdk.json')).then(function (r) { return r.json(); })
+      .then(function (d) { items = (d.items || []); render(input.value); })
+      .catch(function () { loading = false; });
+  }
+  function score(it, ws) {
+    var t = String(it.t || ''), tz = String(it.tz || ''), d = String(it.d || it.de || ''), s = 0;
+    for (var i = 0; i < ws.length; i++) {
+      var w = ws[i];
+      if (t.toLowerCase().indexOf(w) === 0 || tz.indexOf(w) === 0) s += 6;
+      else if (t.toLowerCase().indexOf(w) >= 0 || tz.indexOf(w) >= 0) s += 3;
+      else if (d.toLowerCase().indexOf(w) >= 0) s += 1;
+      else return -1;
+    }
+    return s;
+  }
+  function render(q) {
+    list.textContent = '';
+    var ws = String(q || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+    if (!items || !ws.length) return;
+    var zh = lang() === 'zh';
+    items.map(function (it) { return { it: it, s: score(it, ws) }; })
+      .filter(function (x) { return x.s > 0; })
+      .sort(function (a, b) { return b.s - a.s; })
+      .slice(0, 6)
+      .forEach(function (x) {
+        var li = document.createElement('li'), a = document.createElement('a');
+        a.href = href(x.it);
+        a.textContent = (zh ? (x.it.tz || x.it.t) : x.it.t) || x.it.t;
+        li.appendChild(a);
+        var kind = (x.it.a && x.it.a.type) || '';
+        if (kind) { var m = document.createElement('small'); m.textContent = kind; li.appendChild(m); }
+        list.appendChild(li);
+      });
+  }
+  var timer = 0;
+  input.addEventListener('focus', load);
+  input.addEventListener('input', function () {
+    load();
+    clearTimeout(timer);
+    timer = setTimeout(function () { render(input.value); }, 90);
+  });
+  input.addEventListener('keydown', function (e) {
+    var links = list.querySelectorAll('a');
+    if (e.key === 'Enter' && links[0]) { e.preventDefault(); location.href = links[0].href; }
+    if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && links.length) {
+      e.preventDefault();
+      var i = Array.prototype.indexOf.call(links, document.activeElement);
+      var n = e.key === 'ArrowDown' ? Math.min(links.length - 1, i + 1) : Math.max(0, i - 1);
+      links[n].focus();
+      return;
+    }
+    if (e.key === 'Escape') { input.value = ''; render(''); input.blur(); }
+  });
+  list.addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    var links = list.querySelectorAll('a');
+    var i = Array.prototype.indexOf.call(links, document.activeElement);
+    if (i < 0) return;
+    e.preventDefault();
+    var n = e.key === 'ArrowDown' ? Math.min(links.length - 1, i + 1) : i - 1;
+    (n < 0 ? input : links[n]).focus();
+  });
   /* 按地址里的词在搜索索引里找最接近的页面 */
   try {
     var words = decodeURIComponent(location.pathname + ' ' + location.hash).toLowerCase().split(/[^a-z0-9\u4e00-\u9fff]+/).filter(function (w) { return w.length > 1 && !/^(html|index|blog|post)$/.test(w); });

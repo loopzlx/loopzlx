@@ -4,7 +4,7 @@
  *   lzx-assets    图片、字体、图标      —— 跨版本保留
  *   lzx-media     音频、WASM、大体积资源 —— 跨版本保留，按条数封顶，先进先出
  */
-var CACHE = 'lzx-v7.45.1';
+var CACHE = 'lzx-v7.46.0';
 var CORE = [
   "./",
   "./admin.html",
@@ -18,6 +18,30 @@ var CORE = [
   "./assets/fonts/space-grotesk-var.woff2",
   "./assets/icon-192.png",
   "./assets/icon-512.png",
+  "./assets/og/.about.hash",
+  "./assets/og/.ascii.hash",
+  "./assets/og/.changelog.hash",
+  "./assets/og/.desk.hash",
+  "./assets/og/.lan-share.hash",
+  "./assets/og/.licenses.hash",
+  "./assets/og/.media.hash",
+  "./assets/og/.songid.hash",
+  "./assets/og/.speed.hash",
+  "./assets/og/.toolkit.hash",
+  "./assets/og/.unicode.hash",
+  "./assets/og/.vpn.hash",
+  "./assets/og/about.png",
+  "./assets/og/ascii.png",
+  "./assets/og/changelog.png",
+  "./assets/og/desk.png",
+  "./assets/og/lan-share.png",
+  "./assets/og/licenses.png",
+  "./assets/og/media.png",
+  "./assets/og/songid.png",
+  "./assets/og/speed.png",
+  "./assets/og/toolkit.png",
+  "./assets/og/unicode.png",
+  "./assets/og/vpn.png",
   "./assets/uploads/202612/1000094886-mx9xuwmc.png",
   "./blog/data/config.json",
   "./blog/data/friends.json",
@@ -51,6 +75,8 @@ var CORE = [
   "./data/cmdk.json",
   "./data/latest.json",
   "./data/osu-classics.json",
+  "./data/precache-wiki.json",
+  "./data/repos.json",
   "./data/search-index.json",
   "./html/about/about.html",
   "./html/celeste/celeste.html",
@@ -95,22 +121,14 @@ var CORE = [
   "./index.html",
   "./js/about/about.js",
   "./js/admin.js",
-  "./js/app/achievements.js",
   "./js/app/adaptive.js",
-  "./js/app/audio-player.js",
-  "./js/app/cmdk.js",
-  "./js/app/effects.js",
-  "./js/app/leaderboard.js",
-  "./js/app/main.js",
-  "./js/app/oauth.js",
   "./js/app/qr.js",
-  "./js/app/savecode.js",
-  "./js/app/site-nav.js",
   "./js/blog/blog-app.js",
   "./js/blog/blog-comments.js",
   "./js/blog/blog-i18n.js",
   "./js/blog/blog-theme-init.js",
   "./js/blog/blog-write.js",
+  "./js/bundles/loaders.js",
   "./js/celeste/celeste-boot.js",
   "./js/celeste/celeste-core.js",
   "./js/celeste/celeste-editor.js",
@@ -131,11 +149,6 @@ var CORE = [
   "./js/gamehub/gamehub-i18n.js",
   "./js/gamehub/gamehub-lab-lang.js",
   "./js/gamehub/gamehub-lb.js",
-  "./js/loaders/blog.js",
-  "./js/loaders/celeste.js",
-  "./js/loaders/gamehub.js",
-  "./js/loaders/osu.js",
-  "./js/loaders/tools.js",
   "./js/mobile-landscape.js",
   "./js/osu/osu-audio.js",
   "./js/osu/osu-beatmap.js",
@@ -171,6 +184,7 @@ var CORE = [
 ];
 var ASSET = 'lzx-assets';
 var MEDIA = 'lzx-media';
+var WIKI = 'lzx-wiki';   /* 用户手动「离线保存百科」时才写入，跨版本保留 */
 var MEDIA_MAX = 60;
 
 self.addEventListener('install', function (e) {
@@ -188,6 +202,24 @@ self.addEventListener('activate', function (e) {
     return Promise.all(keys.filter(function (k) { return k !== CACHE && k.indexOf('lzx-v') === 0; })
       .map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
+});
+
+/* 页面发消息来手动预缓存 / 清空某种资源（目前用于 Celeste Wiki 离线包） */
+self.addEventListener('message', function (e) {
+  var d = e.data || {}, port = e.ports && e.ports[0];
+  if (d.type === 'wiki-cache') {
+    var urls = d.urls || [];
+    var job = caches.open(WIKI).then(function (c) {
+      return Promise.all(urls.map(function (u) { return c.add(u).catch(function () {}); }));
+    }).then(function () {
+      if (port) port.postMessage({ ok: true, n: urls.length });
+    });
+    if (e.waitUntil) e.waitUntil(job);
+  }
+  if (d.type === 'wiki-clear') {
+    var del = caches.delete(WIKI).then(function () { if (port) port.postMessage({ ok: true, n: 0 }); });
+    if (e.waitUntil) e.waitUntil(del);
+  }
 });
 
 /* 大件缓存封顶：超出就按插入顺序删最老的 */

@@ -481,7 +481,34 @@
                 document.body.appendChild(b);
             });
             navigator.serviceWorker.register('./sw.js').catch(function () {});
+            initOfflineBadge();
         } catch (e) {}
+    }
+
+    /* 断网时右下角挂一枚小标：不然页面看着像坏了，其实是没网 */
+    function initOfflineBadge() {
+        var el = null;
+        function paint() {
+            var zh = document.documentElement.lang === 'zh-CN';
+            if (navigator.onLine) {
+                if (el) { el.remove(); el = null; }
+                return;
+            }
+            if (el) return;
+            el = document.createElement('div');
+            el.id = 'lzx-offline';
+            el.setAttribute('role', 'status');
+            el.textContent = zh ? '离线 · 部分内容来自缓存' : 'OFFLINE · serving from cache';
+            el.style.cssText = 'position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;' +
+                'padding:7px 11px;border-radius:999px;border:1px solid var(--glass-border,#333);background:var(--log-bg,#0b0710);' +
+                'color:var(--text-main,#fff);font:600 10px/1 ui-monospace,Menlo,monospace;letter-spacing:.14em;' +
+                'pointer-events:none;opacity:.9';
+            document.body.appendChild(el);
+        }
+        window.addEventListener('online', paint);
+        window.addEventListener('offline', paint);
+        window.addEventListener('lzx-language-change', function () { if (el) { el.remove(); el = null; } paint(); });
+        paint();
     }
 
 
@@ -1094,7 +1121,8 @@
                 if (em) em.textContent = '· ' + relTime(last) + ' ago';
             }
         }).catch(function () {
-            fetch('https://api.github.com/users/loopzlx/repos', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (repos) {
+            fetch('data/repos.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (payload) {
+                var repos = Array.isArray(payload) ? payload : (payload.repos || []);
                 if (!Array.isArray(repos) || !repos.length) return;
                 var note = document.getElementById('gh-stack-note');
                 if (note) note.textContent = repos.length + ' repos · ★ ' + repos.reduce(function (a, b) { return a + (b.stargazers_count || 0); }, 0);

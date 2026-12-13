@@ -1,6 +1,12 @@
 {
-  "version": "7.45.1",
+  "version": "7.46.0",
   "items": [
+    {
+      "version": "7.46.0",
+      "date": "2026-12-13",
+      "note": "404 页可站内搜索；每个子页面配分享图，canonical 与 sitemap 补全；首屏 13 个脚本并成 2 个包；歌单可搜索并加了睡眠定时淡出；断网有提示，百科可一键离线保存；仓库数据改读构建快照",
+      "noteEn": "404 page can now search the site; per-page share cards plus canonical and a full sitemap; 13 boot scripts merged into 2 bundles; playlist search and a fading sleep timer; offline badge and a one-tap offline pack for the wiki; repo data read from a build snapshot"
+    },
     {
       "version": "7.45.1",
       "date": "2026-12-13",
@@ -12,12 +18,6 @@
       "date": "2026-12-13",
       "note": "启动页重做：一个标题卡——字标、真实走动的进度轨、右侧读数（分辨率/主题/语言/本地时间），1.2s 进入主页；load 骨架改成同一版式，字号只是缩小不再跳；celeste wiki 去掉无关的 saplonily 署名与链接",
       "noteEn": "New boot card: wordmark, a progress rail that actually moves, and a live readout (viewport/theme/lang/local time) — reaches the site in 1.2s; the load skeleton now shares the same layout so the handoff is a straight scale-down; removed the unrelated saplonily credit and links from the Celeste wiki"
-    },
-    {
-      "version": "7.44.1",
-      "date": "2026-12-13",
-      "note": "⌘K 只留一个面板：不再叠出旧的 COMMAND PALETTE；面板增加 /help 与 /console <cmd>，可直接把命令丢给终端执行",
-      "noteEn": "One palette only: the legacy COMMAND PALETTE no longer stacks under Cmd-K; added /help and /console <cmd> to drive the terminal from the palette"
     }
   ]
 }

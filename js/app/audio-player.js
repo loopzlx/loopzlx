@@ -571,6 +571,70 @@ window.CyberAudioPlayer = (function () {
                 });
             }
 
+            /* ---- 歌单搜索：只在 DOM 上打标记，不动播放索引 ---- */
+            (function initPlaylistSearch() {
+                var box = document.getElementById('pl-search');
+                if (!box || !playlistList) return;
+                var snapshot = null;
+                function snap() {
+                    if (snapshot) return;
+                    snapshot = {
+                        groups: Array.prototype.map.call(playlistList.querySelectorAll('.playlist-group-title'), function (n) { return n.classList.contains('open'); }),
+                        folders: Array.prototype.map.call(playlistList.querySelectorAll('.playlist-folder-title'), function (n) { return n.classList.contains('open'); }),
+                        uls: Array.prototype.map.call(playlistList.querySelectorAll('.playlist-tracks'), function (n) { return n.classList.contains('open'); })
+                    };
+                }
+                function restore() {
+                    if (!snapshot) return;
+                    Array.prototype.forEach.call(playlistList.querySelectorAll('.playlist-group-title'), function (n, i) { n.classList.toggle('open', !!snapshot.groups[i]); });
+                    Array.prototype.forEach.call(playlistList.querySelectorAll('.playlist-folder-title'), function (n, i) { n.classList.toggle('open', !!snapshot.folders[i]); paintFolder(n, !!snapshot.folders[i]); });
+                    Array.prototype.forEach.call(playlistList.querySelectorAll('.playlist-group-body'), function (n) { n.classList.remove('pl-hide'); });
+                    /* 搜索结果把 ul 都强制展开过，这里要按快照原样收回，否则清空后整本都摊开 */
+                    Array.prototype.forEach.call(playlistList.querySelectorAll('.playlist-tracks'), function (n, i) {
+                        n.classList.remove('pl-hide');
+                        n.classList.toggle('open', !!snapshot.uls[i]);
+                    });
+                    snapshot = null;
+                }
+                function run() {
+                    var q = box.value.trim().toLowerCase();
+                    var items = playlistList.querySelectorAll('.playlist-item');
+                    if (!q) {
+                        Array.prototype.forEach.call(items, function (n) { n.classList.remove('pl-hide'); });
+                        Array.prototype.forEach.call(playlistList.querySelectorAll('.playlist-folder, .playlist-group'), function (n) { n.classList.remove('pl-hide'); });
+                        restore();
+                        return;
+                    }
+                    snap();
+                    Array.prototype.forEach.call(items, function (n) {
+                        n.classList.toggle('pl-hide', n.textContent.toLowerCase().indexOf(q) < 0);
+                    });
+                    /* 命中的自动展开，整条都没有的组直接藏掉 */
+                    Array.prototype.forEach.call(playlistList.querySelectorAll('.playlist-folder'), function (f) {
+                        var hit = f.querySelectorAll('.playlist-item:not(.pl-hide)').length;
+                        f.classList.toggle('pl-hide', !hit);
+                        var t = f.querySelector('.playlist-folder-title');
+                        if (t) t.classList.add('open');
+                        var ul = f.querySelector('.playlist-tracks');
+                        if (ul) ul.classList.add('open');
+                    });
+                    Array.prototype.forEach.call(playlistList.querySelectorAll('.playlist-group'), function (g) {
+                        var hit = g.querySelectorAll('.playlist-item:not(.pl-hide)').length;
+                        g.classList.toggle('pl-hide', !hit);
+                        if (!hit) return;
+                        var t = g.querySelector('.playlist-group-title'), b = g.querySelector('.playlist-group-body');
+                        if (t) t.classList.add('open');
+                        if (b) b.classList.add('open');
+                    });
+                }
+                box.addEventListener('input', run);
+                box.addEventListener('keydown', function (e) {
+                    if (e.key === 'Escape') { box.value = ''; run(); box.blur(); }
+                });
+                /* Esc / 关面板时清掉过滤，免得下次打开一片空白 */
+                if (closePlaylistBtn) closePlaylistBtn.addEventListener('click', function () { if (box.value) { box.value = ''; run(); } });
+            })();
+
             /* 恢复上次的随机 / 循环 / 音量 */
             if (prefs.shuffle && shufBtn) { shuffleOn = true; shufBtn.classList.add('on'); }
             if (prefs.repeat > 0 && repBtn) { repeatMode = prefs.repeat | 0; repBtn.classList.add('on'); repBtn.title = ['循环：关', '循环：全部', '循环：单曲'][repeatMode]; }
@@ -579,6 +643,74 @@ window.CyberAudioPlayer = (function () {
                 const ic = volBtn && volBtn.querySelector('i');
                 if (ic) ic.className = 'fas ' + (audio.volume === 0 ? 'fa-volume-xmark' : audio.volume < 0.5 ? 'fa-volume-low' : 'fa-volume-high');
             }
+            /* ---- 睡眠定时：最后 20 秒线性淡出，到点暂停并还原音量 ---- */
+            (function initSleepTimer() {
+                var btn = document.getElementById('sleep-btn'), pop = document.getElementById('sleep-pop');
+                var opts = document.getElementById('sleep-opts'), titleEl = document.getElementById('sleep-title');
+                if (!btn || !pop || !opts) return;
+                var MIN = [15, 30, 45, 60];
+                var endAt = 0, tick = 0, baseVol = audio.volume, active = -1;
+                function zh() { return document.documentElement.lang === 'zh-CN'; }
+                function label() { titleEl.textContent = zh() ? '睡眠定时' : 'SLEEP'; }
+                function paint() {
+                    opts.innerHTML = '';
+                    MIN.forEach(function (m) {
+                        var b = document.createElement('button');
+                        b.type = 'button';
+                        b.textContent = m + (zh() ? ' 分' : 'm');
+                        b.classList.toggle('on', active === m);
+                        b.addEventListener('click', function () { set(m); });
+                        opts.appendChild(b);
+                    });
+                    var off = document.createElement('button');
+                    off.type = 'button';
+                    off.textContent = zh() ? '关' : 'OFF';
+                    off.classList.toggle('on', active < 0);
+                    off.addEventListener('click', function () { clear(true); });
+                    opts.appendChild(off);
+                    label();
+                    btn.classList.toggle('on', active > 0);
+                    btn.setAttribute('aria-expanded', pop.classList.contains('show') ? 'true' : 'false');
+                }
+                function clear(restore) {
+                    clearInterval(tick); tick = 0;
+                    endAt = 0; active = -1;
+                    if (restore) { audio.volume = baseVol; if (volRange) volRange.value = String(baseVol); }
+                    btn.title = zh() ? '睡眠定时' : 'Sleep timer';
+                    paint();
+                    logFunc && logFunc('Sleep timer: off');
+                }
+                function set(min) {
+                    clearInterval(tick);
+                    active = min; baseVol = audio.volume > 0.05 ? audio.volume : 1;
+                    endAt = Date.now() + min * 60000;
+                    audio.volume = baseVol;
+                    tick = setInterval(function () {
+                        var left = endAt - Date.now();
+                        if (left <= 0) {
+                            /* 走播放按钮而不是 audio.pause()，否则按钮图标和「自动连播」状态会对不上 */
+                            try { if (wantPlay) playBtn.click(); else audio.pause(); } catch (e) {}
+                            clear(true);
+                            return;
+                        }
+                        if (left < 20000) audio.volume = Math.max(0, baseVol * (left / 20000));
+                        var mm = Math.floor(left / 60000), ss = Math.floor(left % 60000 / 1000);
+                        btn.title = (zh() ? '睡眠定时：剩余 ' : 'Sleep timer: ') + (mm ? mm + ':' : '') + String(mm ? String(ss).padStart(2, '0') : ss) + (mm ? '' : 's');
+                    }, 500);
+                    paint();
+                    logFunc && logFunc('Sleep timer: ' + min + 'min, fading in last 20s');
+                }
+                btn.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    pop.classList.toggle('show');
+                    btn.setAttribute('aria-expanded', pop.classList.contains('show') ? 'true' : 'false');
+                });
+                pop.addEventListener('click', function (e) { e.stopPropagation(); });
+                document.addEventListener('click', function () { pop.classList.remove('show'); btn.setAttribute('aria-expanded', 'false'); });
+                window.addEventListener('lzx-language-change', function () { paint(); });
+                paint();
+            })();
+
             /* 系统媒体键 / 锁屏控制 */
             if ('mediaSession' in navigator) {
                 const ms = navigator.mediaSession, set = (a, f) => { try { ms.setActionHandler(a, f); } catch (e) {} };

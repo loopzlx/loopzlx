@@ -253,3 +253,27 @@ npm run release -- --patch --note "中文" --noteEn "English" [--push]
 - **字体子集**（`tools/build-fonts.py`，`npm run build:fonts`）：把 html/css/js/json 里出现过的字符 + 基础 ASCII/标点白名单交给 `pyftsubset` 裁字形，`assets/fonts` 从 145KB 降到 96KB。拉丁字体本来没有中文字形，中文走系统字体，不受影响。**改了文案要重跑一次；写完记得 `--dry-run` 看体积。**
 - **首屏只拉 3 条更新**：`tools/build.mjs` 生成 `data/latest.json`（`{version, items[3]}`，约 3.6KB），`js/app/main.js` 的 `initHeroLaunch` 读它而不再 `no-store` 拉整份 33KB 的 `version.json`。想看全部更新去 `/html/changelog/changelog.html`。
 - **更新日志页**（`html/changelog/changelog.html` + `css/changelog.css` + `js/changelog/changelog.js`）：读根目录 `version.json` 渲染时间轴，按关键词自动打 theme/tools/wiki/game/site 标签，支持筛选、搜索、中英切换、主题下拉。首页 `FULL LOG ↗` 指向这里，不再跳 GitHub commits。
+
+## 22. 首屏打包 / 分享图 / 离线（7.46.0）
+
+- **首屏脚本只有两个请求**（`tools/build-bundles.mjs`，`npm run build:bundles`，已挂进 `npm run build`）：
+  `js/bundles/core.js` = achievements → effects → site-nav → oauth → leaderboard → savecode → audio-player → main → cmdk；
+  `js/bundles/loaders.js` = osu → gamehub → celeste → tools → blog。**顺序有依赖，别随手调**（audio-player 先于 main，blog 最后，它负责触发 `window.__lzxBoot.chain()`）。
+  源码仍在 `js/app`、`js/loaders`，**只改源码，产物由构建重拼**；`load.html` 里只保留「core → loaders」两级追加。
+  `tools/build.mjs` 的预缓存扫描会把被打包的 13 个源文件（`BUNDLED` 正则）排除掉 —— 运行时不请求它们，别再加回去。
+- **分享图**：`tools/build-og.mjs` 除了文章 `blog/og/<slug>.png`，还生成站内页面 `assets/og/<slug>.png`（白底瑞士风，1200×630）。
+  页面清单写死在脚本里的 `PAGES` 表；加页面时两处一起改（`build-og.mjs` 的 `PAGES` + `build.mjs` 的 `SEO_PAGES`）。
+- **canonical / og / twitter 由构建写入**：`tools/build.mjs` 的 `SEO_PAGES` + `seoHead()` 会把旧的同名标签先剥掉再插一份，
+  所以**不要在 HTML 里手写这几行**（手写过也会被覆盖）。`404.html`（noindex）与 `html/wiki/wiki.html`（独立皮肤自己带）不在表里。
+- **sitemap**：`tools/build.mjs` 的 `PAGES` 表（15 条，带 `lastmod`）。覆盖层片段页（`home.html`、`celeste`、`osu`、`gamehub`、`admin`、`blog/write`）故意不收。
+- **404 页带站内搜索**：`404.html` 里输入框懒加载 `data/cmdk.json`，按标题/别名/描述打分；`a.type` 决定跳转
+  （`wiki` → `#<v>`，注意 cmdk 里的锚点已经带 `sec-` 前缀；`tool` → 视图名经 `TOOL` 映射成文件名；`url/post` → `a.v`）。
+  视觉仍是原来那套裸 HTML，只多了一条下划线输入框。
+- **歌单搜索**（`js/app/audio-player.js` 的 `initPlaylistSearch`）：不重建列表、不动播放索引，只在 DOM 上打 `.pl-hide`；
+  命中时强制展开所属 group / folder，清空时按快照还原三类 `open` 状态（group 标题、folder 标题、`ul.playlist-tracks`）——少还原一样就会出现「清空后整本摊开」。
+- **睡眠定时**（`initSleepTimer`）：15/30/45/60 分钟 + 关闭，按钮 `#sleep-btn`、弹层 `#sleep-pop`，标题实时显示剩余；
+  最后 20 秒线性淡出到 0，到点走播放按钮（`wantPlay`）而不是直接 `audio.pause()`，否则图标与自动连播状态会对不上。
+- **离线提示**：`effects.js` 的 `initOfflineBadge()`，`offline` 事件挂一枚右下角小标（`#lzx-offline`），恢复网络即摘掉。
+- **百科离线包**：`tools/build.mjs` 生成 `data/precache-wiki.json`（wiki 的 html/css/js，3 个文件约 0.6MB）；
+  控制台「数据」面板里点「保存百科离线包」→ 向 SW 发 `wiki-cache` 消息 → 存进 `lzx-wiki` 缓存（**跨版本保留**，`wiki-clear` 删除）。
+  SW 侧代码走网络优先、断网回落 `caches.match`，所以 wiki 存进独立缓存也能离线打开。

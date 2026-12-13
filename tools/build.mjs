@@ -46,12 +46,93 @@ function writeIfChanged(file, text) {
   const p = path.join(ROOT, file);
   if (!fs.existsSync(p) || fs.readFileSync(p, 'utf8') !== text) { fs.writeFileSync(p, text); changed.push(file); }
 }
+/* 1b-2) 子页面 SEO：canonical 与 og/twitter 全部由构建写入（分享图见 tools/build-og.mjs）
+   已有同名标签先剥掉再插一份，避免手工改过的页面出现两条 */
+const SEO_PAGES = [
+  ['blog/index.html', 'blog/', 'blog'],
+  ['html/changelog/changelog.html', 'html/changelog/changelog.html', 'changelog'],
+  ['html/about/about.html', 'html/about/about.html', 'about'],
+  ['html/licenses/licenses.html', 'html/licenses/licenses.html', 'licenses'],
+  ['html/tools/toolkit.html', 'html/tools/toolkit.html', 'toolkit'],
+  ['html/tools/ascii.html', 'html/tools/ascii.html', 'ascii'],
+  ['html/tools/media.html', 'html/tools/media.html', 'media'],
+  ['html/tools/songid.html', 'html/tools/songid.html', 'songid'],
+  ['html/tools/speed.html', 'html/tools/speed.html', 'speed'],
+  ['html/tools/unicode.html', 'html/tools/unicode.html', 'unicode'],
+  ['html/tools/desk.html', 'html/tools/desk.html', 'desk'],
+  ['html/tools/lan-share.html', 'html/tools/lan-share.html', 'lan-share'],
+  ['html/tools/vpn-node-manager.html', 'html/tools/vpn-node-manager.html', 'vpn'],
+];
+function seoHead(s, absUrl, img) {
+  const title = (s.match(/<title>([^<]*)<\/title>/) || [, ''])[1];
+  const desc = (s.match(/<meta name="description" content="([^"]*)"/) || [, ''])[1];
+  const img800 = SITE + img;
+  const tags = [
+    '<link rel="canonical" href="' + absUrl + '">',
+    '<meta property="og:type" content="website">',
+    '<meta property="og:site_name" content="LOOPZLX">',
+    '<meta property="og:url" content="' + absUrl + '">',
+    '<meta property="og:title" content="' + title + '">',
+    desc ? '<meta property="og:description" content="' + desc + '">' : '',
+    '<meta property="og:image" content="' + img800 + '">',
+    '<meta property="og:image:width" content="1200">',
+    '<meta property="og:image:height" content="630">',
+    '<meta name="twitter:card" content="summary_large_image">',
+    '<meta name="twitter:title" content="' + title + '">',
+    desc ? '<meta name="twitter:description" content="' + desc + '">' : '',
+    '<meta name="twitter:image" content="' + img800 + '">',
+  ].filter(Boolean).join('\n    ');
+  const stripped = s
+    .replace(/\n?[ \t]*<link rel="canonical"[^>]*>/g, '')
+    .replace(/\n?[ \t]*<meta property="og:[^>]*>/g, '')
+    .replace(/\n?[ \t]*<meta name="twitter:[^>]*>/g, '');
+  return stripped.replace('</head>', '    ' + tags + '\n</head>');
+}
+for (const [file, rel, slug] of SEO_PAGES) {
+  if (!fs.existsSync(path.join(ROOT, file))) continue;
+  patch(file, (s) => seoHead(s, SITE + rel, 'assets/og/' + slug + '.png'));
+}
+
+/* 百科离线包清单：用户在「数据」面板里点一下，SW 就照这份清单把 wiki 抓进 lzx-wiki */
+(function () {
+  const dir = path.join(ROOT, 'html/wiki');
+  const list = [];
+  (function walkWiki(d) {
+    for (const f of fs.readdirSync(d, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+      const p = path.join(d, f.name);
+      if (f.isDirectory()) walkWiki(p);
+      else if (/\.(html|css|js)$/.test(f.name)) list.push('./' + path.relative(ROOT, p).split(path.sep).join('/'));
+    }
+  })(dir);
+  const total = list.reduce((n, rel) => n + fs.statSync(path.join(ROOT, rel)).size, 0);
+  writeIfChanged('data/precache-wiki.json', JSON.stringify({ generated: VERSION, files: list, bytes: total }, null, 0) + '\n');
+})();
+
 writeIfChanged('robots.txt', 'User-agent: *\nAllow: /\n\nSitemap: ' + SITE + 'sitemap.xml\n');
+/* 可被搜索引擎单独打开的页面（覆盖层/片段页不算：home.html、skeleton 之类）
+   [路径, 变更频率, 权重] */
+const PAGES = [
+  ['', 'weekly', '1.0'],
+  ['blog/', 'weekly', '0.7'],
+  ['html/changelog/changelog.html', 'weekly', '0.6'],
+  ['html/wiki/wiki.html', 'monthly', '0.6'],
+  ['html/about/about.html', 'monthly', '0.5'],
+  ['html/licenses/licenses.html', 'yearly', '0.3'],
+  ['html/tools/toolkit.html', 'monthly', '0.5'],
+  ['html/tools/ascii.html', 'monthly', '0.4'],
+  ['html/tools/media.html', 'monthly', '0.4'],
+  ['html/tools/songid.html', 'monthly', '0.4'],
+  ['html/tools/speed.html', 'monthly', '0.4'],
+  ['html/tools/unicode.html', 'monthly', '0.4'],
+  ['html/tools/desk.html', 'monthly', '0.3'],
+  ['html/tools/lan-share.html', 'monthly', '0.3'],
+  ['html/tools/vpn-node-manager.html', 'monthly', '0.3'],
+];
+const today = new Date().toISOString().slice(0, 10);
 writeIfChanged('sitemap.xml',
   '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-  '  <url><loc>' + SITE + '</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>\n' +
-  '  <url><loc>' + SITE + 'blog/</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>\n' +
-  '  <url><loc>' + SITE + 'html/wiki/wiki.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>\n' +
+  PAGES.map(([p, f, w]) => '  <url><loc>' + SITE + p + '</loc><lastmod>' + today +
+    '</lastmod><changefreq>' + f + '</changefreq><priority>' + w + '</priority></url>\n').join('') +
   '</urlset>\n');
 
 /* 1c) 博客配置里的域名跟随 siteUrl（后台生成链接、OAuth/阅读量来源校验） */
@@ -68,6 +149,8 @@ const skipDir = new Set(['content', 'node_modules', 'tests', 'tools', '.git', '.
 const skipFile = new Set(['404.html', 'sw.js', 'version.json', 'robots.txt', 'sitemap.xml', 'package.json', 'package-lock.json', 'README.md', 'FIXES.txt', 'CHANGELOG.txt', '.gitignore', 'oauth-worker.js']);
 /* 预缓存只放"首屏与小体积"文件：大件（wiki 正文、音频编解码器、osu 模式大图、分享图）
    留给运行时缓存，第一次用到才下载，SW 安装时不再一次拉 4MB。 */
+/* 这些已经是 js/bundles/*.js 的内容，运行时不单独请求，不用进预缓存 */
+const BUNDLED = /^\.\/js\/(app\/(achievements|effects|site-nav|oauth|leaderboard|savecode|audio-player|main|cmdk)|loaders\/(osu|gamehub|celeste|tools|blog))\.js$/;
 const LAZY_MIN = 100 * 1024;
 const KEEP_BIG = [/^\.\/css\//, /^\.\/data\//];
 const core = ['./'], lazy = [];
@@ -79,6 +162,7 @@ const core = ['./'], lazy = [];
     if (f.isDirectory()) walk(p);
     else if (!skipFile.has(f.name) && !f.name.endsWith('.md')) {
       const rel = './' + path.relative(ROOT, p).split(path.sep).join('/');
+      if (BUNDLED.test(rel)) continue;
       const big = fs.statSync(p).size > LAZY_MIN && !KEEP_BIG.some((rx) => rx.test(rel));
       (big ? lazy : core).push(rel);
     }

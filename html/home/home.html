@@ -297,7 +297,7 @@
         <div class="log-head">
             <span class="log-dots" aria-hidden="true"><i></i><i></i><i></i></span>
             <span class="log-title" data-i18n="console">CONSOLE</span>
-            <span id="kernel-ver" class="log-ver">KERNEL_V7.45.1_OS</span>
+            <span id="kernel-ver" class="log-ver">KERNEL_V7.46.0_OS</span>
             <span class="log-head-mid" data-i18n="system_output">SYSTEM OUTPUT</span>
             <span id="log-mode">STABLE</span>
             <button type="button" id="log-clear" class="log-clear" data-i18n="clear">CLEAR</button>
@@ -339,6 +339,11 @@
             <span>PLAYLIST // <span id="track-count">0</span> TRACKS</span>
             <i class="fas fa-times" id="close-playlist" style="cursor:pointer; opacity:0.7;"></i>
         </div>
+        <div class="playlist-search">
+            <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+            <input id="pl-search" type="search" autocomplete="off" spellcheck="false"
+                   data-i18n-ph="pl_search" aria-label="Search tracks / 搜索曲目">
+        </div>
         <div class="playlist-scroll-area" id="playlist-list"></div>
     </div>
 
@@ -370,7 +375,12 @@
             <button class="pl-mini" id="shuffle-btn" aria-label="Shuffle" title="随机播放"><i class="fas fa-shuffle"></i></button>
             <button class="pl-mini" id="repeat-btn" aria-label="Repeat" title="循环：关 / 全部 / 单曲"><i class="fas fa-repeat"></i></button>
             <button class="pl-mini" id="vol-btn" aria-label="Volume" title="音量"><i class="fas fa-volume-high"></i></button>
+            <button class="pl-mini" id="sleep-btn" aria-label="Sleep timer" aria-expanded="false" title="睡眠定时"><i class="fas fa-moon"></i></button>
             <button id="playlist-btn" aria-label="Playlist"><i class="fas fa-list-ul"></i></button>
+        </div>
+        <div id="sleep-pop" role="menu" aria-label="Sleep timer">
+            <div class="sleep-title" id="sleep-title">SLEEP</div>
+            <div class="sleep-opts" id="sleep-opts"></div>
         </div>
         <div id="vol-pop"><input type="range" id="vol-range" min="0" max="1" step="0.05" value="1" aria-label="Volume"></div>
         <audio id="bg-audio" preload="none"></audio>

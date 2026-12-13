@@ -687,6 +687,25 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; -moz-user
 }
 #vol-pop.show { display: block; }
 #vol-range { width: 120px; accent-color: var(--primary); cursor: pointer; }
+/* 歌单搜索：面板顶部的细横条，焦点时才亮 */
+.playlist-search { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-bottom: 1px solid var(--glass-border); background: rgba(0,0,0,.12); }
+.playlist-search i { font-size: 10px; opacity: .5; }
+.playlist-search input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--text-main); font: inherit; font-size: 11px; letter-spacing: .04em; }
+.playlist-search input::placeholder { color: var(--text-muted); opacity: .8; }
+.playlist-search input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+.pl-hide { display: none !important; }
+/* 睡眠定时：和音量同一个弹层位置，几档 + 关闭 */
+#sleep-pop {
+    position: absolute; right: 18px; bottom: 100%; margin-bottom: 8px; padding: 10px 12px;
+    border-radius: 12px; display: none; background: var(--log-bg); border: 1px solid var(--glass-border); z-index: 120;
+}
+#sleep-pop.show { display: block; }
+.sleep-title { font-size: 9px; letter-spacing: .22em; color: var(--text-muted); margin-bottom: 8px; }
+.sleep-opts { display: flex; gap: 6px; }
+.sleep-opts button { min-width: 34px; padding: 5px 8px; font: inherit; font-size: 10px; letter-spacing: .04em; cursor: pointer;
+    color: var(--text-main); background: transparent; border: 1px solid var(--glass-border); border-radius: 8px; }
+.sleep-opts button:hover { border-color: var(--primary); color: var(--primary); }
+.sleep-opts button.on { color: var(--primary); border-color: color-mix(in srgb, var(--primary) 55%, transparent); background: color-mix(in srgb, var(--primary) 12%, transparent); }
 
 /* ---- v5.2 工具箱（关于 / 存档码 / 自检）+ 无障碍 ---- */
 .lzx-tool { position: fixed; inset: 0; z-index: 9000; display: flex; align-items: center; justify-content: center;

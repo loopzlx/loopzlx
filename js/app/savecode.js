@@ -624,12 +624,54 @@
             '<button type="button" id="co-sw">清除离线缓存并刷新</button>' +
             '<button type="button" id="co-err">错误日志（' + errs + '）</button>' +
             '<button type="button" id="co-errx"' + (errs ? '' : ' disabled') + '>清空错误日志</button></div>' +
+            '<div class="lzx-co-t">离线 OFFLINE</div>' +
+            '<div class="lzx-co-row"><span>网络</span><b id="co-net">' + (navigator.onLine ? '在线 ONLINE' : '离线 OFFLINE') + '</b></div>' +
+            '<div class="lzx-co-row"><span>百科离线包 · 约 0.6 MB</span><b id="co-wiki">检查中…</b></div>' +
+            '<div class="lzx-co-btns">' +
+            '<button type="button" id="co-wiki-on">保存百科离线包</button>' +
+            '<button type="button" id="co-wiki-off">删除</button></div>' +
+            '<div class="lzx-co-note">保存之后断网也能翻开 Celeste Wiki；只要不清浏览器数据就一直留着。站点其余页面本来就会随浏览自动缓存。</div>' +
             '<div class="lzx-co-note">osu! 导入的谱面保存在 IndexedDB，不计入上面的数字；清除缓存不会删除成绩和存档。</div><pre id="co-out" class="lzx-code" hidden></pre></div>';
+        /* 打开面板时按真实缓存状态回填，别一直停在「检查中」 */
+        (function probeWiki() {
+            var st = body.querySelector('#co-wiki');
+            if (!st) return;
+            if (!('caches' in window)) { st.textContent = '这个浏览器不支持'; return; }
+            caches.open('lzx-wiki').then(function (c) { return c.keys(); }).then(function (k) {
+                st.textContent = k.length ? '已保存 · 可离线打开' : '未保存';
+            }).catch(function () { st.textContent = '未保存'; });
+        })();
         body.onclick = async function (e) {
             var id = e.target.id;
             if (id === 'co-sw') { try { var rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(function (r) { return r.unregister(); })); var ks = await caches.keys(); await Promise.all(ks.map(function (k) { return caches.delete(k); })); } catch (er) {} location.reload(); }
             if (id === 'co-err') { var o = body.querySelector('#co-out'); o.hidden = !o.hidden; try { o.textContent = JSON.parse(lsg('lzx.errlog', '[]')).slice(-20).map(function (x) { return (x.t || '') + ' ' + (x.m || JSON.stringify(x)); }).join('\n') || '（空）'; } catch (er) { o.textContent = '（空）'; } }
             if (id === 'co-errx') { try { localStorage.removeItem('lzx.errlog'); } catch (er) {} renderData(body); }
+            if (id === 'co-wiki-on' || id === 'co-wiki-off') {
+                var st = body.querySelector('#co-wiki'), btns = body.querySelectorAll('#co-wiki-on, #co-wiki-off');
+                btns.forEach(function (b) { b.disabled = true; });
+                if (st) st.textContent = id === 'co-wiki-on' ? '正在保存…' : '正在删除…';
+                try {
+                    var reg = await navigator.serviceWorker.ready;
+                    var target = reg.active || navigator.serviceWorker.controller;
+                    if (!target) throw new Error('no active worker');
+                    var urls = [];
+                    if (id === 'co-wiki-on') {
+                        var meta = await fetch('data/precache-wiki.json', { cache: 'no-cache' }).then(function (r) { return r.json(); });
+                        urls = (meta && meta.files) || [];
+                    }
+                    await new Promise(function (resolve) {
+                        var ch = new MessageChannel();
+                        ch.port1.onmessage = function () { resolve(); };
+                        target.postMessage({ type: id === 'co-wiki-on' ? 'wiki-cache' : 'wiki-clear', urls: urls }, [ch.port2]);
+                        setTimeout(resolve, 20000);
+                    });
+                    try { localStorage.setItem('lzx.wiki.offline', id === 'co-wiki-on' ? '1' : '0'); } catch (e) {}
+                    if (st) st.textContent = id === 'co-wiki-on' ? '已保存 · 可离线打开' : '未保存';
+                } catch (e) {
+                    if (st) st.textContent = '这个浏览器不支持离线保存';
+                }
+                btns.forEach(function (b) { b.disabled = false; });
+            }
         };
     }
 

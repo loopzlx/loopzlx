@@ -8,6 +8,7 @@ var CACHE = '__CACHE__';
 var CORE = __CORE__;
 var ASSET = 'lzx-assets';
 var MEDIA = 'lzx-media';
+var WIKI = 'lzx-wiki';   /* 用户手动「离线保存百科」时才写入，跨版本保留 */
 var MEDIA_MAX = 60;
 
 self.addEventListener('install', function (e) {
@@ -25,6 +26,24 @@ self.addEventListener('activate', function (e) {
     return Promise.all(keys.filter(function (k) { return k !== CACHE && k.indexOf('lzx-v') === 0; })
       .map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
+});
+
+/* 页面发消息来手动预缓存 / 清空某种资源（目前用于 Celeste Wiki 离线包） */
+self.addEventListener('message', function (e) {
+  var d = e.data || {}, port = e.ports && e.ports[0];
+  if (d.type === 'wiki-cache') {
+    var urls = d.urls || [];
+    var job = caches.open(WIKI).then(function (c) {
+      return Promise.all(urls.map(function (u) { return c.add(u).catch(function () {}); }));
+    }).then(function () {
+      if (port) port.postMessage({ ok: true, n: urls.length });
+    });
+    if (e.waitUntil) e.waitUntil(job);
+  }
+  if (d.type === 'wiki-clear') {
+    var del = caches.delete(WIKI).then(function () { if (port) port.postMessage({ ok: true, n: 0 }); });
+    if (e.waitUntil) e.waitUntil(del);
+  }
 });
 
 /* 大件缓存封顶：超出就按插入顺序删最老的 */

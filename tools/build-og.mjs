@@ -1,4 +1,5 @@
-// 文章分享图：blog/og/<slug>.png（1200×630）。用 Playwright 渲染，缺少时跳过（不影响构建）。
+// 分享图：blog/og/<slug>.png（文章）+ assets/og/<slug>.png（站内页面），1200×630。
+// 用 Playwright 渲染，缺少时跳过（不影响构建）。
 // 用法：node tools/build-og.mjs         只生成缺失/过期的图
 //      node tools/build-og.mjs --all    全部重做
 import fs from 'node:fs';
@@ -13,6 +14,29 @@ const SITE = String(JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 fs.mkdirSync(OUT, { recursive: true });
 
+/* 站内页面也各来一张：和文章同一套白底瑞士风，省得分享出去只有一行字 */
+const PAGE_OUT = path.join(ROOT, 'assets/og');
+fs.mkdirSync(PAGE_OUT, { recursive: true });
+const PAGES = [
+  ['changelog', 'LOG', 'Changelog', 'Every release, newest first', 'html/changelog/changelog.html'],
+  ['about', 'ABOUT', 'About', 'Who builds this, and how', 'html/about/about.html'],
+  ['licenses', 'LICENSES', 'Licenses', 'Fonts, icons and third-party code', 'html/licenses/licenses.html'],
+  ['toolkit', 'TOOLS', 'Toolkit', 'JWT, JSON, YAML, hashes', 'html/tools/toolkit.html'],
+  ['ascii', 'TOOLS', 'ASCII', 'Images to ASCII, GIF, HTML', 'html/tools/ascii.html'],
+  ['media', 'TOOLS', 'Media', 'Convert, extract, transcode', 'html/tools/media.html'],
+  ['songid', 'TOOLS', 'Song ID', 'Identify what is playing', 'html/tools/songid.html'],
+  ['speed', 'TOOLS', 'Speed Test', 'Down, up and ping', 'html/tools/speed.html'],
+  ['unicode', 'TOOLS', 'Unicode', 'Code points, names, encodings', 'html/tools/unicode.html'],
+  ['desk', 'TOOLS', 'Desk Tools', 'Everyday small utilities', 'html/tools/desk.html'],
+  ['lan-share', 'TOOLS', 'LAN Share', 'Browser-to-browser file transfer', 'html/tools/lan-share.html'],
+  ['vpn', 'TOOLS', 'VPN Nodes', 'Subscription parser', 'html/tools/vpn-node-manager.html'],
+];
+const pageTodo = PAGES.filter(([slug, , title, sub]) => {
+  const f = path.join(PAGE_OUT, slug + '.png'), h = path.join(PAGE_OUT, '.' + slug + '.hash');
+  const sig = [title, sub].join('|');
+  return all || !fs.existsSync(f) || !fs.existsSync(h) || fs.readFileSync(h, 'utf8') !== sig;
+});
+
 const todo = posts.filter((p) => {
   const f = path.join(OUT, p.slug + '.png'), h = path.join(OUT, '.' + p.slug + '.hash');
   const sig = [p.title, p.category, p.date].join('|');
@@ -23,7 +47,11 @@ for (const f of fs.readdirSync(OUT)) {
   const m = f.match(/^\.?(.+?)(\.png|\.hash)$/);
   if (m && !posts.some((p) => p.slug === m[1])) fs.unlinkSync(path.join(OUT, f));
 }
-if (!todo.length) { console.log('✓ 分享图已是最新'); process.exit(0); }
+if (!todo.length && !pageTodo.length) { console.log('✓ 分享图已是最新'); process.exit(0); }
+
+if (!pageTodo.length && todo.length) {
+  /* 只差文章：下面统一处理 */
+}
 
 let chromium;
 try { chromium = (await import('node:module')).createRequire(import.meta.url)('playwright').chromium; } catch { console.log('· 未安装 playwright，跳过分享图（npm i -D playwright）'); process.exit(0); }
@@ -42,5 +70,22 @@ for (const p of todo) {
   fs.writeFileSync(path.join(OUT, '.' + p.slug + '.hash'), [p.title, p.category, p.date].join('|'));
   console.log('  og →', p.slug);
 }
+for (const [slug, section, title, sub, pagePath] of pageTodo) {
+  await pg.setContent(`<!doctype html><meta charset="utf-8"><style>
+    *{box-sizing:border-box;margin:0}body{width:1200px;height:630px;background:#fff;color:#0a0a0a;font-family:Inter,"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;padding:64px 72px;display:flex;flex-direction:column}
+    .top{display:flex;justify-content:space-between;font-size:26px;letter-spacing:.2em;font-weight:700}
+    .top span:last-child{color:#666;font-weight:500;letter-spacing:.04em}
+    h1{margin-top:auto;font-size:96px;line-height:1.05;font-weight:800;letter-spacing:-.03em}
+    p{margin-top:18px;font-size:32px;color:#444}
+    .meta{margin-top:34px;padding-top:24px;border-top:3px solid #0a0a0a;display:flex;gap:28px;font-size:24px;color:#666;font-family:ui-monospace,Menlo,Consolas,monospace}
+    .meta b{color:#e30613;font-weight:700}
+  </style><div class="top"><span>LOOPZLX<b style="color:#e30613">/</b>${esc(section)}</span><span>${esc(SITE)}</span></div>
+  <h1>${esc(title)}</h1><p>${esc(sub)}</p>
+  <div class="meta"><b>/</b><span>${esc(pagePath)}</span></div>`);
+  await pg.screenshot({ path: path.join(PAGE_OUT, slug + '.png') });
+  fs.writeFileSync(path.join(PAGE_OUT, '.' + slug + '.hash'), [title, sub].join('|'));
+  console.log('  og →', 'assets/og/' + slug + '.png');
+}
+
 await browser.close();
-console.log(`✓ 生成 ${todo.length} 张分享图`);
+console.log(`✓ 生成 ${todo.length} 张文章图 + ${pageTodo.length} 张页面图`);

@@ -148,6 +148,7 @@
         run: ['执行', 'RUN'],
         social_links: ['社交主页', 'SOCIAL LINKS'],
         all_systems_online: ['系统运行正常', 'ALL SYSTEMS ONLINE'],
+        pl_search: ['搜索曲目…', 'Search tracks…'],
     };
 
     const radarData = [
@@ -475,9 +476,11 @@
     async function fetchTopRepos() {
         const K = 'lzx.repos.cache';
         try { const c = JSON.parse(sessionStorage.getItem(K) || 'null'); if (c && Date.now() - c.t < 300000) return c.v; } catch (e) {}
-        const r = await fetch('https://api.github.com/users/' + GH_USER + '/repos?sort=pushed&per_page=30', { headers: { Accept: 'application/vnd.github+json' }, referrerPolicy: 'no-referrer' });
+        /* 数据由 tools/build-repos.mjs 在构建时抓成同源 JSON，首屏不再打 api.github.com（未登录会 403 限流） */
+        const r = await fetch('data/repos.json', { cache: 'no-cache' });
         if (!r.ok) throw new Error('http ' + r.status);
-        const all = await r.json();
+        const payload = await r.json();
+        const all = Array.isArray(payload) ? payload : (payload.repos || []);
         const v = (Array.isArray(all) ? all : []).filter(x => !x.fork && !x.archived).slice(0, 3).map(x => ({ name: x.name, desc: x.description || '', lang: x.language || '', stars: x.stargazers_count || 0, forks: x.forks_count || 0, url: x.html_url, pushed: x.pushed_at, home: x.homepage || '' }));
         try { sessionStorage.setItem(K, JSON.stringify({ t: Date.now(), v })); } catch (e) {}
         return v;
@@ -487,7 +490,7 @@
         const d = x.pushed ? new Date(x.pushed).toLocaleDateString(currentLang === 'zh' ? 'zh-CN' : 'en-US') : '';
         return `<a class="project-item repo-card reveal glass-card rounded-2xl overflow-hidden group" data-act="repo" href="${escH(x.url)}" target="_blank" rel="noopener noreferrer" aria-label="${escH(x.name)}">
             <div class="p-6 md:p-8 flex flex-col h-full min-h-[190px]">
-                <div class="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest mb-3" style="color:var(--primary)"><i class="fab fa-github"></i><span>${GH_USER}</span></div>
+                <div class="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest mb-3" style="color:var(--primary-ink)"><i class="fab fa-github"></i><span>${GH_USER}</span></div>
                 <h3 class="text-lg md:text-xl font-bold text-white mb-2 tracking-wide break-words">${escH(x.name)}</h3>
                 <p class="text-gray-400 text-sm font-light mb-4 flex-1">${escH(x.desc) || '<span style="opacity:.5">—</span>'}</p>
                 <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-gray-400 font-mono">

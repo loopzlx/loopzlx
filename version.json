@@ -1,7 +1,13 @@
 {
-  "version": "7.45.1",
+  "version": "7.46.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.46.0",
+      "date": "2026-12-13",
+      "note": "404 页可站内搜索；每个子页面配分享图，canonical 与 sitemap 补全；首屏 13 个脚本并成 2 个包；歌单可搜索并加了睡眠定时淡出；断网有提示，百科可一键离线保存；仓库数据改读构建快照",
+      "noteEn": "404 page can now search the site; per-page share cards plus canonical and a full sitemap; 13 boot scripts merged into 2 bundles; playlist search and a fading sleep timer; offline badge and a one-tap offline pack for the wiki; repo data read from a build snapshot"
+    },
     {
       "version": "7.45.1",
       "date": "2026-12-13",
