@@ -219,7 +219,8 @@ var OSU = window.Osu = window.Osu || {};
       return mid;
     },
     win: function (res) {
-      var od = (typeof S.od === 'number' && S.od >= 0) ? S.od : 5;   /* OD0 是合法值，不能被 || 吃掉 */
+      var ov = (OSU.settings && OSU.settings.num) ? OSU.settings.num('odOverride', -1) : -1;
+      var od = (ov >= 0) ? ov : ((typeof S.od === 'number' && S.od >= 0) ? S.od : 5);   /* OD0 是合法值，不能被 || 吃掉 */
       if (S.mods.EZ) od = od * 0.5;
       if (S.mods.HR) od = Math.min(10, od * 1.4);
       var DR = U.difficultyRange, a, b, c, d;
@@ -255,7 +256,10 @@ var OSU = window.Osu = window.Osu || {};
     },
     judge: function (diffMs) {
       /* 校准偏移：玩家整体偏早/偏晚多少 ms，判定前统一补偿（设置 → 音频 → 校准） */
-      var off = (OSU.settings && OSU.settings.num) ? OSU.settings.num('hitOffset', 0) : 0;
+      var off = 0;
+      if (OSU.settings && OSU.settings.num) {
+        off = OSU.settings.num('hitOffset', 0) + OSU.settings.num('inputOffset', 0);   /* 音频偏移 + 输入延迟，分开存、一起扣 */
+      }
       if (off) diffMs = diffMs - off;
       var a = Math.abs(diffMs);
       for (var i = 0; i < C.JUDGE.length; i++) {
@@ -467,6 +471,7 @@ var OSU = window.Osu = window.Osu || {};
     OSU.popup(res, j.color, x, y);
     OSU.spark(x, y, j.color);
     OSU.audio.hitSfx(res);
+    if (S.combo > 0 && S.combo % 50 === 0 && OSU.audio.milestone) OSU.audio.milestone(S.combo);
     OSU.buzz(j.key === 'MEH' || j.key === 'OK' ? 12 : 7);
     if (OSU.replay && OSU.replay.active()) {
       var ji = C.JUDGE.indexOf(j);

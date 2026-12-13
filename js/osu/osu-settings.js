@@ -22,7 +22,9 @@ var OSUS = window.Osu = window.Osu || {};
     judgeText: 1,    // 判定文字
     maniaKeys: 4,    // mania 键数 1–10K
     fpsLimit: 0,     // 帧率上限：0 = 不限制
-    hitOffset: 0,    // 校准得到的平均偏移（ms），判定前补偿
+    hitOffset: 0,    // 音频/视觉偏移（ms），校准写入，判定前补偿
+    inputOffset: 0,  // 输入延迟补偿（ms），与音频偏移分开，蓝牙耳机场景单独调
+    odOverride: -1,  // 判定难度覆盖：-1 跟随谱面，0–10 强制
     calibBpm: 120,   // 校准节拍器速度
     hudScale: 1,     // HUD 尺寸：0 紧凑 / 1 标准 / 2 大号
     wake: 1,         // 游玩时防熄屏（Screen Wake Lock）
@@ -400,6 +402,62 @@ var OSUS = window.Osu = window.Osu || {};
     capture = null;
   }, true);
 
+  /* ---------------- 数据备份：设置 / 键位 / 歌单 / 收藏 / 成绩全在 localStorage ---------------- */
+  var BK_RE = /^(osu[._]|lzx\.osu)/;
+  function msg(zh, en) { return (OSUS.i18n && OSUS.i18n.lang && OSUS.i18n.lang() === 'en') ? en : zh; }
+  function backupCollect() {
+    var out = {};
+    try {
+      for (var i = 0; i < window.localStorage.length; i++) {
+        var k = window.localStorage.key(i);
+        if (k && BK_RE.test(k)) out[k] = window.localStorage.getItem(k);
+      }
+    } catch (e) {}
+    return out;
+  }
+  function addBackup(page) {
+    var row = rowBox('备份成绩与设置', '导出成 JSON：设置、键位、歌单、收藏、历史成绩与回放（不含谱面音频）', '');
+    var exp = el('button', 'osu-btn', 'EXPORT');
+    exp.type = 'button';
+    var imp = el('button', 'osu-btn', 'IMPORT');
+    imp.type = 'button';
+    var file = el('input');
+    file.type = 'file'; file.accept = '.json,application/json'; file.style.display = 'none';
+    exp.addEventListener('click', function () {
+      var payload = { app: 'loopzlx-osu', v: 1, at: new Date().toISOString(), data: backupCollect() };
+      var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'loopzlx-osu-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 800);
+      if (OSUS.ui && OSUS.ui.toast) OSUS.ui.toast(msg('已导出 ' + Object.keys(payload.data).length + ' 项数据', 'Exported ' + Object.keys(payload.data).length + ' items'));
+    });
+    imp.addEventListener('click', function () { file.click(); });
+    file.addEventListener('change', function () {
+      var f = file.files && file.files[0];
+      if (!f) return;
+      var rd = new FileReader();
+      rd.onload = function () {
+        var obj = null;
+        try { obj = JSON.parse(String(rd.result)); } catch (e) {}
+        var data = obj && obj.data && typeof obj.data === 'object' ? obj.data : null;
+        if (!data) { if (OSUS.ui && OSUS.ui.toast) OSUS.ui.toast(msg('文件格式不对', 'Unrecognised file')); return; }
+        var n = 0;
+        Object.keys(data).forEach(function (k) {
+          if (!BK_RE.test(k)) return;
+          if (typeof data[k] !== 'string') return;
+          try { window.localStorage.setItem(k, data[k]); n++; } catch (e) {}
+        });
+        if (OSUS.ui && OSUS.ui.toast) OSUS.ui.toast(msg('已导入 ' + n + ' 项，刷新中…', 'Imported ' + n + ' items, reloading…'));
+        setTimeout(function () { location.reload(); }, 700);
+      };
+      rd.readAsText(f);
+    });
+    row.appendChild(exp); row.appendChild(imp); row.appendChild(file);
+    page.appendChild(row);
+  }
+
   function buildPage(tab) {
     var page = el('div', 'osu-set-page');
     page.setAttribute('data-page', tab);
@@ -419,6 +477,8 @@ var OSUS = window.Osu = window.Osu || {};
       addSlider(page, 'master', '主音量', '总输出增益', 0, 100);
       addSlider(page, 'music', '音乐音量', '谱面 / 演示曲音量', 0, 100);
       addSlider(page, 'sfx', '音效音量', '打击音、滑块 tick、判定音', 0, 100);
+      addSlider(page, 'hitOffset', '音频偏移', '画面与音频的差值；校准面板写入的就是这一项', -150, 150, function (v) { return (v > 0 ? '+' : '') + v + ' ms'; });
+      addSlider(page, 'inputOffset', '输入偏移', '触屏 / 键盘到判定的固定延迟，蓝牙耳机与无线键盘单独调', -150, 150, function (v) { return (v > 0 ? '+' : '') + v + ' ms'; });
       addAction(page, '延迟校准', '敲击节拍，测出输入与音频的偏移', '开始校准', function () {
         if (OSUS.ui && OSUS.ui.startCalib) OSUS.ui.startCalib();
       });
@@ -428,6 +488,7 @@ var OSUS = window.Osu = window.Osu || {};
       addSlider(page, 'bgDim', '背景暗度', '0% 原图 · 100% 全黑', 0, 100);
       addToggle(page, 'bgBlur', '背景模糊', '模糊游玩背景，让音符更清楚');
       addSlider(page, 'scroll', '滚动速度', '影响 std 打圈收缩与 mania 下落速度', 80, 160);
+      addSlider(page, 'odOverride', '判定难度 OD', '决定判定窗口宽度；-1 表示跟随每张谱面自己的 OD', -1, 10, function (v) { var en = OSUS.i18n && OSUS.i18n.lang && OSUS.i18n.lang() === 'en'; return v < 0 ? (en ? 'Beatmap OD' : '谱面默认') : 'OD ' + v; });
       var note = el('p', 'osu-set-tip', '滚动速度 100% 对应 osu! 标准 AR 表现；调高会让前奏更短、判断更紧。');
       page.appendChild(note);
       addFpsLimit(page);
@@ -482,6 +543,7 @@ var OSUS = window.Osu = window.Osu || {};
       addAction(page, '退出 osu!', '卸载覆盖层回到主页（等同顶栏 HOME）', 'EXIT', function () {
         if (window.OsuWarp) window.OsuWarp.close();
       });
+      addBackup(page);
 
       /* 清除缓存歌曲：二次确认，说清后果再动手 */
       var warnRow = rowBox('清除缓存歌曲', '删除全部已导入的谱面（含音频与背景），此操作不可恢复；内置演示谱不受影响', '');
@@ -550,6 +612,12 @@ var OSUS = window.Osu = window.Osu || {};
     '背景暗度': 'Background dim', '0% 原图 · 100% 全黑': '0% original · 100% fully black',
     '滚动速度': 'Scroll speed', '影响 std 打圈收缩与 mania 下落速度': 'approach rate in std, fall speed in mania',
     '延迟校准': 'Delay calibration', '敲击节拍，测出输入与音频的偏移': 'tap to the beat to measure input latency',
+    '音频偏移': 'Audio offset', '画面与音频的差值；校准面板写入的就是这一项': 'picture vs. audio difference — what the calibration wizard writes',
+    '输入偏移': 'Input offset', '触屏 / 键盘到判定的固定延迟，蓝牙耳机与无线键盘单独调': 'fixed input latency from touch or keyboard; tune separately for Bluetooth gear',
+    '判定难度 OD': 'Overall difficulty', '决定判定窗口宽度；-1 表示跟随每张谱面自己的 OD': 'width of the hit windows; -1 follows each beatmap\'s own OD',
+    '谱面默认': 'Beatmap default',
+    '备份成绩与设置': 'Backup scores & settings', '导出成 JSON：设置、键位、歌单、收藏、历史成绩与回放（不含谱面音频）': 'export JSON: settings, keybinds, playlist, favourites, scores and replays (no audio)',
+    '文件格式不对': 'Unrecognised file',
     '游玩时防熄屏': 'Keep screen awake', '锁住屏幕，长图不会打到一半自动变暗（浏览器支持时生效）': 'hold a screen wake lock so long maps do not dim the display (where supported)',
     '指针拖尾': 'Cursor trail', 'std / catch 的光标后面拖一串渐隐残影': 'fade a short ghost trail behind the cursor in std / catch',
     '命中触感反馈': 'Hit haptics', '手机上每一下判定轻震一下，MISS 稍长；桌面浏览器无效果': 'a short vibration per judgement on phones, longer on misses; no effect on desktop',

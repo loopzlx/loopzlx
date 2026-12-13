@@ -1,6 +1,12 @@
 {
-  "version": "7.56.0",
+  "version": "7.57.0",
   "items": [
+    {
+      "version": "7.57.0",
+      "date": "2026-12-13",
+      "note": "osu：判定闭环上线 — 音频/输入偏移分开可调、OD 0–10 覆盖、空格跳前奏与尾奏自动结算、低血心跳与 50 连击提示音、设置/键位/歌单/成绩一键导出导入",
+      "noteEn": "osu: judgement loop closed — separate audio/input offsets, OD 0–10 override, space-skips intro and auto outro, low-HP heartbeat and 50x combo cue, one-click JSON backup for settings/keys/playlist/scores"
+    },
     {
       "version": "7.56.0",
       "date": "2026-12-13",
@@ -12,12 +18,6 @@
       "date": "2026-12-13",
       "note": "暂停时压暗 HUD，进度条不再横穿暂停面板",
       "noteEn": "Dim the HUD while paused so the progress bar no longer cuts across the pause panel"
-    },
-    {
-      "version": "7.55.0",
-      "date": "2026-12-13",
-      "note": "osu 新增练习模式：0.5×–1.5× 变速、无限血、暂停里设 A/B 两点循环啃难点，练习不计成绩；同时把 osu 全界面补齐中英文（设置、排序筛选、经典曲目面板、练习与分享全部可切）",
-      "noteEn": "osu practice mode: 0.5×–1.5× speed, no fail, and A/B section loops set from the pause menu — practice runs are not scored. Also completed the bilingual pass across the whole osu UI (settings, sorting/filters, classics panel, practice and share)."
     }
   ]
 }

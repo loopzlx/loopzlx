@@ -108,6 +108,9 @@ var OSU = window.Osu = window.Osu || {};
         return;
       }
       if (e.code === 'Space' && S.view === 'calib') { OSU.ui.calibTap(); return; }
+      if (e.code === 'Space' && S.view === 'play' && OSU.game.canSkipIntro && OSU.game.canSkipIntro()) {
+        e.preventDefault(); OSU.game.skipIntro(); return;
+      }
       var lane = laneOf(e.code);
       if (lane < 0) return;
       e.preventDefault();

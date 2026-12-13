@@ -400,3 +400,12 @@ npm run release -- --patch --note "中文" --noteEn "English" [--push]
 - 矮横屏（≤480 高）选曲：详情 `max-height:none` + 两列 `minmax(0,300px)`，`.osu-detail-main` 改 flex 后把「加入歌单」`order:1` 提到属性格之前，否则 121px 高的面板里永远滚不到。
 - `#osu-result` 横向溢出 8px：`.osu-result-stats{width:min(620px,92vw)}` 不认父级 padding，改 `100%`。
 - 重叠审计脚本按容器分别量（`#osu-menu/#osu-select/#osu-download/#osu-settings/#osu-calib/#osu-classics/#osu-play/#osu-pause/#osu-result`），classics 那批 GET 告警是入场动画期间的瞬时位移，等 1.5s 后行高 52 / 按钮 40，不重叠。
+
+## 33. v7.57.0 · 判定闭环：双 offset / OD / 跳前奏 / 备份（2026-12-13）
+
+- 偏移拆成两项：`hitOffset`（音频/视觉，校准面板写入）+ `inputOffset`（触屏/键盘延迟，设置里单独调），`U.judge` 里相加后一次扣；实测 inputOffset=20 能把 30ms 的 GREAT 拉回 PERFECT。
+- `odOverride`（默认 -1）在 `U.win` 里优先于 `S.od`：OD0→GREAT 63.5ms、OD10→33.5ms（mania），EZ/HR 仍在其后生效。
+- 跳前奏：`G.canSkipIntro()`（第一颗音符前 0.4s 之外且未暂停/回放/练习）+ `G.seek(t)` 重锚音频与时钟；Space 在 boot 的 keydown 里先判跳过，否则才落到 lane 0，不会误判成打击。
+- 尾奏自动收：`S.lastEnd + 0.6` 直接 `finish`，不再干等 `songEnd` 的 2.2s 余量；练习 A-B 不受影响。
+- 低血心跳：HP<30 且非 NF/练习时每 0.9s 一声（`S.heartAt` 计时，开局重置 -9），连击 50/100/… 走 `audio.milestone(n)` 递进音高。
+- 数据备份：维护页 EXPORT/IMPORT 扫 `localStorage` 里 `^(osu[._]|lzx\.osu)` 的键（设置、键位、歌单、收藏、历史、回放），导出 `{app,v,at,data}` JSON，导入校验前缀后写回并 reload；实测 35/7 两个值往返成功。

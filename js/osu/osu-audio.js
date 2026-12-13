@@ -184,6 +184,18 @@ var OSU = window.Osu = window.Osu || {};
     o.connect(g); g.connect(musicBus || master); o.start(t); o.stop(t + .16);
   };
 
+  /* 连击里程碑：50 / 100 / 150… 一声音高递进的小提示 */
+  A.milestone = function (n) {
+    if (!ctx) return;
+    var step = Math.min(8, Math.floor(n / 50) - 1);
+    A.blip(680 + step * 55, .18, .1, 'sine');
+  };
+  /* 低血心跳：HP < 30% 时每 0.9s 一下 */
+  A.heart = function () {
+    if (!ctx) return;
+    A.blip(72, .16, .11, 'sine');
+  };
+
   /* 节拍器（延迟校准用） */
   A.tick = function () { A.blip(1000, .4, .05, 'sine'); };
 })();

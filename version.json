@@ -1,7 +1,13 @@
 {
-  "version": "7.56.0",
+  "version": "7.57.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.57.0",
+      "date": "2026-12-13",
+      "note": "osu：判定闭环上线 — 音频/输入偏移分开可调、OD 0–10 覆盖、空格跳前奏与尾奏自动结算、低血心跳与 50 连击提示音、设置/键位/歌单/成绩一键导出导入",
+      "noteEn": "osu: judgement loop closed — separate audio/input offsets, OD 0–10 override, space-skips intro and auto outro, low-HP heartbeat and 50x combo cue, one-click JSON backup for settings/keys/playlist/scores"
+    },
     {
       "version": "7.56.0",
       "date": "2026-12-13",

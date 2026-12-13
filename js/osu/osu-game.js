@@ -132,7 +132,7 @@ var OSU = window.Osu = window.Osu || {};
     S.comboParams = 0; S.accSum = 0; S.vSum = 0; S.scoreV1 = 0; S.scoreCatchBonus = 0; S.catchBonusCounts = {};
     S.maxComboParams = OSU.maxComboParams(Math.max(1, Math.round(OSU.totalObjects())));
     S.countdown = 0;
-    S.hitErrors = []; S.health = 100; S.displayHealth = 100; S.failed = false; S.paused = false;
+    S.hitErrors = []; S.health = 100; S.displayHealth = 100; S.failed = false; S.paused = false; S.heartAt = -9;
     S.songTime = 0;
     if (G.view) { S.cursor.x = G.view.w / 2; S.cursor.y = G.view.h * 0.45; }
     fpsFrames = 0; fpsT0 = 0; fpsTimes = []; fpsLastRenderAt = 0; fpsPrevAt = 0;
@@ -150,6 +150,7 @@ var OSU = window.Osu = window.Osu || {};
     S.drainRate = OSU.drainRateFor ? OSU.drainRateFor(S.notes, S.hp) : 0;
     S.drainFrom = S.notes.length ? S.notes[0].time : 0;
     S.songEnd = last + 2.2;
+    S.lastEnd = last;
 
     var lead = chart.demo ? 1.0 : 1.6;   /* 演示谱前导缩短，进游戏 2 秒内就能看见第一批音符 */
     OSU.audio.init();
@@ -204,6 +205,27 @@ var OSU = window.Osu = window.Osu || {};
     S.songStartAt = at - t / (S.speed || 1);
     if (OSU.resetFx) OSU.resetFx();
     OSU.log('PRACTICE // loop ' + t.toFixed(1) + 's');
+  };
+
+  /* 跳过前奏：进图后到第一颗音符之前，空格直接跳过去（和原版一样） */
+  G.canSkipIntro = function () {
+    if (!S.running || S.paused || S.failed || S.replay || S.practiceMode) return false;
+    if (!S.notes || !S.notes.length) return false;
+    return S.songTime > -3 && S.songTime < S.notes[0].time - 0.4;
+  };
+  G.seek = function (t) {
+    if (!S.chart) return;
+    t = Math.max(0, Math.min(t, S.songEnd || t));
+    OSU.audio.stopBuffer();
+    var buf = S.chart.song && S.chart.song.bufferRef;
+    var at = OSU.audio.now();
+    if (buf) OSU.audio.playBuffer(buf, S.speed, t, at);
+    S.songStartAt = at - t / (S.speed || 1);
+    S.clockSkew = 0; S.clockMode = ''; S.songTime = t;
+  };
+  G.skipIntro = function () {
+    if (!G.canSkipIntro()) return;
+    G.seek(Math.max(0, S.notes[0].time - 0.35));
   };
 
   G.songTime = function () {
@@ -357,6 +379,12 @@ var OSU = window.Osu = window.Osu || {};
     G.updateHud();
 
     if (S.practice && S.practice.b > 0 && S.songTime >= S.practice.b) { G.loopTo(S.practice.a || 0); return; }
+    /* 低血心跳：30% 以下每 0.9s 一下，NF / 练习不吓人 */
+    if (!S.paused && !S.failed && S.health < 30 && !S.mods.NF && !(S.practice && S.practice.noFail)) {
+      if (typeof S.heartAt !== 'number' || S.songTime - S.heartAt > 0.9) { S.heartAt = S.songTime; if (OSU.audio.heart) OSU.audio.heart(); }
+    }
+    /* 尾奏自动跳过：最后一颗打完后再等 0.6s 就收，不用干等 2 秒 */
+    if (!S.practice && S.lastEnd && S.songTime > S.lastEnd + 0.6) { G.finish(false); return; }
     if (S.songTime > S.songEnd) G.finish(false);
   };
 
