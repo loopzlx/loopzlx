@@ -13,6 +13,7 @@
     var DESK = {
         '桌面小工具 · LOOPZLX': 'Desk Tools · LOOPZLX',
         '打字测速、节拍器、帧率监视、CSS 渐变生成。都是本地算，不上传任何东西。': 'Typing speed, metronome, frame monitor, CSS gradients — all computed locally, nothing uploaded.',
+        '打字测速、节拍器、帧率监视，都在本地算。CSS 渐变挪到了「字体 &amp; CSS」工具里。': 'Typing speed, metronome, frame monitor — all local. CSS gradients moved to the Type & CSS tool.',
         '打字测速': 'Typing',
         '节拍器': 'Metronome',
         '性能监视': 'Performance',
@@ -440,8 +441,28 @@
         "粘贴节点链接 / 订阅文本，一行一个 支持 ss://、vmess://、vless://、trojan://、hysteria2://、hy2://、tuic://": "Paste node links or subscription text, one per line. Supports ss://, vmess://, vless://, trojan://, hysteria2://, hy2://, tuic://",
     };
 
+    var TYPE = {
+        '字体展示 + CSS 渐变 · LOOPZLX': 'Type & CSS · LOOPZLX',
+        '字体展示 + CSS 渐变': 'Type specimens + CSS gradients',
+        '字体展示': 'Type',
+        'CSS 渐变': 'Gradients',
+        '预览文本': 'Preview text',
+        '字号': 'Size',
+        '字符集': 'Glyph set',
+        '字号阶梯': 'Type scale',
+        '引入方式': 'How to load it',
+        '复制 CSS': 'Copy CSS',
+        '随机配色': 'Randomize',
+        '类型': 'Type',
+        '线性': 'Linear',
+        '径向': 'Radial',
+        '锥形': 'Conic',
+        '角度': 'Angle',
+        '色标数': 'Stops'
+    };
+
     var DICTS = {
-        desk: DESK, speed: SPEED, songid: SONGID,
+        desk: DESK, type: TYPE, speed: SPEED, songid: SONGID,
         ascii: ASCII, unicode: UNI, media: MEDIA, 'lan-share': LAN, 'vpn-node-manager': VPN
     };
     /* 页面自带语言开关（如 LAN Share / VPN 节点管理器）就交给它自己管，别抢 */

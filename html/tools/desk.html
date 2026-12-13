@@ -18,13 +18,12 @@
 </head><body class="tp">
 <header>
   <h1>Tools</h1>
-  <div class="sub">打字测速、节拍器、帧率监视、CSS 渐变生成。都是本地算，不上传任何东西。</div>
+  <div class="sub">打字测速、节拍器、帧率监视，都在本地算。CSS 渐变挪到了「字体 &amp; CSS」工具里。</div>
 </header>
 <nav>
   <button class="on" data-tab="typing">打字测速</button>
   <button data-tab="metro">节拍器</button>
   <button data-tab="perf">性能监视</button>
-  <button data-tab="grad">CSS 渐变</button>
 </nav>
 <main>
 
@@ -103,26 +102,6 @@
   </div>
 </section>
 
-<section class="panel" id="p-grad">
-  <div class="card">
-    <div class="grad" id="gdPreview"></div>
-    <div class="row">
-      <label class="hint">类型
-        <select id="gdType"><option value="linear">线性</option><option value="radial">径向</option><option value="conic">锥形</option></select>
-      </label>
-      <label class="hint">角度 <input type="number" id="gdAngle" value="120" step="5" style="width:70px"></label>
-      <label class="hint">色标数
-        <select id="gdCount"><option>2</option><option>3</option><option>4</option></select>
-      </label>
-    </div>
-    <div id="gdStops" style="margin-top:12px;display:flex;flex-direction:column;gap:8px"></div>
-    <div class="code" id="gdCode" style="margin-top:14px"></div>
-    <div class="row" style="margin-top:10px">
-      <button class="act" id="gdCopy">复制 CSS</button>
-      <button class="ghost" id="gdRandom">随机配色</button>
-    </div>
-  </div>
-</section>
 </main>
 <script src="../../js/tools/tool-shared.js"></script>
 <script src="../../js/tools/tool-i18n.js"></script>

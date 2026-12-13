@@ -4,7 +4,7 @@
  *   lzx-assets    图片、字体、图标      —— 跨版本保留
  *   lzx-media     音频、WASM、大体积资源 —— 跨版本保留，按条数封顶，先进先出
  */
-var CACHE = 'lzx-v7.49.1';
+var CACHE = 'lzx-v7.50.0';
 var CORE = [
   "./",
   "./admin.html",
@@ -16,6 +16,11 @@ var CORE = [
   "./assets/fonts/orbitron-var.woff2",
   "./assets/fonts/share-tech-mono.woff2",
   "./assets/fonts/space-grotesk-var.woff2",
+  "./assets/fonts/zcool-addict-italic-01.ttf",
+  "./assets/fonts/zcool-addict-italic-01.woff2",
+  "./assets/fonts/zcool-addict-italic-02.ttf",
+  "./assets/fonts/zcool-addict-italic-02.woff2",
+  "./assets/fonts/ZCOOL-README.txt",
   "./assets/icon-192.png",
   "./assets/icon-512.png",
   "./assets/og/.about.hash",
@@ -40,6 +45,7 @@ var CORE = [
   "./assets/og/songid.png",
   "./assets/og/speed.png",
   "./assets/og/toolkit.png",
+  "./assets/og/type.png",
   "./assets/og/unicode.png",
   "./assets/og/vpn.png",
   "./assets/uploads/202612/1000094886-mx9xuwmc.png",
@@ -70,6 +76,7 @@ var CORE = [
   "./css/tools/songid.css",
   "./css/tools/speed.css",
   "./css/tools/tool-page.css",
+  "./css/tools/type.css",
   "./css/tools/unicode.css",
   "./css/tools.css",
   "./data/cmdk.json",
@@ -95,6 +102,7 @@ var CORE = [
   "./html/tools/songid.html",
   "./html/tools/speed.html",
   "./html/tools/toolkit.html",
+  "./html/tools/type.html",
   "./html/tools/unicode.html",
   "./html/tools/vpn-node-manager.html",
   "./html/wiki/css/celeste.css",
@@ -172,6 +180,7 @@ var CORE = [
   "./js/tools/speed.js",
   "./js/tools/tool-i18n.js",
   "./js/tools/tool-shared.js",
+  "./js/tools/type.js",
   "./js/vendor/BLOG-LICENSES.txt",
   "./js/vendor/JSZIP-LICENSE.txt",
   "./js/vendor/jszip.min.js",

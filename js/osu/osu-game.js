@@ -36,7 +36,9 @@ var OSU = window.Osu = window.Osu || {};
       tend: hudEl && hudEl.querySelector('[data-hud="tend"]'),
       accbar: hudEl && hudEl.querySelector('[data-hud="accbar"]'),
       pp: hudEl && hudEl.querySelector('[data-hud="pp"]'),
-      ppd: hudEl && hudEl.querySelector('[data-hud="ppd"]')
+      ppd: hudEl && hudEl.querySelector('[data-hud="ppd"]'),
+      hits: hudEl && hudEl.querySelector('[data-hud="hits"]'),
+      rank: hudEl && hudEl.querySelector('[data-hud="rank"]')
     };
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     G.resize();
@@ -110,7 +112,7 @@ var OSU = window.Osu = window.Osu || {};
     fpsFrames = 0; fpsT0 = 0; fpsTimes = []; fpsLastRenderAt = 0; fpsPrevAt = 0;
     G.drawFpsGraph();
     if (fpsEl) fpsEl.style.display = (OSU.settings && OSU.settings.on('showFps')) ? 'block' : 'none';
-    hudCache = { score: -1, combo: -1, acc: -1, prog: -1, hp: -1, pp: -1, tkey: '' };
+    hudCache = { score: -1, combo: -1, acc: -1, prog: -1, hp: -1, pp: -1, tkey: '', rank: '', hits: '' };
     OSU.resetFx && OSU.resetFx();
 
     var last = 0;
@@ -499,10 +501,31 @@ var OSU = window.Osu = window.Osu || {};
         hud.accbar.style.background = 'hsl(' + Math.round(acc < 85 ? 38 : 20 + (acc - 85) * 5.6) + ', 70%, 58%)';
       }
       hudCache.acc = acc;
+      if (hud.rank && OSU.rankOf) {
+        var rk = OSU.rankOf(acc, S.failed);
+        if (hudCache.rank !== rk) {
+          hud.rank.textContent = rk; hud.rank.setAttribute('data-rank', rk);
+          hud.rank.classList.toggle('is-off', !(S.judged > 0));
+          hudCache.rank = rk;
+        }
+      }
+      if (hud.hits) {
+        var c = S.counts || {};
+        var order = S.mode === 'mania' ? ['PERFECT', 'GREAT', 'GOOD', 'OK', 'MEH', 'MISS'] : ['GREAT', 'OK', 'MEH', 'MISS'];
+        var cls = { PERFECT: 'h-great', GREAT: 'h-great', GOOD: 'h-ok', OK: 'h-ok', MEH: 'h-meh', MISS: 'h-miss' };
+        var hk = order.map(function (k) { return (c[k] || 0); }).join('|');
+        if (hudCache.hits !== hk) {
+          hud.hits.innerHTML = order.map(function (k) {
+            return '<span class="' + cls[k] + '"><b>' + (c[k] || 0) + '</b>' + k + '</span>';
+          }).join('');
+          hud.hits.classList.toggle('is-off', !(S.judged > 0));
+          hudCache.hits = hk;
+        }
+      }
     }
     /* 实时 pp：osu! 玩家最看重的那个数，用当前 acc/combo 估算（MOD 已计入） */
     if (hud.pp && OSU.pp && S.chart) {
-      var pv = OSU.pp(S.chart);
+      var pv = OSU.livePp ? OSU.livePp(S.chart) : OSU.pp(S.chart);
       if (hudCache.pp !== pv) {
         if (hudCache.pp >= 0 && hud.ppd) {
           var d = pv - hudCache.pp;

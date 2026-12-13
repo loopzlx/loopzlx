@@ -1,7 +1,13 @@
 {
-  "version": "7.49.1",
+  "version": "7.50.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.50.0",
+      "date": "2026-12-13",
+      "note": "osu 游玩界面按原版皮肤重排：左上斜切分数+准确率条、右上 pp、右侧评级、左下连击、底部判定统计；pp 从 0 随进度涨，不再一进图就满。新增 TYPE & CSS 工具（字体样张/字符集/字号阶梯 + 渐变），桌面小工具里的渐变搬了过去。",
+      "noteEn": "osu play HUD rebuilt to match the stable skin: slanted score + accuracy bar, pp and rank, bottom-left combo, judgement row; live pp now starts at 0 and grows with progress. New TYPE & CSS tool (specimens, glyphs, type scale, gradients); the old desk gradient tab moved there."
+    },
     {
       "version": "7.49.1",
       "date": "2026-12-13",

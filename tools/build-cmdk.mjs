@@ -36,6 +36,7 @@ const TOOLS = [
     ['media', 'Media', '音视频处理', '转码 · 提取 · 裁剪', 'Convert, extract, trim'],
     ['songid', 'Song ID', '听歌识曲', '识别正在播放的曲子', 'Identify what is playing'],
     ['speed', 'Speed Test', '网速测速', '下行 / 上行 / 延迟', 'Down, up and latency'],
+    ['type', 'Type & CSS', '字体与渐变', '字体展示 · 字符集 · CSS 渐变', 'Font specimens, glyphs, gradients'],
     ['unicode', 'Unicode', '字符查询', '码位 · 名称 · 易混字符', 'Code points, names, lookalikes'],
     ['utils', 'Desk Tools', '桌面小工具', '打字测速 · 节拍器 · 帧率', 'Typing speed, metronome, FPS'],
 ];

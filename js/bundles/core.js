@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:core v7.49.1 — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:core v7.50.0 — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/achievements.js、js/app/site-nav.js、js/app/oauth.js、js/app/leaderboard.js、js/app/audio-player.js、js/app/main.js、js/app/cmdk.js */
 /* ==== js/app/achievements.js ==== */
 /* achievements.js —— 跨模块成就系统
@@ -1745,7 +1745,9 @@ window.CyberAudioPlayer = (function () {
         peer_to_peer_file_transfer: ['设备直连传文件 · WebRTC · 不经过文件服务器', 'Peer-to-peer file transfer · WebRTC · No file server'],
         beta: ['测试版', 'BETA'],
         desk_utilities: ['桌面小工具', 'DESK UTILITIES'],
-        typing_speed_metronome_frame_monitor: ['打字测速 · 节拍器 · 帧率监视 · CSS 渐变', 'Typing speed · metronome · frame monitor · CSS gradient'],
+        typing_speed_metronome_frame_monitor: ['打字测速 · 节拍器 · 帧率监视', 'Typing speed · metronome · frame monitor'],
+        type_css: ['字体与 CSS', 'TYPE &amp; CSS'],
+        font_specimens_and_css_gradients: ['字体展示 · 字符集 · 字号阶梯 · CSS 渐变', 'Font specimens · glyphs · type scale · gradients'],
         audio_video: ['音视频处理', 'AUDIO / VIDEO'],
         trim_convert_compress_gif_batch: ['裁剪 · 转码 · 压缩 · GIF · 批量，全程本地', 'Trim · convert · compress · GIF · batch (local only)'],
         song_id: ['识歌', 'SONG ID'],

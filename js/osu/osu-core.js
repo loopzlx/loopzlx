@@ -360,6 +360,15 @@ var OSU = window.Osu = window.Osu || {};
     return Math.max(0, Math.round(pp));
   };
 
+  /* 游玩中显示用的 pp：按已打音符比例放出来，开局是 0，越打越接近结算值
+     （直接显示 OSU.pp 的话，0 个音符时 acc 默认 100%、combo 权重已经占 60%，一进图就是「满 pp」） */
+  OSU.livePp = function (chart) {
+    var full = OSU.pp(chart);
+    var total = Math.max(1, Math.round(OSU.totalObjects()));
+    var done = Math.max(0, Math.min(1, (S.judged || 0) / total));
+    return Math.round(full * done);
+  };
+
   /* std / catch：把 PERFECT→GREAT、GREAT→OK、GOOD→MEH，让最高档就叫 GREAT */
   OSU.usesStdJudge = function () {
     return S.mode === 'std' || S.mode === 'catch';

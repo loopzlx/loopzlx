@@ -352,29 +352,33 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
   color: #fff;
   font-variant-numeric: tabular-nums;
 }
-/* osu!stable 皮肤布局：左上 score + acc + 准度条，右上 combo + pp */
+/* osu! 原版皮肤布局（v7.50）：左上分数斜切面板 + 准度，右上 pp + 评级，左下连击，底部判定统计 */
 .osu-hud .hud-corner {
-  /* 压着 canvas 左上/右上，让开上面那行 ✕ / 模式 / ❚❚ */
-  position: absolute; top: calc(48px + env(safe-area-inset-top, 0px));
-  display: flex; flex-direction: column; gap: 2px;
-  max-width: 46%; z-index: 1;
+  /* 让开顶部 ✕ / 模式 / ❚❚ 那一行 */
+  position: absolute; top: calc(50px + env(safe-area-inset-top, 0px));
+  display: flex; flex-direction: column; gap: 2px; max-width: 48%; z-index: 1;
 }
-.osu-hud .hud-tl { left: 14px; align-items: flex-start; }
-.osu-hud .hud-tr { right: 16px; align-items: flex-end; gap: 3px; }
+.osu-hud .hud-tl { left: 12px; align-items: flex-start; }
+.osu-hud .hud-tr { right: 16px; align-items: flex-end; gap: 6px; }
 .osu-hud .hud-corner b { font-weight: 700; text-shadow: 0 2px 14px rgba(0,0,0,.72); line-height: 1; }
-.osu-hud .hud-score b {
-  font-size: clamp(24px, 4.6vw, 40px); letter-spacing: .01em; color: #fff;
-  font-variant-numeric: tabular-nums;
+
+/* 分数面板：左下切角 + 左侧强调条，照着原版皮肤的斜切框 */
+.osu-hud .hud-scorewrap {
+  position: relative; padding: 7px 30px 7px 12px;
+  background: linear-gradient(100deg, rgba(6,4,12,.78) 0%, rgba(6,4,12,.4) 58%, transparent 100%);
+  border-left: 3px solid var(--osu-accent2, #ff66aa);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 18px) 100%, 0 100%);
 }
-.osu-hud .hud-acc-row { display: flex; align-items: baseline; gap: 6px; margin-top: 3px; }
+.osu-hud .hud-score b { font-size: clamp(26px, 4.4vw, 38px); letter-spacing: .02em; color: #fff; font-variant-numeric: tabular-nums; }
+
+.osu-hud .hud-acc-row { display: flex; align-items: baseline; gap: 7px; margin: 9px 0 0 2px; }
 .osu-hud .hud-label {
-  font-size: 8.5px; letter-spacing: .22em; color: rgba(255,255,255,.5);
-  text-shadow: 0 1px 8px rgba(0,0,0,.7);
+  font-size: 9px; letter-spacing: .24em; color: rgba(255,255,255,.55);
+  text-shadow: 0 1px 8px rgba(0,0,0,.7); text-transform: uppercase;
 }
-.osu-hud .hud-acc-row b { font-size: clamp(12px, 1.9vw, 16px); color: rgba(255,255,255,.92); font-variant-numeric: tabular-nums; }
-/* 准度条（lazer 的 accuracy meter）：越准越长，低准度转红 */
+.osu-hud .hud-acc-row b { font-size: clamp(13px, 2vw, 17px); color: rgba(255,255,255,.94); font-variant-numeric: tabular-nums; }
 .osu-hud .hud-accbar {
-  width: clamp(96px, 15vw, 150px); height: 3px; margin-top: 4px; border-radius: 999px;
+  width: clamp(100px, 16vw, 156px); height: 3px; margin: 5px 0 0 2px; border-radius: 999px;
   background: rgba(255,255,255,.18); overflow: hidden;
   box-shadow: inset 0 0 0 1px rgba(255,255,255,.08);
 }
@@ -383,24 +387,59 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
   background: hsl(150, 68%, 58%);
   transition: width .18s linear, background .3s linear;
 }
+
+/* pp（右上，准确率下面一行） */
 .osu-hud .hud-pp { display: flex; align-items: baseline; gap: 3px; position: relative; }
-.osu-hud .hud-pp b { font-size: clamp(18px, 3vw, 26px); color: var(--osu-accent2, #ff66aa); font-variant-numeric: tabular-nums; }
+.osu-hud .hud-pp b { font-size: clamp(22px, 3.4vw, 32px); color: var(--osu-accent2, #ff66aa); font-variant-numeric: tabular-nums; }
 .osu-hud .hud-pp i { font-style: normal; font-size: 10px; letter-spacing: .12em; color: rgba(255,255,255,.6); text-shadow: 0 1px 8px rgba(0,0,0,.7); }
 .osu-hud .hud-pp em {
-  position: absolute; right: 100%; margin-right: 6px; bottom: 4px; font-style: normal; font-size: 10px;
+  position: absolute; right: 100%; margin-right: 12px; bottom: 4px; font-style: normal; font-size: 10px;
   letter-spacing: .06em; opacity: 0; transition: opacity .2s linear; white-space: nowrap;
 }
 .osu-hud .hud-pp em.up { color: hsl(150, 70%, 62%); opacity: 1; }
 .osu-hud .hud-pp em.down { color: hsl(4, 78%, 64%); opacity: 1; }
-.osu-hud .hud-combo { display: flex; align-items: baseline; gap: 2px; margin-top: 2px; }
-.osu-hud .hud-combo b { font-size: clamp(16px, 2.6vw, 22px); color: #fff; font-variant-numeric: tabular-nums; }
+
+/* 评级：右侧中间一个字母，跟当前准确率走 */
+.osu-hud .hud-rank {
+  font-size: clamp(26px, 3.6vw, 40px); font-weight: 800; line-height: 1;
+  letter-spacing: -.02em; color: rgba(255,255,255,.9);
+  text-shadow: 0 2px 18px rgba(0,0,0,.6);
+  opacity: .92;
+}
+.osu-hud .hud-rank[data-rank="S"] { color: #ffd75e; }
+.osu-hud .hud-rank[data-rank="A"] { color: #7ee787; }
+.osu-hud .hud-rank[data-rank="B"] { color: #6ec1ff; }
+.osu-hud .hud-rank[data-rank="C"] { color: #c69bff; }
+.osu-hud .hud-rank[data-rank="D"] { color: #ff6b6b; }
+.osu-hud .hud-rank[data-rank="F"] { color: #ff4d4d; }
+.osu-hud .hud-rank.is-off, .osu-hud .hud-hits.is-off { visibility: hidden; }
+
+/* 连击：左下角，压在血条上方 */
+.osu-hud .hud-combo-wrap {
+  position: absolute; left: 14px; bottom: calc(52px + env(safe-area-inset-bottom, 0px));
+  display: flex; flex-direction: column; gap: 2px; align-items: flex-start;
+}
+.osu-hud .hud-combo { display: flex; align-items: baseline; gap: 2px; }
+.osu-hud .hud-combo b { font-size: clamp(20px, 3vw, 28px); color: #fff; font-variant-numeric: tabular-nums; text-shadow: 0 2px 12px rgba(0,0,0,.7); line-height: 1; }
 .osu-hud .hud-combo i { font-style: normal; font-size: 12px; margin-left: 1px; color: rgba(255,255,255,.7); }
-.osu-hud .hud-combo.is-zero { opacity: .45; }
+
+/* 判定统计：底部中间一行小字 */
+.osu-hud .hud-hits {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  display: flex; gap: clamp(8px, 1.6vw, 16px); white-space: nowrap;
+  font-size: 10.5px; letter-spacing: .1em; font-variant-numeric: tabular-nums;
+}
+.osu-hud .hud-hits b { font-weight: 700; margin-right: 3px; }
+.osu-hud .hud-hits .h-great { color: #6ec1ff; }
+.osu-hud .hud-hits .h-ok { color: #7ee787; }
+.osu-hud .hud-hits .h-meh { color: #ffd75e; }
+.osu-hud .hud-hits .h-miss { color: #ff6b6b; }
 
 /* 血条：左下角一根细条（osu! 的位置），颜色随血量由红到绿 */
 .osu-hud .hud-hp {
   position: absolute; left: 12px; transform: none;
-  bottom: calc(22px + env(safe-area-inset-bottom, 0px)); top: auto;
+  bottom: calc(36px + env(safe-area-inset-bottom, 0px)); top: auto;
   width: min(30%, 240px); height: 3px; border-radius: 999px;
   background: rgba(255,255,255,.16);
   box-shadow: inset 0 0 0 1px rgba(255,255,255,.1);
@@ -633,7 +672,7 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
   .osu-hud .hud-tl { left: 10px; }
   .osu-hud .hud-tr { right: 14px; }
   .osu-hud .hud-accbar { width: 92px; }
-  .osu-hud .hud-hp { width: min(34%, 200px); height: 3px; }
+  .osu-hud .hud-hp { width: min(26%, 120px); height: 3px; }
   .osu-select-body { grid-template-columns: 1fr; }
   .osu-detail { display: none; }
   .osu-mode-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }

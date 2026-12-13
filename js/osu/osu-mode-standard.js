@@ -525,14 +525,7 @@ var OSU = window.Osu = window.Osu || {};
         ctx.globalAlpha = 1;
       }
 
-      /* combo 数字跟随光标（osu 的观感） */
-      if (S.combo >= 2 && (!OSU.settings || OSU.settings.on('comboNum'))) {
-        ctx.fillStyle = U.rgba(pal.text, .55);
-        ctx.font = '700 18px "Share Tech Mono", monospace';
-        ctx.textAlign = 'center';
-        ctx.fillText(S.combo + 'x', S.cursor.x, S.cursor.y + rad * 2.4);
-        ctx.textAlign = 'left';
-      }
+      /* combo 数字由底部 HUD 统一显示，这里不再跟着光标重复画一遍 */
     }
   };
 })();

@@ -217,14 +217,7 @@ var OSU = window.Osu = window.Osu || {};
         ctx.globalAlpha = 1;
       }
 
-      /* 中央 combo 数字（osu!taiko 的连击数也在画面中央偏上） */
-      if (S.combo >= 10) {
-        ctx.textAlign = 'center';
-        ctx.font = '800 26px "Share Tech Mono", monospace';
-        ctx.fillStyle = U.rgba(pal.text, pal.light ? .8 : .7);
-        ctx.fillText(S.combo + 'x', l.w * 0.5, l.h * 0.5);
-        ctx.textAlign = 'left';
-      }
+      /* combo 数字由底部 HUD 统一显示 */
 
       /* 轨道参考线（单行） */
       ctx.strokeStyle = U.rgba(pal.primary, .28);
