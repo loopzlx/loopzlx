@@ -1,7 +1,13 @@
 {
-  "version": "7.45.0",
+  "version": "7.45.1",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.45.1",
+      "date": "2026-12-13",
+      "note": "启动页小字亮度提一档（次要文字对比度从 4.0 到 5.2）",
+      "noteEn": "Boot screen secondary text nudged brighter (contrast 4.0 to 5.2)"
+    },
     {
       "version": "7.45.0",
       "date": "2026-12-13",
