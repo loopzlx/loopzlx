@@ -344,3 +344,10 @@ npm run release -- --patch --note "中文" --noteEn "English" [--push]
 - **工具页基础骨架也要抄**：`header/nav/main/.card/.row/button.act/.hint` 的尺寸都在各工具自己的 css 里（desk.css 最全），只引 `tool-page.css` 会得到一页无内边距的裸内容。
 - **字典里禁止写 HTML 实体**：`data-i18n` 走 `textContent`，写 `TYPE &amp; CSS` 会原样显示成 `&amp;`；中文原文含 `&amp;` 的句子直接换措辞（如「字体与渐变」）。
 - **og 图**：新工具页要补 `assets/og/<name>.png`（1200×630），可以用 playwright 打开页面裁一张；`type.html` 引用了就别忘了生成。
+
+## 27. v7.51 · 手机 osu 横屏（2026-12-13）
+
+- **全屏元素在 top layer**：`MobileLandscape.apply()` 会把 `#osu-layer` 全屏，之后任何挂在 `body` 下的浮层（哪怕 `z-index: 9998`）都画不出来，`elementsFromPoint` 也点不到。横屏提示层必须 `appendChild` 到 `document.fullscreenElement || document.body`，并在 `fullscreenchange` 后重新挂一次（`placeHint()`）。
+- **横屏媒体查询要写文件末尾**：`.osu-hud .hud-score b` 这类基础规则在中间，横屏压缩块如果写在前面会被同优先级覆盖。
+- **`#osu-result` 的 sticky 动作条**：给容器加 `padding-bottom` 会把 sticky 往上顶，滚动余量要加在 `.osu-result-extra` 的 padding 上。
+- 顶栏新增 `#osu-land-btn`（⛶，`@media (max-width:1024px)` 才显示），点它走 `MobileLandscape.toggle()`，不叠加 depth。

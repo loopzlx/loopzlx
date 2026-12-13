@@ -1,7 +1,13 @@
 {
-  "version": "7.50.1",
+  "version": "7.51.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.51.0",
+      "date": "2026-12-13",
+      "note": "手机版 osu 横屏：顶栏加了 ⛶ 手动横屏/全屏；修好「全屏后旋转提示层被压在下面看不见」的问题；横屏 HUD 自动收小一档（分数/准度/连击），横屏结算压紧并给常驻按钮留出滚动余量。",
+      "noteEn": "Mobile osu landscape: a ⛶ button in the top bar for manual rotate/fullscreen; fixed the rotate hint being painted under the fullscreen element; the HUD tightens automatically in landscape (score/accuracy/combo), and the result screen compacts with scroll room above the pinned actions."
+    },
     {
       "version": "7.50.1",
       "date": "2026-12-13",
