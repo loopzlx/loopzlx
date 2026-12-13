@@ -217,3 +217,23 @@ npm run build
 - 启动期必须归一：`load.html` 头部、`index.html` 的 `MAP`、`js/blog/blog-theme-init.js`、`js/app/main.js` 都会先读 `localStorage.theme`，四处都用 5 个白名单过滤，旧存档里的 hacker/sneaker/synthwave 一律回落 cyber。少改一处就会出现「整站是 cyber，但某个页面记得旧主题」。
 - `theme-paper` 是瑞士风：`--glass-border:#0a0a0a` 是黑发丝线（故意的），`h2` 顶部那道横线 2px 也是风格的一部分，别再当 bug 拉粗或去掉。
 - wiki **不跟主题**：`html/wiki` 只用 `?t=dark|light` 与自己的 `html.light` 规则，是独立皮肤。改主题不用管 wiki，改 wiki 也不要指望它跟站内调色板联动。
+
+## 20. 站务工具链（7.43.0）
+
+发版不再靠手敲一串命令，四条固定入口：
+
+```
+npm run build        # 构建 + 全套体检（下面三条自动跑在末尾）
+npm run check:links  # 内链体检：空 href / 死链 / 失效锚点
+npm run check:i18n   # 双语体检：工具页漏翻、空翻译、重复键
+npm run check:all    # 只跑三条 check，不构建
+npm run release -- --patch --note "中文" --noteEn "English" [--push]
+```
+
+- **内链体检**（`tools/check-links.mjs`）：扫 29 个页面里的 `href`/`src`。三条容易误报的规则已经处理：`?v=` 缓存戳先剥掉；`#/post/xxx` 是博客 SPA 路由不算锚点；`html/` 下的片段页被注入到根页，相对路径按站点根再解析一次。目标页的 `id` / `name` / `data-sec` / `data-tab` 都算合法锚点（后台的 `#write` 就是 hash 路由）。任意一条平台报错就退出码 1，`npm run build` 会停下。
+- **双语体检**（`tools/check-i18n.mjs`）：从 `js/tools/tool-i18n.js` 抽出 9 张字典（408 条），再扫每个工具页正文与 `placeholder/title/aria-label`，找出「页面上有中文但字典里没有」的漏翻。白名单只有语言开关按钮名和示例文本（`中文`/`英文`/`Hello 世界 123`）。新增中文文案后忘记进字典，这里会先炸，不用等英文界面截图才发现。
+- **⌘K 命令面板**（`js/app/cmdk.js` + `tools/build-cmdk.mjs` → `data/cmdk.json`）：索引 26 个 wiki 章节 + 9 个工具 + 文章 + 核心页面。触发方式为 `⌘K` / `Ctrl+K` / `/`（非输入态）/ 导航栏搜索键 / 手机菜单首项。动作分四类：`wiki` 走 `window.LZXWiki.open(secId)`（`openWiki` 现在接受章节 id，拼成 `?embed=1&…#sec-x`，wiki 侧监听 `hashchange` 落位）、`tool` 走 `ToolsWarp.openTool(view)`、`game`/`blog` 点现有的 `[data-gamehub-open]`/`[data-blog-open]`、其余跳链接。索引里 `t/tz` 是英文/中文标题，`d/de` 是各自副标题，`k` 决定分组标签。
+- **主题矩阵测试**（`tests/theme-matrix.py`）：5 个主题 × 主页 / 工具覆盖层 / 博客，按截图平均像素差判定「切了确实变了」；再验 wiki 不跟随站内主题。工具覆盖层必须在 `load.html` 里用 `ToolsWarp.openTool('suite')` 打开，直接开 `html/tools/toolkit.html` 拿不到父页面注入的主题类，会误判成死主题。
+- **一键发版**（`tools/release.mjs`）：升版本 → 写 changelog（首条在前，含 `note`/`noteEn`）→ `npm run build` → `git commit`。构建失败直接停，不提交。`--push` 需要 `GITHUB_TOKEN` 环境变量，脚本不存 token。
+- **Service Worker 分缓存**（`tools/sw.template.js`）：`lzx-v<版本>` 只放 HTML/JS/CSS/JSON（网络优先，activate 清旧版），`lzx-assets` 放图片字体（跨版本保留），`lzx-media` 放音频/WASM（跨版本保留，60 条封顶、先进先出）。改模板后必须 `npm run build` 重新生成 `sw.js`，不要直接改生成物。
+- 首页信息型小字已经从 8–9px 提到 9.5–10.5px（时钟、`PORTFOLIO 2026`、`OPEN FOR WORK`、更新列表版本号与日期、成就面板正文）。装饰性小字（`//`、`SCROLL`、序号）保持原样，别再一起放大。

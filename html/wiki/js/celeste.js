@@ -434,3 +434,17 @@ document.addEventListener('keydown',function(e){
     secs[next].scrollIntoView({behavior:'smooth',block:'start'});
   }
 });
+
+/* ---------- 外部跳章节（⌘K / 直达链接 #sec-dash） ---------- */
+(function () {
+  function jump() {
+    var h = location.hash.slice(1);
+    if (!h) return;
+    var el = document.getElementById(decodeURIComponent(h));
+    if (!el) return;
+    setTimeout(function () { el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 80);
+  }
+  if (document.readyState === 'complete') jump();
+  else window.addEventListener('load', jump);
+  window.addEventListener('hashchange', jump);
+})();

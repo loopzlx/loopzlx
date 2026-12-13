@@ -61,6 +61,7 @@
     };
 
     var SPEED = {
+        "自定义地址需要允许跨域（CORS），否则浏览器会拦掉，这是浏览器安全策略，不是页面问题。": "A custom endpoint must send CORS headers, otherwise the browser blocks the request — that is browser security policy, not a bug here.",
         '网络测速 · LOOPZLX': 'Speed Test · LOOPZLX',
         '网络测速': 'Speed test',
         '按开发工具网络面板的方式跑：先量延迟与抖动，再分多线程拉下载、推上传，每个请求的耗时和速率都列在下面。': 'Runs the way a devtools network panel does: latency and jitter first, then parallel download and upload, with every request timed and listed below.',
@@ -147,11 +148,11 @@
         '未知艺人': 'Unknown artist',
         '网易云': 'NetEase',
         'QQ 音乐': 'QQ Music',
-        '识别这段': 'Identify',
         '拿不到麦克风': 'Cannot access the microphone'
     };
 
     var ASCII = {
+        "ASCII 工具箱 · LOOPZLX": "ASCII Toolkit · LOOPZLX",
         "ASCII 工具箱": "ASCII toolkit",
         "图片转字符画 · GIF 动图 · 编码查询 · 文字字符画": "Image to ASCII · animated GIF · code lookup · text banners",
         "🖼 图片 → 字符画": "🖼 Image → ASCII",
@@ -236,6 +237,9 @@
     };
 
     var UNI = {
+        "点左边的字查看详情": "Pick a character on the left to see its details",
+        "字符 / 名称 / 码位，例如 笑、arrow、U+1F600、128512、&#x2192;": "Character, name or code point — e.g. 笑, arrow, U+1F600, 128512, &#x2192;",
+        "字符查询 · LOOPZLX": "Character Lookup · LOOPZLX",
         "字符查询": "Character lookup",
         "搜 Unicode 字符、查码位与字节、批量做文字样式转换、检查看不见的字符。全部本地运行。": "Search Unicode characters, inspect code points and bytes, batch-convert text styles, and hunt for invisible characters. All local.",
         "查询": "Lookup",
@@ -315,6 +319,7 @@
     };
 
     var MEDIA = {
+        "音视频处理 · LOOPZLX": "Media Toolkit · LOOPZLX",
         "音视频处理": "Audio & video",
         "音频裁剪变速、导出 WAV/MP3；视频压缩、裁剪、转码。文件不出本机，全程本地计算。": "Trim and retime audio, export WAV/MP3; compress, crop and transcode video. Files never leave this machine.",
         "音频": "Audio",

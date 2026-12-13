@@ -1,6 +1,10 @@
 /* LOOPZLX service worker —— 由 tools/build.mjs 生成，请改本模板而不是 sw.js
- * 预缓存全站静态文件（离线可用 osu / Celeste / GameHub），运行时按需补缓存。 */
-var CACHE = 'lzx-v7.42.0';
+ * 按资源类型分三个缓存，版本升级只换代码缓存，图片与音频不会跟着被清掉重下：
+ *   lzx-v<版本>   HTML / JS / CSS / JSON —— 版本化，activate 时清旧版
+ *   lzx-assets    图片、字体、图标      —— 跨版本保留
+ *   lzx-media     音频、WASM、大体积资源 —— 跨版本保留，按条数封顶，先进先出
+ */
+var CACHE = 'lzx-v7.43.0';
 var CORE = [
   "./",
   "./admin.html",
@@ -43,6 +47,7 @@ var CORE = [
   "./css/tools/tool-page.css",
   "./css/tools/unicode.css",
   "./css/tools.css",
+  "./data/cmdk.json",
   "./data/osu-classics.json",
   "./data/search-index.json",
   "./html/about/about.html",
@@ -90,6 +95,7 @@ var CORE = [
   "./js/app/achievements.js",
   "./js/app/adaptive.js",
   "./js/app/audio-player.js",
+  "./js/app/cmdk.js",
   "./js/app/effects.js",
   "./js/app/leaderboard.js",
   "./js/app/main.js",
@@ -159,6 +165,9 @@ var CORE = [
   "./manifest.json",
   "./vercel.json"
 ];
+var ASSET = 'lzx-assets';
+var MEDIA = 'lzx-media';
+var MEDIA_MAX = 60;
 
 self.addEventListener('install', function (e) {
   e.waitUntil(
@@ -171,9 +180,21 @@ self.addEventListener('install', function (e) {
 
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (keys) {
-    return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+    /* 只清旧版本的代码缓存；图片与音频缓存继续用 */
+    return Promise.all(keys.filter(function (k) { return k !== CACHE && k.indexOf('lzx-v') === 0; })
+      .map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
 });
+
+/* 大件缓存封顶：超出就按插入顺序删最老的 */
+function trim(name, max) {
+  return caches.open(name).then(function (c) {
+    return c.keys().then(function (keys) {
+      if (keys.length <= max) return;
+      return Promise.all(keys.slice(0, keys.length - max).map(function (k) { return c.delete(k); }));
+    });
+  });
+}
 
 self.addEventListener('fetch', function (e) {
   var req = e.request;
@@ -183,23 +204,38 @@ self.addEventListener('fetch', function (e) {
 
   /* ?v= 只是破缓存用：离线匹配时忽略查询串，否则带版本号的请求永远命不中预缓存 */
   var MATCH = { ignoreSearch: true };
-  var isCode = /\.(html|js|css|json|md)$/.test(url.pathname) || url.pathname.slice(-1) === '/';
+  var path = url.pathname;
+  var isCode = /\.(html|js|css|json|md)$/.test(path) || path.slice(-1) === '/';
+  var isMedia = /\.(m4a|mp3|wav|ogg|opus|flac|wasm|mp4|webm)$/i.test(path);
+  var store = isMedia ? MEDIA : ASSET;
+
   if (isCode) {
     /* 代码走网络优先，断网回落缓存 —— 改代码能立刻生效 */
     e.respondWith(
       fetch(req).then(function (res) {
         if (res && res.ok) { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(req, copy); }); }
         return res;
-      }).catch(function () { return caches.match(req, MATCH).then(function (r) { return r || caches.match('./load.html', MATCH); }); })
+      }).catch(function () {
+        return caches.match(req, MATCH).then(function (r) {
+          return r || caches.match('./load.html', MATCH);
+        });
+      })
     );
     return;
   }
-  /* 图片/字体走缓存优先 */
+
+  /* 图片 / 字体 / 音频 / WASM：缓存优先，命中就秒开 */
   e.respondWith(
     caches.match(req, MATCH).then(function (hit) {
       if (hit) return hit;
       return fetch(req).then(function (res) {
-        if (res && res.ok) { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(req, copy); }); }
+        if (res && res.ok && res.type === 'basic') {
+          var copy = res.clone();
+          caches.open(store).then(function (c) {
+            c.put(req, copy);
+            if (store === MEDIA) trim(MEDIA, MEDIA_MAX);
+          });
+        }
         return res;
       });
     })

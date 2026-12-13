@@ -1,20 +1,26 @@
 {
   "name": "loopzlx-site",
   "private": true,
-  "version": "7.42.0",
+  "version": "7.43.0",
   "description": "LOOPZLX cyber portfolio（纯静态站）。版本号以 version.json 为准。",
   "scripts": {
     "build:css": "node tools/build-tailwind.mjs",
     "build:icons": "node tools/build-icons.mjs",
-    "build": "node tools/build-blog.mjs && node tools/build-licenses.mjs && node tools/build.mjs && node tools/check.mjs",
+    "build": "node tools/build-blog.mjs && node tools/build-cmdk.mjs && node tools/build-licenses.mjs && node tools/build.mjs && node tools/check.mjs && node tools/check-links.mjs && node tools/check-i18n.mjs",
     "build:blog": "node tools/build-blog.mjs",
-    "build:all": "node tools/build-tailwind.mjs && node tools/build-icons.mjs && node tools/build-blog.mjs && node tools/build-og.mjs && node tools/build-licenses.mjs && node tools/build.mjs && node tools/check.mjs",
+    "build:all": "node tools/build-tailwind.mjs && node tools/build-icons.mjs && node tools/build-blog.mjs && node tools/build-cmdk.mjs && node tools/build-og.mjs && node tools/build-licenses.mjs && node tools/build.mjs && node tools/check.mjs",
     "serve": "python3 -m http.server 8770",
     "test": "bash tests/run.sh",
     "build:og": "node tools/build-og.mjs",
     "check": "node tools/check.mjs",
     "check:music": "node tools/check-music.mjs",
-    "set-domain": "node tools/set-domain.mjs"
+    "set-domain": "node tools/set-domain.mjs",
+    "check:links": "node tools/check-links.mjs",
+    "check:i18n": "node tools/check-i18n.mjs",
+    "check:all": "node tools/check.mjs && node tools/check-links.mjs && node tools/check-i18n.mjs",
+    "build:cmdk": "node tools/build-cmdk.mjs",
+    "release": "node tools/release.mjs",
+    "test:theme": "python3 tests/theme-matrix.py"
   },
   "devDependencies": {
     "tailwindcss": "^4.3.0"

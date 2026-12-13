@@ -210,7 +210,7 @@
 
     /* 站点百科：在页内窗口（iframe）里打开 wiki.html；按住 Ctrl/⌘ 点链接或点窗口里的「新标签页」仍可单独打开 */
     let wikiWin = null;
-    function openWiki() {
+    function openWiki(target) {
         if (!wikiWin) {
             const w = document.createElement('div');
             w.className = 'lzx-wiki'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', 'Celeste Wiki');
@@ -226,7 +226,8 @@
         const light = /theme-(sneaker|paper)/.test(document.documentElement.className);
         const f = wikiWin.querySelector('iframe');
         const page = 'html/wiki/wiki.html';
-        const url = page + '?embed=1&t=' + (light ? 'light' : 'dark') + '&lang=' + (currentLang === 'zh' ? 'zh' : 'en');
+        let url = page + '?embed=1&t=' + (light ? 'light' : 'dark') + '&lang=' + (currentLang === 'zh' ? 'zh' : 'en');
+        if (target) url += '#' + encodeURIComponent(target);   // ⌘K 跳章节
         const ext = wikiWin.querySelector('.lzx-wiki-ext');
         ext.setAttribute('href', page); ext.textContent = currentLang === 'zh' ? '新标签页 ↗' : 'New tab ↗';
         wikiWin.querySelector('.lzx-wiki-x').setAttribute('aria-label', currentLang === 'zh' ? '关闭' : 'Close');
@@ -238,6 +239,8 @@
         if (!wikiWin) return;
         wikiWin.classList.remove('open'); document.body.classList.remove('wiki-open');
     }
+    /* 给 ⌘K 面板用：打开百科并落到某一章 */
+    window.LZXWiki = { open: openWiki, close: closeWiki };
     document.addEventListener('click', e => {
         const a = e.target && e.target.closest && e.target.closest('a[href="html/wiki/wiki.html"]');
         if (!a || a.closest('.lzx-wiki') || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;

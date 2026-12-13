@@ -557,6 +557,8 @@
       $('#a-slug').addEventListener('input', function () { this.dataset.touched = '1'; });
       $('#a-save').onclick = save;
       document.querySelectorAll('.ad-tab').forEach(function (b) { b.onclick = function () { showTab(b.dataset.tab); }; });
+      if (location.hash.length > 1) showTab(location.hash.slice(1)); // 支持 blog/write.html → #write 直落
+      window.addEventListener('hashchange', function () { showTab(location.hash.slice(1)); });
       var flt = $('#a-filter'); if (flt) flt.onchange = function () { loadList(); };
       var rf = $('#a-refresh'); if (rf) rf.onclick = function () { loadList(); loadOverview(); };
       var imgIn = $('#a-img'), drop = $('#a-drop');
