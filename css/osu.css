@@ -2207,3 +2207,28 @@ html.theme-paper .osu-classics .cl-box, html.theme-paper .cl-tier { border-radiu
 .osu-res-delta { margin: 4px 0 0; font-size: 11px; letter-spacing: .04em; color: rgba(255,255,255,.62); }
 .osu-res-delta b { color: #9ee493; }
 .osu-res-delta.down b { color: #ff8fbc; }
+
+/* ---- v7.59 推荐 / 准确率曲线 / 挑战链接 ---- */
+.osu-res-curve{position:relative;display:flex;align-items:center;gap:10px;margin:12px 0 4px;color:#7ce0ff}
+.osu-res-curve em{font:600 10px/1 var(--osu-mono,monospace);letter-spacing:.16em;color:#8b8b9a;font-style:normal}
+.osu-res-curve svg{flex:1;height:64px;min-width:0}
+.osu-res-curve .g{stroke:rgba(255,255,255,.12);stroke-dasharray:4 6;stroke-width:1}
+.osu-res-curve b{font:600 13px/1 var(--osu-mono,monospace);color:#cfeeff}
+.osu-res-chal{margin:10px 0 0;padding:10px 12px;border:1px solid rgba(255,102,170,.45);border-radius:10px;color:#ff8bc0;font:600 12px/1.4 var(--osu-mono,monospace);letter-spacing:.04em}
+.osu-res-chal.ok{border-color:rgba(110,231,167,.55);color:#6ee7a7}
+.osu-res-chal em{display:block;margin-top:4px;font-style:normal;color:#9a9aae;font-weight:400}
+.osu-res-share{margin-top:10px}
+.osu-chal-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px;padding:10px 12px;border:1px solid rgba(255,102,170,.35);border-radius:12px;background:rgba(255,102,170,.07)}
+.osu-chal-bar b{font:700 10px/1 var(--osu-mono,monospace);letter-spacing:.18em;color:#ff66aa}
+.osu-chal-bar span{font-size:13px;color:#eae6f2;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.osu-chal-bar i{font-style:normal;font:11px/1 var(--osu-mono,monospace);color:#9a9aae;margin-left:auto}
+@media (max-width:640px){.osu-res-curve svg{height:52px}.osu-chal-bar span{flex:1 1 100%;white-space:normal}}
+
+/* v7.59 播放速度阶梯 */
+.osu-select-left{display:flex;flex-direction:column;gap:8px;min-width:0;flex:1 1 auto}
+.osu-rate{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.osu-rate-lab{font-size:9px;letter-spacing:.16em;color:var(--dim);margin-right:2px}
+.osu-rate-btn{padding:4px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.03);color:var(--dim);font:600 10px/1 ui-monospace,monospace;cursor:pointer;transition:.15s}
+.osu-rate-btn:hover{color:var(--text);border-color:rgba(255,102,170,.5)}
+.osu-rate-btn.is-on{background:linear-gradient(135deg,var(--primary),var(--secondary));border-color:transparent;color:#fff;box-shadow:0 0 10px rgba(255,102,170,.35)}
+@media(max-width:760px){.osu-rate-btn{padding:3px 7px;font-size:9px}}

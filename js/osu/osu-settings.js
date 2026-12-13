@@ -35,7 +35,8 @@ var OSUS = window.Osu = window.Osu || {};
     padOpacity: 100, // 触屏键位条不透明度 %
     cursorSize: 100, // 光标大小 %
     colorblind: 0,   // 色盲友好判定配色
-    reduceMotion: 0  // 减少动效
+    reduceMotion: 0, // 减少动效
+    rate: 100        // 播放速度 %（80–120），不改判定窗口
   };
 
   var cur = {};
@@ -335,6 +336,76 @@ var OSUS = window.Osu = window.Osu || {};
     page.appendChild(row);
   }
 
+
+  /* .osk 导入：读 skin.ini 的 Combo 配色与 CursorSize，生成 CUSTOM 皮肤 */
+  function addOsk(page) {
+    var row = rowBox('导入 .osk 皮肤', '读取皮肤包里的 Combo1–4 配色与 CursorSize，生成一套 CUSTOM 皮肤；谱面元素仍用本站样式');
+    var btn = el('button', 'osu-btn ghost small');
+    btn.type = 'button';
+    btn.textContent = '选择 .osk';
+    var inp = el('input');
+    inp.type = 'file'; inp.accept = '.osk,.zip'; inp.style.display = 'none';
+    function hex(v) {
+      v = String(v || '').trim();
+      var m = /^(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})$/.exec(v);
+      if (m) {
+        function h(n) { n = Math.max(0, Math.min(255, +n)).toString(16); return n.length < 2 ? '0' + n : n; }
+        return '#' + h(m[1]) + h(m[2]) + h(m[3]);
+      }
+      if (/^#[0-9a-f]{6}$/i.test(v)) return v.toLowerCase();
+      if (/^[0-9a-f]{6}$/i.test(v)) return '#' + v.toLowerCase();
+      return '';
+    }
+    function parse(txt) {
+      var sec = '', cols = [], gen = {};
+      txt.split(/\r?\n/).forEach(function (line) {
+        line = line.trim();
+        if (!line || line.charAt(0) === ';' || line.charAt(0) === '/') return;
+        var sm = /^\[(.+)\]$/.exec(line);
+        if (sm) { sec = sm[1].toLowerCase(); return; }
+        var i = line.indexOf(':');
+        if (i < 0) return;
+        var k = line.slice(0, i).trim().toLowerCase(), v = line.slice(i + 1).trim();
+        if (sec === 'colours' && /^combo[1-4]$/.test(k)) cols.push(hex(v));
+        else if (sec === 'general') gen[k] = v;
+      });
+      return { cols: cols.filter(Boolean), name: gen.name || 'CUSTOM', cursor: parseFloat(gen.cursorsize || '') };
+    }
+    function load(file) {
+      function go() {
+        window.JSZip.loadAsync(file).then(function (zip) {
+          var names = Object.keys(zip.files), ini = null;
+          for (var i = 0; i < names.length; i++) if (/(^|\/)skin\.ini$/i.test(names[i])) { ini = zip.files[names[i]]; break; }
+          if (!ini) throw new Error('no skin.ini');
+          return ini.async('string');
+        }).then(function (txt) {
+          var d = parse(txt);
+          if (!d.cols.length) throw new Error('no colours');
+          var sk = OSUS.setOskSkin && OSUS.setOskSkin(d.name, d.cols);
+          if (d.cursor > 0) {
+            var pct = Math.round(Math.max(60, Math.min(160, (d.cursor <= 2 ? d.cursor * 100 : d.cursor))));
+            OSUS.settings.set('cursorSize', pct);
+          }
+          var en = OSUS.i18n && OSUS.i18n.lang() === 'en';
+          if (OSUS.ui && OSUS.ui.toast) OSUS.ui.toast(en
+            ? 'Imported ' + ((sk && sk.name) || d.name) + ' · ' + d.cols.length + ' colours'
+            : '已导入皮肤 ' + ((sk && sk.name) || d.name) + ' · ' + d.cols.length + ' 色');
+          render();
+        }).catch(function () {
+          var en2 = OSUS.i18n && OSUS.i18n.lang() === 'en';
+          if (OSUS.ui && OSUS.ui.toast) OSUS.ui.toast(en2
+            ? 'Import failed: no Combo colours in that skin.ini'
+            : '导入失败：这个包里没有 skin.ini 的 Combo 配色');
+        });
+      }
+      if (!window.JSZip) { if (window.OsuLoadZip) window.OsuLoadZip().then(go); } else go();
+    }
+    inp.addEventListener('change', function () { if (inp.files && inp.files[0]) load(inp.files[0]); inp.value = ''; });
+    btn.addEventListener('click', function () { inp.click(); });
+    row.appendChild(btn); row.appendChild(inp);
+    page.appendChild(row);
+  }
+
   function addKeys(page) {
     var kb = kbLoad();
     var K = SET.maniaK();
@@ -518,6 +589,7 @@ var OSUS = window.Osu = window.Osu || {};
       page.appendChild(note);
       addFpsLimit(page);
       addSkin(page);
+      addOsk(page);
     }
 
     if (tab === 'gameplay') {
@@ -530,6 +602,12 @@ var OSUS = window.Osu = window.Osu || {};
       addToggle(page, 'mirror', '左右手镜像', 'mania / taiko / catch 的键位与触屏条左右对调，左手习惯用');
       addSlider(page, 'padHeight', '键位条高度', '触屏按键的高度（像素），手大或小屏可以调高', 44, 110, function (v) { return v + ' px'; });
       addSlider(page, 'padOpacity', '键位条透明度', '按键挡住谱面时调低，30% 起仍可点', 30, 100);
+      addAction(page, '播放速度', '谱面整体加速或减速，判定窗口不变；与 DT / HT 相乘', (OSUS.settings.num('rate', 100) / 100).toFixed(1) + '×', function () {
+        var list = [80, 90, 100, 110, 120];
+        var now = OSUS.settings.num('rate', 100);
+        var nx = list[(Math.max(0, list.indexOf(now)) + 1) % list.length];
+        OSUS.settings.set('rate', nx); render();
+      });
       addAction(page, '震动强度', '手机打击反馈的强弱；关掉就不再震', '切换', function () {
         var v = (OSUS.settings.num('haptic', 1) + 1) % 3;   /* 0 关 / 1 标准 / 2 强 */
         OSUS.settings.set('haptic', v); render();
@@ -631,6 +709,8 @@ var OSUS = window.Osu = window.Osu || {};
     '本地档案': 'Local profiles', '每套档案独立保存 PB 与本地榜；切档等于换一整套成绩，互不污染': 'each profile keeps its own PB and local boards — switching is like swapping scorebooks',
     '计分系统 / Score Mode': 'Score mode', 'V1 连击加成计分（本项目近似）；V2 当前归一化分数模型。': 'V1 rewards combo; V2 is the normalised model used now.',
     '切换至 ScoreV1': 'Switch to ScoreV1', '切换至 ScoreV2': 'Switch to ScoreV2',
+    '导入 .osk 皮肤': 'Import .osk skin', '读取皮肤包里的 Combo1–4 配色与 CursorSize，生成一套 CUSTOM 皮肤；谱面元素仍用本站样式': 'read Combo1–4 colours and CursorSize from skin.ini and add a CUSTOM palette; gameplay elements stay native',
+    '选择 .osk': 'Choose .osk',
     '皮肤配色': 'Skin palette', '覆盖强调色与判定色，不跟随站点主题；AUTO 表示跟随当前主题': 'override accent and judgement colours independently of the site theme; AUTO follows the theme',
     'DON-L / KAT-L / DON-R / KAT-R（大音符需左右同色键）': 'DON-L / KAT-L / DON-R / KAT-R (big notes need both keys of the same colour)',
     '强制横屏 + 全屏': 'Force landscape + fullscreen', '进 osu 时自动全屏并锁横屏（安卓 Chrome 生效；iOS 会提示把手机横过来）': 'go fullscreen and lock landscape when osu opens (Android Chrome; iOS shows the rotate hint)',
@@ -650,6 +730,7 @@ var OSUS = window.Osu = window.Osu || {};
     '备份成绩与设置': 'Backup scores & settings', '导出成 JSON：设置、键位、歌单、收藏、历史成绩与回放（不含谱面音频）': 'export JSON: settings, keybinds, playlist, favourites, scores and replays (no audio)',
     '文件格式不对': 'Unrecognised file',
     '游玩时防熄屏': 'Keep screen awake', '锁住屏幕，长图不会打到一半自动变暗（浏览器支持时生效）': 'hold a screen wake lock so long maps do not dim the display (where supported)',
+    '播放速度': 'Playback rate', '谱面整体加速或减速，判定窗口不变；与 DT / HT 相乘': 'speed the chart up or down without changing hit windows; multiplies with DT / HT',
     '左右手镜像': 'Mirror layout', 'mania / taiko / catch 的键位与触屏条左右对调，左手习惯用': 'flip lanes and touch pads left-to-right for left-handed play',
     '键位条高度': 'Pad height', '触屏按键的高度（像素），手大或小屏可以调高': 'height of the touch pads in pixels',
     '键位条透明度': 'Pad opacity', '按键挡住谱面时调低，30% 起仍可点': 'lower it when pads cover the playfield; still tappable at 30%',

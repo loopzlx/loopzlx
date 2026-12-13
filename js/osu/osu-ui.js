@@ -205,6 +205,7 @@ var OSU = window.Osu = window.Osu || {};
   function diffColor(stars) { return stars < 2 ? '#8bd3ff' : stars < 4 ? '#9ee493' : stars < 5.3 ? '#ffd166' : stars < 6.5 ? '#ff9b71' : '#ff6bcb'; }
 
   UI.renderSelect = function () {
+    UI.buildRate();
     var mode = viewMode;
     var list = $('osu-song-list');
     if (!list) return;
@@ -212,7 +213,8 @@ var OSU = window.Osu = window.Osu || {};
     var keepId = selected && selected.id;
     var query = ($('osu-local-search') && $('osu-local-search').value || '').trim().toLowerCase();
     var sort = $('osu-local-sort') ? $('osu-local-sort').value : 'recent';
-    items = items.filter(function (it) { var c = it.charts[it.dl || 0] || {}; var hay = [c.title,c.artist,c.creator,c.version,c.mode,c.bpm,c.od,c.cs,it.zipName].join(' ').toLowerCase(); if (localFilter === 'fav' && !isFavorite(it)) return false; if (localFilter === 'recent' && !recentPlays[String(it.id)]) return false; return !query || hay.indexOf(query) >= 0; });
+    items = items.filter(function (it) { var c = it.charts[it.dl || 0] || {}; if (localFilter === 'rec') { var tgt = recTarget(c); if (!tgt) return false; if (Math.abs(OSU.starRating(c) - tgt) > 1.0) return false; } var hay = [c.title,c.artist,c.creator,c.version,c.mode,c.bpm,c.od,c.cs,it.zipName].join(' ').toLowerCase(); if (localFilter === 'fav' && !isFavorite(it)) return false; if (localFilter === 'recent' && !recentPlays[String(it.id)]) return false; return !query || hay.indexOf(query) >= 0; });
+    if (localFilter === 'rec') items.sort(function (a,b) { var ta = recTarget(a.charts[a.dl||0]) || 0, tb = recTarget(b.charts[b.dl||0]) || 0; return Math.abs(OSU.starRating(a.charts[a.dl||0]) - ta) - Math.abs(OSU.starRating(b.charts[b.dl||0]) - tb); });
     if (sort === 'recent') items.sort(function (a,b) { return library.indexOf(b)-library.indexOf(a); });
     if (sort === 'played') items.sort(function (a,b) { return (recentPlays[String(b.id)] && recentPlays[String(b.id)].at || 0) - (recentPlays[String(a.id)] && recentPlays[String(a.id)].at || 0); });
     if (sort === 'title') items.sort(function (a,b) { return String(a.charts[a.dl||0].title||'').localeCompare(String(b.charts[b.dl||0].title||'')); });
@@ -254,7 +256,7 @@ var OSU = window.Osu = window.Osu || {};
       card.innerHTML =
         '<div class="song-cover" style="' + coverStyle + '">' + (it.bgUrl ? '' : C.MODE_ICON[mode]) + '</div>' +
         '<div class="song-text"><div class="song-title">' + esc(c.title) + '</div>' +
-        '<div class="song-meta">' + esc(c.artist) + ' · ' + (it.charts.length > 1 ? it.charts.length + ' ' + (OSU.i18n ? OSU.i18n.t('select.diffs') : 'DIFFS') : esc(c.version)) + '</div></div>' +
+        '<div class="song-meta">' + esc(c.artist) + ' · ' + (it.charts.length > 1 ? it.charts.length + ' ' + (OSU.i18n ? OSU.i18n.t('select.diffs') : 'DIFFS') : esc(c.version)) + (function () { var tg = recTarget(c); return tg ? ' · AIM ★' + tg.toFixed(1) : ''; })() + '</div></div>' +
         '<div class="song-rating ' + starTier + '">★ ' + rating.toFixed(2) + '</div>' +
         '<div class="song-badge">' + (it.demo ? 'DEMO' : (tierOf(it) ? 'CLASSIC' : 'OSZ')) + '</div>' +
         (it.demo ? '' : '<span class="song-del" title="删除这张谱面">×</span>');
@@ -332,6 +334,7 @@ var OSU = window.Osu = window.Osu || {};
     if (tabs) tabs.querySelectorAll('[data-mode]').forEach(function (b) { b.classList.toggle('is-on', b.dataset.mode === mode); });
     UI.renderDetail();
     UI.renderMods();
+    paintChallengeBar();
   };
 
   UI.renderDetail = function () {
@@ -826,7 +829,7 @@ var OSU = window.Osu = window.Osu || {};
   function applyMods() {
     S.mods = {};
     $('osu-mods').querySelectorAll('.osu-mod.is-on').forEach(function (el) { S.mods[el.dataset.mod] = true; });
-    S.speed = S.mods.DT ? 1.5 : (S.mods.HT ? 0.75 : 1);
+    S.speed = (S.mods.DT ? 1.5 : (S.mods.HT ? 0.75 : 1)) * (OSUS.settings.num('rate', 100) / 100);
     var mult = 1;
     modIds().forEach(function (k) {
       var d = C.MODS.filter(function (m) { return m.id === k; })[0];
@@ -873,6 +876,34 @@ var OSU = window.Osu = window.Osu || {};
     if (!box) return;
     box.querySelectorAll('.osu-mod').forEach(function (el) {
       el.classList.toggle('is-on', !!S.mods[el.dataset.mod]);
+    });
+  };
+
+
+  /* 播放速度阶梯：0.8×–1.2× 一键切，和设置里的 rate 同一份数据 */
+  var RATES = [80, 90, 100, 110, 120];
+  UI.buildRate = function () {
+    var box = $('osu-rate');
+    if (!box) return;
+    var cur = OSUS.settings.num('rate', 100);
+    if (RATES.indexOf(cur) < 0) { RATES.push(cur); RATES.sort(function (a, b) { return a - b; }); }
+    box.innerHTML = '';
+    var lab = document.createElement('span');
+    lab.className = 'osu-rate-lab';
+    lab.textContent = 'SPEED';
+    box.appendChild(lab);
+    RATES.forEach(function (v) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'osu-rate-btn' + (v === cur ? ' is-on' : '');
+      b.textContent = (v / 100).toFixed(1) + '×';
+      b.addEventListener('click', function () {
+        OSUS.settings.set('rate', v);
+        S.speed = (S.mods.DT ? 1.5 : (S.mods.HT ? 0.75 : 1)) * (v / 100);
+        UI.buildRate();
+        OSU.log('RATE // ' + (v / 100).toFixed(1) + 'x');
+      });
+      box.appendChild(b);
     });
   };
 
@@ -997,6 +1028,37 @@ var OSU = window.Osu = window.Osu || {};
     return [S.mode || 'std', c.title || '', c.version || ''].join('|');
   }
 
+  /* 推荐难度：拿这张谱的历史最佳反推“下一档该打多少星” */
+  function recTarget(c) {
+    if (!c) return null;
+    var pbs = readJson(PB_KEY_(), {});
+    var pb = pbs[(c.mode || 'std') + '|' + (c.title || '') + '|' + (c.version || '')];
+    if (!pb || !pb.stars) return null;
+    return pb.stars + (pb.acc >= 97 ? 0.6 : pb.acc >= 93 ? 0.1 : -0.4);
+  }
+  UI.recTarget = recTarget;
+
+  /* 挑战链接：把谱面 + mod + 速度 + 目标分压成一个可分享的 code */
+  function b64enc(o) {
+    try { return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); } catch (e) { return ''; }
+  }
+  function b64dec(v) {
+    try { return JSON.parse(decodeURIComponent(escape(atob(v.replace(/-/g, '+').replace(/_/g, '/'))))); } catch (e) { return null; }
+  }
+  UI.challenge = null;
+  UI.makeChallenge = function () {
+    var c = UI.curChart();
+    if (!c) return '';
+    var pbs = readJson(PB_KEY_(), {});
+    var pb = pbs[(c.mode || 'std') + '|' + (c.title || '') + '|' + (c.version || '')] || {};
+    var code = b64enc({
+      t: c.title || '', v: c.version || '', m: c.mode || 'std',
+      mods: modIds(), r: OSUS.settings.num('rate', 100),
+      s: pb.score || 0, a: Math.round((pb.acc || 0) * 100) / 100
+    });
+    return location.origin + location.pathname + '?c=' + code;
+  };
+
   function rollScore(el, to) {
     if (!el) return;
     var reduce = document.documentElement.classList.contains('lzx-reduce') ||
@@ -1091,8 +1153,25 @@ var OSU = window.Osu = window.Osu || {};
           '<span>SPREAD <b>±' + ur.sd.toFixed(1) + 'ms</b></span>' +
         '</div>';
       })() +
+      accCurveHtml() +
       '<div class="osu-res-sub">max combo ' + S.maxCombo + ' · ' + (modIds().join('') || 'NM') + ' · SCORE V2</div>';
     rollScore(box.querySelector('.osu-res-score'), S.score);
+    /* 准确率曲线：每次判定后的累计 acc，横轴是歌曲时间 */
+    function accCurveHtml() {
+      var seq = S.accSeq || [];
+      if (seq.length < 6) return '';
+      var w = 560, h = 74, maxT = Math.max(1, seq[seq.length - 1][0]);
+      var pts = seq.map(function (p) {
+        return (p[0] / maxT * w).toFixed(1) + ',' + (h - Math.max(0, Math.min(100, p[1])) / 100 * h).toFixed(1);
+      });
+      var last = seq[seq.length - 1][1];
+      return '<div class="osu-res-curve"><em>ACC</em>' +
+        '<svg viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" aria-label="accuracy curve">' +
+        '<line x1="0" y1="' + (h * 0.03).toFixed(1) + '" x2="' + w + '" y2="' + (h * 0.03).toFixed(1) + '" class="g"/>' +
+        '<polyline points="' + pts.join(' ') + '" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/>' +
+        '</svg><b>' + last.toFixed(2) + '%</b></div>';
+    }
+
     /* ---- PB、本地排行榜、成绩卡、成就 ---- */
     var key = chartKey();
     var pbs = readJson(PB_KEY_(), {});
@@ -1160,7 +1239,17 @@ var OSU = window.Osu = window.Osu || {};
         });
         html += '</div>';
       }
+      if (UI.challenge) {
+        var ch = UI.challenge;
+        var ok = !failed && S.score >= (ch.s || 0);
+        html += '<div class="osu-res-chal ' + (ok ? 'ok' : '') + '">' +
+          (ok ? 'CHALLENGE CLEARED' : 'CHALLENGE · need ' + U.fmt(Math.max(0, (ch.s || 0) - S.score)) + ' more') +
+          '<em>target ' + U.fmt(ch.s || 0) + ' · ' + ((ch.a || 0).toFixed(2)) + '%</em></div>';
+      }
+      html += '<button type="button" class="osu-btn ghost osu-res-share" id="osu-res-chal">SHARE CHALLENGE</button>';
       extra.innerHTML = html;
+      var chBtn = document.getElementById('osu-res-chal');
+      if (chBtn) chBtn.addEventListener('click', function () { UI.shareChallenge(); });
     }
 
     if (window.LZXAch && !failed) {
@@ -2079,7 +2168,52 @@ var OSU = window.Osu = window.Osu || {};
   };
 
   /* ---------------- 事件绑定 ---------------- */
+  /* ---------------- 挑战链接 ---------------- */
+  function challengeAccept() {
+    var ch = UI.challenge; if (!ch) return;
+    var hit = null;
+    library.forEach(function (it) {
+      it.charts.forEach(function (c, ci) {
+        if (!hit && c.title === ch.t && (c.version || '') === (ch.v || '')) hit = { it: it, ci: ci };
+      });
+    });
+    if (!hit) { UI.toast(t('chal.missing', '本地没有这张谱面，先导入 .osz')); return; }
+    viewMode = ch.m || viewMode;
+    hit.it.dl = hit.ci; selected = hit.it;
+    OSUS.settings.set('rate', ch.r || 100);
+    var want = {}; (ch.mods || []).forEach(function (k) { want[k] = 1; });
+    document.querySelectorAll('#osu-mods .osu-mod').forEach(function (el) { el.classList.toggle('is-on', !!want[el.dataset.mod]); });
+    applyMods();
+    UI.showView('select');
+    var b = $('osu-btn-start'); if (b) b.click();
+  }
+  function paintChallengeBar() {
+    var host = document.querySelector('#osu-select-body'); if (!host) return;
+    var bar = document.getElementById('osu-chal-bar');
+    if (!UI.challenge) { if (bar) bar.remove(); return; }
+    if (!bar) { bar = document.createElement('div'); bar.id = 'osu-chal-bar'; bar.className = 'osu-chal-bar'; host.insertBefore(bar, host.firstChild); }
+    var ch = UI.challenge;
+    bar.innerHTML = '<b>CHALLENGE</b><span>' + esc(ch.t) + ' · ' + esc(ch.v) + ' · ' +
+      ((ch.mods && ch.mods.length) ? ch.mods.join('') : 'NM') + ' · ' + ((ch.r || 100) / 100).toFixed(1) + '×</span>' +
+      '<i>target ' + U.fmt(ch.s || 0) + ' · ' + (ch.a || 0).toFixed(2) + '%</i>' +
+      '<button type="button" id="osu-chal-go" class="osu-btn primary small">ACCEPT</button>' +
+      '<button type="button" id="osu-chal-x" class="osu-icon-btn" aria-label="Dismiss">✕</button>';
+    bar.querySelector('#osu-chal-go').addEventListener('click', challengeAccept);
+    bar.querySelector('#osu-chal-x').addEventListener('click', function () { UI.challenge = null; paintChallengeBar(); });
+  }
+  UI.shareChallenge = function () {
+    var url = UI.makeChallenge();
+    if (!url) { UI.toast(t('chal.pick', '先选一张谱面')); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () { UI.toast(t('chal.copied', '挑战链接已复制')); }, function () { UI.toast(url); });
+    } else UI.toast(url);
+  };
+
   UI.init = function () {
+    (function () {
+      var m = /[?&]c=([^&#]+)/.exec(location.search);
+      if (m) { var o = b64dec(decodeURIComponent(m[1])); if (o && o.t) UI.challenge = o; }
+    })();
     /* 抽屉挂在 shell 上，absolute inset 才是整屏，不会被选曲区自身高度带偏 */
     var plNode = $('osu-playlist'), shell = document.querySelector('.osu-shell');
     if (plNode && shell && plNode.parentNode !== shell) shell.appendChild(plNode);

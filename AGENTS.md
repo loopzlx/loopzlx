@@ -417,3 +417,8 @@ npm run release -- --patch --note "中文" --noteEn "English" [--push]
 - 震动分档：`haptic` 由布尔扩为 0/1/2，`OSU.buzz` 按档乘系数；旧值 1 兼容。
 - 歌单模式：`osu_pl_mode` 存 `{shuffle,repeat}`，repeat 三态；`plNextIndex` 统一处理随机/回卷/单曲，`plOnResult` 单曲时原地重开。
 - 结算差值：`showResult` 在 PB 卡片后插入 `.osu-res-delta`（分数差 + 准确率差），负值 `.down` 变粉。
+
+## §35 v7.59.0 内容与传播（第三波）
+- 播放速度阶梯：选曲页 `.osu-rate` 五档 0.8–1.2 直接写 settings.rate，与设置页同一份数据；判定窗口不变，与 DT/HT 相乘。
+- .osk 导入：设置→图形「导入 .osk 皮肤」，JSZip 读 skin.ini 的 [Colours] Combo1–4（支持 `r,g,b` 与 hex）与 [General] CursorSize，写入 `osu.skin_custom` 并生成 `SKINS.custom`；只取配色/光标，不替换谱面元素。
+- 已有能力（本轮验收，不再重做）：挑战链接 `?c=` + 挑战条 + 结算 CLEARED、按 PB 推荐难度（REC 筛选 + AIM ★）、acc 曲线、UR/误差直方图、本地榜与最近 10 局、PWA 预缓存（sw.js 已列全 osu 资源）。

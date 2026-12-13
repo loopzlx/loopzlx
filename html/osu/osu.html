@@ -90,7 +90,7 @@
         </div>
         <div class="osu-select-tools">
           <label class="osu-local-search"><span>⌕</span><input id="osu-local-search" type="search" placeholder="Search beatmaps…" data-o="select.search" data-o-ph="select.search" autocomplete="off"></label>
-          <div class="osu-local-filter" id="osu-local-filter"><button type="button" data-local-filter="all" class="is-on" data-o="sort.all">ALL</button><button type="button" data-local-filter="fav" data-o="sort.fav">★ FAV</button><button type="button" data-local-filter="recent" data-o="sort.recentOnly">RECENT</button></div>
+          <div class="osu-local-filter" id="osu-local-filter"><button type="button" data-local-filter="all" class="is-on" data-o="sort.all">ALL</button><button type="button" data-local-filter="fav" data-o="sort.fav">★ FAV</button><button type="button" data-local-filter="recent" data-o="sort.recentOnly">RECENT</button><button type="button" data-local-filter="rec" data-o="sort.rec">★ REC</button></div>
           <select id="osu-local-sort" aria-label="Sort beatmaps"><option value="recent" data-o="sort.recent">Recently added</option><option value="played" data-o="sort.played">Recently played</option><option value="title" data-o="sort.title">Title A–Z</option><option value="stars" data-o="sort.stars">Difficulty</option><option value="bpm" data-o="sort.bpm">BPM</option><option value="length" data-o="sort.length">Length</option></select>
           <button type="button" id="osu-batch-btn" class="osu-edit-btn" title="批量选择 / 删除" aria-label="批量选择 / 删除">☐</button>
           <button type="button" id="osu-pl-btn" class="osu-edit-btn osu-pl-btn" title="歌单 / Playlist" aria-label="歌单"><span>▤</span><i id="osu-pl-count">0</i></button>
@@ -147,7 +147,10 @@
       </aside>
 
       <div class="osu-select-foot">
-        <div id="osu-mods" class="osu-mods"></div>
+        <div class="osu-select-left">
+          <div id="osu-rate" class="osu-rate" role="group" aria-label="播放速度"></div>
+          <div id="osu-mods" class="osu-mods"></div>
+        </div>
         <div class="osu-foot-right">
           <div class="osu-mult">mult <b id="osu-mod-mult">1.00×</b></div>
           <button id="osu-btn-practice" class="osu-btn ghost osu-practice-btn" data-o="select.practice" title="练习模式：变速 / 无限血 / A-B 循环" aria-label="练习模式">◐ PRACTICE</button>

@@ -126,13 +126,15 @@ var OSU = window.Osu = window.Osu || {};
     if (S.practice) {
       S.practice.a = Number(S.practice.a) || 0;
       S.practice.b = Number(S.practice.b) || 0;
-      S.speed = S.practice.speed || 1;
     }
+    /* 速度 = 练习倍速 / DT·HT × 设置里的播放速度阶梯 */
+    var rmul = ((OSU.settings && OSU.settings.num && OSU.settings.num('rate', 100)) || 100) / 100;
+    S.speed = ((S.practice ? (S.practice.speed || 1) : (S.mods && S.mods.DT ? 1.5 : (S.mods && S.mods.HT ? 0.75 : 1)))) * rmul;
     S.combo = 0; S.maxCombo = 0; S.score = 0; S.judged = 0; S.counts = {};
     S.comboParams = 0; S.accSum = 0; S.vSum = 0; S.scoreV1 = 0; S.scoreCatchBonus = 0; S.catchBonusCounts = {};
     S.maxComboParams = OSU.maxComboParams(Math.max(1, Math.round(OSU.totalObjects())));
     S.countdown = 0;
-    S.hitErrors = []; S.health = 100; S.displayHealth = 100; S.failed = false; S.paused = false; S.heartAt = -9;
+    S.hitErrors = []; S.accSeq = []; S.health = 100; S.displayHealth = 100; S.failed = false; S.paused = false; S.heartAt = -9;
     S.songTime = 0;
     if (G.view) { S.cursor.x = G.view.w / 2; S.cursor.y = G.view.h * 0.45; }
     fpsFrames = 0; fpsT0 = 0; fpsTimes = []; fpsLastRenderAt = 0; fpsPrevAt = 0;
@@ -197,7 +199,7 @@ var OSU = window.Osu = window.Osu || {};
     S.combo = 0; S.maxCombo = 0; S.score = 0; S.judged = 0; S.counts = {};
     S.comboParams = 0; S.accSum = 0; S.vSum = 0; S.scoreV1 = 0; S.scoreCatchBonus = 0; S.catchBonusCounts = {};
     S.maxComboParams = OSU.maxComboParams(Math.max(1, Math.round(OSU.totalObjects())));
-    S.hitErrors = []; S.health = 100; S.displayHealth = 100; S.failed = false;
+    S.hitErrors = []; S.accSeq = []; S.health = 100; S.displayHealth = 100; S.failed = false;
     S.songTime = t; S.clockMode = ''; S.clockSkew = 0;
     var buf = S.chart.song && S.chart.song.bufferRef;
     var at = OSU.audio.now() + 0.02;

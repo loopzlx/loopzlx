@@ -1,7 +1,13 @@
 {
-  "version": "7.58.0",
+  "version": "7.59.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.59.0",
+      "date": "2026-12-13",
+      "note": "内容与传播：选曲页 0.8–1.2 速度阶梯一键切；设置里可导入 .osk 皮肤（读 Combo 配色与光标大小，生成 CUSTOM 皮肤）",
+      "noteEn": "Content & share: one-tap 0.8–1.2 playback ladder on the select screen; import .osk skins (Combo colours and CursorSize become a CUSTOM palette)"
+    },
     {
       "version": "7.58.0",
       "date": "2026-12-13",

@@ -58,7 +58,7 @@ var OSU = window.Osu = window.Osu || {};
     od: 5, cs: 4, hp: 5, bpm: 0,
     mods: {}, speed: 1,
     song: null, chart: null,
-    hitErrors: [], lastFrame: 0, loopId: 0,
+    hitErrors: [], accSeq: [], lastFrame: 0, loopId: 0,
     keys: [], labels: [], held: [], pointerAt: -1,
     cursor: { x: 0, y: 0, down: false, inside: false },
     plateX: 0.5,
@@ -109,6 +109,26 @@ var OSU = window.Osu = window.Osu || {};
       judge: { PERFECT: '#ffffff', GREAT: '#dcdcdc', GOOD: '#b8b8b8', OK: '#909090', MEH: '#6a6a6a' }
     }
   };
+  /* 导入的 .osk：只取 Combo 配色与光标大小，存成额外一套 CUSTOM 皮肤 */
+  var CUSTOM_KEY = 'osu.skin_custom';
+  try {
+    var _cs = JSON.parse(localStorage.getItem(CUSTOM_KEY) || 'null');
+    if (_cs && _cs.combo && _cs.combo.length >= 2) {
+      SKINS.custom = { id: 'custom', name: (_cs.name || 'CUSTOM').slice(0, 12), cn: '导入皮肤',
+        accent: [_cs.combo[0], _cs.combo[1]], combo: _cs.combo, judge: null };
+    }
+  } catch (e) {}
+  OSU.setOskSkin = function (name, combo) {
+    var c = (combo || []).filter(function (v) { return /^#[0-9a-f]{6}$/i.test(v); }).slice(0, 4);
+    if (c.length < 2) c = [c[0] || '#ff66aa', '#8a2be2'];
+    SKINS.custom = { id: 'custom', name: (name || 'CUSTOM').slice(0, 12).toUpperCase(), cn: '导入皮肤',
+      accent: [c[0], c[1]], combo: c, judge: null };
+    try { localStorage.setItem(CUSTOM_KEY, JSON.stringify({ name: SKINS.custom.name, combo: c })); } catch (e) {}
+    OSU.setSkin('custom');
+    OSU.resetPal();
+    return SKINS.custom;
+  };
+
   var SKIN_KEY = 'osu.skin';
 
   OSU.skinId = function () {
@@ -466,6 +486,8 @@ var OSU = window.Osu = window.Osu || {};
     var diffMult = Math.max(0.1, (S.cs || 4) + (S.hp || 5) + (S.od || 5));
     S.scoreV1 = (S.scoreV1 || 0) + Math.round(baseV1 * (1 + Math.max(0, S.combo - 1) * diffMult / 100) * OSU.modMult());
     S.accSum = (S.accSum || 0) + hwv;
+    S.accSeq.push([S.songTime || 0, OSU.acc()]);
+    if (S.accSeq.length > 600) S.accSeq.shift();
     S.score = OSU.scoreNow();
     S.health = U.clamp(S.health + j.hp, 0, 100);
     OSU.popup(res, j.color, x, y);
