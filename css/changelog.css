@@ -1,0 +1,128 @@
+/* css/changelog.css —— 更新日志页（html/changelog/changelog.html）
+   一条版本一行：左边版本号+日期做成轨道，右边是说明与分类标签。 */
+
+.cl-body { margin: 0; background: var(--bg-base); color: var(--text-main); font-family: Inter, system-ui, sans-serif; }
+
+.cl-top {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px clamp(14px, 4vw, 40px);
+    background: color-mix(in srgb, var(--bg-base) 88%, transparent);
+    border-bottom: 1px solid var(--glass-border); backdrop-filter: blur(10px);
+    padding-top: calc(12px + env(safe-area-inset-top));
+}
+.cl-brand {
+    font: 700 15px/1 Orbitron, ui-monospace, monospace; letter-spacing: .18em;
+    color: var(--text-main); text-decoration: none;
+}
+.cl-brand b { color: var(--primary-ink, var(--primary)); margin: 0 2px; font-weight: 700; }
+.cl-tools { display: flex; align-items: center; gap: 8px; }
+.cl-select {
+    display: inline-flex; align-items: center; gap: 6px; padding: 5px 8px;
+    border: 1px solid var(--glass-border); border-radius: 999px; color: var(--text-muted);
+}
+.cl-select select {
+    border: 0; background: none; color: inherit; font: inherit; font-size: 11px;
+    cursor: pointer; outline: none; appearance: none; padding-right: 2px;
+}
+.cl-select select option { background: var(--bg-base); color: var(--text-main); }
+.cl-select i { font-size: 11px; }
+.cl-btn {
+    display: inline-flex; align-items: center; gap: 6px; cursor: pointer; text-decoration: none;
+    padding: 6px 10px; border-radius: 999px; border: 1px solid var(--glass-border);
+    background: none; color: var(--text-muted);
+    font: 600 11px/1 ui-monospace, monospace; letter-spacing: .08em;
+    transition: color .15s, border-color .15s;
+}
+.cl-btn { white-space: nowrap; flex: none; }
+.cl-btn:hover, .cl-btn:focus-visible { color: var(--primary); border-color: color-mix(in srgb, var(--primary) 45%, var(--glass-border)); }
+
+.cl-main { max-width: 900px; margin: 0 auto; padding: clamp(24px, 5vw, 56px) clamp(14px, 4vw, 40px) 80px; }
+
+.cl-head h1 {
+    font: 700 clamp(26px, 5vw, 40px)/1.1 Orbitron, ui-monospace, monospace;
+    letter-spacing: .04em; margin: 0 0 8px;
+}
+.cl-sub { margin: 0 0 22px; font: 400 12px/1.5 ui-monospace, monospace; color: var(--text-muted); letter-spacing: .04em; }
+
+.cl-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 26px; }
+.cl-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.cl-chip {
+    cursor: pointer; border: 1px solid var(--glass-border); background: none;
+    color: var(--text-muted); border-radius: 999px; padding: 5px 11px;
+    font: 600 10.5px/1 ui-monospace, monospace; letter-spacing: .1em; text-transform: uppercase;
+    transition: color .15s, border-color .15s, background .15s;
+}
+.cl-chip:hover { color: var(--text-main); }
+.cl-chip.is-on { color: var(--primary-ink, var(--primary)); border-color: color-mix(in srgb, var(--primary) 55%, transparent); background: color-mix(in srgb, var(--primary) 12%, transparent); }
+
+.cl-find { display: flex; align-items: center; gap: 8px; }
+.cl-find input {
+    width: min(260px, 46vw); padding: 7px 10px; border-radius: 8px;
+    border: 1px solid var(--glass-border); background: color-mix(in srgb, var(--text-main) 4%, transparent);
+    color: var(--text-main); font: 400 12px/1.2 Inter, system-ui, sans-serif; outline: none;
+}
+.cl-find input:focus { border-color: color-mix(in srgb, var(--primary) 55%, var(--glass-border)); }
+.cl-count { font: 400 10.5px/1 ui-monospace, monospace; color: var(--text-muted); letter-spacing: .06em; min-width: 44px; }
+
+/* 时间轴 */
+.cl-list { list-style: none; margin: 0; padding: 0; position: relative; }
+.cl-list::before {
+    content: ''; position: absolute; left: 76px; top: 6px; bottom: 6px; width: 1px;
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--primary) 45%, transparent), var(--glass-border) 30%, transparent);
+}
+.cl-item { display: grid; grid-template-columns: 76px 1fr; gap: 16px; padding: 0 0 18px; }
+.cl-node { position: relative; padding-top: 2px; padding-right: 14px; text-align: right; }
+.cl-node b { display: block; font: 600 12px/1.3 ui-monospace, monospace; color: var(--text-main); letter-spacing: .02em; }
+.cl-node em { display: block; font: 400 10px/1.4 ui-monospace, monospace; color: var(--text-muted); font-style: normal; letter-spacing: .04em; }
+.cl-node::after {
+    content: ''; position: absolute; right: -4.5px; top: 6px; width: 8px; height: 8px; border-radius: 50%;
+    background: var(--bg-base); border: 1px solid color-mix(in srgb, var(--text-muted) 60%, transparent);
+}
+.cl-node.is-latest b { color: var(--primary-ink, var(--primary)); }
+.cl-node.is-latest::after { background: var(--primary); border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent); }
+.cl-badge {
+    display: inline-block; margin-top: 5px; padding: 2px 5px; border-radius: 4px;
+    font: 600 8.5px/1 ui-monospace, monospace; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--primary-ink, var(--primary)); border: 1px solid color-mix(in srgb, var(--primary) 45%, transparent);
+}
+
+.cl-card {
+    border: 1px solid var(--glass-border); border-radius: 12px; padding: 13px 15px;
+    background: color-mix(in srgb, var(--text-main) 3%, transparent);
+    transition: border-color .15s, background .15s;
+}
+.cl-item:hover .cl-card { border-color: color-mix(in srgb, var(--primary) 30%, var(--glass-border)); }
+.cl-note { margin: 0; font-size: 13px; line-height: 1.72; color: color-mix(in srgb, var(--text-main) 88%, transparent); }
+.cl-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; }
+.cl-tags span {
+    font: 600 9px/1 ui-monospace, monospace; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--text-muted); border: 1px solid var(--glass-border); border-radius: 4px; padding: 3px 5px;
+}
+.cl-empty { padding: 30px 0 30px 92px; font: 400 12px/1.6 ui-monospace, monospace; color: var(--text-muted); }
+
+.cl-foot {
+    display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    max-width: 900px; margin: 0 auto; padding: 18px clamp(14px, 4vw, 40px) 40px;
+    border-top: 1px solid var(--glass-border);
+    font: 400 10.5px/1.5 ui-monospace, monospace; color: var(--text-muted); letter-spacing: .06em;
+}
+
+@media (max-width: 620px) {
+    .cl-top { gap: 8px; padding-left: 12px; padding-right: 12px; }
+    .cl-brand { font-size: 13px; letter-spacing: .12em; }
+    .cl-tools { gap: 6px; }
+    .cl-select { padding: 5px 6px; }
+    .cl-btn { padding: 6px 8px; }
+    .cl-list::before { left: 4px; }
+    .cl-item { grid-template-columns: 1fr; gap: 6px; padding-left: 16px; }
+    .cl-node { text-align: left; display: flex; align-items: center; gap: 7px; padding-right: 0; }
+    .cl-node b { font-size: 12.5px; }
+    .cl-node em { font-size: 10px; }
+    .cl-node::after { right: auto; left: -16px; top: 5px; }
+    .cl-badge { margin: 0; }
+    .cl-note { font-size: 13px; line-height: 1.72; }
+    .cl-empty { padding-left: 16px; }
+    .cl-find input { width: 100%; }
+    .cl-find { width: 100%; }
+}

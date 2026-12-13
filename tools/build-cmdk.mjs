@@ -87,6 +87,7 @@ try {
 items.push(
     { t: 'Celeste Wiki', tz: '蔚蓝百科', d: '蔚蓝技巧百科 · 77 项技巧', de: 'Celeste tech encyclopedia · 77 entries', k: 'page', a: { type: 'wiki', v: '' } },
     { t: 'GameHub · osu!', tz: '游戏中心', d: '游戏合集 · WASM 加载器 · 节奏游戏', de: 'Games · WASM loader · rhythm', k: 'game', a: { type: 'game' } },
+    { t: 'Changelog', tz: '更新日志', d: '67 个版本的完整时间轴', de: 'Full release timeline', k: 'page', a: { type: 'url', v: 'html/changelog/changelog.html' } },
     { t: 'Blog', tz: '博客', d: '文章与更新日志', de: 'Posts and release notes', k: 'page', a: { type: 'blog' } },
     { t: 'About', tz: '关于', d: '关于本站 · 留言板', de: 'About this site · guestbook', k: 'page', a: { type: 'url', v: 'html/about/about.html' } },
     { t: 'Licenses', tz: '开源许可', d: '开源许可与致谢', de: 'Open-source licenses', k: 'page', a: { type: 'url', v: 'html/licenses/licenses.html' } },

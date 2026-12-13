@@ -284,7 +284,7 @@
         entry.className = 'log-entry';
         let color = 'var(--text-main)';
         if (/Critical|FAILURE|WARNING|Error/i.test(msg)) color = 'var(--secondary)';
-        if (/Execute|SUCCESS|Active|Granted/i.test(msg)) color = 'var(--primary)';
+        if (/Execute|SUCCESS|Active|Granted/i.test(msg)) color = 'var(--primary-ink)';
         const time = document.createElement('span');
         time.className = 'log-time';
         time.textContent = '[' + now + ']';
@@ -1310,7 +1310,7 @@
         const isZh = () => (document.documentElement.lang || 'en').indexOf('zh') === 0;
         function paint() {
             if (!payload) return;
-            const items = (payload.changelog || []).slice(0, 3);
+            const items = (payload.items || payload.changelog || []).slice(0, 3);
             if (!items.length) { list.innerHTML = '<li class="hu-item hu-empty">—</li>'; return; }
             const zh = isZh();
             list.innerHTML = '';
@@ -1330,7 +1330,8 @@
                 list.appendChild(li);
             });
         }
-        fetch('version.json', { cache: 'no-store' })
+        /* data/latest.json 只含最近三条（由 tools/build.mjs 生成），比整份 version.json 小一个数量级 */
+        fetch('data/latest.json', { cache: 'no-cache' })
             .then(r => r.json())
             .then(d => {
                 payload = d;

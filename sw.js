@@ -4,7 +4,7 @@
  *   lzx-assets    图片、字体、图标      —— 跨版本保留
  *   lzx-media     音频、WASM、大体积资源 —— 跨版本保留，按条数封顶，先进先出
  */
-var CACHE = 'lzx-v7.43.0';
+var CACHE = 'lzx-v7.44.0';
 var CORE = [
   "./",
   "./admin.html",
@@ -32,6 +32,7 @@ var CORE = [
   "./css/adaptive.css",
   "./css/blog.css",
   "./css/celeste.css",
+  "./css/changelog.css",
   "./css/fonts.css",
   "./css/gamehub-lab.css",
   "./css/gamehub.css",
@@ -48,10 +49,12 @@ var CORE = [
   "./css/tools/unicode.css",
   "./css/tools.css",
   "./data/cmdk.json",
+  "./data/latest.json",
   "./data/osu-classics.json",
   "./data/search-index.json",
   "./html/about/about.html",
   "./html/celeste/celeste.html",
+  "./html/changelog/changelog.html",
   "./html/gamehub/gamehub.html",
   "./html/gamehub/wasm/host.html",
   "./html/gamehub/wasm/host.js",
@@ -118,6 +121,7 @@ var CORE = [
   "./js/celeste/celeste-render.js",
   "./js/celeste/celeste-settings.js",
   "./js/celeste/celeste-ui.js",
+  "./js/changelog/changelog.js",
   "./js/gamehub/game-2048.js",
   "./js/gamehub/game-lab.js",
   "./js/gamehub/game-minesweeper.js",

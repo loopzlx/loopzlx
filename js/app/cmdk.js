@@ -1,8 +1,10 @@
 /* js/app/cmdk.js —— ⌘K / Ctrl+K 全局命令面板
  *
- * 索引：data/cmdk.json（tools/build-cmdk.mjs 生成：26 个 wiki 章节 + 9 个工具 + 文章 + 页面）
- * 触发：⌘K / Ctrl+K，或点导航栏的搜索键；/ 键在非输入态也能开
- * 动作：wiki → 覆盖层跳到章节；tool → ToolsWarp.openTool；game → GameHub 覆盖层；其它 → 跳链接
+ * 两种模式：
+ *   搜索：默认，索引 data/cmdk.json（26 个 wiki 章节 + 9 个工具 + 文章 + 页面）
+ *   命令：输入 / 开头，如 /theme ocean、/lang zh、/wiki dash、/cache clear
+ * 触发：⌘K / Ctrl+K、非输入态按 /、导航栏搜索键、手机菜单首项
+ * 动作：wiki → 覆盖层跳章节；tool → ToolsWarp.openTool；game/blog → 现有覆盖层；其它 → 跳链接
  * 对外：window.LZXCmdK = { open, close, toggle }
  */
 (function () {
@@ -11,82 +13,201 @@
 
     var L = {
         en: {
-            ph: 'Search tech, tools, posts…',
-            empty: 'No match. Try "dash", "subpixel", "ascii".',
-            tip: '↑↓ move · Enter open · Esc close',
-            groups: { wiki: 'WIKI', tool: 'TOOL', post: 'POST', page: 'PAGE', game: 'GAME' },
-            search: 'Search',
+            ph: 'Search tech, tools, posts…  or type / for commands',
+            empty: 'No match. Try "dash", "subpixel", "ascii" — or / for commands.',
+            tip: '↑↓ move · Enter open · Esc close · / commands',
+            recent: 'RECENT',
+            groups: { wiki: 'WIKI', tool: 'TOOL', post: 'POST', page: 'PAGE', game: 'GAME', cmd: 'CMD' },
         },
         zh: {
-            ph: '搜技巧、工具、文章…',
-            empty: '没有匹配，试试「冲刺」「亚像素」「字符」',
-            tip: '↑↓ 移动 · Enter 打开 · Esc 关闭',
-            groups: { wiki: '百科', tool: '工具', post: '文章', page: '页面', game: '游戏' },
-            search: '搜索',
+            ph: '搜技巧、工具、文章…  输入 / 用命令',
+            empty: '没有匹配，试试「冲刺」「亚像素」——或者输入 / 看命令',
+            tip: '↑↓ 移动 · Enter 执行 · Esc 关闭 · / 命令',
+            recent: '最近',
+            groups: { wiki: '百科', tool: '工具', post: '文章', page: '页面', game: '游戏', cmd: '命令' },
         },
     };
     function lang() { try { return localStorage.getItem('lzx.lang') === 'zh' ? 'zh' : 'en'; } catch (e) { return 'en'; } }
     function T(k) { return L[lang()][k]; }
+    function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
 
-    var items = null, loading = null;
-    var box = null, input = null, list = null, tip = null, active = 0, hits = [];
+    /* ---------- 命令 ---------- */
+    var THEMES = { cyber: 'theme-cyber', sweet: 'theme-sweet-pink', sunset: 'theme-sunset', ocean: 'theme-ocean', swiss: 'theme-paper' };
+    function setTheme(name) {
+        var key = String(name || '').replace(/^theme-/, '').toLowerCase();
+        var cls = THEMES[key];
+        if (!cls) return false;
+        if (window.CyberTheme && window.CyberTheme.set) window.CyberTheme.set(cls);
+        else {
+            var el = document.documentElement;
+            el.className = el.className.replace(/theme-[a-z-]+/g, '').trim() + ' ' + cls;
+            try { localStorage.setItem('theme', cls); } catch (e) { }
+        }
+        return true;
+    }
+    function setLang(l) {
+        l = l === 'zh' ? 'zh' : 'en';
+        var b = document.querySelector(l === 'zh' ? '#btn-zh' : '#btn-en');
+        try { localStorage.setItem('lzx.lang', l); } catch (e) { }
+        if (b) { b.click(); return true; }
+        location.reload();
+        return true;
+    }
+    var COMMANDS = [
+        {
+            id: 'theme', arg: '<cyber|sweet|sunset|ocean|swiss>',
+            en: 'Switch theme', zh: '切换主题',
+            hintEn: 'cyber · sweet · sunset · ocean · swiss', hintZh: 'cyber · sweet · sunset · ocean · swiss',
+            run: function (a) { return setTheme(a) ? 'theme → ' + a : 'unknown theme: ' + a; },
+        },
+        {
+            id: 'lang', arg: '<en|zh>',
+            en: 'Switch language', zh: '切换语言', hintEn: 'en · zh', hintZh: 'en · zh',
+            run: function (a) { return setLang(a) ? 'lang → ' + (a === 'zh' ? 'zh' : 'en') : 'unknown'; },
+        },
+        {
+            id: 'wiki', arg: '<keyword>', scope: 'wiki',
+            en: 'Search the Celeste wiki', zh: '只搜蔚蓝百科', hintEn: '/wiki dash', hintZh: '/wiki 冲刺',
+            run: function () { return null; },
+        },
+        {
+            id: 'tool', arg: '<keyword>', scope: 'tool',
+            en: 'Search tools', zh: '只搜工具', hintEn: '/tool ascii', hintZh: '/tool 字符',
+            run: function () { return null; },
+        },
+        {
+            id: 'cache', arg: 'clear',
+            en: 'Clear offline cache', zh: '清空离线缓存', hintEn: 'reload afterwards', hintZh: '清完刷新一次',
+            run: function () {
+                if (!window.caches) return 'no cache api';
+                caches.keys().then(function (ks) { ks.forEach(function (k) { caches.delete(k); }); });
+                return 'cache cleared';
+            },
+        },
+        {
+            id: 'reload', arg: '',
+            en: 'Reload the page', zh: '刷新页面', hintEn: '', hintZh: '',
+            run: function () { setTimeout(function () { location.reload(); }, 300); return 'reloading…'; },
+        },
+    ];
+
+    /* ---------- 数据 ---------- */
+    var items = null, loading = null, box = null, input = null, list = null, tip = null, active = 0, hits = [];
+    var RECENT_KEY = 'lzx.cmdk.recent';
 
     function load() {
         if (items) return Promise.resolve(items);
         if (loading) return loading;
         loading = fetch('data/cmdk.json', { cache: 'no-cache' })
             .then(function (r) { return r.ok ? r.json() : { items: [] }; })
-            .then(function (d) { items = (d.items || []).map(function (it) {
-                it.hay = [it.t, it.tz, it.d, it.de, it.x].filter(Boolean).join(' ').toLowerCase();
-                return it;
-            }); return items; })
+            .then(function (d) {
+                items = (d.items || []).map(function (it) {
+                    it.hay = [it.t, it.tz, it.d, it.de, it.x].filter(Boolean).join(' ').toLowerCase();
+                    return it;
+                });
+                return items;
+            })
             .catch(function () { items = []; return items; });
         return loading;
     }
 
-    /* 展示名：英文取 t / de，中文取 tz / d（没有就回落到英文字段） */
+    function recent() {
+        try {
+            var r = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
+            return Array.isArray(r) ? r.slice(0, 5) : [];
+        } catch (e) { return []; }
+    }
+    function remember(it) {
+        try {
+            var key = it.t + '|' + JSON.stringify(it.a || {});
+            var arr = recent().filter(function (r) { return (r.t + '|' + JSON.stringify(r.a || {})) !== key; });
+            arr.unshift({ t: it.t, tz: it.tz, d: it.d, de: it.de, k: it.k, a: it.a });
+            localStorage.setItem(RECENT_KEY, JSON.stringify(arr.slice(0, 5)));
+        } catch (e) { }
+    }
+
     function names(it) {
-        var zh = lang() === 'zh';
-        if (zh) return { title: it.tz || it.t, sub: (it.d && it.d !== it.tz) ? it.d : '' };
+        if (lang() === 'zh') return { title: it.tz || it.t, sub: (it.d && it.d !== it.tz) ? it.d : '' };
         return { title: it.t || it.tz, sub: it.de || it.d || '' };
     }
 
     function score(it, q) {
-        var t = (it.t || '').toLowerCase(), s = 0;
-        if (t === q) s = 100;
-        else if (t.indexOf(q) === 0) s = 80;
-        else if (t.indexOf(q) >= 0) s = 60;
+        var t = (it.t || '').toLowerCase(), z = (it.tz || '').toLowerCase(), s = 0;
+        if (t === q || z === q) s = 100;
+        else if (t.indexOf(q) === 0 || z.indexOf(q) === 0) s = 80;
+        else if (t.indexOf(q) >= 0 || z.indexOf(q) >= 0) s = 60;
         else if (it.hay.indexOf(q) >= 0) s = 30;
         else {
-            // 多词：全都命中才算
             var ws = q.split(/\s+/).filter(Boolean);
             if (ws.length > 1 && ws.every(function (w) { return it.hay.indexOf(w) >= 0; })) s = 20;
         }
         return s;
     }
 
-    function render(q) {
-        q = String(q || '').trim().toLowerCase();
-        var arr = items || [];
-        hits = (q ? arr.map(function (it) { return { it: it, s: score(it, q) }; }).filter(function (x) { return x.s > 0; })
-            .sort(function (a, b) { return b.s - a.s; }).slice(0, 9).map(function (x) { return x.it; })
-            : arr.filter(function (it) { return it.k !== 'post'; }).slice(0, 8));
-        active = 0;
-        if (!hits.length) {
-            list.innerHTML = '<div class="lzx-cmdk-empty">' + T('empty') + '</div>';
-            return;
-        }
+    /* ---------- 渲染 ---------- */
+    function rowHTML(i, label, title, sub) {
+        return '<button type="button" class="lzx-cmdk-row' + (i === 0 ? ' on' : '') + '" data-i="' + i + '" role="option">' +
+            '<i>' + label + '</i><b>' + esc(title) + '</b><em>' + esc(sub) + '</em></button>';
+    }
+
+    function render(raw) {
+        var v = String(raw == null ? (input ? input.value : '') : raw);
+        if (v.charAt(0) === '/') { renderCommand(v.slice(1).trim()); return; }
+        renderSearch(v, '');
+    }
+
+    function renderCommand(body) {
+        var sp = body.indexOf(' ');
+        var name = (sp < 0 ? body : body.slice(0, sp)).toLowerCase();
+        var arg = sp < 0 ? '' : body.slice(sp + 1).trim();
         var g = T('groups');
-        list.innerHTML = hits.map(function (it, i) {
-            var n = names(it);
-            return '<button type="button" class="lzx-cmdk-row' + (i === 0 ? ' on' : '') + '" data-i="' + i + '" role="option">' +
-                '<i>' + (g[it.k] || it.k) + '</i>' +
-                '<b>' + esc(n.title) + '</b>' +
-                '<em>' + esc(n.sub) + '</em></button>';
+
+        /* /wiki xxx、/tool xxx 转成限定范围搜索 */
+        for (var i = 0; i < COMMANDS.length; i++) {
+            if (COMMANDS[i].scope && COMMANDS[i].id === name) { renderSearch(arg, COMMANDS[i].scope); return; }
+        }
+
+        var cmds = COMMANDS.filter(function (c) { return !name || c.id.indexOf(name) === 0; });
+        hits = cmds.map(function (c) { return { cmd: c, arg: arg }; });
+        active = 0;
+        if (!hits.length) { list.innerHTML = '<div class="lzx-cmdk-empty">' + T('empty') + '</div>'; return; }
+        list.innerHTML = hits.map(function (h, i) {
+            var zh = lang() === 'zh';
+            var title = '/' + h.cmd.id + (h.cmd.arg ? ' ' + h.cmd.arg : '');
+            var sub = zh ? h.cmd.zh + (h.cmd.hintZh ? ' · ' + h.cmd.hintZh : '') : h.cmd.en + (h.cmd.hintEn ? ' · ' + h.cmd.hintEn : '');
+            return rowHTML(i, g.cmd, title, sub);
         }).join('');
     }
 
-    function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+    function renderSearch(q, scope) {
+        q = String(q || '').trim().toLowerCase();
+        var pool = (items || []).filter(function (it) { return !scope || it.k === scope; });
+        if (q) {
+            hits = pool.map(function (it) { return { it: it, s: score(it, q) }; })
+                .filter(function (x) { return x.s > 0; })
+                .sort(function (a, b) { return b.s - a.s; })
+                .slice(0, 9).map(function (x) { return { it: x.it }; });
+        } else if (scope) {
+            hits = pool.slice(0, 9).map(function (it) { return { it: it }; });
+        } else {
+            var rec = recent().map(function (it) { return { it: it, recent: true }; });
+            var rest = pool.filter(function (it) { return it.k !== 'post'; }).slice(0, 8);
+            var seen = {};
+            hits = rec.concat(rest.map(function (it) { return { it: it }; }))
+                .filter(function (h) {
+                    var k = h.it.t + '|' + JSON.stringify(h.it.a || {});
+                    if (seen[k]) return false;
+                    seen[k] = 1; return true;
+                }).slice(0, 9);
+        }
+        active = 0;
+        var g = T('groups');
+        if (!hits.length) { list.innerHTML = '<div class="lzx-cmdk-empty">' + T('empty') + '</div>'; return; }
+        list.innerHTML = hits.map(function (h, i) {
+            var n = names(h.it);
+            return rowHTML(i, h.recent ? T('recent') : (g[h.it.k] || h.it.k), n.title, n.sub);
+        }).join('');
+    }
 
     function move(step) {
         if (!hits.length) return;
@@ -96,9 +217,22 @@
         if (on) on.scrollIntoView({ block: 'nearest' });
     }
 
-    function run(it) {
+    /* ---------- 执行 ---------- */
+    function runHit(h) {
+        if (!h) return;
+        if (h.cmd) {
+            var msg = h.cmd.run(h.arg || '');
+            close();
+            if (msg && window.console) console.info('[cmdk] ' + msg);
+            return;
+        }
+        runItem(h.it);
+    }
+
+    function runItem(it) {
         if (!it) return;
         var a = it.a || {};
+        if (it.k !== 'post') remember(it);
         close();
         setTimeout(function () {
             if (a.type === 'wiki') {
@@ -108,8 +242,8 @@
                 if (window.ToolsWarp) window.ToolsWarp.openTool(a.v);
                 else location.href = 'html/tools/' + (a.v === 'suite' ? 'toolkit' : a.v) + '.html';
             } else if (a.type === 'game') {
-                var g = document.querySelector('[data-gamehub-open]');
-                if (g) g.click(); else location.hash = '#gamehub';
+                var gm = document.querySelector('[data-gamehub-open]');
+                if (gm) gm.click(); else location.hash = '#gamehub';
             } else if (a.type === 'blog') {
                 var b = document.querySelector('[data-blog-open]');
                 if (b) b.click(); else location.href = 'blog/index.html';
@@ -128,7 +262,7 @@
         box.innerHTML =
             '<div class="lzx-cmdk-panel">' +
             '<div class="lzx-cmdk-top"><i class="fas fa-magnifying-glass" aria-hidden="true"></i>' +
-            '<input class="lzx-cmdk-in" type="text" autocomplete="off" spellcheck="false" aria-label="Search">' +
+            '<input class="lzx-cmdk-in" type="text" autocomplete="off" spellcheck="false" aria-label="Search or command">' +
             '<kbd>ESC</kbd></div>' +
             '<div class="lzx-cmdk-list" role="listbox"></div>' +
             '<div class="lzx-cmdk-tip"></div></div>';
@@ -138,15 +272,15 @@
         tip = box.querySelector('.lzx-cmdk-tip');
 
         box.addEventListener('mousedown', function (e) { if (e.target === box) close(); });
-        input.addEventListener('input', function () { render(input.value); });
+        input.addEventListener('input', function () { render(); });
         list.addEventListener('click', function (e) {
             var row = e.target.closest('.lzx-cmdk-row');
-            if (row) run(hits[+row.dataset.i]);
+            if (row) runHit(hits[+row.dataset.i]);
         });
         box.addEventListener('keydown', function (e) {
             if (e.key === 'ArrowDown') { e.preventDefault(); move(1); }
             else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1); }
-            else if (e.key === 'Enter') { e.preventDefault(); run(hits[active]); }
+            else if (e.key === 'Enter') { e.preventDefault(); runHit(hits[active]); }
             else if (e.key === 'Escape') { e.preventDefault(); close(); }
         });
     }
@@ -155,18 +289,20 @@
         if (!box) return;
         input.setAttribute('placeholder', T('ph'));
         tip.textContent = T('tip');
-        if (input.value.trim()) render(input.value);
-        else render('');
+        render();
     }
 
     function open(prefill) {
         if (!box) build();
-        relabel();
         box.classList.add('open');
         document.body.classList.add('cmdk-open');
         input.value = prefill || '';
-        load().then(function () { render(input.value); });
-        setTimeout(function () { input.focus({ preventScroll: true }); }, 20);
+        relabel();
+        load().then(function () { render(); });
+        setTimeout(function () {
+            input.focus({ preventScroll: true });
+            try { input.setSelectionRange(input.value.length, input.value.length); } catch (e) { }
+        }, 20);
     }
     function close() {
         if (!box) return;
@@ -188,23 +324,24 @@
         }
     });
 
-    /* 导航栏搜索键（桌面） */
+    /* 导航栏入口（桌面 + 手机菜单） */
     function mountButton() {
         var nav = document.querySelector('#main-nav .nav-links');
-        if (!nav || document.getElementById('cmdk-btn')) return;
-        var b = document.createElement('button');
-        b.id = 'cmdk-btn';
-        b.type = 'button';
-        b.className = 'cmdk-btn';
-        b.innerHTML = '<i class="fas fa-magnifying-glass" aria-hidden="true"></i><kbd>⌘K</kbd>';
-        b.addEventListener('click', function () { open(''); });
-        nav.insertBefore(b, nav.querySelector('.lang-switch'));
+        if (nav && !document.getElementById('cmdk-btn')) {
+            var b = document.createElement('button');
+            b.id = 'cmdk-btn';
+            b.type = 'button';
+            b.className = 'cmdk-btn';
+            b.innerHTML = '<i class="fas fa-magnifying-glass" aria-hidden="true"></i><kbd>⌘K</kbd>';
+            b.addEventListener('click', function () { open(''); });
+            nav.insertBefore(b, nav.querySelector('.lang-switch'));
+        }
         var mob = document.querySelector('#m-nav-list, .m-nav-list, .m-nav');
-        if (mob) {
+        if (mob && !mob.querySelector('.cmdk-m')) {
             var m = document.createElement('button');
             m.type = 'button';
             m.className = 'm-nav-link cmdk-m';
-            m.innerHTML = '<i class="fas fa-magnifying-glass" aria-hidden="true"></i> Search';
+            m.innerHTML = '<i class="fas fa-magnifying-glass" aria-hidden="true"></i> ' + (lang() === 'zh' ? '搜索' : 'Search');
             m.addEventListener('click', function () { open(''); });
             mob.insertBefore(m, mob.firstChild);
         }

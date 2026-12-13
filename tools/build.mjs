@@ -85,6 +85,19 @@ const core = ['./'], lazy = [];
   }
 })(ROOT);
 
+/* 首屏只用「最近三条更新」：把完整 changelog 从首屏请求里摘出去，
+   否则每次访问都要拉一份 30KB+ 的 version.json。完整版仍留在 version.json，给 /changelog 页用。 */
+const latest = {
+  version: VERSION,
+  items: (CFG.changelog || []).slice(0, 3).map((c) => ({ version: c.version, date: c.date, note: c.note, noteEn: c.noteEn || c.note })),
+};
+const latestStr = JSON.stringify(latest, null, 2) + '\n';
+const latestRel = 'data/latest.json';
+if (!fs.existsSync(path.join(ROOT, latestRel)) || rd(latestRel) !== latestStr) {
+  wr(latestRel, latestStr);
+  changed.push(latestRel);
+}
+
 const sw = rd('tools/sw.template.js')
   .replace('__CACHE__', 'lzx-v' + VERSION)
   .replace('__CORE__', JSON.stringify(core, null, 2));

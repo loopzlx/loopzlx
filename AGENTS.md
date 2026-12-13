@@ -237,3 +237,19 @@ npm run release -- --patch --note "中文" --noteEn "English" [--push]
 - **一键发版**（`tools/release.mjs`）：升版本 → 写 changelog（首条在前，含 `note`/`noteEn`）→ `npm run build` → `git commit`。构建失败直接停，不提交。`--push` 需要 `GITHUB_TOKEN` 环境变量，脚本不存 token。
 - **Service Worker 分缓存**（`tools/sw.template.js`）：`lzx-v<版本>` 只放 HTML/JS/CSS/JSON（网络优先，activate 清旧版），`lzx-assets` 放图片字体（跨版本保留），`lzx-media` 放音频/WASM（跨版本保留，60 条封顶、先进先出）。改模板后必须 `npm run build` 重新生成 `sw.js`，不要直接改生成物。
 - 首页信息型小字已经从 8–9px 提到 9.5–10.5px（时钟、`PORTFOLIO 2026`、`OPEN FOR WORK`、更新列表版本号与日期、成就面板正文）。装饰性小字（`//`、`SCROLL`、序号）保持原样，别再一起放大。
+
+## 21. 无障碍与瘦身（7.44.0）
+
+- **无障碍审计**（`tools/a11y-audit.py`）：用 Chromium 真跑 home / toolkit / ascii / wiki / blog / changelog / 404 七页，把 `getComputedStyle` 拿到的颜色（含 `oklab()/oklch()`）用 canvas 取像素换成 sRGB，逐层合成祖先背景算 WCAG 对比度（大字号阈值 24px，粗体 18.66px），顺带查可访问名缺失、`img` 无 alt、`aria-hidden` 里可聚焦元素、重复 id。命令：
+  ```
+  CHROMIUM=/usr/local/bin/chromium python3 tools/a11y-audit.py                  # 七页 default 主题
+  … --theme theme-ocean          # 换主题复核，报告键会带 @theme 后缀
+  … --page html/tools/toolkit    # 单页调试
+  ```
+  明细写 `/tmp/a11y-report.json`。**发版前至少跑一遍默认主题，改过配色就跑全五个**。
+- **主色当文字色的坑**：`--primary`（cyber 是 `#8a2be2`）在深底上只有 3.5:1。凡是≤12px 的紫字统一换成 `var(--primary-ink)`（`css/style.css` 末尾定义 = 主色 62% 混正文色，深色主题自动提亮、浅色主题自动压深）。图形、光晕、边框**不动**。
+- **主色填充按钮的坑**：黑字压紫底 3.5:1、白字压 sweet/ocean 只有 4.0:1。工具页填充按钮统一用 `--btn-fill`（按主题把主色压深一档，见 `css/tools/tool-page.css`），文字恒白；`html.theme-paper` 的红色另给一套。
+- **日志与状态色**：`#log-mode` 的绿在浅色皮肤下只有 1.7:1，走 `--log-ok`（paper 主题覆盖成 `#15803d`）；`js/app/main.js` 里 SUCCESS 类日志写 `var(--primary-ink)`，别再写 `var(--primary)`。
+- **字体子集**（`tools/build-fonts.py`，`npm run build:fonts`）：把 html/css/js/json 里出现过的字符 + 基础 ASCII/标点白名单交给 `pyftsubset` 裁字形，`assets/fonts` 从 145KB 降到 96KB。拉丁字体本来没有中文字形，中文走系统字体，不受影响。**改了文案要重跑一次；写完记得 `--dry-run` 看体积。**
+- **首屏只拉 3 条更新**：`tools/build.mjs` 生成 `data/latest.json`（`{version, items[3]}`，约 3.6KB），`js/app/main.js` 的 `initHeroLaunch` 读它而不再 `no-store` 拉整份 33KB 的 `version.json`。想看全部更新去 `/html/changelog/changelog.html`。
+- **更新日志页**（`html/changelog/changelog.html` + `css/changelog.css` + `js/changelog/changelog.js`）：读根目录 `version.json` 渲染时间轴，按关键词自动打 theme/tools/wiki/game/site 标签，支持筛选、搜索、中英切换、主题下拉。首页 `FULL LOG ↗` 指向这里，不再跳 GitHub commits。

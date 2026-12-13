@@ -1,0 +1,23 @@
+{
+  "version": "7.44.0",
+  "items": [
+    {
+      "version": "7.44.0",
+      "date": "2026-12-13",
+      "note": "⌘K 升级成动作面板（/theme /lang /wiki /tool /cache /reload + 最近打开），新增 /changelog 时间轴页，首屏只拉 3 条更新，全站过一遍无障碍对比度（5 主题 × 7 页零问题），字体子集省 49KB",
+      "noteEn": "Cmd-K became an action palette (/theme, /lang, /wiki, /tool, /cache, /reload + recent items), new /changelog timeline, hero now fetches only the latest 3 updates, full a11y contrast pass (5 themes x 7 pages clean), fonts subset (-49KB)"
+    },
+    {
+      "version": "7.43.0",
+      "date": "2026-12-13",
+      "note": "加入 ⌘K 全站命令面板（26 个百科章节 + 9 个工具 + 文章 + 页面，Ctrl/⌘+K 或 / 唤起，导航栏和手机菜单都有入口），顺手补了三条站务工具：内链体检（空链、死链、失效锚点，博客后台的 #write 就是它发现的真问题）、双语体检（工具页 9 张字典 408 条，扫正文与占位符的漏翻）、一键发版（升版 + 构建 + 提交）；Service Worker 按类型拆成代码 / 图片 / 音频三个缓存，换版本只清代码缓存，图片和音频不再跟着重下；新增 5 主题 × 主页 / 工具 / 博客的主题矩阵测试；首页时钟、PORTFOLIO 2026、OPEN FOR WORK、更新列表这类信息型小字从 8–9px 提到 9.5–10.5px",
+      "noteEn": "Added a ⌘K command palette across the site: 26 wiki chapters, 9 tools, posts and pages, opened with Ctrl/⌘+K or /, with an entry in the nav and in the phone menu. Also added three maintenance checks — a link audit (empty hrefs, dead links, broken anchors; it caught the blog admin's #write route), a bilingual audit (9 tool dictionaries, 408 entries, scanning body text and placeholders for untranslated strings), and a one-command release script. The service worker now splits code, images and audio into three caches so a version bump only clears code, and a theme-matrix test covers 5 themes across home, tools and blog. Informational 8–9px text on the home page (clock, PORTFOLIO 2026, OPEN FOR WORK, update list) is now 9.5–10.5px."
+    },
+    {
+      "version": "7.42.0",
+      "date": "2026-12-13",
+      "note": "主题从 8 个收到 5 个：砍掉 HACKER（和 CYBER 同一个紫绿调，只差个光标）、SYNTHWAVE（主色 #ff2d95 和樱粉 #E6397C 色相只差 10°，肉眼分不出）、SNEAKER（和 SWISS 都是浅色，而且只写了 29 条规则）。留下 CYBER / SWEET / SUNSET / OCEAN / SWISS。旧存档里选了被删主题的，启动时自动回到 CYBER，不会停在半亮不亮的配色上；顺手把 SWISS 标题上那道 4px 黑线收到 2px，并修了启动页 SWISS 用的是暖米色、进站却变纯白会闪一下的问题",
+      "noteEn": "Themes went from eight to five. Gone: HACKER (same purple-green family as CYBER, only the cursor differed), SYNTHWAVE (its #ff2d95 sits 10° from Sweet's #E6397C — impossible to tell apart), and SNEAKER (light like SWISS, built from just 29 rules). Left: CYBER, SWEET, SUNSET, OCEAN, SWISS. Anyone whose saved theme was removed falls back to CYBER at boot instead of landing on a half-lit palette, the 4px black rule above SWISS headings is now 2px, and the splash screen's SWISS colours no longer flash warm beige before the page goes white."
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Changelog · LOOPZLX</title>
+<meta name="description" content="LOOPZLX 站点的完整更新日志：67 个版本，按主题、工具、百科、游戏与站务分类。">
+<link rel="canonical" href="https://loopzlx.vercel.app/html/changelog/changelog.html">
+<link rel="icon" href="../../assets/avatar.png">
+<script src="../../js/blog/blog-theme-init.js"></script>
+<link rel="stylesheet" href="../../css/fonts.css">
+<link rel="stylesheet" href="../../css/style.css">
+<link rel="stylesheet" href="../../css/icons.css">
+<link rel="stylesheet" href="../../css/changelog.css">
+</head>
+<body class="cl-body">
+<header class="cl-top">
+  <a class="cl-brand" href="../../load.html">LOOPZLX<b>/</b>LOG</a>
+  <div class="cl-tools">
+    <label class="cl-select" title="Theme"><i class="fas fa-palette" aria-hidden="true"></i>
+      <select id="cl-theme" aria-label="Theme">
+        <option value="theme-cyber">Cyber</option><option value="theme-sweet-pink">Sweet</option>
+        <option value="theme-sunset">Sunset</option><option value="theme-ocean">Ocean</option>
+        <option value="theme-paper">Swiss</option>
+      </select></label>
+    <button type="button" class="cl-btn" id="cl-lang" aria-label="Language">中文</button>
+    <a class="cl-btn" id="cl-home" href="../../load.html">← Home</a>
+  </div>
+</header>
+
+<main class="cl-main">
+  <div class="cl-head">
+    <h1 id="cl-title">Changelog</h1>
+    <p class="cl-sub" id="cl-sub"></p>
+    <div class="cl-bar">
+      <div class="cl-chips" role="tablist" aria-label="Filter">
+        <button type="button" class="cl-chip is-on" data-f="all" role="tab">All</button>
+        <button type="button" class="cl-chip" data-f="theme" role="tab">Theme</button>
+        <button type="button" class="cl-chip" data-f="tools" role="tab">Tools</button>
+        <button type="button" class="cl-chip" data-f="wiki" role="tab">Wiki</button>
+        <button type="button" class="cl-chip" data-f="game" role="tab">Game</button>
+        <button type="button" class="cl-chip" data-f="site" role="tab">Site</button>
+      </div>
+      <div class="cl-find">
+        <input id="cl-search" type="search" autocomplete="off" spellcheck="false" placeholder="Filter versions or words…" aria-label="Filter">
+        <span id="cl-count" class="cl-count"></span>
+      </div>
+    </div>
+  </div>
+  <ol class="cl-list" id="cl-list"><li class="cl-empty">Loading…</li></ol>
+</main>
+
+<footer class="cl-foot"><span>© LOOPZLX</span><span>version.json → 时间轴</span></footer>
+<script src="../../js/changelog/changelog.js"></script>
+</body>
+</html>

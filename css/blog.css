@@ -254,3 +254,8 @@ body.is-embedded .bl-tools a[href="../admin.html"] { display: none; }
   .bl-md pre, .bl-code { border: 1px solid #999 !important; background: #fff !important; color: #000 !important; white-space: pre-wrap; break-inside: avoid; }
   .bl-md img { max-width: 100%; break-inside: avoid; }
 }
+
+
+/* 无障碍：主色小字 3.5:1，往正文色混一档 */
+.bl-link, .bl-catlist a.is-on { color: color-mix(in oklab, var(--primary) 58%, var(--text-main)); }
+.bl-pin { background: color-mix(in oklab, var(--primary) 78%, #fff); color: #111; }

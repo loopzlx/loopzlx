@@ -1981,7 +1981,7 @@ html.theme-paper .lzx-pk-item.on { background: #fff; box-shadow: inset 0 -3px 0 
 #transmission .terminal-input-wrapper button {
   background: color-mix(in srgb, var(--primary) 14%, transparent) !important;
   border: 1px solid color-mix(in srgb, var(--primary) 45%, transparent) !important;
-  color: var(--primary) !important; box-shadow: none !important;
+  color: var(--primary-ink, var(--primary)) !important; box-shadow: none !important;
   font-weight: 600; letter-spacing: .1em;
   transition: background .16s ease, border-color .16s ease;
 }
@@ -2029,7 +2029,7 @@ html.theme-paper #transmission #broadcast-btn { background: #fff !important; col
 #transmission #kernel-ver { color: color-mix(in srgb, var(--text-main) 45%, transparent); }
 #transmission .log-head-mid { margin-left: auto; opacity: .6; }
 #transmission #log-mode {
-  color: #4ade80; border: 1px solid color-mix(in srgb, #4ade80 40%, transparent);
+  color: var(--log-ok, #4ade80); border: 1px solid color-mix(in srgb, #4ade80 40%, transparent);
   border-radius: 99px; padding: 1px 7px; letter-spacing: .14em;
 }
 #transmission #log-clear {
@@ -2218,3 +2218,32 @@ body.cmdk-open .lzx-cmdk { pointer-events: auto; }
     .lzx-cmdk-row { grid-template-columns: 46px 1fr; padding: 10px 12px; }
     .lzx-cmdk-row b { font-size: 13.5px; }
 }
+
+/* ============================================================
+   无障碍：主色当「文字色」用在 10px 级小字上时只有 3.5:1
+   （#8a2be2 在 #050507 上）。图形、光晕、边框继续用原色，
+   只有文字往正文色方向混一档 — 深色主题变亮、浅色主题变深。
+   ============================================================ */
+:root { --primary-ink: color-mix(in oklab, var(--primary) 62%, var(--text-main)); }
+
+.lang-btn.active,
+#hero-meta .text-\[7px\],
+#live-date,
+#home .hero-id-tag,
+#home .hl-title,
+#home .hl-title span,
+#home .hu-v,
+#home .hu-foot a,
+#home .ht-tag em,
+#log-window .log-entry span,
+#broadcast-btn,
+.site-footer .footer-social-head span,
+.site-footer .footer-copy span { color: var(--primary-ink); }
+
+/* 内联 color:var(--primary) 的小字（hero-meta、日志高亮）同样要提亮 */
+#hero-meta [style*="var(--primary)"],
+#log-content .log-entry span[style*="primary"],
+#transmission .console-run { color: var(--primary-ink) !important; }
+
+/* 浅色皮肤里 #4ade80 只有 1.7:1 */
+html.theme-paper { --log-ok: #15803d; }

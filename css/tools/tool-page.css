@@ -32,7 +32,7 @@ html.theme-paper .tp .card { border-width: 1px; }
 .tp nav { gap: 2px; border-bottom: 1px solid var(--line); background: transparent; justify-content: flex-start; }
 .tp nav button, .tp nav .tab { background: none !important; border: 0 !important; border-bottom: 2px solid transparent !important; border-radius: 0 !important; color: var(--dim) !important; padding: 10px 12px; font-size: 13px; letter-spacing: .02em; cursor: pointer; }
 .tp nav button.on, .tp nav .tab.active, .tp nav .tab.on { color: var(--fg) !important; border-bottom-color: var(--accent) !important; background: none !important; }
-.tp button.act, .tp .btn.primary { background: var(--accent) !important; color: var(--bg-base) !important; border-color: var(--accent) !important; }
+.tp button.act, .tp .btn.primary { background: var(--btn-fill, color-mix(in oklab, var(--accent) 84%, #000)) !important; color: #fff !important; border-color: var(--btn-fill, var(--accent)) !important; }
 html.theme-paper .tp button.act, html.theme-paper .tp .btn.primary { color: #fff !important; }
 .tp button.ghost, .tp .btn { background: var(--bg3); color: var(--fg); border: 1px solid var(--line); }
 .tp button.ghost:hover, .tp .btn:hover { border-color: var(--accent); }
@@ -46,3 +46,14 @@ html.theme-paper .tp button.act, html.theme-paper .tp .btn.primary { color: #fff
 }
 @media (prefers-reduced-motion: reduce) { .tp * { animation: none !important; transition: none !important; } }
 @media (max-width: 820px) { .tp .tgrid { grid-template-columns: 1fr !important; } }
+
+
+/* 无障碍：工具页里用主色当文字的小标签，往白混一档才有 4.5:1 */
+.tp output, .tp .field output, .tp .out, .tp .val { color: color-mix(in oklab, var(--accent) 62%, var(--fg, #fff)); }
+
+/* 主色偏亮（sweet #E6397C / ocean #00b4d8）时白字不足 4.5:1，
+   填充按钮统一按主题压深一档：--btn-fill */
+#tp-lang button.on { background: var(--btn-fill, var(--primary, #8a2be2)) !important; color: #fff !important; }
+html { --btn-fill: color-mix(in oklab, var(--primary) 84%, #000); }
+html.theme-ocean { --btn-fill: color-mix(in oklab, var(--primary) 66%, #000); }
+html.theme-sunset { --btn-fill: color-mix(in oklab, var(--primary) 74%, #000); }

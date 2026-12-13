@@ -556,7 +556,7 @@
             'background:color-mix(in srgb,var(--text-main, #fff) 8%,var(--bg-base, #111));border:1px solid var(--glass-border, rgba(255,255,255,.16));' +
             'border-radius:999px;font:600 11px/1 Inter,sans-serif;letter-spacing:.04em;backdrop-filter:blur(8px)}' +
             '#tp-lang button{cursor:pointer;border:0;background:none;color:var(--text-muted,#9aa3b2);padding:5px 9px;border-radius:999px;font:inherit;transition:color .15s,background .15s}' +
-            '#tp-lang button.on{background:var(--primary, #7c5cff);color:var(--bg-base, #111)}' +
+            '#tp-lang button.on{background:var(--primary, #7c5cff);color:#fff}' +
             'body.tp header{padding-right:86px}' +
             '@media (max-width:640px){body.tp header{padding-right:78px}#tp-lang{top:8px;right:8px}}';
         document.head.appendChild(css);

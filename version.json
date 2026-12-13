@@ -1,7 +1,13 @@
 {
-  "version": "7.43.0",
+  "version": "7.44.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.44.0",
+      "date": "2026-12-13",
+      "note": "⌘K 升级成动作面板（/theme /lang /wiki /tool /cache /reload + 最近打开），新增 /changelog 时间轴页，首屏只拉 3 条更新，全站过一遍无障碍对比度（5 主题 × 7 页零问题），字体子集省 49KB",
+      "noteEn": "Cmd-K became an action palette (/theme, /lang, /wiki, /tool, /cache, /reload + recent items), new /changelog timeline, hero now fetches only the latest 3 updates, full a11y contrast pass (5 themes x 7 pages clean), fonts subset (-49KB)"
+    },
     {
       "version": "7.43.0",
       "date": "2026-12-13",
