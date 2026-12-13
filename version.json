@@ -1,7 +1,13 @@
 {
-  "version": "7.60.0",
+  "version": "7.60.1",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.60.1",
+      "date": "2026-12-13",
+      "note": "编辑器小屏底部说明换行修复",
+      "noteEn": "Editor: fix footer text wrapping on narrow screens"
+    },
     {
       "version": "7.60.0",
       "date": "2026-12-13",

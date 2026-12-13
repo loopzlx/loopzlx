@@ -1,6 +1,12 @@
 {
-  "version": "7.60.0",
+  "version": "7.60.1",
   "items": [
+    {
+      "version": "7.60.1",
+      "date": "2026-12-13",
+      "note": "编辑器小屏底部说明换行修复",
+      "noteEn": "Editor: fix footer text wrapping on narrow screens"
+    },
     {
       "version": "7.60.0",
       "date": "2026-12-13",
@@ -12,12 +18,6 @@
       "date": "2026-12-13",
       "note": "内容与传播：选曲页 0.8–1.2 速度阶梯一键切；设置里可导入 .osk 皮肤（读 Combo 配色与光标大小，生成 CUSTOM 皮肤）",
       "noteEn": "Content & share: one-tap 0.8–1.2 playback ladder on the select screen; import .osk skins (Combo colours and CursorSize become a CUSTOM palette)"
-    },
-    {
-      "version": "7.58.0",
-      "date": "2026-12-13",
-      "note": "触屏与观感：左右手镜像、键位条高度/透明度、色盲配色、减少动效、光标大小、震动三档、歌单随机/循环/排序、结算 vs PB 差值",
-      "noteEn": "Touch & feel: mirror layout, pad height/opacity, colour-blind palette, reduced motion, cursor size, 3-step vibration, playlist shuffle/repeat/reorder, delta vs PB"
     }
   ]
 }
