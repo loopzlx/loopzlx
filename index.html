@@ -26,12 +26,13 @@
 <script>
 /* 启动页先套用已保存的主题色：避免“先闪一版默认紫/绿，再跳到自己的主题” */
 (function () {
+    /* [背景, 主色, 强调色, 正文色, 次要色] */
     var MAP = {
-        'theme-cyber': ['#050507', '#a78bfa', '#ff69b4', 'rgba(167,139,250,.07)'],
-        'theme-sweet-pink': ['#1A1A1D', '#E6397C', '#ff8cb3', 'rgba(230,57,124,.07)'],
-        'theme-sunset': ['#1a0b0b', '#ff6b35', '#f7c548', 'rgba(255,107,53,.07)'],
-        'theme-ocean': ['#0a192f', '#00b4d8', '#90e0ef', 'rgba(0,180,216,.07)'],
-        'theme-paper': ['#ffffff', '#e10600', '#0a0a0a', 'rgba(10,10,10,.07)']
+        'theme-cyber': ['#050507', '#a78bfa', '#ff69b4', '#eceef5', 'rgba(236,238,245,.46)'],
+        'theme-sweet-pink': ['#1A1A1D', '#E6397C', '#ff8cb3', '#f2eef0', 'rgba(242,238,240,.46)'],
+        'theme-sunset': ['#1a0b0b', '#ff6b35', '#f7c548', '#f6eae4', 'rgba(246,234,228,.46)'],
+        'theme-ocean': ['#0a192f', '#00b4d8', '#90e0ef', '#e6f2f7', 'rgba(230,242,247,.46)'],
+        'theme-paper': ['#ffffff', '#e10600', '#0a0a0a', '#0a0a0a', 'rgba(10,10,10,.52)']
     };
     var t = 'theme-cyber';
     try { t = localStorage.getItem('theme') || 'theme-cyber'; } catch (e) {}
@@ -41,71 +42,178 @@
     r.setProperty('--lz-bg', c[0]);
     r.setProperty('--lz-fg', c[1]);
     r.setProperty('--lz-2', c[2]);
-    r.setProperty('--lz-grid', c[3]);
+    r.setProperty('--lz-ink', c[3]);
+    r.setProperty('--lz-muted', c[4]);
+    r.setProperty('--lz-grid', c[4]);
 })();
 </script>
-<link rel="stylesheet" href="css/fonts.css?v=7.7.0">
+<link rel="stylesheet" href="css/fonts.css?v=7.45.0">
 <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { background-color: var(--lz-bg, #050507); color: var(--lz-fg, #a78bfa); font-family: 'Share Tech Mono', monospace; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; height: 100vh; overflow: hidden; padding: 40px; position: relative; }
-    .grid-bg { position: absolute; inset: 0; z-index: -1; background-image: linear-gradient(var(--lz-grid, rgba(167,139,250,.07)) 1px, transparent 1px), linear-gradient(90deg, var(--lz-grid, rgba(167,139,250,.07)) 1px, transparent 1px); background-size: 40px 40px; transform: perspective(500px) rotateX(60deg) scale(2); opacity: 0.5; }
-    .scanlines::after { content: " "; display: block; position: absolute; top: 0; left: 0; bottom: 0; right: 0; background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06)); z-index: 2; background-size: 100% 2px, 3px 100%; pointer-events: none; }
-    .terminal-window { width: 100%; max-width: 800px; z-index: 10; }
-    .line { margin-bottom: 8px; font-size: 14px; opacity: 0; animation: fadeIn 0.1s forwards; text-shadow: 0 0 5px var(--lz-grid, rgba(167,139,250,.2)); }
-    .highlight { color: #fff; }
-    .warning { color: var(--lz-2, #ff69b4); text-shadow: none; }
-    .cursor::after { content: '_'; animation: blink 1s step-end infinite; }
-    .progress-container { margin-top: 30px; width: 300px; height: 4px; background: color-mix(in srgb, var(--lz-fg, #a78bfa) 22%, transparent); border-radius: 2px; overflow: hidden; }
-    .progress-bar { width: 0%; height: 100%; background: var(--lz-fg, #a78bfa); box-shadow: 0 0 10px var(--lz-fg, #a78bfa); transition: width 0.1s linear; }
-    @keyframes fadeIn { to { opacity: 1; } }
-    @keyframes blink { 50% { opacity: 0; } }
+    /* 启动页 v7.45.0：一个标题卡，不做假进度刷屏。
+       上：站点标识 + UTC 时钟；中：字标 + 一条真实走动的进度轨；下：两行小字。
+       颜色跟着主题走（上面的内联脚本已把 --lz-* 注入）。 */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+        margin: 0; background: var(--lz-bg, #050507); color: var(--lz-ink, #eceef5);
+        font-family: 'Share Tech Mono', ui-monospace, monospace;
+        -webkit-font-smoothing: antialiased; overflow: hidden;
+    }
+    .boot {
+        height: 100vh; height: 100dvh;
+        display: grid; grid-template-rows: auto 1fr auto;
+        padding: clamp(18px, 3.4vw, 34px) clamp(18px, 4vw, 48px);
+    }
+    .boot-top, .boot-foot {
+        display: flex; align-items: center; justify-content: space-between; gap: 12px;
+        font-size: 10px; letter-spacing: .16em; text-transform: uppercase;
+        color: var(--lz-muted, rgba(236,238,245,.46));
+    }
+    .boot-top b { color: var(--lz-fg, #a78bfa); font-weight: 600; }
+    .boot-main {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: clamp(24px, 5vw, 72px);
+    }
+    .boot-left { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    /* 右侧读数：把桌面端的空白填上有信息量的东西，手机端隐藏 */
+    .boot-spec {
+        display: grid; gap: 9px 26px; align-self: center;
+        font-size: 10px; letter-spacing: .14em; text-transform: uppercase;
+        color: var(--lz-muted, rgba(236,238,245,.46));
+    }
+    .boot-spec div { display: flex; justify-content: space-between; gap: 18px; min-width: 168px; }
+    .boot-spec b { font-weight: 500; color: var(--lz-ink, #eceef5); letter-spacing: .1em; }
+    .boot-spec em { font-style: normal; color: var(--lz-fg, #a78bfa); }
+    @media (max-width: 760px) { .boot-spec { display: none; } }
+    .boot-mark {
+        font-family: Orbitron, 'Share Tech Mono', ui-monospace, monospace;
+        font-weight: 800; font-size: clamp(34px, 7vw, 64px); line-height: 1;
+        letter-spacing: -.01em; color: var(--lz-ink, #eceef5);
+    }
+    .boot-sub {
+        font-size: 10px; letter-spacing: .22em; text-transform: uppercase;
+        color: var(--lz-fg, #a78bfa);
+    }
+    .boot-rail {
+        position: relative; width: min(360px, 62vw); height: 3px; margin-top: 6px;
+        background: color-mix(in srgb, var(--lz-ink, #eceef5) 12%, transparent);
+        border-radius: 99px; overflow: hidden;
+    }
+    .boot-rail i {
+        position: absolute; inset: 0 auto 0 0; width: 0%;
+        background: var(--lz-fg, #a78bfa); border-radius: 99px;
+        transition: width .18s linear;
+    }
+    .boot-rail::after {
+        content: ""; position: absolute; inset: 0; pointer-events: none;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent);
+        transform: translateX(-100%); animation: bootSweep 1.35s linear infinite;
+    }
+    .boot-meta {
+        display: flex; align-items: baseline; justify-content: space-between;
+        width: min(360px, 62vw); font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase;
+        color: var(--lz-muted, rgba(236,238,245,.46)); min-height: 14px;
+    }
+    .boot-meta b { font-weight: 600; color: var(--lz-ink, #eceef5); font-variant-numeric: tabular-nums; }
+    .boot.done .boot-rail i { background: var(--lz-2, #ff69b4); }
+    .boot.done .boot-meta b { color: var(--lz-2, #ff69b4); }
+    .boot { transition: opacity .26s ease; }
+    .boot.out { opacity: 0; }
+    @keyframes bootSweep { to { transform: translateX(100%); } }
+    @media (prefers-reduced-motion: reduce) {
+        .boot-rail::after { animation: none; opacity: .25; }
+    }
 </style>
 </head>
-<body class="scanlines">
-    <div class="grid-bg"></div>
-    <div class="terminal-window" id="terminal"></div>
-    <div class="progress-container">
-        <div class="progress-bar" id="progress-bar"></div>
+<body>
+<div class="boot" id="boot">
+    <div class="boot-top">
+        <span>LOOPZLX <b>// BOOT</b></span>
+        <span id="boot-clock">--:--:-- UTC</span>
     </div>
+
+    <div class="boot-main">
+        <div class="boot-left">
+            <div class="boot-mark">LOOPZLX</div>
+            <div class="boot-sub">CYBER NEXUS TERMINAL</div>
+            <div class="boot-rail"><i id="boot-fill"></i></div>
+            <div class="boot-meta"><span id="boot-step">initializing</span><b id="boot-pct">0%</b></div>
+        </div>
+        <div class="boot-spec" aria-hidden="true">
+            <div><span>viewport</span><b id="sp-vp">—</b></div>
+            <div><span>theme</span><em id="sp-theme">—</em></div>
+            <div><span>lang</span><b id="sp-lang">—</b></div>
+            <div><span>local</span><b id="sp-time">—</b></div>
+            <div><span>stack</span><b>static / no build</b></div>
+            <div><span>modules</span><b id="sp-mods">—</b></div>
+        </div>
+    </div>
+
+    <div class="boot-foot">
+        <span>OSU! · CELESTE · GAMEHUB</span>
+        <span>loopzlx.github.io</span>
+    </div>
+</div>
 <script>
-    const lines = [
-        { text: "SYSTEM_BOOT_SEQUENCE_INIT...", delay: 100 },
-        { text: "Loading kernel modules...", delay: 300 },
-        { text: "Mounting filesystem: /dev/sda1...", delay: 200 },
-        { text: "Establishing secure connection...", delay: 400 },
-        { text: "Verifying access credentials...", delay: 300 },
-        { text: "Neural link established. <span class='highlight'>[OK]</span>", delay: 200 },
-        { text: "WARNING: Bypassing security protocols...", delay: 300, class: "warning" },
-        { text: "Redirecting to mainframe...", delay: 400 }
-    ];
-    const terminal = document.getElementById('terminal');
-    const progressBar = document.getElementById('progress-bar');
-    let currentLine = 0;
-    let progress = 0;
-    const progressInterval = setInterval(() => {
-        progress += Math.random() * 15;
-        if (progress >= 100) { progress = 100; clearInterval(progressInterval); }
-        progressBar.style.width = progress + '%';
-    }, 150);
-    function printLine() {
-        if (currentLine < lines.length) {
-            const data = lines[currentLine];
-            const div = document.createElement('div');
-            div.className = 'line ' + (data.class || '');
-            div.innerHTML = `> ${data.text} <span class="cursor"></span>`;
-            const prevCursors = terminal.querySelectorAll('.cursor');
-            prevCursors.forEach(c => c.remove());
-            terminal.appendChild(div);
-            currentLine++;
-            setTimeout(printLine, data.delay);
-        } else {
-            setTimeout(() => {
-                if (progress < 100) progressBar.style.width = '100%';
-                setTimeout(() => { window.location.replace('load.html'); }, 300);
-            }, 500);
-        }
+(function () {
+    var boot = document.getElementById('boot');
+    var fill = document.getElementById('boot-fill');
+    var pct = document.getElementById('boot-pct');
+    var step = document.getElementById('boot-step');
+    var clock = document.getElementById('boot-clock');
+
+    /* UTC 时钟：和主页右上角同一个口径 */
+    function tick() {
+        var d = new Date();
+        var p = function (n) { return (n < 10 ? '0' : '') + n; };
+        clock.textContent = p(d.getUTCHours()) + ':' + p(d.getUTCMinutes()) + ':' + p(d.getUTCSeconds()) + ' UTC';
     }
-    setTimeout(printLine, 300);
+    tick(); setInterval(tick, 1000);
+
+    /* 右侧读数填真值，不做假数据 */
+    var setText = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = v; };
+    setText('sp-vp', window.innerWidth + '×' + window.innerHeight + ' @' + (window.devicePixelRatio || 1) + 'x');
+    var th = 'cyber';
+    try { th = (localStorage.getItem('theme') || 'theme-cyber').replace('theme-', '').replace('-pink', ''); } catch (e) {}
+    setText('sp-theme', th);
+    var lg = 'en';
+    try { lg = localStorage.getItem('lzx.lang') || 'en'; } catch (e) {}
+    setText('sp-lang', lg);
+    setText('sp-time', new Date().toLocaleTimeString('en-GB', { hour12: false }));
+    setText('sp-mods', String(document.scripts.length) + ' js / 1 css');
+
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var STEPS = [[0, 'initializing'], [26, 'loading fonts'], [54, 'mounting modules'],
+                 [78, 'preparing interface'], [99, 'ready']];
+    var t0 = performance.now(), DUR = reduce ? 320 : 1150, done = false;
+
+    function go() {
+        var p = Math.min(100, (performance.now() - t0) / DUR * 100);
+        /* 前段跑得快、尾段收住，读起来像真在加载 */
+        var eased = p < 100 ? 100 * (1 - Math.pow(1 - p / 100, 1.7)) : 100;
+        fill.style.width = eased.toFixed(1) + '%';
+        pct.textContent = Math.round(eased) + '%';
+        for (var i = STEPS.length - 1; i >= 0; i--) if (eased >= STEPS[i][0]) { step.textContent = STEPS[i][1]; break; }
+        if (p >= 100) { finish(); return; }
+        requestAnimationFrame(go);
+    }
+
+    function finish() {
+        if (done) return; done = true;
+        boot.classList.add('done');
+        fill.style.width = '100%';
+        pct.textContent = '100%';
+        step.textContent = 'enter';
+        setTimeout(function () {
+            boot.classList.add('out');
+            setTimeout(function () { window.location.replace('load.html'); }, reduce ? 0 : 260);
+        }, reduce ? 0 : 220);
+    }
+
+    requestAnimationFrame(go);
+    /* 兜底：任何情况下 4s 必须走 */
+    setTimeout(finish, 4000);
+})();
 </script>
 </body>
 </html>
