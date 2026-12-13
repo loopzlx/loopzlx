@@ -13,7 +13,7 @@
     var DESK = {
         '桌面小工具 · LOOPZLX': 'Desk Tools · LOOPZLX',
         '打字测速、节拍器、帧率监视、CSS 渐变生成。都是本地算，不上传任何东西。': 'Typing speed, metronome, frame monitor, CSS gradients — all computed locally, nothing uploaded.',
-        '打字测速、节拍器、帧率监视，都在本地算。CSS 渐变挪到了「字体 &amp; CSS」工具里。': 'Typing speed, metronome, frame monitor — all local. CSS gradients moved to the Type & CSS tool.',
+        '打字测速、节拍器、帧率监视，都在本地算。CSS 渐变挪到了「字体与渐变」工具里。': 'Typing speed, metronome, frame monitor — all local. CSS gradients moved to the Type & CSS tool.',
         '打字测速': 'Typing',
         '节拍器': 'Metronome',
         '性能监视': 'Performance',

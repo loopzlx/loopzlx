@@ -1,7 +1,13 @@
 {
-  "version": "7.50.0",
+  "version": "7.50.1",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.50.1",
+      "date": "2026-12-13",
+      "note": "工具卡名字里的 &amp; 修掉了（TYPE & CSS 正常显示）；桌面小工具副标题中英都能对上；顺手在 AGENTS 记下 HUD 分层与新工具页的几个坑。",
+      "noteEn": "Fixed literal &amp; in the tool card names (TYPE & CSS now renders); the desk subtitle translates properly in both languages; noted the HUD layering and new-tool-page gotchas in AGENTS."
+    },
     {
       "version": "7.50.0",
       "date": "2026-12-13",

@@ -332,3 +332,15 @@ npm run release -- --patch --note "中文" --noteEn "English" [--push]
   动作条 `position:sticky; bottom:0` + 胶囊底，别用负 `bottom`（会连按钮一起被裁）。
 - **DOWNLOAD 丰富**：卡片右下 `⤓` 直接 `UI.saveSet()` 存到磁盘（不进曲库）；详情弹窗四个动作
   `IMPORT FULL SET / IMPORT SELECTED / SAVE .OSZ / VIEW ON OSU!`，新词条在 `osu-i18n.js` 的 `dl.*`。
+
+## 26. v7.50 · osu 皮肤化 HUD + TYPE & CSS 工具（2026-12-13）
+
+- **实时 pp 不能用 `OSU.pp()`**：0 个音符时 `acc()` 默认 100%，combo 权重已有 60%，一进图就是满 pp。游玩中统一用 `OSU.livePp(chart)`＝`pp * judged/total`，开局 0、随已打音符线性长。结算仍用 `OSU.pp`。
+- **HUD 让开顶栏**：`hud-tl/hud-tr` 的 `top` 必须是 `calc(50px + safe-area)`，否则分数面板钻到 ✕/❚❚ 下面。
+- **开局不要显示空数据**：`S.judged === 0` 时给 `.hud-rank` / `.hud-hits` 加 `.is-off`（`visibility:hidden`），避免一进图就 SS + 全 0 判定。
+- **combo 只画一处**：`osu-mode-standard.js` 里跟随光标、`osu-mode-taiko.js` 里画面中央的 combo 都删了，统一交给 HUD 左下角；否则演示谱光标不动时中央会挂一个静止的「64x」。
+- **底部三行别打架**：连击 `bottom:52px`、血条 `bottom:36px`（手机 `width:min(26%,120px)`）、判定行 `bottom:20px` 居中；390 宽时血条再短一点才不会穿过判定文字。
+- **工具页必须有 `.panel{display:none} / .panel.on{display:block}`**：这条在 `desk.css` 里，`tool-page.css` 不带；新工具页自己抄一份，否则两个 tab 会上下堆着同时显示。
+- **工具页基础骨架也要抄**：`header/nav/main/.card/.row/button.act/.hint` 的尺寸都在各工具自己的 css 里（desk.css 最全），只引 `tool-page.css` 会得到一页无内边距的裸内容。
+- **字典里禁止写 HTML 实体**：`data-i18n` 走 `textContent`，写 `TYPE &amp; CSS` 会原样显示成 `&amp;`；中文原文含 `&amp;` 的句子直接换措辞（如「字体与渐变」）。
+- **og 图**：新工具页要补 `assets/og/<name>.png`（1200×630），可以用 playwright 打开页面裁一张；`type.html` 引用了就别忘了生成。
