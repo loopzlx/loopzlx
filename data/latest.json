@@ -1,6 +1,12 @@
 {
-  "version": "7.59.0",
+  "version": "7.60.0",
   "items": [
+    {
+      "version": "7.60.0",
+      "date": "2026-12-13",
+      "note": "简化谱面编辑器 MVP：mania 4K/5K/7K 步进网格做谱、合成节拍试玩、导出标准 .osu",
+      "noteEn": "Beatmap editor MVP: build mania 4K/5K/7K charts on a step grid, test-play with synthesized beats, export standard .osu"
+    },
     {
       "version": "7.59.0",
       "date": "2026-12-13",
@@ -12,12 +18,6 @@
       "date": "2026-12-13",
       "note": "触屏与观感：左右手镜像、键位条高度/透明度、色盲配色、减少动效、光标大小、震动三档、歌单随机/循环/排序、结算 vs PB 差值",
       "noteEn": "Touch & feel: mirror layout, pad height/opacity, colour-blind palette, reduced motion, cursor size, 3-step vibration, playlist shuffle/repeat/reorder, delta vs PB"
-    },
-    {
-      "version": "7.57.0",
-      "date": "2026-12-13",
-      "note": "osu：判定闭环上线 — 音频/输入偏移分开可调、OD 0–10 覆盖、空格跳前奏与尾奏自动结算、低血心跳与 50 连击提示音、设置/键位/歌单/成绩一键导出导入",
-      "noteEn": "osu: judgement loop closed — separate audio/input offsets, OD 0–10 override, space-skips intro and auto outro, low-HP heartbeat and 50x combo cue, one-click JSON backup for settings/keys/playlist/scores"
     }
   ]
 }

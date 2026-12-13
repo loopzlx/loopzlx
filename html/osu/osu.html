@@ -61,6 +61,7 @@
         <button id="osu-btn-import" class="osu-btn" data-o="menu.import">IMPORT .OSZ</button>
         <button id="osu-btn-download" class="osu-btn" data-o="menu.download">DOWNLOAD</button>
         <button id="osu-btn-settings" class="osu-btn" data-o="menu.settings">SETTINGS</button>
+        <button id="osu-btn-editor" class="osu-btn ghost" data-o="menu.editor">EDITOR</button>
       </div>
 
       <div class="osu-nowplaying" id="osu-nowplaying" role="button" tabindex="0">
@@ -227,6 +228,31 @@
         <button id="osu-btn-copy" class="osu-btn" data-o="result.copy">COPY</button>
         <button id="osu-btn-next" class="osu-btn primary" data-o="pl.next" hidden>NEXT ▸</button>
         <button id="osu-btn-tomenu" class="osu-btn" data-o="result.menu">MENU</button>
+      </div>
+    </section>
+
+    <!-- 简化谱面编辑器（mania 4K/5K/7K，步进网格） -->
+    <section id="osu-editor" class="osu-view" aria-label="Beatmap editor">
+      <div class="osu-ed-head">
+        <div class="osu-ed-meta">
+          <input id="ed-title" class="osu-ed-input" placeholder="标题" maxlength="60">
+          <input id="ed-artist" class="osu-ed-input" placeholder="作者" maxlength="40">
+        </div>
+        <label class="osu-ed-num">BPM <input id="ed-bpm" type="number" min="60" max="240" step="1" value="120"></label>
+        <label class="osu-ed-num">OFFSET <input id="ed-offset" type="number" min="0" max="10000" step="10" value="0">ms</label>
+        <div id="ed-cols" class="osu-ed-cols" role="group" aria-label="Keys"></div>
+        <div class="osu-ed-act">
+          <button id="ed-test" class="osu-btn primary small" data-o="ed.test">▶ TEST</button>
+          <button id="ed-export" class="osu-btn ghost small" data-o="ed.export">⤓ .OSU</button>
+          <button id="ed-back" class="osu-btn ghost small" data-o="ed.back">BACK</button>
+        </div>
+      </div>
+      <div class="osu-ed-wrap">
+        <div id="ed-grid" class="osu-ed-grid" role="grid"></div>
+      </div>
+      <div class="osu-ed-foot">
+        <span data-o="ed.hint">点格子放 / 删音符 · 每行 1/4 拍 · 16 小节</span>
+        <b id="ed-count">0 notes</b>
       </div>
     </section>
 

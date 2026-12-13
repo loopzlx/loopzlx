@@ -135,7 +135,7 @@ var OSU = window.Osu = window.Osu || {};
   A.resetDemoSynth = function () { demoStep = 0; };
   A.demoSynth = function (songTime, speed) {
     if (!ctx || !S.demo) return;
-    var beat = 60 / OSU.DEMO.bpm;
+    var beat = 60 / ((S && S.bpm) || OSU.DEMO.bpm);
     var totalSteps = (OSU.DEMO.steps || 320);
     var horizon = songTime + 0.5;
     while (demoStep < totalSteps) {

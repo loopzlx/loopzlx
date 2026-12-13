@@ -1,7 +1,13 @@
 {
-  "version": "7.59.0",
+  "version": "7.60.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.60.0",
+      "date": "2026-12-13",
+      "note": "简化谱面编辑器 MVP：mania 4K/5K/7K 步进网格做谱、合成节拍试玩、导出标准 .osu",
+      "noteEn": "Beatmap editor MVP: build mania 4K/5K/7K charts on a step grid, test-play with synthesized beats, export standard .osu"
+    },
     {
       "version": "7.59.0",
       "date": "2026-12-13",

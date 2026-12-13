@@ -38,7 +38,7 @@ var OSU = window.Osu = window.Osu || {};
   };
 
   /* ---------------- 视图 ---------------- */
-  var VIEWS = ['menu', 'select', 'play', 'result', 'settings', 'download'];
+  var VIEWS = ['menu', 'select', 'play', 'result', 'settings', 'download', 'editor'];
 
   UI.showView = function (name) {
     S.view = name;
@@ -2236,6 +2236,7 @@ var OSU = window.Osu = window.Osu || {};
     on($('osu-btn-play'), 'click', function () { UI.showView('select'); });
     on($('osu-nowplaying'), 'click', function () { viewMode = viewMode || 'mania'; UI.showView('select'); });
     on($('osu-btn-settings'), 'click', function () { UI.showView('settings'); });
+    on($('osu-btn-editor'), 'click', function () { if (window.Osu && Osu.editor) Osu.editor.open(); });
     on($('osu-btn-download'), 'click', function () {
       UI.showView('download');
       UI.setWebMode(MODE_NUM[viewMode] == null ? 3 : MODE_NUM[viewMode]);

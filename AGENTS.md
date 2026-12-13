@@ -422,3 +422,10 @@ npm run release -- --patch --note "中文" --noteEn "English" [--push]
 - 播放速度阶梯：选曲页 `.osu-rate` 五档 0.8–1.2 直接写 settings.rate，与设置页同一份数据；判定窗口不变，与 DT/HT 相乘。
 - .osk 导入：设置→图形「导入 .osk 皮肤」，JSZip 读 skin.ini 的 [Colours] Combo1–4（支持 `r,g,b` 与 hex）与 [General] CursorSize，写入 `osu.skin_custom` 并生成 `SKINS.custom`；只取配色/光标，不替换谱面元素。
 - 已有能力（本轮验收，不再重做）：挑战链接 `?c=` + 挑战条 + 结算 CLEARED、按 PB 推荐难度（REC 筛选 + AIM ★）、acc 曲线、UR/误差直方图、本地榜与最近 10 局、PWA 预缓存（sw.js 已列全 osu 资源）。
+
+## §36 v7.60.0 简化谱面编辑器（MVP）
+- 新增 `js/osu/osu-editor.js`：mania 4K/5K/7K 步进网格，64 行 = 16 小节 × 1/4 拍；点格放/删，草稿存 `osu_editor_draft_v1`。
+- 试玩：把网格转成 demo chart（`demo:true`）直接走 `OSU.game.start`，伴奏用合成节拍；`osu-audio.js` 的 `demoSynth` 改用 `S.bpm`，不同 BPM 也能对上。
+- 导出：标准 `.osu`（Mode 3 / CircleSize=键数 / TimingPoints 按 BPM），可直接被本站 .osu 导入或 osu! 客户端读取。
+- 坑：`#osu-editor` 的网格是 `26px + repeat(var(--ed-cols))`，表头必须补一个 `.ed-corner` 占位，否则整行右移一列、和轨道错位。
+- 新增文件要同时改三处：`js/loaders/osu.js` 的 SCRIPTS、`sw.js` 预缓存、`tools/build-bundles.mjs` 后重新生成 bundles。
