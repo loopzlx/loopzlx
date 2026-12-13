@@ -10,7 +10,8 @@
         { id: 'theme-ocean', n: 'OCEAN', zh: '深海蓝' },
         { id: 'theme-sunset', n: 'SUNSET', zh: '落日橙' },
         { id: 'theme-sweet-pink', n: 'SWEET', zh: '樱粉' },
-        { id: 'theme-paper', n: 'SWISS', zh: '瑞士' }
+        { id: 'theme-paper', n: 'SWISS', zh: '瑞士' },
+        { id: 'auto', n: 'AUTO', zh: '跟随系统' }
     ];
 
     /* ---------------- 1. 频谱可视化 ---------------- */
@@ -166,7 +167,7 @@
             box.innerHTML =
                 '<div class="lzx-picker-card">' +
                   '<div class="lzx-picker-head"><span>APPEARANCE // <b id="lzx-pk-cur">' +
-                    (window.CyberTheme ? window.CyberTheme.current().replace('theme-', '').toUpperCase() : '') +
+                    (window.CyberTheme ? (window.CyberTheme.mode && window.CyberTheme.mode() === 'auto' ? 'AUTO' : window.CyberTheme.current().replace('theme-', '').toUpperCase()) : '') +
                   '</b></span><i class="fas fa-times" id="lzx-pk-x"></i></div>' +
                   '<div class="lzx-pk-grid">' +
                     THEMES.map(function (t) {
@@ -208,7 +209,7 @@
                     }
                     try { localStorage.setItem('lzx.theme', id); } catch (e2) {}
                     var cur = $('lzx-pk-cur');
-                    if (cur) cur.textContent = id.replace('theme-', '').toUpperCase();
+                    if (cur) cur.textContent = id === 'auto' ? 'AUTO' : id.replace('theme-', '').toUpperCase();
                     paint();
                     return;
                 }

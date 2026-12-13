@@ -112,7 +112,23 @@ function renderBody(md) {
   return { html, toc };
 }
 
-function staticPage(p, html, toc, prev, next) {
+function relatedOf(p, all) {
+  const score = (x) => {
+    if (!x || x.slug === p.slug) return -1;
+    let n = 0;
+    for (const t of p.tags) if (x.tags.includes(t)) n += 2;
+    if (x.category === p.category) n += 1;
+    return n;
+  };
+  const ranked = all.map((x) => ({ x, n: score(x) }))
+    .filter((r) => r.x)
+    .sort((a, b) => b.n - a.n || String(b.x.date).localeCompare(String(a.x.date)));
+  const hits = ranked.filter((r) => r.n > 0).map((r) => r.x);
+  /* 标签/分类都不撞的时候退化成「最近三篇」，别让这块空着 */
+  return (hits.length ? hits : ranked.map((r) => r.x)).filter((x) => x.slug !== p.slug).slice(0, 3);
+}
+
+function staticPage(p, html, toc, prev, next, rel) {
   const url = SITE + 'blog/p/' + p.slug + '.html';
   const img = SITE + 'blog/og/' + p.slug + '.png';
   const alternates = [prev, next].filter(Boolean).map((x) => ({ '@type': 'Article', name: x.title, url: SITE + 'blog/p/' + x.slug + '.html' }));
@@ -156,6 +172,7 @@ function staticPage(p, html, toc, prev, next) {
 <link rel="stylesheet" href="../../css/blog.css">
 </head>
 <body class="bl-static">
+<div class="bl-progress" id="bl-read" aria-hidden="true"></div>
 <header class="bl-top">
   <a class="bl-brand" href="../">LOOPZLX<b>/</b>BLOG</a>
   <nav class="bl-nav" aria-label="Blog"><a href="../">文章</a><a href="../feed.xml">RSS</a></nav>
@@ -174,6 +191,7 @@ function staticPage(p, html, toc, prev, next) {
         <div class="bl-meta"><time datetime="${p.date}">${p.date}</time><span>· ${p.minutes} 分钟</span>${p.updated !== p.date ? '<span>· 更新于 ' + p.updated + '</span>' : ''}<span>· ${escH(p.lang)}</span></div>
       </header>
       <div class="bl-md">${html}</div>
+      ${rel && rel.length ? '<section class="bl-rel"><h2>相关文章</h2><div class="bl-pn">' + rel.map((x) => '<a href="' + x.slug + '.html"><small>' + escH(x.category) + ' · ' + x.date + '</small><span>' + escH(x.title) + '</span></a>').join('') + '</div></section>' : ''}
       <p class="bl-static-note">这是文章的静态全文页；<a href="../#/post/${p.slug}">在阅读器里打开</a>可以看目录跳转、评论和阅读进度。</p>
       <nav class="bl-pn" aria-label="上一篇 / 下一篇">${prev ? '<a href="' + prev.slug + '.html"><small>← 上一篇</small><span>' + escH(prev.title) + '</span></a>' : '<span></span>'}${next ? '<a class="is-next" href="' + next.slug + '.html"><small>下一篇 →</small><span>' + escH(next.title) + '</span></a>' : '<span></span>'}</nav>
     </article>
@@ -184,6 +202,37 @@ function staticPage(p, html, toc, prev, next) {
 <script>
 /* 手机上目录本来就只占版面，先收起，点了再展开 */
 if (window.innerWidth < 900) { var dt = document.querySelector('.bl-toc'); if (dt) dt.open = false; }
+
+/* 阅读进度条 + 目录当前章节高亮（都只读滚动位置，不监听滚动事件里的布局） */
+(function () {
+  var bar = document.getElementById('bl-read');
+  var heads = [].slice.call(document.querySelectorAll('.bl-md h2[id], .bl-md h3[id]'));
+  var links = {};
+  document.querySelectorAll('.bl-toc a[href^="#"]').forEach(function (a) { links[a.getAttribute('href').slice(1)] = a; });
+  function paint() {
+    var doc = document.documentElement;
+    var max = doc.scrollHeight - window.innerHeight;
+    var y = window.scrollY || doc.scrollTop || 0;
+    if (bar) bar.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, y / max) : 0) + ')';
+    var cur = null;
+    for (var i = 0; i < heads.length; i++) if (heads[i].getBoundingClientRect().top < 120) cur = heads[i].id;
+    for (var k in links) links[k].classList.toggle('is-on', k === cur);
+  }
+  var raf = 0;
+  window.addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; paint(); }); }, { passive: true });
+  window.addEventListener('resize', paint);
+  paint();
+})();
+/* ← → 切上下篇，和目录/阅读进度互不干扰 */
+document.addEventListener('keydown', function (e) {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  var t = e.target;
+  if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/i.test(t.tagName))) return;
+  var sel = e.key === 'ArrowLeft' ? 'nav.bl-pn a:not(.is-next)' : e.key === 'ArrowRight' ? 'nav.bl-pn a.is-next' : '';
+  if (!sel) return;
+  var a = document.querySelector(sel);
+  if (a && a.getAttribute('href')) { e.preventDefault(); location.href = a.getAttribute('href'); }
+});
 document.addEventListener('click', function (e) {
   var b = e.target.closest('.bl-copy'); if (!b) return;
   var code = b.closest('.bl-code').querySelector('code'); if (!code) return;
@@ -202,7 +251,7 @@ for (const f of fs.readdirSync(path.join(OUT, 'p'))) if (f.endsWith('.html')) fs
 const live = posts.filter((p) => !p.draft);
 live.forEach((p, i) => {
   const { html, toc } = renderBody(p._body);
-  fs.writeFileSync(path.join(OUT, 'p', p.slug + '.html'), staticPage(p, html, toc, live[i + 1], live[i - 1]));
+  fs.writeFileSync(path.join(OUT, 'p', p.slug + '.html'), staticPage(p, html, toc, live[i + 1], live[i - 1], relatedOf(p, live)));
 });
 console.log('→ blog/data/posts.json · blog/posts/*.md · blog/p/*.html（静态全文） · blog/feed.xml');
 

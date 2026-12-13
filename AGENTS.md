@@ -298,3 +298,21 @@ npm run release -- --patch --note "中文" --noteEn "English" [--push]
   点一下 `playFile`，`×` 只清「上次」不删包。
 - **wiki 页内搜索**：`filter()` 同时扫卡片、`tbody tr` 和**非卡片的正文**（`_proseHit`，跳过 `.card` 内的节点，否则整段命中）；
   `#qhit` 显示命中数 / 「没有结果」，`Enter` 跳到第一条可见章节，`Esc` 清空，`/` 聚焦搜索框（输入框里让路）。
+
+## 24. 快捷键面板 / 拼音搜索 / 主题 auto / 歌单三档 / wiki 进度（v7.48.0）
+
+- **`?` 速查表重构**：旧的 `initHotkeys()` 里那张 SHORTCUTS 表已删除，改成 `buildKeyPanel()` 生成的分组面板
+  （PLAYER / SEARCH / TERMINAL / PAGES）。**外层 class 必须是 `.lzx-kp`**：`.lzx-keys` 已被旧的 palette 规则占用
+  （`position:fixed;z-index:9998;display:none`），复用会被 `display:none` 吃掉、量出来是 0×0。
+  播放器那组由 `audio-player.js` 注册 `window.LZX_KEYS_PLAYER`，改键位只需改注册处；面板 z-index 10002 以盖住游戏覆盖层。
+- **拼音搜索**：`tools/build-cmdk.mjs` 给每条索引写 `py`（首字母）与 `pyf`（全拼），先去掉标题前的章节号再转，
+  结果只留 `[a-z]`（保留数字会让 `2.3 …` 变成 `23…`、`gd` 永远前缀不中）。`cmdk.js` 与 `404.html` 的 `score()` 都读这两个字段。
+- **主题 auto**：`localStorage.theme = 'auto'`，`main.js` 的 `resolveTheme()` 按 `prefers-color-scheme` 落到 paper/cyber，
+  `themeMode` 记用户原始选择，系统换深浅时只有 auto 会跟着换。首屏内联脚本（`load.html` 第 26 行、`blog-theme-init.js`、`index.html` 的 MAP）
+  都要自己解析一次 auto，否则会闪。工具页 `js/loaders/tools.js` 的 `setTheme()` 对 auto 单独放行。
+- **歌单三档**：`lzx.recent`（最多 12）/ `lzx.fav` 都存 `src` 不存索引；`#playlist-tabs` 切 tab 时只在 all 档还原 `playlistHTML` 快照，
+  收藏按 ♥ 在面板头部 `#fav-btn`，fav 列表里的 ♥ 用 `.pl-unfav` + `stopPropagation` 取消。最近播放只在 `autoPlay` 时记。
+- **wiki 章节进度**：`aside a:not(.subnav)` 才是章节（h3 生成的 `.subnav` 也带 `#sec-` 前缀，别一起算），
+  每章 `.nvp` 是「槽 + 3px 填充 + n/total」，外层 `::before` 画槽；`celeste.last` 记最后滚到的 section，
+  `#cont-btn` 读它，没有就退回第一个未掌握完的章节。`toggleLang()` 里加了 `window._refreshNav()` 让按钮文案跟着语言走。
+- **博客静态页 ← →**：选择器要用 `nav.bl-pn a:is-next` 限定，`相关文章` 也复用 `.bl-pn`，不限定会切到相关文章。

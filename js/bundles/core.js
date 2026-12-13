@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:core v7.47.0 — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:core v7.48.0 — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/achievements.js、js/app/site-nav.js、js/app/oauth.js、js/app/leaderboard.js、js/app/audio-player.js、js/app/main.js、js/app/cmdk.js */
 /* ==== js/app/achievements.js ==== */
 /* achievements.js —— 跨模块成就系统
@@ -795,6 +795,103 @@ window.CyberAudioPlayer = (function () {
                 }).join('');
             }
 
+            /* ---- 歌单三档：全部 / 最近播放 / 收藏（存 src 而不是索引，歌单增删不会串曲） ---- */
+            var RECENT_KEY = 'lzx.recent', FAV_KEY = 'lzx.fav';
+            var lsArr = function (k) { try { var v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
+            var saveArr = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+            var recentList = lsArr(RECENT_KEY), favList = lsArr(FAV_KEY);
+            var plTab = 'all';
+            var playlistHTML = '';
+            var tabEls = document.querySelectorAll('#playlist-tabs .pl-tab');
+            var idxBySrc = function (src) { for (var i = 0; i < allTracks.length; i++) if (allTracks[i].src === src) return i; return -1; };
+            var favBtn = document.getElementById('fav-btn');
+
+            function paintActive() {
+                if (!playlistList) return;
+                playlistList.querySelectorAll('.playlist-item').forEach(function (el) {
+                    var i = parseInt(el.dataset.index, 10);
+                    el.classList.toggle('active', i === currentTrackIndex);
+                    el.classList.toggle('dead', deadTracks.has(i));
+                });
+            }
+            function updateFavBtn() {
+                if (!favBtn) return;
+                var t = allTracks[currentTrackIndex];
+                var on = !!t && favList.indexOf(t.src) >= 0;
+                favBtn.classList.toggle('on', on);
+                favBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+            }
+            function updateCounts() {
+                var nAll = document.getElementById('pt-n-all'), nR = document.getElementById('pt-n-recent'), nF = document.getElementById('pt-n-fav');
+                if (nAll) nAll.textContent = allTracks.length;
+                if (nR) nR.textContent = recentList.length;
+                if (nF) nF.textContent = favList.length;
+            }
+            function paintTabs() {
+                var zh = document.documentElement.lang === 'zh-CN';
+                updateCounts();
+                tabEls.forEach(function (b) {
+                    var on = b.dataset.tab === plTab;
+                    b.classList.toggle('on', on);
+                    b.setAttribute('aria-selected', on ? 'true' : 'false');
+                });
+                if (!playlistList) return;
+                if (plTab === 'all') {
+                    playlistList.innerHTML = playlistHTML;
+                    paintActive();
+                } else {
+                    var srcs = plTab === 'recent' ? recentList : favList;
+                    var rows = srcs.map(function (src) {
+                        var i = idxBySrc(src);
+                        if (i < 0) return '';
+                        var t = allTracks[i];
+                        return '<li class="playlist-item' + (i === currentTrackIndex ? ' active' : '') + '" data-index="' + i + '">' +
+                            '<div><div style="font-size:12px">' + t.title + '</div>' +
+                            '<div style="font-size:9px;opacity:.5;margin-top:2px">' + t.artist + '</div></div>' +
+                            '<span class="track-duration">' + (t.duration || '--:--') + '</span>' +
+                            (plTab === 'fav' ? '<button class="pl-unfav" data-src="' + encodeURIComponent(src) + '" aria-label="' +
+                                (zh ? '取消收藏' : 'Unfavorite') + '"><i class="fas fa-heart"></i></button>' : '') +
+                            '</li>';
+                    }).join('');
+                    playlistList.innerHTML = rows || '<div class="pl-empty">' +
+                        (zh ? '这里还空着 · 播放几首再来看看' : 'Nothing here yet · play a few tracks') + '</div>';
+                    paintActive();
+                }
+                var box = document.getElementById('pl-search');
+                if (box && box.value.trim()) box.dispatchEvent(new Event('input'));
+            }
+            if (playlistList) playlistHTML = playlistList.innerHTML;
+            if (tabEls.length) {
+                tabEls.forEach(function (b) { b.addEventListener('click', function () { plTab = b.dataset.tab; paintTabs(); }); });
+            }
+            if (favBtn) {
+                favBtn.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    var t = allTracks[currentTrackIndex];
+                    if (!t) return;
+                    var at = favList.indexOf(t.src);
+                    if (at >= 0) favList.splice(at, 1); else favList.unshift(t.src);
+                    saveArr(FAV_KEY, favList);
+                    updateFavBtn();
+                    if (plTab === 'all') updateCounts(); else paintTabs();
+                });
+            }
+            /* 收藏列表里那颗 ♥ 取消收藏，不触发播放 */
+            if (playlistList) {
+                playlistList.addEventListener('click', function (e) {
+                    var un = e.target.closest('.pl-unfav');
+                    if (!un) return;
+                    e.stopPropagation();
+                    var src = decodeURIComponent(un.dataset.src || '');
+                    var at = favList.indexOf(src);
+                    if (at >= 0) { favList.splice(at, 1); saveArr(FAV_KEY, favList); }
+                    updateFavBtn();
+                    paintTabs();
+                });
+            }
+            updateCounts();
+            updateFavBtn();
+
             // 折叠交互：一级 group 手风琴，二级 folder 同组内手风琴
             function paintFolder(el, on) {
                 var ic = el.querySelector('i.fa-folder, i.fa-folder-open');
@@ -963,6 +1060,33 @@ window.CyberAudioPlayer = (function () {
             });
 
             // 切换歌曲
+            /* 切歌不冷启动：给下一首的域名预连接，再空闲时拉一次 metadata */
+            const preLinked = new Set();
+            let warmAudio = null;
+            function preconnectTo(url) {
+                try {
+                    const origin = new URL(url, location.href).origin;
+                    if (!/^https?:/.test(origin) || preLinked.has(origin)) return;
+                    preLinked.add(origin);
+                    const l = document.createElement('link');
+                    l.rel = 'preconnect'; l.href = origin; l.crossOrigin = 'anonymous';
+                    document.head.appendChild(l);
+                } catch (e) {}
+            }
+            function warmNext() {
+                if (!allTracks.length) return;
+                const nx = allTracks[(currentTrackIndex + 1) % allTracks.length];
+                if (!nx || !nx.src || nx.src === audio.src) return;
+                preconnectTo(nx.src);
+                const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1500));
+                idle(() => {
+                    try {
+                        if (!warmAudio) { warmAudio = new Audio(); warmAudio.preload = 'metadata'; warmAudio.muted = true; }
+                        warmAudio.src = nx.src;
+                    } catch (e) {}
+                }, { timeout: 3000 });
+            }
+
             function loadTrack(index, autoPlay = true, fromBack) {
                 if (index < 0 || index >= allTracks.length) return;
                 if (!fromBack && index !== currentTrackIndex) { history.push(currentTrackIndex); if (history.length > 50) history.shift(); }
@@ -973,6 +1097,14 @@ window.CyberAudioPlayer = (function () {
                 attempt++;
                 if (autoPlay) wantPlay = true;
                 const track = allTracks[index];
+                /* 最近播放：真的开始播才记，src 去重后置顶，最多 12 首 */
+                if (autoPlay) {
+                    recentList = [track.src].concat(recentList.filter(function (x) { return x !== track.src; })).slice(0, 12);
+                    saveArr(RECENT_KEY, recentList);
+                }
+                if (plTab !== 'all') paintTabs();
+                paintActive();
+                updateFavBtn();
                 
                 // 清除错误状态
                 if (cont) { cont.classList.remove('no-signal'); cont.classList.toggle('buffering', !!autoPlay); }
@@ -981,6 +1113,7 @@ window.CyberAudioPlayer = (function () {
                 clearTimeout(proxyTimer);
                 usingProxy = false;
                 audio.src = track.src;
+                warmNext();
                 if (trackNameLabel) trackNameLabel.textContent = track.title; 
                 
                 if(progressFill) progressFill.style.width = '0%';
@@ -1346,6 +1479,14 @@ window.CyberAudioPlayer = (function () {
                 }
             });
 
+            /* 快捷键清单：给全站 ? 面板用，改键位只改这一处 */
+            window.LZX_KEYS_PLAYER = [
+                ['Space', '播放 / 暂停', 'Play / pause'],
+                ['← →', '后退 / 前进 5 秒', 'Seek ∓5s'],
+                ['↑ ↓', '音量 ±5%', 'Volume ±5%'],
+                ['M', '静音', 'Mute'],
+            ];
+
             /* 系统媒体键 / 锁屏控制 */
             if ('mediaSession' in navigator) {
                 const ms = navigator.mediaSession, set = (a, f) => { try { ms.setActionHandler(a, f); } catch (e) {} };
@@ -1443,7 +1584,10 @@ window.CyberAudioPlayer = (function () {
 
             // 面板控制
             function togglePlaylist() {
-                if (playlistPanel) playlistPanel.classList.toggle('show');
+                if (!playlistPanel) return;
+                var willShow = !playlistPanel.classList.contains('show');
+                playlistPanel.classList.toggle('show');
+                if (willShow) { updateCounts(); updateFavBtn(); if (plTab !== 'all') paintTabs(); else paintActive(); }
             }
             if (playlistBtn) playlistBtn.addEventListener('click', (e) => { e.stopPropagation(); togglePlaylist(); });
             if (trackNameLabel) trackNameLabel.addEventListener('click', togglePlaylist);
@@ -1470,7 +1614,12 @@ window.CyberAudioPlayer = (function () {
 
     const themes = ['theme-cyber', 'theme-sweet-pink', 'theme-sunset', 'theme-ocean', 'theme-paper'];
     /* 7.42：主题收到 5 个，旧存档里的 hacker/sneaker/synthwave 统一回落到 cyber */
-    let currentTheme = themes.includes(localStorage.getItem('theme')) ? localStorage.getItem('theme') : 'theme-cyber';
+    /* theme 存的可能是 'auto'：跟随系统深浅，浅色系统给 SWISS、深色给 CYBER */
+    const prefersLight = () => !!(window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches);
+    const resolveTheme = (v) => (v === 'auto' ? (prefersLight() ? 'theme-paper' : 'theme-cyber') : v);
+    const storedTheme = localStorage.getItem('theme');
+    let themeMode = storedTheme === 'auto' ? 'auto' : (themes.includes(storedTheme) ? storedTheme : 'theme-cyber');
+    let currentTheme = resolveTheme(themeMode);
     let currentLang = 'en';
 
     let progress = 0;
@@ -1616,6 +1765,10 @@ window.CyberAudioPlayer = (function () {
         social_links: ['社交主页', 'SOCIAL LINKS'],
         all_systems_online: ['系统运行正常', 'ALL SYSTEMS ONLINE'],
         pl_search: ['搜索曲目…', 'Search tracks…'],
+        pl_tab_all: ['全部', 'All'],
+        pl_tab_recent: ['最近', 'Recent'],
+        pl_tab_fav: ['收藏', 'Liked'],
+        auto: ['跟随系统', 'Auto'],
     };
 
     const radarData = [
@@ -2182,14 +2335,26 @@ window.CyberAudioPlayer = (function () {
     window.CyberTheme = {
         next: function () { switchTheme(); return currentTheme; },
         set: function (name) {
-            if (!themes.includes(name)) return currentTheme;
+            if (name !== 'auto' && !themes.includes(name)) return currentTheme;
             switchThemeTo(name);
             addLog('Theme: ' + name.replace('theme-', '').toUpperCase());
             return currentTheme;
         },
         current: function () { return currentTheme; },
+        mode: function () { return themeMode; },
         list: themes
     };
+
+    /* auto 模式下系统改深浅色，页面跟着换（只在 auto 时生效，手动选过就不插手） */
+    if (window.matchMedia) {
+        const mq = matchMedia('(prefers-color-scheme: light)');
+        const onScheme = () => {
+            if (themeMode !== 'auto') return;
+            if (resolveTheme('auto') !== currentTheme) switchThemeTo('auto');
+        };
+        if (mq.addEventListener) mq.addEventListener('change', onScheme);
+        else if (mq.addListener) mq.addListener(onScheme);
+    }
 
     /* 切换风格时的渐变过渡：旧主题底色 → 旧主色 → 新底色 的对角渐变扫过并淡出（reduce-motion 时跳过） */
     function themeGradient(snap) {
@@ -2562,10 +2727,13 @@ window.CyberAudioPlayer = (function () {
     function switchThemeTo(targetTheme) {
         const snap = themeSnap();
         muteTransitions();
+        const next = resolveTheme(targetTheme);
         document.documentElement.classList.remove(currentTheme);
-        currentTheme = targetTheme;
+        currentTheme = next;
+        themeMode = targetTheme;
         document.documentElement.classList.add(currentTheme);
-        localStorage.setItem('theme', currentTheme);
+        localStorage.setItem('theme', targetTheme);
+        document.documentElement.dataset.themeMode = targetTheme === 'auto' ? 'auto' : '';
         themeGradient(snap);
         if (matrixRunning) refreshMatrixColor();
         updateProjectImages();
@@ -2669,21 +2837,12 @@ window.CyberAudioPlayer = (function () {
             ['1 / 2 / 3 / 4', '快速打开 osu! / gamehub / celeste / Wiki'],
             ['Esc', '关闭当前面板']
         ];
-        const wrap = document.createElement('div');
-        wrap.className = 'lzx-keys';
-        wrap.innerHTML = '<div class="lzx-keys-box"><h3>SHORTCUTS</h3>' +
-            rows.map(r => '<div class="lzx-keys-row"><b>' + r[0] + '</b><em>' + r[1] + '</em></div>').join('') +
-            '<div class="lzx-keys-hint">按 Esc 或点击空白处关闭</div></div>';
-        document.body.appendChild(wrap);
-        wrap.addEventListener('click', e => { if (e.target === wrap) wrap.classList.remove('open'); });
-
+        /* ? 的速查表已换成 7.48 的分组面板（main.js 末尾 openKeys），这里只留 1/2/3/4 与 Esc */
         const map = { '1': 'osu', '2': 'gamehub', '3': 'celeste' };
         document.addEventListener('keydown', e => {
             const tag = (e.target && e.target.tagName) || '';
             const typing = tag === 'INPUT' || tag === 'TEXTAREA' || (e.target && e.target.isContentEditable);
-            if (e.key === 'Escape') { wrap.classList.remove('open'); return; }
             if (typing) return;
-            if (e.key === '?') { e.preventDefault(); wrap.classList.toggle('open'); return; }
             /* "/" 交给 ⌘K 面板（js/app/cmdk.js）打开命令模式 */
             const anyOverlay = document.body.classList.contains('osu-open') ||
                 document.body.classList.contains('gamehub-open') ||
@@ -2876,7 +3035,103 @@ window.CyberAudioPlayer = (function () {
             }
             document.body.classList.add('js-ready');
             console.log('%c[Cyber] UI ready', 'color:#00ff41;font-weight:bold');
+            /* 深链：load.html#gamehub / #osu / #celeste 直接进对应视图，收藏和 PWA 快捷方式都能用；
+               前进后退也走同一套，别只处理首次加载 */
+            setTimeout(deepLink, 80);
+            window.addEventListener('hashchange', deepLink);
+
+            /* ? / Esc 控制快捷键面板；输入框里不抢键 */
+            document.addEventListener('keydown', function (e) {
+                const t = e.target;
+                const typing = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/i.test(t.tagName));
+                if (typing) return;
+                if (e.key === '?') {
+                    e.preventDefault();
+                    const b = document.getElementById('lzx-keys');
+                    if (b && !b.hidden) closeKeys(); else openKeys();
+                    return;
+                }
+                if (e.key === 'Escape') closeKeys();
+            });
+            window.addEventListener('lzx-language-change', function () {
+                const box = document.getElementById('lzx-keys');
+                if (box && !box.hidden) paintKeys();
+            });
         }
+    }
+
+    /* ------- 快捷键总览（按 ? 打开） -------
+       播放器那组由 audio-player.js 注册（window.LZX_KEYS_PLAYER），改键位不用回来改这里 */
+    const KEY_GROUPS = () => ([
+        { zh: '播放器', en: 'PLAYER', rows: window.LZX_KEYS_PLAYER || [] },
+        {
+            zh: '搜索与命令面板', en: 'SEARCH', rows: [
+                ['⌘K / Ctrl K', '打开命令面板', 'Command palette'],
+                ['↑ ↓', '移动选中项', 'Move selection'],
+                ['Enter', '打开选中项', 'Open'],
+                ['Esc', '关闭', 'Close'],
+            ]
+        },
+        {
+            zh: '终端', en: 'TERMINAL', rows: [
+                ['/', '聚焦输入框（主页）', 'Focus prompt'],
+                ['↑ ↓', '翻历史命令', 'History'],
+                ['/help', '全部命令列表', 'List commands'],
+                ['1 2 3', '依次进入 osu! / GameHub / Wiki', 'Warp 1/2/3'],
+            ]
+        },
+        {
+            zh: '页面与阅读', en: 'PAGES', rows: [
+                ['?', '打开这张表', 'This panel'],
+                ['/', 'wiki 页内搜索聚焦', 'Wiki search'],
+                ['Esc', '清空 wiki 搜索', 'Clear wiki search'],
+                ['← →', '博客静态页：切上下篇', 'Prev / next post'],
+            ]
+        },
+    ]);
+
+    function buildKeyPanel() {
+        if (document.getElementById('lzx-keys')) return document.getElementById('lzx-keys');
+        const box = document.createElement('div');
+        box.id = 'lzx-keys';
+        box.className = 'lzx-kp';
+        box.hidden = true;
+        const zh = document.documentElement.lang !== 'en';
+        box.innerHTML = '<div class="lzx-keys-card" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts">' +
+            '<div class="lzx-keys-head"><b>' + (zh ? '快捷键' : 'SHORTCUTS') + ' // KEYS</b>' +
+            '<i class="fas fa-times" id="lzx-keys-x" role="button" aria-label="Close"></i></div>' +
+            '<div class="lzx-keys-grid"></div>' +
+            '<div class="lzx-keys-foot">' + (zh ? '按 ? 或 Esc 关闭' : 'Press ? or Esc to close') + '</div></div>';
+        document.body.appendChild(box);
+        box.addEventListener('click', (e) => {
+            if (e.target === box || e.target.id === 'lzx-keys-x') closeKeys();
+        });
+        return box;
+    }
+    function paintKeys() {
+        const box = buildKeyPanel();
+        const zh = document.documentElement.lang !== 'en';
+        const grid = box.querySelector('.lzx-keys-grid');
+        grid.innerHTML = KEY_GROUPS().map((g) => {
+            if (!g.rows || !g.rows.length) return '';
+            return '<section class="lzx-keys-g"><h4>' + (zh ? g.zh : g.en) + '</h4>' +
+                g.rows.map((r) => '<div class="krow"><kbd>' + r[0] + '</kbd><span>' + (zh ? r[1] : r[2]) + '</span></div>').join('') + '</section>';
+        }).join('');
+        return box;
+    }
+    function openKeys() { const box = paintKeys(); box.hidden = false; requestAnimationFrame(() => box.classList.add('on')); }
+    function closeKeys() { const box = document.getElementById('lzx-keys'); if (!box) return; box.classList.remove('on'); box.hidden = true; }
+
+        /* 深链映射：hash → warp 目标（只认这三个视图，别的 hash 不拦） */
+    const DEEP = { gamehub: 'gamehub', game: 'gamehub', osu: 'osu', celeste: 'celeste' };
+    let deepBusy = false;
+    function deepLink() {
+        const h = String(location.hash || '').replace(/^#/, '').toLowerCase();
+        const target = DEEP[h];
+        if (!target || deepBusy) return;
+        deepBusy = true;
+        try { commands['/warp'](target); } catch (e) {}
+        setTimeout(function () { deepBusy = false; }, 600);
     }
 
     /* ------- 让外部模块能一键暂停底部音乐播放器（进 osu 时自动停） ------- */
@@ -3138,6 +3393,8 @@ window.CyberAudioPlayer = (function () {
             .then(function (d) {
                 items = (d.items || []).map(function (it) {
                     it.hay = [it.t, it.tz, it.d, it.de, it.x].filter(Boolean).join(' ').toLowerCase();
+                    it.py = (it.py || '').toLowerCase();
+                    it.pyf = (it.pyf || '').toLowerCase();
                     return it;
                 });
                 return items;
@@ -3170,6 +3427,8 @@ window.CyberAudioPlayer = (function () {
         var t = (it.t || '').toLowerCase(), z = (it.tz || '').toLowerCase(), s = 0;
         if (t === q || z === q) s = 100;
         else if (t.indexOf(q) === 0 || z.indexOf(q) === 0) s = 80;
+        else if ((it.py && it.py.indexOf(q) === 0) || (it.pyf && it.pyf.indexOf(q) === 0)) s = 70;
+        else if (it.py && it.py.indexOf(q) > 0) s = 40;
         else if (t.indexOf(q) >= 0 || z.indexOf(q) >= 0) s = 60;
         else if (it.hay.indexOf(q) >= 0) s = 30;
         else {

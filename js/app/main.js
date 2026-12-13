@@ -3,7 +3,12 @@
 
     const themes = ['theme-cyber', 'theme-sweet-pink', 'theme-sunset', 'theme-ocean', 'theme-paper'];
     /* 7.42：主题收到 5 个，旧存档里的 hacker/sneaker/synthwave 统一回落到 cyber */
-    let currentTheme = themes.includes(localStorage.getItem('theme')) ? localStorage.getItem('theme') : 'theme-cyber';
+    /* theme 存的可能是 'auto'：跟随系统深浅，浅色系统给 SWISS、深色给 CYBER */
+    const prefersLight = () => !!(window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches);
+    const resolveTheme = (v) => (v === 'auto' ? (prefersLight() ? 'theme-paper' : 'theme-cyber') : v);
+    const storedTheme = localStorage.getItem('theme');
+    let themeMode = storedTheme === 'auto' ? 'auto' : (themes.includes(storedTheme) ? storedTheme : 'theme-cyber');
+    let currentTheme = resolveTheme(themeMode);
     let currentLang = 'en';
 
     let progress = 0;
@@ -149,6 +154,10 @@
         social_links: ['社交主页', 'SOCIAL LINKS'],
         all_systems_online: ['系统运行正常', 'ALL SYSTEMS ONLINE'],
         pl_search: ['搜索曲目…', 'Search tracks…'],
+        pl_tab_all: ['全部', 'All'],
+        pl_tab_recent: ['最近', 'Recent'],
+        pl_tab_fav: ['收藏', 'Liked'],
+        auto: ['跟随系统', 'Auto'],
     };
 
     const radarData = [
@@ -715,14 +724,26 @@
     window.CyberTheme = {
         next: function () { switchTheme(); return currentTheme; },
         set: function (name) {
-            if (!themes.includes(name)) return currentTheme;
+            if (name !== 'auto' && !themes.includes(name)) return currentTheme;
             switchThemeTo(name);
             addLog('Theme: ' + name.replace('theme-', '').toUpperCase());
             return currentTheme;
         },
         current: function () { return currentTheme; },
+        mode: function () { return themeMode; },
         list: themes
     };
+
+    /* auto 模式下系统改深浅色，页面跟着换（只在 auto 时生效，手动选过就不插手） */
+    if (window.matchMedia) {
+        const mq = matchMedia('(prefers-color-scheme: light)');
+        const onScheme = () => {
+            if (themeMode !== 'auto') return;
+            if (resolveTheme('auto') !== currentTheme) switchThemeTo('auto');
+        };
+        if (mq.addEventListener) mq.addEventListener('change', onScheme);
+        else if (mq.addListener) mq.addListener(onScheme);
+    }
 
     /* 切换风格时的渐变过渡：旧主题底色 → 旧主色 → 新底色 的对角渐变扫过并淡出（reduce-motion 时跳过） */
     function themeGradient(snap) {
@@ -1095,10 +1116,13 @@
     function switchThemeTo(targetTheme) {
         const snap = themeSnap();
         muteTransitions();
+        const next = resolveTheme(targetTheme);
         document.documentElement.classList.remove(currentTheme);
-        currentTheme = targetTheme;
+        currentTheme = next;
+        themeMode = targetTheme;
         document.documentElement.classList.add(currentTheme);
-        localStorage.setItem('theme', currentTheme);
+        localStorage.setItem('theme', targetTheme);
+        document.documentElement.dataset.themeMode = targetTheme === 'auto' ? 'auto' : '';
         themeGradient(snap);
         if (matrixRunning) refreshMatrixColor();
         updateProjectImages();
@@ -1202,21 +1226,12 @@
             ['1 / 2 / 3 / 4', '快速打开 osu! / gamehub / celeste / Wiki'],
             ['Esc', '关闭当前面板']
         ];
-        const wrap = document.createElement('div');
-        wrap.className = 'lzx-keys';
-        wrap.innerHTML = '<div class="lzx-keys-box"><h3>SHORTCUTS</h3>' +
-            rows.map(r => '<div class="lzx-keys-row"><b>' + r[0] + '</b><em>' + r[1] + '</em></div>').join('') +
-            '<div class="lzx-keys-hint">按 Esc 或点击空白处关闭</div></div>';
-        document.body.appendChild(wrap);
-        wrap.addEventListener('click', e => { if (e.target === wrap) wrap.classList.remove('open'); });
-
+        /* ? 的速查表已换成 7.48 的分组面板（main.js 末尾 openKeys），这里只留 1/2/3/4 与 Esc */
         const map = { '1': 'osu', '2': 'gamehub', '3': 'celeste' };
         document.addEventListener('keydown', e => {
             const tag = (e.target && e.target.tagName) || '';
             const typing = tag === 'INPUT' || tag === 'TEXTAREA' || (e.target && e.target.isContentEditable);
-            if (e.key === 'Escape') { wrap.classList.remove('open'); return; }
             if (typing) return;
-            if (e.key === '?') { e.preventDefault(); wrap.classList.toggle('open'); return; }
             /* "/" 交给 ⌘K 面板（js/app/cmdk.js）打开命令模式 */
             const anyOverlay = document.body.classList.contains('osu-open') ||
                 document.body.classList.contains('gamehub-open') ||
@@ -1409,7 +1424,103 @@
             }
             document.body.classList.add('js-ready');
             console.log('%c[Cyber] UI ready', 'color:#00ff41;font-weight:bold');
+            /* 深链：load.html#gamehub / #osu / #celeste 直接进对应视图，收藏和 PWA 快捷方式都能用；
+               前进后退也走同一套，别只处理首次加载 */
+            setTimeout(deepLink, 80);
+            window.addEventListener('hashchange', deepLink);
+
+            /* ? / Esc 控制快捷键面板；输入框里不抢键 */
+            document.addEventListener('keydown', function (e) {
+                const t = e.target;
+                const typing = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/i.test(t.tagName));
+                if (typing) return;
+                if (e.key === '?') {
+                    e.preventDefault();
+                    const b = document.getElementById('lzx-keys');
+                    if (b && !b.hidden) closeKeys(); else openKeys();
+                    return;
+                }
+                if (e.key === 'Escape') closeKeys();
+            });
+            window.addEventListener('lzx-language-change', function () {
+                const box = document.getElementById('lzx-keys');
+                if (box && !box.hidden) paintKeys();
+            });
         }
+    }
+
+    /* ------- 快捷键总览（按 ? 打开） -------
+       播放器那组由 audio-player.js 注册（window.LZX_KEYS_PLAYER），改键位不用回来改这里 */
+    const KEY_GROUPS = () => ([
+        { zh: '播放器', en: 'PLAYER', rows: window.LZX_KEYS_PLAYER || [] },
+        {
+            zh: '搜索与命令面板', en: 'SEARCH', rows: [
+                ['⌘K / Ctrl K', '打开命令面板', 'Command palette'],
+                ['↑ ↓', '移动选中项', 'Move selection'],
+                ['Enter', '打开选中项', 'Open'],
+                ['Esc', '关闭', 'Close'],
+            ]
+        },
+        {
+            zh: '终端', en: 'TERMINAL', rows: [
+                ['/', '聚焦输入框（主页）', 'Focus prompt'],
+                ['↑ ↓', '翻历史命令', 'History'],
+                ['/help', '全部命令列表', 'List commands'],
+                ['1 2 3', '依次进入 osu! / GameHub / Wiki', 'Warp 1/2/3'],
+            ]
+        },
+        {
+            zh: '页面与阅读', en: 'PAGES', rows: [
+                ['?', '打开这张表', 'This panel'],
+                ['/', 'wiki 页内搜索聚焦', 'Wiki search'],
+                ['Esc', '清空 wiki 搜索', 'Clear wiki search'],
+                ['← →', '博客静态页：切上下篇', 'Prev / next post'],
+            ]
+        },
+    ]);
+
+    function buildKeyPanel() {
+        if (document.getElementById('lzx-keys')) return document.getElementById('lzx-keys');
+        const box = document.createElement('div');
+        box.id = 'lzx-keys';
+        box.className = 'lzx-kp';
+        box.hidden = true;
+        const zh = document.documentElement.lang !== 'en';
+        box.innerHTML = '<div class="lzx-keys-card" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts">' +
+            '<div class="lzx-keys-head"><b>' + (zh ? '快捷键' : 'SHORTCUTS') + ' // KEYS</b>' +
+            '<i class="fas fa-times" id="lzx-keys-x" role="button" aria-label="Close"></i></div>' +
+            '<div class="lzx-keys-grid"></div>' +
+            '<div class="lzx-keys-foot">' + (zh ? '按 ? 或 Esc 关闭' : 'Press ? or Esc to close') + '</div></div>';
+        document.body.appendChild(box);
+        box.addEventListener('click', (e) => {
+            if (e.target === box || e.target.id === 'lzx-keys-x') closeKeys();
+        });
+        return box;
+    }
+    function paintKeys() {
+        const box = buildKeyPanel();
+        const zh = document.documentElement.lang !== 'en';
+        const grid = box.querySelector('.lzx-keys-grid');
+        grid.innerHTML = KEY_GROUPS().map((g) => {
+            if (!g.rows || !g.rows.length) return '';
+            return '<section class="lzx-keys-g"><h4>' + (zh ? g.zh : g.en) + '</h4>' +
+                g.rows.map((r) => '<div class="krow"><kbd>' + r[0] + '</kbd><span>' + (zh ? r[1] : r[2]) + '</span></div>').join('') + '</section>';
+        }).join('');
+        return box;
+    }
+    function openKeys() { const box = paintKeys(); box.hidden = false; requestAnimationFrame(() => box.classList.add('on')); }
+    function closeKeys() { const box = document.getElementById('lzx-keys'); if (!box) return; box.classList.remove('on'); box.hidden = true; }
+
+        /* 深链映射：hash → warp 目标（只认这三个视图，别的 hash 不拦） */
+    const DEEP = { gamehub: 'gamehub', game: 'gamehub', osu: 'osu', celeste: 'celeste' };
+    let deepBusy = false;
+    function deepLink() {
+        const h = String(location.hash || '').replace(/^#/, '').toLowerCase();
+        const target = DEEP[h];
+        if (!target || deepBusy) return;
+        deepBusy = true;
+        try { commands['/warp'](target); } catch (e) {}
+        setTimeout(function () { deepBusy = false; }, 600);
     }
 
     /* ------- 让外部模块能一键暂停底部音乐播放器（进 osu 时自动停） ------- */

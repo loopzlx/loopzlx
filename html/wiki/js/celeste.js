@@ -231,6 +231,7 @@ function toggleLang(){
   if(window._syncTheme) window._syncTheme();
   if(window._linkSrc) window._linkSrc();
   if(window._recalc) window._recalc();
+  if(window._refreshNav) window._refreshNav();
   var _fi=document.getElementById('fbinfo'); if(_fi){ delete _fi.dataset.hot; if(window._renderFB) window._renderFB(); }
 }
 applyLang();
@@ -483,4 +484,98 @@ document.addEventListener('keydown',function(e){
   if (document.readyState === 'complete') jump();
   else window.addEventListener('load', jump);
   window.addEventListener('hashchange', jump);
+})();
+
+
+/* ===== 章节进度 + 继续上次 ===== */
+(function () {
+  var KEY = 'celeste-done', LK = 'celeste.last';
+  var secs = [].slice.call(document.querySelectorAll('main section.sec'));
+  if (!secs.length) return;
+  var aside = document.querySelector('aside');
+  var readDone = function () { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } };
+  var en = function () { return LANG === 'en'; };
+
+  function tally(sec) {
+    var cards = sec.querySelectorAll('details.card'), n = 0;
+    var d = readDone();
+    for (var i = 0; i < cards.length; i++) if (d[cards[i].dataset.k]) n++;
+    return { n: n, t: cards.length };
+  }
+  function titleOf(sec) {
+    var h = sec.querySelector('h2');
+    return h ? h.textContent.trim() : '';
+  }
+
+  /* 侧栏每章一条 3px 细进度条 + x/y 计数 */
+  var linkBySec = {};
+  if (aside) {
+    [].forEach.call(aside.querySelectorAll('a[href^="#sec-"]:not(.subnav)'), function (a) {
+      var id = a.getAttribute('href').slice(1);
+      var sec = document.getElementById(id);
+      if (!sec) return;
+      var box = document.createElement('span');
+      box.className = 'nvp';
+      box.innerHTML = '<i></i><b></b>';
+      a.appendChild(box);
+      linkBySec[id] = { a: a, bar: box.querySelector('i'), num: box.querySelector('b'), sec: sec };
+    });
+  }
+
+  function box_show(o, on) { var w = o.a.querySelector('.nvp'); if (w) w.style.display = on ? '' : 'none'; }
+  function paintBars() {
+    Object.keys(linkBySec).forEach(function (id) {
+      var o = linkBySec[id], c = tally(o.sec);
+      var p = c.t ? Math.round(c.n / c.t * 100) : 0;
+      box_show(o, c.t > 0);
+      o.bar.style.width = p + '%';
+      o.num.textContent = c.n + '/' + c.t;
+      o.a.classList.toggle('nv-done', c.t > 0 && c.n === c.t);
+      o.a.title = (en() ? 'Mastered ' : '已掌握 ') + c.n + '/' + c.t;
+    });
+  }
+
+  /* 继续上次：优先读最后停留的章节，其次第一个还没掌握完的章节 */
+  var btn = null;
+  if (aside) {
+    btn = document.createElement('button');
+    btn.id = 'cont-btn';
+    btn.className = 'cont-btn';
+    btn.addEventListener('click', function () {
+      var t = target();
+      if (t) { if (t.querySelector('details.card')) t.querySelector('details.card').open = true; t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    });
+    aside.insertBefore(btn, aside.firstChild);
+  }
+  function target() {
+    var id = '';
+    try { id = (JSON.parse(localStorage.getItem(LK) || '{}') || {}).sec || ''; } catch (e) {}
+    var sec = id && document.getElementById(id);
+    if (sec) return sec;
+    for (var i = 0; i < secs.length; i++) { var c = tally(secs[i]); if (c.t && c.n < c.t) return secs[i]; }
+    return secs[0];
+  }
+  function paintBtn() {
+    if (!btn) return;
+    var sec = target(), t = titleOf(sec);
+    btn.innerHTML = '<i class="fas fa-play"></i><span>' + (en() ? 'Continue · ' : '继续上次 · ') + t + '</span>';
+  }
+
+  /* 记最后停留的章节（滚动节流） */
+  var ticking = false;
+  function spy() {
+    ticking = false;
+    var best = null, top = 140;
+    for (var i = 0; i < secs.length; i++) if (secs[i].getBoundingClientRect().top <= top) best = secs[i];
+    if (!best) best = secs[0];
+    if (best) { try { localStorage.setItem(LK, JSON.stringify({ sec: best.id, ts: Date.now() })); } catch (e) {} }
+  }
+  window.addEventListener('scroll', function () {
+    if (ticking) return; ticking = true; requestAnimationFrame(spy);
+  }, { passive: true });
+
+  var orig = window._updDone;
+  window._updDone = function () { if (orig) orig(); paintBars(); paintBtn(); };
+  window._refreshNav = function () { paintBars(); paintBtn(); };
+  paintBars(); paintBtn(); spy();
 })();

@@ -36,6 +36,7 @@
     };
     var t = 'theme-cyber';
     try { t = localStorage.getItem('theme') || 'theme-cyber'; } catch (e) {}
+    if (t === 'auto') t = window.matchMedia('(prefers-color-scheme: light)').matches ? 'theme-paper' : 'theme-cyber';
     if (!MAP[t]) t = 'theme-cyber';
     var c = MAP[t] || MAP['theme-cyber'];
     var r = document.documentElement.style;
@@ -174,7 +175,7 @@
     var setText = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = v; };
     setText('sp-vp', window.innerWidth + '×' + window.innerHeight + ' @' + (window.devicePixelRatio || 1) + 'x');
     var th = 'cyber';
-    try { th = (localStorage.getItem('theme') || 'theme-cyber').replace('theme-', '').replace('-pink', ''); } catch (e) {}
+    try { var _tm = localStorage.getItem('theme') || 'theme-cyber'; th = _tm === 'auto' ? 'auto' : _tm.replace('theme-', '').replace('-pink', ''); } catch (e) {}
     setText('sp-theme', th);
     var lg = 'en';
     try { lg = localStorage.getItem('lzx.lang') || 'en'; } catch (e) {}

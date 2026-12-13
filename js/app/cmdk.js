@@ -124,6 +124,8 @@
             .then(function (d) {
                 items = (d.items || []).map(function (it) {
                     it.hay = [it.t, it.tz, it.d, it.de, it.x].filter(Boolean).join(' ').toLowerCase();
+                    it.py = (it.py || '').toLowerCase();
+                    it.pyf = (it.pyf || '').toLowerCase();
                     return it;
                 });
                 return items;
@@ -156,6 +158,8 @@
         var t = (it.t || '').toLowerCase(), z = (it.tz || '').toLowerCase(), s = 0;
         if (t === q || z === q) s = 100;
         else if (t.indexOf(q) === 0 || z.indexOf(q) === 0) s = 80;
+        else if ((it.py && it.py.indexOf(q) === 0) || (it.pyf && it.pyf.indexOf(q) === 0)) s = 70;
+        else if (it.py && it.py.indexOf(q) > 0) s = 40;
         else if (t.indexOf(q) >= 0 || z.indexOf(q) >= 0) s = 60;
         else if (it.hay.indexOf(q) >= 0) s = 30;
         else {

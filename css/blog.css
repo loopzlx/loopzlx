@@ -267,3 +267,7 @@ body.is-embedded .bl-tools a[href="../admin.html"] { display: none; }
 .bl-static .bl-static-note a { color: var(--primary-ink); text-decoration: underline; text-underline-offset: 3px; }
 .bl-static .bl-toc-wrap { position: sticky; top: 84px; align-self: start; }
 @media (max-width: 920px) { .bl-static .bl-md { margin-top: 18px; } .bl-static .bl-toc-wrap { position: static; } }
+
+/* 静态页：目录高亮当前章节 */
+.bl-static .bl-toc li a.is-on { color: var(--text-main); }
+.bl-static .bl-toc li a.is-on::before { content: ''; position: absolute; }

@@ -390,3 +390,21 @@ html.light .mtoc-body a.subnav{color:#5a6878}
 html.light .mtoc-body a i{color:#8b98a6}
 html.light .mtoc-body a.on{background:#e8f2fb;color:#0b2b45;box-shadow:inset 2px 0 0 var(--acc)}
 html.light .mtoc-top-btn{background:#f1f5f9;border-color:#d7dee7;color:#16202b}
+
+/* 侧栏章节进度 + 继续上次 */
+aside a{padding-right:9px}
+aside a .nvp{margin-left:auto;display:flex;align-items:center;gap:5px;flex:0 0 auto;position:relative}
+aside a .nvp::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:20px;height:3px;border-radius:2px;background:rgba(255,255,255,.09)}
+html.light aside a .nvp::before{background:rgba(10,20,30,.1)}
+aside a .nvp i{position:relative;z-index:1;display:block;width:0;height:3px;border-radius:2px;background:var(--acc);transition:width .3s ease;max-width:20px;min-width:0;box-shadow:0 0 0 1px rgba(255,255,255,.06) inset}
+aside a .nvp{width:38px;justify-content:flex-end;gap:4px}
+aside a .nvp b{font:400 9.5px/1 ui-monospace,Consolas,monospace;color:#6b7d90;letter-spacing:0}
+aside a.nv-done .nvp b{color:var(--acc)}
+.cont-btn{display:flex;align-items:center;gap:7px;width:100%;margin:0 0 10px;padding:8px 10px;border-radius:8px;
+  border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.03);color:var(--txt);cursor:pointer;
+  font-family:inherit;font-size:12px;line-height:1.35;font-weight:500;text-align:left;transition:.2s}
+.cont-btn:hover{border-color:var(--acc);background:rgba(255,255,255,.06)}
+.cont-btn i{font-size:9px;color:var(--acc);flex:0 0 auto}
+.cont-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.light .cont-btn{border-color:#c9d3dd;background:#f6f8fa;color:#243447}
+@media (max-width:760px){.cont-btn{margin-bottom:8px}}

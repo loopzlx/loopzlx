@@ -1,7 +1,13 @@
 {
-  "version": "7.47.0",
+  "version": "7.48.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.48.0",
+      "date": "2026-12-13",
+      "note": "快捷键总览重做（分组+播放器键位）、搜索支持拼音首字母与全拼、主题新增跟随系统、歌单加最近播放/收藏、wiki 章节进度与续读、博客静态页 ← → 切篇；游戏视图内不再显示贴底进度条",
+      "noteEn": "Rebuilt the shortcut sheet with groups; pinyin search (initials + full); system-following theme; playlist Recent/Liked tabs; per-chapter wiki progress with resume; arrow-key post navigation; the bottom progress rail now hides inside game views"
+    },
     {
       "version": "7.47.0",
       "date": "2026-12-13",

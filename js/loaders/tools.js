@@ -15,7 +15,7 @@
     if (!layer) return;
 
     var THEMES = ['theme-cyber', 'theme-sweet-pink', 'theme-sunset', 'theme-ocean', 'theme-paper'];
-    var CSS_HREF = 'css/tools.css?v=7.47.0';
+    var CSS_HREF = 'css/tools.css?v=7.48.0';
     var home = document.getElementById('tools-home');
     var backBtn = document.getElementById('tools-back');
     var themeBtn = document.getElementById('tools-theme');
@@ -60,7 +60,8 @@
         layer.dataset.lang = l;
         if (langLabel) langLabel.textContent = l === 'zh' ? '中文' : 'EN';
         if (langBtn) { langBtn.title = l === 'zh' ? 'Switch to English' : '切换到中文'; langBtn.setAttribute('aria-label', langBtn.title); }
-        var t = theme();
+        var stored = ''; try { stored = localStorage.getItem('theme') || ''; } catch (e) {}
+        var t = stored === 'auto' ? 'auto' : theme();
         layer.dataset.siteTheme = t;
         palette.querySelectorAll('[data-site-palette]').forEach(function (b) { b.classList.toggle('active', b.dataset.sitePalette === t); });
         frames().forEach(sync);
@@ -118,6 +119,12 @@
     }
 
     function setTheme(t) {
+        if (t === 'auto') {
+            if (window.CyberTheme && window.CyberTheme.set) window.CyberTheme.set('auto');
+            else { try { localStorage.setItem('theme', 'auto'); } catch (e) {} }
+            syncAll();
+            return;
+        }
         if (THEMES.indexOf(t) < 0) return;
         if (window.CyberTheme && window.CyberTheme.set) window.CyberTheme.set(t);
         else {

@@ -5,6 +5,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { pinyin } from 'pinyin-pro';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const items = [];
@@ -92,6 +93,20 @@ items.push(
     { t: 'About', tz: '关于', d: '关于本站 · 留言板', de: 'About this site · guestbook', k: 'page', a: { type: 'url', v: 'html/about/about.html' } },
     { t: 'Licenses', tz: '开源许可', d: '开源许可与致谢', de: 'Open-source licenses', k: 'page', a: { type: 'url', v: 'html/licenses/licenses.html' } },
 );
+
+/* 拼音索引：py = 首字母串（wlbk），pyf = 全拼串（weilanbaike），供 K 面板 / 404 搜索吃中文拼音输入 */
+const pyStr = (str, pattern) => {
+    try {
+        const clean = String(str || '').replace(/^\s*[\d.]+\s*/, '');
+        return pinyin(clean, { pattern, toneType: 'none', type: 'array' })
+            .join('').toLowerCase().replace(/[^a-z]/g, '');
+    } catch { return ''; }
+};
+items.forEach((it) => {
+    const src = [it.tz, it.t].filter(Boolean).join(' ');
+    it.py = pyStr(src, 'first');
+    it.pyf = pyStr(src, 'pinyin');
+});
 
 const seen = new Set();
 const out = items.filter((it) => {

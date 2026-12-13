@@ -2,10 +2,12 @@
 (function () {
     try {
         var ALLOW = ['theme-cyber','theme-sweet-pink','theme-sunset','theme-ocean','theme-paper'];
-        var t = localStorage.getItem('theme');
+        var raw = localStorage.getItem('theme');
+        var t = raw === 'auto' ? (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'theme-paper' : 'theme-cyber') : raw;
         if (ALLOW.indexOf(t) < 0) t = 'theme-cyber';
         if (!/^theme-[a-z-]+$/.test(t)) t = 'theme-cyber';
         document.documentElement.classList.add(t);
         document.documentElement.lang = localStorage.getItem('lzx.lang') === 'en' ? 'en' : 'zh-CN';
+        if (raw === 'auto') document.documentElement.dataset.themeMode = 'auto';
     } catch (e) { document.documentElement.classList.add('theme-cyber'); }
 })();
