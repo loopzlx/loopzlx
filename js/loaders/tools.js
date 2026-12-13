@@ -15,7 +15,7 @@
     if (!layer) return;
 
     var THEMES = ['theme-cyber', 'theme-sweet-pink', 'theme-sunset', 'theme-ocean', 'theme-paper'];
-    var CSS_HREF = 'css/tools.css?v=7.57.0';
+    var CSS_HREF = 'css/tools.css?v=7.58.0';
     var home = document.getElementById('tools-home');
     var backBtn = document.getElementById('tools-back');
     var themeBtn = document.getElementById('tools-theme');

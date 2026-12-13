@@ -19,8 +19,18 @@ var OSU = window.Osu = window.Osu || {};
     return (OSU.game && OSU.game.timeAtPerf) ? OSU.game.timeAtPerf(perfTs) : S.songTime;
   }
 
+  /* 左右手镜像：视觉顺序翻过来 + 输入索引跟着翻，键盘与触屏才一致 */
+  function mlane(lane) {
+    if (!OSU.settings || !OSU.settings.on('mirror')) return lane;
+    var impl = OSU.modes[S.mode];
+    var n = (impl && impl.cols) ? impl.cols : (S.mode === 'taiko' ? 4 : (S.mode === 'catch' ? 2 : 1));
+    if (n < 2) return lane;
+    return n - 1 - lane;
+  }
+
   I.press = function (lane, fromPad, perfTs) {
     if (!canPlay() || isAuto()) return;
+    lane = mlane(lane);
     var impl = OSU.modes[S.mode];
     if (!impl) return;
     S.held[lane] = true;
@@ -29,6 +39,7 @@ var OSU = window.Osu = window.Osu || {};
   };
 
   I.release = function (lane, perfTs) {
+    lane = mlane(lane);
     S.held[lane] = false;
     if (!S.running || isAuto()) return;
     var impl = OSU.modes[S.mode];

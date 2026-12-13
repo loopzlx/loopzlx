@@ -2189,3 +2189,21 @@ html.theme-paper .osu-classics .cl-box, html.theme-paper .cl-tier { border-radiu
   .osu-mods .osu-mod { flex: 0 0 auto; padding: 7px 9px; font-size: 10px; }
   .osu-mods::-webkit-scrollbar { height: 0; }
 }
+
+/* ---- v7.58：触屏键位条可调 / 镜像 / 色盲 / 减少动效 ---- */
+#osu-play .osu-pad { height: var(--pad-h, 56px); opacity: var(--pad-op, 1); }
+#osu-app.is-mirror .osu-pads { direction: rtl; }
+#osu-app.is-mirror .osu-pads .osu-pad { direction: ltr; }
+#osu-app.is-reduce-motion *, #osu-app.is-reduce-motion *::before, #osu-app.is-reduce-motion *::after {
+  animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important;
+}
+/* 歌单：排序 / 随机 / 循环 */
+.osu-pl-row .mv { border: 0; background: transparent; color: rgba(255,255,255,.45); font-size: 10px; line-height: 1; padding: 4px 3px; cursor: pointer; }
+.osu-pl-row .mv:hover { color: #fff; }
+.osu-pl-row .x { margin-left: 2px; }
+.osu-pl-mode.is-on { color: #ff9ac8; border-color: rgba(255,102,170,.65); background: rgba(255,102,170,.12); }
+.osu-pl-mode.is-one { color: #ffd166; border-color: rgba(255,209,102,.6); }
+/* 结算：与个人最佳逐项差值 */
+.osu-res-delta { margin: 4px 0 0; font-size: 11px; letter-spacing: .04em; color: rgba(255,255,255,.62); }
+.osu-res-delta b { color: #9ee493; }
+.osu-res-delta.down b { color: #ff8fbc; }

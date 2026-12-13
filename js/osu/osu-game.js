@@ -487,7 +487,7 @@ var OSU = window.Osu = window.Osu || {};
     }
     if (S.mode === 'std' || S.mode === 'catch') {
       ctx.beginPath();
-      ctx.arc(S.cursor.x, S.cursor.y, 7, 0, 6.283);
+      ctx.arc(S.cursor.x, S.cursor.y, 7 * ((OSU.settings ? OSU.settings.num('cursorSize', 100) : 100) / 100), 0, 6.283);
       ctx.strokeStyle = U.rgba(pal.secondary, .8);
       ctx.lineWidth = 2;
       ctx.stroke();

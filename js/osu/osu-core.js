@@ -593,6 +593,9 @@ var OSU = window.Osu = window.Osu || {};
   var lastBuzz = 0;
   OSU.buzz = function (ms) {
     if (!OSU.settings || !OSU.settings.on('haptic')) return;
+    var lvl = OSU.settings.num('haptic', 1);
+    if (!lvl || !navigator.vibrate) return;
+    ms = Math.round(ms * (lvl >= 2 ? 1.7 : 1));
     if (!navigator.vibrate) return;
     var now = performance.now();
     if (now - lastBuzz < 45) return;

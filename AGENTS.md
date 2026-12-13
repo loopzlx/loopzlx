@@ -409,3 +409,11 @@ npm run release -- --patch --note "中文" --noteEn "English" [--push]
 - 尾奏自动收：`S.lastEnd + 0.6` 直接 `finish`，不再干等 `songEnd` 的 2.2s 余量；练习 A-B 不受影响。
 - 低血心跳：HP<30 且非 NF/练习时每 0.9s 一声（`S.heartAt` 计时，开局重置 -9），连击 50/100/… 走 `audio.milestone(n)` 递进音高。
 - 数据备份：维护页 EXPORT/IMPORT 扫 `localStorage` 里 `^(osu[._]|lzx\.osu)` 的键（设置、键位、歌单、收藏、历史、回放），导出 `{app,v,at,data}` JSON，导入校验前缀后写回并 reload；实测 35/7 两个值往返成功。
+
+## §34 v7.58.0 触屏与观感（第二波）
+- 镜像布局：`osu-boot.js` 的 `mlane(lane)` 按 `impl.cols` 翻转（mania 4 / catch 2 / std 1），键盘与触屏同路；视觉靠 `#osu-app.is-mirror` 的 `direction:rtl`。
+- 键位条：CSS 变量 `--pad-h/--pad-op` 由 settings.apply 写入；注意 `--osu-pads-h` 只在 resize/HUD 时测量，游玩中改高度需重进生效。
+- 色盲配色：替换 `OSUS.C.JUDGE[].color`，原色存 `C._cbBase` 供还原；HUD/结算读同一常量，自动跟随。
+- 震动分档：`haptic` 由布尔扩为 0/1/2，`OSU.buzz` 按档乘系数；旧值 1 兼容。
+- 歌单模式：`osu_pl_mode` 存 `{shuffle,repeat}`，repeat 三态；`plNextIndex` 统一处理随机/回卷/单曲，`plOnResult` 单曲时原地重开。
+- 结算差值：`showResult` 在 PB 卡片后插入 `.osu-res-delta`（分数差 + 准确率差），负值 `.down` 变粉。

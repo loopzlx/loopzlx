@@ -1,6 +1,12 @@
 {
-  "version": "7.57.0",
+  "version": "7.58.0",
   "items": [
+    {
+      "version": "7.58.0",
+      "date": "2026-12-13",
+      "note": "触屏与观感：左右手镜像、键位条高度/透明度、色盲配色、减少动效、光标大小、震动三档、歌单随机/循环/排序、结算 vs PB 差值",
+      "noteEn": "Touch & feel: mirror layout, pad height/opacity, colour-blind palette, reduced motion, cursor size, 3-step vibration, playlist shuffle/repeat/reorder, delta vs PB"
+    },
     {
       "version": "7.57.0",
       "date": "2026-12-13",
@@ -12,12 +18,6 @@
       "date": "2026-12-13",
       "note": "osu：校准向导按原版重做（BPM 节拍器 + 扫线 + 敲击均值/抖动）；新增歌单模式（卡片/详情加入、抽屉队列、结算 NEXT 倒计时自动下一首）；修小屏顶栏换行重叠、搜索框塌缩、结算横向溢出、矮横屏详情够不着",
       "noteEn": "osu: offset wizard rebuilt (BPM metronome, sweep, mean/jitter); playlist mode (add from card/detail, queue drawer, auto-next with NEXT countdown); fixed small-screen topbar overlap, collapsed search field, result overflow and short-landscape detail reachability"
-    },
-    {
-      "version": "7.55.1",
-      "date": "2026-12-13",
-      "note": "暂停时压暗 HUD，进度条不再横穿暂停面板",
-      "noteEn": "Dim the HUD while paused so the progress bar no longer cuts across the pause panel"
     }
   ]
 }

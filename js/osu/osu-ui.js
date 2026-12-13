@@ -1134,6 +1134,12 @@ var OSU = window.Osu = window.Osu || {};
         '<span>BEST</span><b>' + (best ? U.fmt(best.score) : '—') + '</b>' +
         '<em>' + (best ? best.acc.toFixed(2) + '% · ' + esc(best.rank) : '') + '</em>' +
         (isPB ? '<i>NEW RECORD</i>' : '') + '</div>';
+      if (prev && !S.practiceMode) {
+        var ds = S.score - prev.score, da = acc - prev.acc;
+        html += '<div class="osu-res-delta' + (ds < 0 ? ' down' : '') + '">vs BEST ' +
+          '<b>' + (ds >= 0 ? '+' : '−') + U.fmt(Math.abs(ds)) + '</b> · acc <b>' +
+          (da >= 0 ? '+' : '−') + Math.abs(da).toFixed(2) + '%</b></div>';
+      }
       if (top.length > 1) {
         html += '<div class="osu-res-board"><span>LOCAL TOP</span>';
         top.forEach(function (r, i) {
@@ -1900,12 +1906,35 @@ var OSU = window.Osu = window.Osu || {};
 
   /* ---------------- 歌单 / playlist ---------------- */
   var PL_KEY = 'osu_playlist_v1';
-  var pl = { ids: [], run: false, idx: -1, timer: 0 };
+  var PL_MODE_KEY = 'osu_pl_mode';
+  var pl = { ids: [], run: false, idx: -1, timer: 0, shuffle: 0, repeat: 0 };
 
   function plSave() { try { localStorage.setItem(PL_KEY, JSON.stringify(pl.ids)); } catch (e) {} }
-  function plLoad() { try { var a = JSON.parse(localStorage.getItem(PL_KEY) || '[]'); if (Array.isArray(a)) pl.ids = a.map(String); } catch (e) { pl.ids = []; } }
+  function plLoad() {
+    try { var a = JSON.parse(localStorage.getItem(PL_KEY) || '[]'); if (Array.isArray(a)) pl.ids = a.map(String); } catch (e) { pl.ids = []; }
+    try { var m = JSON.parse(localStorage.getItem(PL_MODE_KEY) || 'null'); if (m) { pl.shuffle = m.shuffle ? 1 : 0; pl.repeat = Number(m.repeat) || 0; } } catch (e) {}
+  }
+  function plModeSave() { try { localStorage.setItem(PL_MODE_KEY, JSON.stringify({ shuffle: pl.shuffle, repeat: pl.repeat })); } catch (e) {} }
+  UI.plPaintMode = function () {
+    var sh = $('osu-pl-shuffle'), rp = $('osu-pl-repeat');
+    if (sh) { sh.classList.toggle('is-on', !!pl.shuffle); sh.title = t('pl.shuffle', '随机播放'); }
+    if (rp) {
+      rp.classList.toggle('is-on', !!pl.repeat);
+      rp.classList.toggle('is-one', pl.repeat >= 2);
+      rp.textContent = pl.repeat >= 2 ? '↺' : '↻';
+      rp.title = pl.repeat >= 2 ? t('pl.repeatOne', '单曲循环') : (pl.repeat ? t('pl.repeat', '列表循环') : t('pl.repeatOff', '不循环'));
+    }
+  };
   function plNextIndex(from) {
-    for (var j = from + 1; j < pl.ids.length; j++) if (UI.getItem(pl.ids[j])) return j;
+    var n = pl.ids.length;
+    if (pl.shuffle && n > 1) {
+      var pool = [];
+      for (var k = 0; k < n; k++) if (k !== from && UI.getItem(pl.ids[k])) pool.push(k);
+      if (!pool.length) return -1;
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+    for (var j = from + 1; j < n; j++) if (UI.getItem(pl.ids[j])) return j;
+    if (pl.repeat && n) { for (var q = 0; q < n; q++) if (UI.getItem(pl.ids[q])) return q; }
     return -1;
   }
 
@@ -1941,12 +1970,17 @@ var OSU = window.Osu = window.Osu || {};
         '<div class="c"' + (it.bgUrl ? ' style="background-image:url(&quot;' + esc(it.bgUrl) + '&quot;)"' : '') + '>' +
         (it.bgUrl ? '' : (C.MODE_ICON[c.mode || 'std'] || '♪')) + '</div>' +
         '<div class="t"><b>' + esc(c.title || '—') + '</b><small>' + esc(c.artist || '') + ' · ★' + OSU.starRating(c).toFixed(1) + '</small></div>' +
+        '<button type="button" class="mv up" title="Up">▲</button>' +
+        '<button type="button" class="mv dn" title="Down">▼</button>' +
         '<button type="button" class="x" title="Remove">✕</button>';
-      row.addEventListener('click', function (e) { if (e.target.closest('.x')) return; UI.plStart(i); });
+      row.addEventListener('click', function (e) { if (e.target.closest('button')) return; UI.plStart(i); });
       row.querySelector('.x').addEventListener('click', function (e) { e.stopPropagation(); UI.plRemove(id); });
+      row.querySelector('.up').addEventListener('click', function (e) { e.stopPropagation(); UI.plMove(i, -1); });
+      row.querySelector('.dn').addEventListener('click', function (e) { e.stopPropagation(); UI.plMove(i, 1); });
       box.appendChild(row);
     });
     plSave();
+    UI.plPaintMode();
   };
 
   UI.plToggle = function (it) {
@@ -1955,6 +1989,15 @@ var OSU = window.Osu = window.Osu || {};
     if (k >= 0) { pl.ids.splice(k, 1); UI.toast(t('pl.removed', '已从歌单移除')); }
     else { pl.ids.push(id); UI.toast(t('pl.added', '已加入歌单')); }
     UI.plRender(); UI.renderDetail();
+  };
+
+  UI.plMove = function (i, d) {
+    var j = i + d;
+    if (j < 0 || j >= pl.ids.length) return;
+    var tmp = pl.ids[i]; pl.ids[i] = pl.ids[j]; pl.ids[j] = tmp;
+    if (pl.run && pl.idx === i) pl.idx = j;
+    else if (pl.run && pl.idx === j) pl.idx = i;
+    UI.plRender();
   };
 
   UI.plRemove = function (id) {
@@ -2016,6 +2059,7 @@ var OSU = window.Osu = window.Osu || {};
     if (!btn) return;
     clearTimeout(pl.timer); pl.timer = 0;
     var next = pl.run ? plNextIndex(pl.idx) : -1;
+    if (next < 0 && pl.repeat >= 2 && pl.run) next = pl.idx;
     if (next < 0) {
       btn.hidden = true;
       if (pl.run) { pl.run = false; UI.plBadge(); }
@@ -2097,6 +2141,8 @@ var OSU = window.Osu = window.Osu || {};
     });
     on($('osu-pl-btn'), 'click', UI.plOpen);
     on($('osu-pl-close'), 'click', UI.plClose);
+    on($('osu-pl-shuffle'), 'click', function () { pl.shuffle = pl.shuffle ? 0 : 1; plModeSave(); UI.plPaintMode(); });
+    on($('osu-pl-repeat'), 'click', function () { pl.repeat = (pl.repeat + 1) % 3; plModeSave(); UI.plPaintMode(); });
     on($('osu-detail-pl'), 'click', function () { UI.plToggle(selected); });
     on($('osu-pl-play'), 'click', UI.plPlayAll);
     on($('osu-pl-clear'), 'click', UI.plClear);

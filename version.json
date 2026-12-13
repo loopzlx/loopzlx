@@ -1,7 +1,13 @@
 {
-  "version": "7.57.0",
+  "version": "7.58.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.58.0",
+      "date": "2026-12-13",
+      "note": "触屏与观感：左右手镜像、键位条高度/透明度、色盲配色、减少动效、光标大小、震动三档、歌单随机/循环/排序、结算 vs PB 差值",
+      "noteEn": "Touch & feel: mirror layout, pad height/opacity, colour-blind palette, reduced motion, cursor size, 3-step vibration, playlist shuffle/repeat/reorder, delta vs PB"
+    },
     {
       "version": "7.57.0",
       "date": "2026-12-13",

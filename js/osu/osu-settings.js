@@ -29,7 +29,13 @@ var OSUS = window.Osu = window.Osu || {};
     hudScale: 1,     // HUD 尺寸：0 紧凑 / 1 标准 / 2 大号
     wake: 1,         // 游玩时防熄屏（Screen Wake Lock）
     haptic: 1,       // 命中触感反馈（手机）
-    trail: 0         // 指针拖尾
+    trail: 0,        // 指针拖尾
+    mirror: 0,       // 左右手镜像（mania / taiko / catch 的键位条左右对调）
+    padHeight: 56,   // 触屏键位条高度 px
+    padOpacity: 100, // 触屏键位条不透明度 %
+    cursorSize: 100, // 光标大小 %
+    colorblind: 0,   // 色盲友好判定配色
+    reduceMotion: 0  // 减少动效
   };
 
   var cur = {};
@@ -83,6 +89,22 @@ var OSUS = window.Osu = window.Osu || {};
       var sc = cur.hudScale;
       hud.classList.toggle('hud-size-compact', sc === 0);
       hud.classList.toggle('hud-size-large', sc === 2);
+    }
+    var app = document.getElementById('osu-app');
+    if (app) {
+      app.classList.toggle('is-reduce-motion', !!cur.reduceMotion);
+      app.classList.toggle('is-mirror', !!cur.mirror);
+      app.style.setProperty('--pad-h', (cur.padHeight || 56) + 'px');
+      app.style.setProperty('--pad-op', String((cur.padOpacity == null ? 100 : cur.padOpacity) / 100));
+    }
+    if (OSUS.C && OSUS.C.JUDGE) {
+      var C = OSUS.C;
+      if (!C._cbBase) {
+        C._cbBase = {};
+        C.JUDGE.forEach(function (j) { C._cbBase[j.key] = j.color; });
+      }
+      var CB = { PERFECT: '#4fc3f7', GREAT: '#81c784', GOOD: '#ffd54f', OK: '#ffb74d', MEH: '#b39ddb', MISS: '#ef5350', BREAK: '#ef5350' };
+      C.JUDGE.forEach(function (j) { j.color = cur.colorblind ? (CB[j.key] || j.color) : (C._cbBase[j.key] || j.color); });
     }
     if (OSUS.audio && OSUS.audio.applyMix) {
       OSUS.audio.applyMix({ master: cur.master, music: cur.music, sfx: cur.sfx });
@@ -487,6 +509,9 @@ var OSUS = window.Osu = window.Osu || {};
     if (tab === 'graphics') {
       addSlider(page, 'bgDim', '背景暗度', '0% 原图 · 100% 全黑', 0, 100);
       addToggle(page, 'bgBlur', '背景模糊', '模糊游玩背景，让音符更清楚');
+      addSlider(page, 'cursorSize', '光标大小', 'std / catch 的指针尺寸', 60, 160);
+      addToggle(page, 'colorblind', '色盲友好配色', '判定色换成蓝 / 绿 / 黄 / 紫，红绿色弱也能分清');
+      addToggle(page, 'reduceMotion', '减少动效', '关掉界面过渡与粒子动画，低端机更稳');
       addSlider(page, 'scroll', '滚动速度', '影响 std 打圈收缩与 mania 下落速度', 80, 160);
       addSlider(page, 'odOverride', '判定难度 OD', '决定判定窗口宽度；-1 表示跟随每张谱面自己的 OD', -1, 10, function (v) { var en = OSUS.i18n && OSUS.i18n.lang && OSUS.i18n.lang() === 'en'; return v < 0 ? (en ? 'Beatmap OD' : '谱面默认') : 'OD ' + v; });
       var note = el('p', 'osu-set-tip', '滚动速度 100% 对应 osu! 标准 AR 表现；调高会让前奏更短、判断更紧。');
@@ -501,8 +526,14 @@ var OSUS = window.Osu = window.Osu || {};
       addToggle(page, 'showFps', '显示帧率', '游玩界面右下角显示实时 FPS');
       addHudScale(page);
       addToggle(page, 'wake', '游玩时防熄屏', '锁住屏幕，长图不会打到一半自动变暗（浏览器支持时生效）');
-      addToggle(page, 'haptic', '命中触感反馈', '手机上每一下判定轻震一下，MISS 稍长；桌面浏览器无效果');
       addToggle(page, 'trail', '指针拖尾', 'std / catch 的光标后面拖一串渐隐残影');
+      addToggle(page, 'mirror', '左右手镜像', 'mania / taiko / catch 的键位与触屏条左右对调，左手习惯用');
+      addSlider(page, 'padHeight', '键位条高度', '触屏按键的高度（像素），手大或小屏可以调高', 44, 110, function (v) { return v + ' px'; });
+      addSlider(page, 'padOpacity', '键位条透明度', '按键挡住谱面时调低，30% 起仍可点', 30, 100);
+      addAction(page, '震动强度', '手机打击反馈的强弱；关掉就不再震', '切换', function () {
+        var v = (OSUS.settings.num('haptic', 1) + 1) % 3;   /* 0 关 / 1 标准 / 2 强 */
+        OSUS.settings.set('haptic', v); render();
+      });
     }
 
     if (tab === 'input') {
@@ -619,6 +650,14 @@ var OSUS = window.Osu = window.Osu || {};
     '备份成绩与设置': 'Backup scores & settings', '导出成 JSON：设置、键位、歌单、收藏、历史成绩与回放（不含谱面音频）': 'export JSON: settings, keybinds, playlist, favourites, scores and replays (no audio)',
     '文件格式不对': 'Unrecognised file',
     '游玩时防熄屏': 'Keep screen awake', '锁住屏幕，长图不会打到一半自动变暗（浏览器支持时生效）': 'hold a screen wake lock so long maps do not dim the display (where supported)',
+    '左右手镜像': 'Mirror layout', 'mania / taiko / catch 的键位与触屏条左右对调，左手习惯用': 'flip lanes and touch pads left-to-right for left-handed play',
+    '键位条高度': 'Pad height', '触屏按键的高度（像素），手大或小屏可以调高': 'height of the touch pads in pixels',
+    '键位条透明度': 'Pad opacity', '按键挡住谱面时调低，30% 起仍可点': 'lower it when pads cover the playfield; still tappable at 30%',
+    '震动强度': 'Vibration', '手机打击反馈的强弱；关掉就不再震': 'strength of the haptic feedback on phones; off disables it',
+    '切换': 'Cycle',
+    '光标大小': 'Cursor size', 'std / catch 的指针尺寸': 'pointer size in std / catch',
+    '色盲友好配色': 'Colour-blind palette', '判定色换成蓝 / 绿 / 黄 / 紫，红绿色弱也能分清': 'judgement colours switch to blue / green / amber / violet',
+    '减少动效': 'Reduce motion', '关掉界面过渡与粒子动画，低端机更稳': 'disable UI transitions and particle animation',
     '指针拖尾': 'Cursor trail', 'std / catch 的光标后面拖一串渐隐残影': 'fade a short ghost trail behind the cursor in std / catch',
     '命中触感反馈': 'Hit haptics', '手机上每一下判定轻震一下，MISS 稍长；桌面浏览器无效果': 'a short vibration per judgement on phones, longer on misses; no effect on desktop',
     '本地占用': 'Local storage', '导入谱面的音频与背景存在浏览器 IndexedDB 里，这里是实际占用体积': 'audio and backgrounds of imported beatmaps live in IndexedDB — this is the real footprint',
