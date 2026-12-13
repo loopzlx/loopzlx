@@ -1,7 +1,13 @@
 {
-  "version": "7.55.0",
+  "version": "7.55.1",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.55.1",
+      "date": "2026-12-13",
+      "note": "暂停时压暗 HUD，进度条不再横穿暂停面板",
+      "noteEn": "Dim the HUD while paused so the progress bar no longer cuts across the pause panel"
+    },
     {
       "version": "7.55.0",
       "date": "2026-12-13",

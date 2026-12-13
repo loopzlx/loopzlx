@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:core v7.55.0 — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:core v7.55.1 — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/achievements.js、js/app/site-nav.js、js/app/oauth.js、js/app/leaderboard.js、js/app/audio-player.js、js/app/main.js、js/app/cmdk.js */
 /* ==== js/app/achievements.js ==== */
 /* achievements.js —— 跨模块成就系统

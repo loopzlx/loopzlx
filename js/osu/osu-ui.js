@@ -1236,6 +1236,8 @@ var OSU = window.Osu = window.Osu || {};
   UI.showPause = function (on) {
     var p = $('osu-pause');
     if (p) p.classList.toggle('is-on', !!on);
+    var play = $('osu-play');
+    if (play) play.classList.toggle('is-paused', !!on);  /* 暂停时把 HUD 压暗，进度条别横穿卡片 */
     if (on && UI.practiceRange) UI.practiceRange();
   };
 

@@ -1,6 +1,12 @@
 {
-  "version": "7.55.0",
+  "version": "7.55.1",
   "items": [
+    {
+      "version": "7.55.1",
+      "date": "2026-12-13",
+      "note": "暂停时压暗 HUD，进度条不再横穿暂停面板",
+      "noteEn": "Dim the HUD while paused so the progress bar no longer cuts across the pause panel"
+    },
     {
       "version": "7.55.0",
       "date": "2026-12-13",
@@ -12,12 +18,6 @@
       "date": "2026-12-13",
       "note": "osu 结算新增 25 档打击误差分布（±160ms，一眼看出抢拍还是拖拍）；设置新增指针拖尾开关，std/catch 光标带渐隐残影",
       "noteEn": "osu results gain a 25-bin hit-error histogram (±160ms, shows rushing vs dragging at a glance); new cursor trail toggle for std/catch"
-    },
-    {
-      "version": "7.53.1",
-      "date": "2026-12-13",
-      "note": "osu 谱面分享卡：一键生成 1200×630 卡片图，可存图/系统分享；分享链接优先带 osu! 谱面集 ID，对方打开自动下载同一张谱面（演示谱也可直开）",
-      "noteEn": "osu beatmap share card: 1200×630 image with save/system share; links carry the osu! beatmapset ID so the other side auto-downloads the same map (demo charts work too)"
     }
   ]
 }
