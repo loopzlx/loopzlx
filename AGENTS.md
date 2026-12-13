@@ -364,3 +364,12 @@ npm run release -- --patch --note "中文" --noteEn "English" [--push]
 - **校准**：面板打开先回显当前 `hitOffset`，敲击时显示平均值 + 标准差，少于 3 下不给应用（`calib.need`）。
 - **TYPE 本地字体**：`#tfFont` 读成 ArrayBuffer → `new FontFace('LZXUserFontN', buf)` → `await face.load()` → `document.fonts.add()`，再 push 进 `FONTS` 当普通字体参与 tabs/样张/glyph/阶梯/代码；只在当前页有效，不落盘。
 - **测试坑**：竖屏打开 osu 会弹「把手机横过来玩」提示层，`#ml-hint` 会吃掉 CDP 的 touchStart，`tests/57-osu-touch.py` 已改为先移除提示层并 `MobileLandscape.setEnabled(false)`。
+
+## 29. v7.53.x · osu 谱面分享卡 + 可落地深链（2026-12-13）
+
+- **静态站做不了「每人不同」的 OG 预览**：`load.html?osu=` 的 meta 是固定文件，爬虫不跑 JS，所以分享改成「卡片图 + 链接」：`UI.openShare()` 画 1200×630 谱面卡（封面、曲名、难度、星级、模式/物件/时长、链接），可存图 / 系统分享，群里直接看见曲名难度。
+- **链接要真的打得开**：导入时把来源谱面集 ID 记进 `item.setId`（`UI.handleFiles(files,{setId})` → `addChart(...,setId)` → IndexedDB `rec.setId`），`UI.shareUrl()` 优先用它；对方打开 `?osu=<数字>` 时 `applyDeepLink` 走 `UI.fetchSet(id)` 自动下载再选中，不认识的字符串 ID 才回退成本机 `item.id`。
+- **不要用模块级 `pendingSetId` 传来源 ID**：后台「入门经典曲目」也在并发导入，会互相覆盖，导致 ID 记到别的谱面上。必须走参数。
+- **深链要每次 open 都查**：`loadLibrary()` 只在首次 init resolve，用户中途关掉再开时不会重跑；`osu-boot.js` 的 `onOpen` 里再调一次 `applyDeepLink()`。
+- **演示谱深链**：`?osu=demo-<mode>` 没有曲库条目，直接切模式、渲染选曲页并点第一张卡；`UI.sharePortable()` 判断链接是否跨设备可用，本机导入的谱面在分享面板里改提示「发图更靠谱」。
+- **弹层在横屏要两栏**：1200×630 的图缩到 95vw 后有 300+ 高，竖排按钮会溢出屏幕；横屏块用 `grid-template-areas:"cv head" "cv link" "cv actions" "cv hint"`，右侧 178px 放按钮。

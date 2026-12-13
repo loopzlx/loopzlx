@@ -1,7 +1,13 @@
 {
-  "version": "7.53.0",
+  "version": "7.53.1",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.53.1",
+      "date": "2026-12-13",
+      "note": "osu 谱面分享卡：一键生成 1200×630 卡片图，可存图/系统分享；分享链接优先带 osu! 谱面集 ID，对方打开自动下载同一张谱面（演示谱也可直开）",
+      "noteEn": "osu beatmap share card: 1200×630 image with save/system share; links carry the osu! beatmapset ID so the other side auto-downloads the same map (demo charts work too)"
+    },
     {
       "version": "7.53.0",
       "date": "2026-12-13",

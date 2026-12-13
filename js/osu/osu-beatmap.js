@@ -274,7 +274,7 @@ var OSU = window.Osu = window.Osu || {};
       id: item.id, mode: item.mode, title: item.title, artist: item.artist,
       creator: item.creator, charts: item.charts, dl: item.dl || 0,
       audioBlob: item.audioBlob || null, bgBlob: item.bgBlob || null, zipName: item.zipName || '',
-      savedAt: Date.now()
+      setId: item.setId || '', savedAt: Date.now()
     };
     return tx('readwrite', function (s) { return s.put(rec); }).catch(function () { return null; });
   };

@@ -1875,3 +1875,40 @@ html.theme-paper .osu-classics .cl-box, html.theme-paper .cl-tier { border-radiu
   .osu-mods { max-width: 100%; flex-wrap: wrap; }
   .osu-foot-right { margin-left: auto; }
 }
+
+/* ---------------- 谱面分享卡 ---------------- */
+.osu-share {
+  position: absolute; inset: 0; display: none; place-items: center; padding: 14px;
+  background: color-mix(in srgb, #000 78%, transparent); z-index: 11;
+}
+.osu-share.is-on { display: grid; }
+.osu-share-card {
+  width: min(780px, 95vw); max-height: 94%; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 10px; padding: 14px;
+  border-radius: 14px;
+  border: 1px solid var(--glass-border, rgba(138,43,226,.4));
+  background: color-mix(in srgb, var(--glass-bg, rgba(15,8,25,.92)) 96%, transparent);
+}
+.osu-share-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.osu-share-head h3 { margin: 0; font-size: 13px; letter-spacing: .22em; }
+#osu-share-cv { width: 100%; height: auto; display: block; border-radius: 10px; background: #08050e; }
+.osu-share-link { font: 11px/1.5 "Share Tech Mono", ui-monospace, monospace; color: var(--text-muted, #a78bcc); word-break: break-all; }
+.osu-share-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.osu-share-actions .osu-btn { flex: 1 1 auto; }
+.osu-share-hint { margin: 0; font-size: 10.5px; color: var(--text-muted, #a78bcc); }
+@media (orientation: landscape) and (max-height: 520px) {
+  /* 横屏高度不够：卡片改成「左边图 + 右边按钮」两栏，整块一屏装下 */
+  .osu-share-card {
+    width: min(760px, 96vw); padding: 10px;
+    display: grid; gap: 8px 12px; align-items: start;
+    grid-template-columns: minmax(0, 1fr) 178px;
+    grid-template-areas: "cv head" "cv link" "cv actions" "cv hint";
+  }
+  .osu-share-head { grid-area: head; }
+  #osu-share-cv { grid-area: cv; }
+  .osu-share-link { grid-area: link; font-size: 9.5px; line-height: 1.35; padding: 6px 8px; }
+  .osu-share-actions { grid-area: actions; flex-direction: column; gap: 6px; }
+  .osu-share-actions .osu-btn { padding: 8px 10px; font-size: 11px; }
+  .osu-share-hint { grid-area: hint; font-size: 9.5px; }
+  .osu-share-head h3 { font-size: 10px; letter-spacing: .12em; white-space: nowrap; }
+}

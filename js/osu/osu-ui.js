@@ -366,7 +366,11 @@ var OSU = window.Osu = window.Osu || {};
 
   /* ---------------- 曲库增删 ---------------- */
   UI.getItem = function (id) {
-    for (var i = 0; i < library.length; i++) if (library[i].id === id) return library[i];
+    var key = String(id);
+    for (var i = 0; i < library.length; i++) {
+      if (library[i].id === id) return library[i];
+      if (library[i].setId && String(library[i].setId) === key) return library[i];
+    }
     return null;
   };
 
@@ -403,7 +407,7 @@ var OSU = window.Osu = window.Osu || {};
           id: r.id, demo: false, mode: r.mode, title: r.title, artist: r.artist,
           charts: r.charts || [], dl: r.dl || 0,
           audioBlob: r.audioBlob || null, bgBlob: r.bgBlob || null, bgUrl: bgUrl,
-          zipName: r.zipName || ''
+          zipName: r.zipName || '', setId: r.setId || ''
         });
       });
       if (rows.length) OSU.log('LIBRARY // restored ' + rows.length + ' set(s)');
@@ -432,13 +436,62 @@ var OSU = window.Osu = window.Osu || {};
     var chart = UI.curChart() || {};
     var mode = chart.mode || viewMode || 'std';
     var mods = modIds().join('');
-    var q = 'osu=' + encodeURIComponent(selected.id) + '&mode=' + mode + (mods ? '&mods=' + mods : '');
+    /* 有谱面集 ID 就用它：别人打开会自动去镜像下载，链接才算真的分享得出去 */
+    var key = selected.setId || selected.id;
+    var q = 'osu=' + encodeURIComponent(key) + '&mode=' + mode + (mods ? '&mods=' + mods : '');
     return location.origin + location.pathname + '?' + q;
   };
+
+  function openItem(item) {
+    if (!item) return false;
+    if (item.charts && item.charts[0] && item.charts[0].mode) viewMode = item.charts[0].mode;
+    selected = item;
+    UI.renderMods();
+    UI.showView('select');
+    UI.renderSelect();
+    return true;
+  }
+
   UI.applyDeepLink = function () {
     var id = qp('osu');
     if (!id) return false;
+    function applyMods() {
+      var ms = (qp('mods') || '').toUpperCase();
+      if (!ms) return;
+      S.mods = {};
+      for (var k = 0; k < MODS_ALL.length; k++) if (ms.indexOf(MODS_ALL[k]) >= 0) S.mods[MODS_ALL[k]] = true;
+      UI.renderMods();
+    }
+    function autoPlay() {
+      if (qp('play') === '1') setTimeout(function () { var b = $('osu-btn-start'); if (b) b.click(); }, 450);
+    }
+    var dm = /^demo-(std|taiko|catch|mania)$/.exec(id);
+    if (!UI.getItem(id) && dm) {
+      /* 演示谱没有曲库条目：直接切到对应模式并选中那张 demo 卡 */
+      viewMode = dm[1];
+      UI.renderSelect(); UI.showView('select');
+      var card = document.querySelector('#osu-song-list .osu-song-card');
+      if (card) card.click();
+      applyMods(); autoPlay();
+      try { sessionStorage.removeItem('osu_deeplink'); } catch (e) {}
+      return true;
+    }
     var item = UI.getItem(id);
+    if (!item && /^\d+$/.test(id)) {
+      /* 别人分享的 osu! 谱面集 ID：本地没有就自己去镜像拉一份 */
+      UI.loading(true, t('share.fetching', '正在下载谱面') + ' #' + id + ' …');
+      OSU.log('DEEPLINK // fetch set #' + id);
+      UI.fetchSet(id).then(function () {
+        UI.loading(false);
+        var it = UI.getItem(id) || library[library.length - 1];
+        if (!it) { UI.toast(t('share.failed', '谱面下载失败')); return; }
+        openItem(it);
+        applyMods();
+        try { sessionStorage.removeItem('osu_deeplink'); } catch (e) {}
+        autoPlay();
+      }).catch(function () { UI.loading(false); UI.toast(t('share.failed', '谱面下载失败')); });
+      return true;
+    }
     if (!item) {
       var low = id.toLowerCase();
       for (var i = 0; i < library.length; i++) {
@@ -448,30 +501,171 @@ var OSU = window.Osu = window.Osu || {};
     if (!item) return false;
     var m = qp('mode');
     if (m && MODE_NUM[m] != null) viewMode = m;
-    else if (item.charts && item.charts[0] && item.charts[0].mode) viewMode = item.charts[0].mode;
-    selected = item;
-    var ms = (qp('mods') || '').toUpperCase();
-    if (ms) {
-      S.mods = {};
-      for (var k = 0; k < MODS_ALL.length; k++) if (ms.indexOf(MODS_ALL[k]) >= 0) S.mods[MODS_ALL[k]] = true;
-    }
-    UI.renderMods();
-    UI.showView('select');
-    UI.renderSelect();
-    OSU.log('DEEPLINK // ' + item.title + ' · ' + viewMode + (ms ? ' +' + ms : ''));
+    openItem(item);
+    applyMods();
+    OSU.log('DEEPLINK // ' + item.title + ' · ' + viewMode);
     try { sessionStorage.removeItem('osu_deeplink'); } catch (e) {}
-    if (qp('play') === '1') setTimeout(function () { var b = $('osu-btn-start'); if (b) b.click(); }, 400);
+    autoPlay();
     return true;
   };
+
   UI.copyLink = function () {
     var url = UI.shareUrl();
     if (!url) return;
-    function done() { UI.toast(t('select.copied', '链接已复制') ); }
+    function done() { UI.toast(t('select.copied', '链接已复制')); }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { UI.toast(url); });
     else UI.toast(url);
   };
 
-  /* ---------------- Mods ---------------- */
+  /* ---------------- 谱面分享卡（1200×630） ---------------- */
+  var shareCv = null;
+  function roundRect(g, x, y, w, h, r) {
+    g.beginPath();
+    g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+  }
+  function fitText(g, text, max) {
+    var str = String(text || '');
+    if (g.measureText(str).width <= max) return str;
+    while (str.length > 1 && g.measureText(str + '…').width > max) str = str.slice(0, -1);
+    return str + '…';
+  }
+  function drawCard(cover) {
+    var c = UI.curChart() || {};
+    var cv = document.createElement('canvas');
+    cv.width = 1200; cv.height = 630;
+    var g = cv.getContext('2d');
+    var mode = c.mode || viewMode || 'std';
+    var accent = (C.MODE_COLOR && C.MODE_COLOR[mode]) || '#8a2be2';
+    var bg = g.createLinearGradient(0, 0, 1200, 630);
+    bg.addColorStop(0, '#08050e'); bg.addColorStop(.6, '#150a24'); bg.addColorStop(1, '#211033');
+    g.fillStyle = bg; g.fillRect(0, 0, 1200, 630);
+
+    /* 右侧封面 */
+    if (cover) {
+      var cw = 430, ch = 630, scale = Math.max(cw / cover.width, ch / cover.height);
+      var dw = cover.width * scale, dh = cover.height * scale;
+      g.save();
+      g.beginPath(); g.rect(770, 0, cw, ch); g.clip();
+      g.drawImage(cover, 770 + (cw - dw) / 2, (ch - dh) / 2, dw, dh);
+      var mask = g.createLinearGradient(720, 0, 980, 0);
+      mask.addColorStop(0, '#150a24'); mask.addColorStop(.55, 'rgba(21,10,36,.55)'); mask.addColorStop(1, 'rgba(21,10,36,.15)');
+      g.fillStyle = mask; g.fillRect(770, 0, cw, ch);
+      g.restore();
+    } else {
+      var gl = g.createRadialGradient(985, 315, 40, 985, 315, 330);
+      gl.addColorStop(0, accent); gl.addColorStop(1, 'rgba(0,0,0,0)');
+      g.globalAlpha = .35; g.fillStyle = gl; g.fillRect(650, 0, 550, 630); g.globalAlpha = 1;
+      /* 没封面时用模式名 + 同心圆当底纹，别留一整块空紫 */
+      g.save();
+      g.globalAlpha = .12; g.fillStyle = '#fff';
+      g.font = '700 122px ui-monospace, monospace'; g.textAlign = 'right'; g.textBaseline = 'alphabetic';
+      g.fillText(String(selected.mode || 'std').toUpperCase(), 1162, 512);
+      g.globalAlpha = .09; g.strokeStyle = '#fff'; g.lineWidth = 2;
+      for (var ri = 1; ri <= 3; ri++) { g.beginPath(); g.arc(985, 315, 110 * ri, 0, Math.PI * 2); g.stroke(); }
+      g.restore();
+    }
+
+    g.strokeStyle = 'rgba(255,255,255,.08)'; g.lineWidth = 3;
+    roundRect(g, 26, 26, 1148, 578, 22); g.stroke();
+    g.fillStyle = accent; roundRect(g, 64, 64, 6, 44, 3); g.fill();
+
+    g.fillStyle = 'rgba(255,255,255,.6)'; g.font = '500 21px ui-monospace, monospace';
+    g.fillText('LOOPZLX · osu! BEATMAP', 88, 94);
+
+    g.fillStyle = '#fff'; g.font = '800 58px system-ui,"PingFang SC",sans-serif';
+    g.fillText(fitText(g, c.title || 'Untitled', 660), 64, 210);
+
+    g.fillStyle = 'rgba(255,255,255,.62)'; g.font = '400 26px ui-monospace, monospace';
+    g.fillText(fitText(g, (c.artist || '') + '  —  [' + (c.version || '') + ']', 660), 64, 258);
+
+    g.fillStyle = 'rgba(255,255,255,.35)'; g.font = '400 17px ui-monospace, monospace';
+    g.fillText('MAPPED BY ' + String(c.creator || 'LOOPZLX').toUpperCase(), 64, 296);
+
+    var stars = OSU.starRating(c);
+    g.fillStyle = accent; g.font = '800 96px ui-monospace, monospace';
+    g.fillText('★ ' + stars.toFixed(1), 60, 430);
+    g.fillStyle = 'rgba(255,255,255,.4)'; g.font = '500 17px ui-monospace, monospace';
+    g.fillText('STAR RATING', 66, 464);
+
+    /* 模式 / 物件数 / 时长 */
+    var chips = [(C.MODE_CN && C.MODE_CN[mode]) || mode.toUpperCase(), (c.objects ? c.objects.length : 0) + ' OBJECTS', U.time(c.length || 30)];
+    var cx = 64;
+    chips.forEach(function (txt) {
+      g.font = '600 19px ui-monospace, monospace';
+      var w = g.measureText(txt).width + 34;
+      g.fillStyle = 'rgba(255,255,255,.07)';
+      roundRect(g, cx, 496, w, 42, 21); g.fill();
+      g.strokeStyle = 'rgba(255,255,255,.14)'; g.lineWidth = 1.5; roundRect(g, cx, 496, w, 42, 21); g.stroke();
+      g.fillStyle = 'rgba(255,255,255,.82)'; g.fillText(txt, cx + 17, 524);
+      cx += w + 12;
+    });
+
+    g.fillStyle = 'rgba(255,255,255,.34)'; g.font = '400 17px ui-monospace, monospace';
+    g.fillText('点击链接直接开打 · ' + UI.shareUrl().replace(/^https?:\/\//, ''), 64, 586);
+    return cv;
+  }
+  UI.sharePortable = function () {
+    if (!selected) return false;
+    return !!(selected.setId || /^demo-/.test(String(selected.id || '')));
+  };
+  UI.openShare = function () {
+    if (!selected) return;
+    var box = $('osu-share');
+    if (!box) return;
+    box.classList.add('is-on');
+    shareCv = null;
+    var cv = $('osu-share-cv');
+    function paint(img) {
+      shareCv = drawCard(img);
+      if (cv) { cv.width = 1200; cv.height = 630; cv.getContext('2d').drawImage(shareCv, 0, 0); }
+      var link = $('osu-share-link');
+      if (link) {
+        var nice = UI.shareUrl().replace(/^https?:\/\//, '');
+        /* 横屏右栏只有 178px，放不下整条 URL，只露查询串（卡片上已有完整地址） */
+        if (window.innerHeight <= 500 && nice.indexOf('?') > 0) nice = nice.slice(nice.indexOf('?'));
+        link.textContent = nice;
+      }
+      var hint = $('osu-share-hint');
+      if (hint) hint.textContent = UI.sharePortable()
+        ? t('share.hint', '存图直接发群；链接对方点开会自动下载同一张谱面')
+        : t('share.local', '这张谱面是本机导入的：链接只在你这台设备有效，发给别人请用上面的图片');
+    }
+    if (selected.bgUrl) {
+      var im = new Image();
+      im.onload = function () { paint(im); };
+      im.onerror = function () { paint(null); };
+      im.src = selected.bgUrl;
+    } else paint(null);
+  };
+  UI.closeShare = function () {
+    var box = $('osu-share');
+    if (box) box.classList.remove('is-on');
+  };
+  function shareFileName() {
+    var c = UI.curChart() || {};
+    return ('osu-' + (c.title || 'beatmap') + '-' + (c.version || '')).replace(/[^\w一-龥-]+/g, '_') + '.png';
+  }
+  UI.saveShareCard = function () {
+    if (!shareCv) { UI.toast(t('share.wait', '卡片还在生成…')); return; }
+    var a = document.createElement('a');
+    a.href = shareCv.toDataURL('image/png');
+    a.download = shareFileName();
+    a.click();
+    UI.toast(t('share.saved', '卡片已保存'));
+  };
+  UI.nativeShare = function () {
+    if (!shareCv) return;
+    if (!navigator.canShare || !navigator.share) { UI.saveShareCard(); return; }
+    shareCv.toBlob(function (blob) {
+      if (!blob) return;
+      var file = new File([blob], shareFileName(), { type: 'image/png' });
+      if (!navigator.canShare({ files: [file] })) { UI.saveShareCard(); return; }
+      navigator.share({ files: [file], title: (UI.curChart() || {}).title || 'osu!', text: UI.shareUrl() }).catch(function () {});
+    }, 'image/png');
+  };
+
+  /* ---------------- Mods ---------------- */  /* ---------------- Mods ---------------- */
   function modIds() { return Object.keys(S.mods).filter(function (k) { return S.mods[k]; }); }
 
   function applyMods() {
@@ -887,14 +1081,14 @@ var OSU = window.Osu = window.Osu || {};
   };
 
   /* ---------------- 曲库 / 导入 ---------------- */
-  UI.addChart = function (charts, audioBlob, bgBlob, bgUrl, zipName) {
+  UI.addChart = function (charts, audioBlob, bgBlob, bgUrl, zipName, setId) {
     var head = charts[0];
     var item = {
       id: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
       demo: false, mode: head.mode, title: head.title, artist: head.artist,
       creator: head.creator, charts: charts, dl: 0,
       audioBlob: audioBlob || null, bgBlob: bgBlob || null, bgUrl: bgUrl || null,
-      zipName: zipName || ''
+      zipName: zipName || '', setId: setId || ''
     };
     library.push(item);
     OSU.bm.storeItem(item);
@@ -908,7 +1102,8 @@ var OSU = window.Osu = window.Osu || {};
   };
 
   var pendingSelectVersion = null;
-  UI.handleFiles = function (files) {
+  UI.handleFiles = function (files, opts) {
+    var srcId = (opts && opts.setId) ? String(opts.setId) : '';
     var list = Array.prototype.slice.call(files || []).filter(function (f) { return f && /\.(osz|osu)$/i.test(f.name); });
     if (!list.length) { UI.toast('请选择 .osz 或 .osu 文件'); return; }
     var packages = list.filter(function (f) { return /\.osz$/i.test(f.name); });
@@ -961,11 +1156,19 @@ var OSU = window.Osu = window.Osu || {};
         charts = charts.filter(function (c) { var key = c.version + '|' + c.objects.length; if (seen[key]) return false; seen[key] = 1; return true; });
         charts.sort(function (a, b) { return a.objects.length - b.objects.length; });
         var signature = [charts[0].title, charts[0].artist, charts[0].creator, charts.map(function (c) { return c.version; }).join(',')].join('|').toLowerCase();
-        if (library.some(function (it) { return [it.title,it.artist,it.creator,(it.charts || []).map(function (c) { return c.version; }).join(',')].join('|').toLowerCase() === signature; })) {
-          errors.push((name || charts[0].title) + ': already imported'); return;
+        var dup = null;
+        for (var li = 0; li < library.length; li++) {
+          if ([library[li].title,library[li].artist,library[li].creator,(library[li].charts || []).map(function (c) { return c.version; }).join(',')].join('|').toLowerCase() === signature) { dup = library[li]; break; }
+        }
+        if (dup) {
+          /* 已经有了（比如从分享链接再下一次）：补上谱面集 ID 并选中它，别当失败 */
+          if (srcId && dup.setId !== srcId) { dup.setId = srcId; OSU.bm.storeItem(dup); }
+          selected = dup; UI.showView('select');
+          errors.push((name || charts[0].title) + ': already imported');
+          return;
         }
         var bgUrl = bgBlob ? URL.createObjectURL(bgBlob) : null;
-        var item = UI.addChart(charts, audioBlob, bgBlob, bgUrl, name);
+        var item = UI.addChart(charts, audioBlob, bgBlob, bgUrl, name, srcId);
         imported++;
         if (window.LZXAch) window.LZXAch.unlock('osu-import');
         UI.setBrowsedMode(mode); selected = item; if (pendingSelectVersion) { var pv = pendingSelectVersion; pendingSelectVersion = null; var pi = charts.findIndex(function (cc) { return cc.version === pv; }); if (pi >= 0) selected.dl = pi; } UI.showView('select');
@@ -980,6 +1183,8 @@ var OSU = window.Osu = window.Osu || {};
     if (st.running && !st.paused && !st.replayMode) { OSU.log(msg); return; }
     var t = $('osu-toast');
     if (!t) return;
+    var sh = $('osu-share');
+    if (sh && sh.classList.contains('is-on')) { OSU.log(msg); return; }
     t.textContent = msg;
     t.classList.add('is-on');
     clearTimeout(UI._toastT);
@@ -1274,7 +1479,7 @@ var OSU = window.Osu = window.Osu || {};
         return r.blob();
       }).then(function (blob) {
         var file = new File([blob], 'beatmapset-' + id + '.osz', { type: 'application/zip' });
-        return UI.handleFiles([file]).then(function(){ if (st) st.textContent = 'OK · ' + title; });
+        return UI.handleFiles([file], { setId: id }).then(function(){ if (st) st.textContent = 'OK · ' + title; });
       }).catch(function () { next(); });
     }
     next();
@@ -1300,7 +1505,7 @@ var OSU = window.Osu = window.Osu || {};
     function attempt(i) {
       if (i >= urls.length) return Promise.reject(new Error('download-failed'));
       return timedFetch(urls[i], 25000).then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); })
-        .then(function (blob) { return UI.handleFiles([new File([blob], fileName || ('beatmapset-' + id + '.osz'), { type: 'application/zip' })]); })
+        .then(function (blob) { return UI.handleFiles([new File([blob], fileName || ('beatmapset-' + id + '.osz'), { type: 'application/zip' })], { setId: id }); })
         .catch(function () { return attempt(i + 1); });
     }
     return attempt(0);
@@ -1474,7 +1679,12 @@ var OSU = window.Osu = window.Osu || {};
       } catch (e) {}
       OSU.game.start(c, c.mode);
     });
-    on($('osu-btn-share'), 'click', UI.copyLink);
+    on($('osu-btn-share'), 'click', UI.openShare);
+    on($('osu-share-close'), 'click', UI.closeShare);
+    on($('osu-share-copy'), 'click', UI.copyLink);
+    on($('osu-share-save'), 'click', UI.saveShareCard);
+    on($('osu-share-native'), 'click', UI.nativeShare);
+    on($('osu-share'), 'click', function (e) { if (e.target.id === 'osu-share') UI.closeShare(); });
 
     on($('osu-btn-pause'), 'click', function () { OSU.game.pause(); });
     on($('osu-btn-quit'), 'click', function () { OSU.game.quit(); });

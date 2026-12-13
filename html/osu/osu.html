@@ -276,6 +276,24 @@
       </div>
     </div>
 
+    <!-- 谱面分享卡：1200×630，可直接存图发群 -->
+    <div id="osu-share" class="osu-share">
+      <div class="osu-share-card">
+        <div class="osu-share-head">
+          <h3 data-o="share.title">SHARE BEATMAP</h3>
+          <button id="osu-share-close" class="osu-btn ghost small" aria-label="关闭">✕</button>
+        </div>
+        <canvas id="osu-share-cv" width="1200" height="630"></canvas>
+        <div class="osu-share-link" id="osu-share-link"></div>
+        <div class="osu-share-actions">
+          <button id="osu-share-copy" class="osu-btn" data-o="share.copy">COPY LINK</button>
+          <button id="osu-share-save" class="osu-btn" data-o="share.save">SAVE IMAGE</button>
+          <button id="osu-share-native" class="osu-btn primary" data-o="share.native">SHARE</button>
+        </div>
+        <p class="osu-share-hint" data-o="share.hint">存图直接发群；链接对方点开会自动下载同一张谱面</p>
+      </div>
+    </div>
+
     <div id="osu-toast" class="osu-toast"></div>
     <input type="file" id="osu-file" multiple accept=".osz,.osu,audio/*" hidden>
   </div>

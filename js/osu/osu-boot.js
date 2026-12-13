@@ -243,6 +243,8 @@ var OSU = window.Osu = window.Osu || {};
       if (OSU.settings && OSU.settings.apply) OSU.settings.apply();
       OSU.game.resize();
       setTimeout(function () { OSU.game.resize(); OSU.ui.renderMenu(); }, 60);
+      /* 每次打开都再看一眼有没有谱面深链（首屏载入时曲库可能还没读完） */
+      setTimeout(function () { try { if (OSU.ui && OSU.ui.applyDeepLink) OSU.ui.applyDeepLink(); } catch (e) {} }, 120);
       OSU.audio.init();
     },
     onClose: function () {
