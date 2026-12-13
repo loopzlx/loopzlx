@@ -238,7 +238,7 @@ var OSUS = window.Osu = window.Osu || {};
     var row = rowBox('帧率上限', '和 osu!lazer 的 Frame limiter 一样：限制渲染帧率可以省电 / 稳定帧时间');
     var box = el('div', 'osu-chips');
     FPS_LIMITS.forEach(function (o) {
-      var labTxt = (OSUS.i18n && OSUS.i18n.lang() === 'en') ? o.en : o.label;
+      var labTxt = (OSUS.i18n && OSUS.i18n.lang() !== 'zh') ? o.en : o.label;
       var b = el('button', 'osu-chip' + (SET.num('fpsLimit', 0) === o.v ? ' is-on' : ''), labTxt);
       b.type = 'button';
       b.setAttribute('title', o.en);
@@ -259,7 +259,7 @@ var OSUS = window.Osu = window.Osu || {};
     var row = rowBox('HUD 尺寸', '左上分数、右上 pp、底部判定统计的大小；横屏小屏选紧凑，平板选大号');
     var box = el('div', 'osu-chips');
     opts.forEach(function (o) {
-      var label = (OSUS.i18n && OSUS.i18n.lang() === 'en') ? o.en : o.zh;
+      var label = (OSUS.i18n && OSUS.i18n.lang() !== 'zh') ? o.en : o.zh;
       var b = el('button', 'osu-chip' + (SET.num('hudScale', 1) === o.v ? ' is-on' : ''), label);
       b.type = 'button';
       b.addEventListener('click', function () {
@@ -386,13 +386,13 @@ var OSUS = window.Osu = window.Osu || {};
             var pct = Math.round(Math.max(60, Math.min(160, (d.cursor <= 2 ? d.cursor * 100 : d.cursor))));
             OSUS.settings.set('cursorSize', pct);
           }
-          var en = OSUS.i18n && OSUS.i18n.lang() === 'en';
+          var en = OSUS.i18n && OSUS.i18n.lang() !== 'zh';
           if (OSUS.ui && OSUS.ui.toast) OSUS.ui.toast(en
             ? 'Imported ' + ((sk && sk.name) || d.name) + ' · ' + d.cols.length + ' colours'
             : '已导入皮肤 ' + ((sk && sk.name) || d.name) + ' · ' + d.cols.length + ' 色');
           render();
         }).catch(function () {
-          var en2 = OSUS.i18n && OSUS.i18n.lang() === 'en';
+          var en2 = OSUS.i18n && OSUS.i18n.lang() !== 'zh';
           if (OSUS.ui && OSUS.ui.toast) OSUS.ui.toast(en2
             ? 'Import failed: no Combo colours in that skin.ini'
             : '导入失败：这个包里没有 skin.ini 的 Combo 配色');
@@ -497,7 +497,7 @@ var OSUS = window.Osu = window.Osu || {};
 
   /* ---------------- 数据备份：设置 / 键位 / 歌单 / 收藏 / 成绩全在 localStorage ---------------- */
   var BK_RE = /^(osu[._]|lzx\.osu)/;
-  function msg(zh, en) { return (OSUS.i18n && OSUS.i18n.lang && OSUS.i18n.lang() === 'en') ? en : zh; }
+  function msg(zh, en) { return (OSUS.i18n && OSUS.i18n.lang && OSUS.i18n.lang() !== 'zh') ? en : zh; }
   function backupCollect() {
     var out = {};
     try {
@@ -584,7 +584,7 @@ var OSUS = window.Osu = window.Osu || {};
       addToggle(page, 'colorblind', '色盲友好配色', '判定色换成蓝 / 绿 / 黄 / 紫，红绿色弱也能分清');
       addToggle(page, 'reduceMotion', '减少动效', '关掉界面过渡与粒子动画，低端机更稳');
       addSlider(page, 'scroll', '滚动速度', '影响 std 打圈收缩与 mania 下落速度', 80, 160);
-      addSlider(page, 'odOverride', '判定难度 OD', '决定判定窗口宽度；-1 表示跟随每张谱面自己的 OD', -1, 10, function (v) { var en = OSUS.i18n && OSUS.i18n.lang && OSUS.i18n.lang() === 'en'; return v < 0 ? (en ? 'Beatmap OD' : '谱面默认') : 'OD ' + v; });
+      addSlider(page, 'odOverride', '判定难度 OD', '决定判定窗口宽度；-1 表示跟随每张谱面自己的 OD', -1, 10, function (v) { var en = OSUS.i18n && OSUS.i18n.lang && OSUS.i18n.lang() !== 'zh'; return v < 0 ? (en ? 'Beatmap OD' : '谱面默认') : 'OD ' + v; });
       var note = el('p', 'osu-set-tip', '滚动速度 100% 对应 osu! 标准 AR 表现；调高会让前奏更短、判断更紧。');
       page.appendChild(note);
       addFpsLimit(page);
@@ -767,7 +767,7 @@ var OSUS = window.Osu = window.Osu || {};
   };
 
   function applyLang(cats, body) {
-    var en = OSUS.i18n && OSUS.i18n.lang() === 'en';
+    var en = OSUS.i18n && OSUS.i18n.lang() !== 'zh';
     if (cats) {
       Array.prototype.forEach.call(cats.querySelectorAll('.tab-cn'), function (n) {
         n.style.display = en ? 'none' : '';

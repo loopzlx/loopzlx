@@ -2259,3 +2259,23 @@ html.theme-paper .osu-classics .cl-box, html.theme-paper .cl-tier { border-radiu
 .ed-corner{position:sticky;top:0;left:0;z-index:3;background:rgba(10,6,18,.96)}
 .osu-ed-foot{flex-wrap:wrap}
 .osu-ed-foot b{white-space:nowrap}
+
+/* v7.61 编辑器：std 判定区 + 撤销 */
+.osu-ed-tabs{display:flex;gap:4px}
+.osu-ed-std{flex:1 1 auto;min-height:0;display:flex;gap:10px;align-items:stretch}
+.osu-ed-std[hidden]{display:none}
+.ed-std-canvasbox{flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:rgba(0,0,0,.25);padding:6px}
+#ed-std-cv{width:100%;height:100%;max-height:100%;aspect-ratio:4/3;object-fit:contain;border-radius:8px;cursor:crosshair;touch-action:manipulation}
+.ed-std-side{flex:0 0 190px;display:flex;flex-direction:column;gap:8px;justify-content:center}
+.ed-std-tline{font:600 9px/1 ui-monospace,monospace;letter-spacing:.14em;color:var(--dim)}
+.ed-std-tline b{display:block;margin-top:6px;font-size:18px;color:var(--text);letter-spacing:0}
+.ed-std-timebox{display:flex}
+#ed-std-time{width:100%;accent-color:var(--primary)}
+.ed-std-hint{margin:0;font:500 10px/1.4 inherit;color:var(--dim)}
+@media(max-width:760px){
+  .osu-ed-std{flex-direction:column}
+  .ed-std-side{flex:0 0 auto;flex-direction:row;align-items:center;gap:10px}
+  .ed-std-tline b{display:inline;font-size:13px;margin-left:4px}
+  .ed-std-timebox{flex:1}
+  .ed-std-hint{display:none}
+}

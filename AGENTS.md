@@ -429,3 +429,10 @@ npm run release -- --patch --note "中文" --noteEn "English" [--push]
 - 导出：标准 `.osu`（Mode 3 / CircleSize=键数 / TimingPoints 按 BPM），可直接被本站 .osu 导入或 osu! 客户端读取。
 - 坑：`#osu-editor` 的网格是 `26px + repeat(var(--ed-cols))`，表头必须补一个 `.ed-corner` 占位，否则整行右移一列、和轨道错位。
 - 新增文件要同时改三处：`js/loaders/osu.js` 的 SCRIPTS、`sw.js` 预缓存、`tools/build-bundles.mjs` 后重新生成 bundles。
+
+## §37 v7.61.0 编辑器 std / 撤销 / 日语
+- 编辑器双模式：`S.mode='mania'|'std'`；std 用 512×384 canvas，时间游标 range 决定落点，同时间 ±120ms 且距离 <28 视为删除。
+- 撤销：`hist` 存 notes JSON 快照（上限 80），`push()` 在每次编辑/切模式后调用；Ctrl+Z / Shift+Ctrl+Z 与 ↶↷ 共用。
+- 旧草稿兼容：v7.60 的 `notes` 字段读入 `S.mania`；新结构 `{mania:{},std:[]}`。
+- 日语：`D.ja` + `t()` 回退链 ja→en→zh；语言按钮三档 EN/ZH/JA；设置面板在 ja 下走英文 `EN` 词表（`lang()!=='zh'`）。
+- 坑：`data-o-ph` 节点没有 `data-o`，i18n.apply 取键要 `getAttribute('data-o')||getAttribute('data-o-ph')`，否则 placeholder 会被写成字符串 "null"。

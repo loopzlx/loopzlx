@@ -1,6 +1,12 @@
 {
-  "version": "7.60.1",
+  "version": "7.61.0",
   "items": [
+    {
+      "version": "7.61.0",
+      "date": "2026-12-13",
+      "note": "编辑器补 std 模式（判定区放圈 + 时间游标）与撤销/重做；界面新增日语（主界面覆盖，设置面板回落英文）",
+      "noteEn": "Editor gains a std mode (place circles on the playfield with a time cursor) plus undo/redo; UI now speaks Japanese (main screens; settings fall back to English)"
+    },
     {
       "version": "7.60.1",
       "date": "2026-12-13",
@@ -12,12 +18,6 @@
       "date": "2026-12-13",
       "note": "简化谱面编辑器 MVP：mania 4K/5K/7K 步进网格做谱、合成节拍试玩、导出标准 .osu",
       "noteEn": "Beatmap editor MVP: build mania 4K/5K/7K charts on a step grid, test-play with synthesized beats, export standard .osu"
-    },
-    {
-      "version": "7.59.0",
-      "date": "2026-12-13",
-      "note": "内容与传播：选曲页 0.8–1.2 速度阶梯一键切；设置里可导入 .osk 皮肤（读 Combo 配色与光标大小，生成 CUSTOM 皮肤）",
-      "noteEn": "Content & share: one-tap 0.8–1.2 playback ladder on the select screen; import .osk skins (Combo colours and CursorSize become a CUSTOM palette)"
     }
   ]
 }

@@ -14,6 +14,8 @@
           <button type="button" class="lang-btn active" data-olang="en" id="osu-lang-en">EN</button>
           <span class="opacity-30">/</span>
           <button type="button" class="lang-btn" data-olang="zh" id="osu-lang-zh">ZH</button>
+          <span class="opacity-30">/</span>
+          <button type="button" class="lang-btn" data-olang="ja" id="osu-lang-ja">JA</button>
         </div>
         <button id="osu-top-home" class="osu-btn ghost" data-o="common.home">← HOME</button>
         <button id="osu-top-back" class="osu-btn ghost" data-o="common.back">← MENU</button>
@@ -235,23 +237,37 @@
     <section id="osu-editor" class="osu-view" aria-label="Beatmap editor">
       <div class="osu-ed-head">
         <div class="osu-ed-meta">
-          <input id="ed-title" class="osu-ed-input" placeholder="标题" maxlength="60">
-          <input id="ed-artist" class="osu-ed-input" placeholder="作者" maxlength="40">
+          <input id="ed-title" class="osu-ed-input" data-o-ph="ed.title" placeholder="标题" maxlength="60">
+          <input id="ed-artist" class="osu-ed-input" data-o-ph="ed.artist" placeholder="作者" maxlength="40">
         </div>
         <label class="osu-ed-num">BPM <input id="ed-bpm" type="number" min="60" max="240" step="1" value="120"></label>
         <label class="osu-ed-num">OFFSET <input id="ed-offset" type="number" min="0" max="10000" step="10" value="0">ms</label>
+        <div id="ed-tabs" class="osu-ed-tabs" role="group" aria-label="Mode"></div>
         <div id="ed-cols" class="osu-ed-cols" role="group" aria-label="Keys"></div>
         <div class="osu-ed-act">
+          <button id="ed-undo" class="osu-icon-btn" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button>
+          <button id="ed-redo" class="osu-icon-btn" title="Redo (Ctrl+Shift+Z)" aria-label="Redo">↷</button>
           <button id="ed-test" class="osu-btn primary small" data-o="ed.test">▶ TEST</button>
           <button id="ed-export" class="osu-btn ghost small" data-o="ed.export">⤓ .OSU</button>
           <button id="ed-back" class="osu-btn ghost small" data-o="ed.back">BACK</button>
         </div>
       </div>
-      <div class="osu-ed-wrap">
+      <div class="osu-ed-wrap" id="ed-grid-wrap">
         <div id="ed-grid" class="osu-ed-grid" role="grid"></div>
       </div>
+      <div id="ed-std" class="osu-ed-std" hidden>
+        <div class="ed-std-canvasbox">
+          <canvas id="ed-std-cv" width="512" height="384" aria-label="Standard playfield"></canvas>
+        </div>
+        <div class="ed-std-side">
+          <div class="ed-std-tline">TIME <b id="ed-std-t">0.00s</b></div>
+          <div id="ed-std-timebox" class="ed-std-timebox">
+            <input id="ed-std-time" type="range" min="0" max="30000" step="10" value="0" aria-label="Time">
+          </div>
+        </div>
+      </div>
       <div class="osu-ed-foot">
-        <span data-o="ed.hint">点格子放 / 删音符 · 每行 1/4 拍 · 16 小节</span>
+        <span id="ed-foot-hint" data-o="ed.hint">点格子放 / 删音符 · 每行 1/4 拍 · 16 小节</span>
         <b id="ed-count">0 notes</b>
       </div>
     </section>

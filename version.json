@@ -1,7 +1,13 @@
 {
-  "version": "7.60.1",
+  "version": "7.61.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.61.0",
+      "date": "2026-12-13",
+      "note": "编辑器补 std 模式（判定区放圈 + 时间游标）与撤销/重做；界面新增日语（主界面覆盖，设置面板回落英文）",
+      "noteEn": "Editor gains a std mode (place circles on the playfield with a time cursor) plus undo/redo; UI now speaks Japanese (main screens; settings fall back to English)"
+    },
     {
       "version": "7.60.1",
       "date": "2026-12-13",
