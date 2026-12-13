@@ -104,7 +104,7 @@ var OSU = window.Osu = window.Osu || {};
     wakeLock = null;
   }
 
-  G.start = function (chart, modeKey) {
+  G.start = function (chart, modeKey, opts) {
     S.mode = modeKey;
     S.chart = chart;
     S.demo = !!chart.demo;
@@ -121,6 +121,13 @@ var OSU = window.Osu = window.Osu || {};
     S.hp = chart.hp || 5;
     S.bpm = chart.bpm || 0;
 
+    S.practice = (opts && opts.practice) ? opts.practice : null;
+    S.practiceMode = !!S.practice;
+    if (S.practice) {
+      S.practice.a = Number(S.practice.a) || 0;
+      S.practice.b = Number(S.practice.b) || 0;
+      S.speed = S.practice.speed || 1;
+    }
     S.combo = 0; S.maxCombo = 0; S.score = 0; S.judged = 0; S.counts = {};
     S.comboParams = 0; S.accSum = 0; S.vSum = 0; S.scoreV1 = 0; S.scoreCatchBonus = 0; S.catchBonusCounts = {};
     S.maxComboParams = OSU.maxComboParams(Math.max(1, Math.round(OSU.totalObjects())));
@@ -177,6 +184,26 @@ var OSU = window.Osu = window.Osu || {};
     wakeOn();
     requestAnimationFrame(G.loop);
     OSU.log('START // ' + (chart.title || 'untitled') + ' [' + modeKey.toUpperCase() + ']');
+  };
+
+  /* 练习循环：回到 A 点重来这一小段，分数与判定重新计（只服务练习，不进成绩） */
+  G.loopTo = function (t) {
+    if (!S.chart) return;
+    t = Math.max(0, Math.min(t, (S.songEnd || t)));
+    OSU.audio.stopBuffer();
+    S.notes = OSU.bm.buildNotes(S.chart, S.mode);
+    if (OSU.modes[S.mode] && OSU.modes[S.mode].reset) OSU.modes[S.mode].reset();
+    S.combo = 0; S.maxCombo = 0; S.score = 0; S.judged = 0; S.counts = {};
+    S.comboParams = 0; S.accSum = 0; S.vSum = 0; S.scoreV1 = 0; S.scoreCatchBonus = 0; S.catchBonusCounts = {};
+    S.maxComboParams = OSU.maxComboParams(Math.max(1, Math.round(OSU.totalObjects())));
+    S.hitErrors = []; S.health = 100; S.displayHealth = 100; S.failed = false;
+    S.songTime = t; S.clockMode = ''; S.clockSkew = 0;
+    var buf = S.chart.song && S.chart.song.bufferRef;
+    var at = OSU.audio.now() + 0.02;
+    if (buf) OSU.audio.playBuffer(buf, S.speed, t, at);
+    S.songStartAt = at - t / (S.speed || 1);
+    if (OSU.resetFx) OSU.resetFx();
+    OSU.log('PRACTICE // loop ' + t.toFixed(1) + 's');
   };
 
   G.songTime = function () {
@@ -277,7 +304,7 @@ var OSU = window.Osu = window.Osu || {};
        每秒按拟合出的 drainRate 掉，判定回血由 addHit 负责；NF 不掉死。 */
     if (S.drainRate > 0 && !S.failed && S.songTime > (S.drainFrom || 0)) {
       S.health = U.clamp(S.health - S.drainRate * dt, 0, 100);
-      if (S.health <= 0 && !S.mods.NF) S.failed = true;
+      if (S.health <= 0 && !S.mods.NF && !(S.practice && S.practice.noFail)) S.failed = true;
     }
 
     /* ---- FPS 统计：数值 + 帧时间 + 波形 ---- */
@@ -322,13 +349,14 @@ var OSU = window.Osu = window.Osu || {};
     else if (impl.update) impl.update(S.songTime);
     OSU.updateFx(dt);
 
-    if (S.health <= 0 && !S.mods.NF) S.failed = true;   /* 血条见底就是失败，不是"还能继续" */
-    if (S.failed && !S.mods.NF) { G.finish(true); return; }
+    if (S.health <= 0 && !S.mods.NF && !(S.practice && S.practice.noFail)) S.failed = true;   /* 血条见底就是失败，不是"还能继续" */
+    if (S.failed && !S.mods.NF && !(S.practice && S.practice.noFail)) { G.finish(true); return; }
     S.displayHealth += (S.health - S.displayHealth) * Math.min(1, dt * 10);
 
     G.render();
     G.updateHud();
 
+    if (S.practice && S.practice.b > 0 && S.songTime >= S.practice.b) { G.loopTo(S.practice.a || 0); return; }
     if (S.songTime > S.songEnd) G.finish(false);
   };
 

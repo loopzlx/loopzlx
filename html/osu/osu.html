@@ -89,9 +89,9 @@
           <button data-mode="mania">mania</button>
         </div>
         <div class="osu-select-tools">
-          <label class="osu-local-search"><span>⌕</span><input id="osu-local-search" type="search" placeholder="Search beatmaps…" autocomplete="off"></label>
-          <div class="osu-local-filter" id="osu-local-filter"><button type="button" data-local-filter="all" class="is-on">ALL</button><button type="button" data-local-filter="fav">★ FAV</button><button type="button" data-local-filter="recent">RECENT</button></div>
-          <select id="osu-local-sort" aria-label="Sort beatmaps"><option value="recent">Recently added</option><option value="played">Recently played</option><option value="title">Title A–Z</option><option value="stars">Difficulty</option><option value="bpm">BPM</option><option value="length">Length</option></select>
+          <label class="osu-local-search"><span>⌕</span><input id="osu-local-search" type="search" placeholder="Search beatmaps…" data-o="select.search" data-o-ph="select.search" autocomplete="off"></label>
+          <div class="osu-local-filter" id="osu-local-filter"><button type="button" data-local-filter="all" class="is-on" data-o="sort.all">ALL</button><button type="button" data-local-filter="fav" data-o="sort.fav">★ FAV</button><button type="button" data-local-filter="recent" data-o="sort.recentOnly">RECENT</button></div>
+          <select id="osu-local-sort" aria-label="Sort beatmaps"><option value="recent" data-o="sort.recent">Recently added</option><option value="played" data-o="sort.played">Recently played</option><option value="title" data-o="sort.title">Title A–Z</option><option value="stars" data-o="sort.stars">Difficulty</option><option value="bpm" data-o="sort.bpm">BPM</option><option value="length" data-o="sort.length">Length</option></select>
           <button type="button" id="osu-batch-btn" class="osu-edit-btn" title="批量选择 / 删除" aria-label="批量选择 / 删除">☐</button>
           <div class="osu-select-tip" data-o="select.tip">选一张谱面 → START</div>
         </div>
@@ -133,6 +133,7 @@
         <div id="osu-mods" class="osu-mods"></div>
         <div class="osu-foot-right">
           <div class="osu-mult">mult <b id="osu-mod-mult">1.00×</b></div>
+          <button id="osu-btn-practice" class="osu-btn ghost osu-practice-btn" data-o="select.practice" title="练习模式：变速 / 无限血 / A-B 循环" aria-label="练习模式">◐ PRACTICE</button>
           <button id="osu-btn-share" class="osu-btn ghost" data-o="select.share" title="复制谱面链接" aria-label="复制谱面链接">⧉ LINK</button>
           <button id="osu-btn-start" class="osu-btn primary big" data-o="select.start">START ▶</button>
         </div>
@@ -262,6 +263,14 @@
           <button id="osu-pause-retry" class="osu-btn" data-o="pause.retry">RETRY</button>
           <button id="osu-pause-menu" class="osu-btn danger" data-o="pause.quit">QUIT</button>
         </div>
+        <div class="osu-pause-practice" id="osu-pause-practice" hidden>
+          <div class="osu-pp-row">
+            <button id="osu-pr-a" class="osu-btn small" data-o="practice.setA">SET A</button>
+            <button id="osu-pr-b" class="osu-btn small" data-o="practice.setB">SET B</button>
+            <button id="osu-pr-clear" class="osu-btn ghost small" data-o="practice.clearAB">CLEAR</button>
+          </div>
+          <div class="osu-pp-range" id="osu-pr-range"></div>
+        </div>
       </div>
     </div>
 
@@ -286,6 +295,28 @@
     </div>
 
     <!-- 谱面分享卡：1200×630，可直接存图发群 -->
+    <div id="osu-practice" class="osu-share osu-practice">
+      <div class="osu-practice-card">
+        <div class="osu-share-head">
+          <h3 data-o="practice.title">PRACTICE</h3>
+          <button id="osu-practice-close" class="osu-btn ghost small" aria-label="关闭">✕</button>
+        </div>
+        <p class="osu-practice-sub" data-o="practice.sub">不计成绩：变速、无限血、A-B 循环，专门用来啃难点</p>
+        <div class="osu-practice-row">
+          <span class="osu-practice-label" data-o="practice.speed">SPEED</span>
+          <div id="osu-pr-speed" class="osu-chips"></div>
+        </div>
+        <div class="osu-practice-row">
+          <span class="osu-practice-label" data-o="practice.nofail">NO FAIL</span>
+          <button id="osu-pr-nf" class="osu-switch" type="button" aria-pressed="true"><i></i></button>
+        </div>
+        <p class="osu-practice-tip" data-o="practice.tip">进入后暂停，可把当前时间设成 A / B 两个点，之后就在这段里循环</p>
+        <div class="osu-practice-actions">
+          <button id="osu-practice-start" class="osu-btn primary big" data-o="practice.start">START ▶</button>
+        </div>
+      </div>
+    </div>
+
     <div id="osu-share" class="osu-share">
       <div class="osu-share-card">
         <div class="osu-share-head">

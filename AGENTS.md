@@ -379,3 +379,11 @@ npm run release -- --patch --note "中文" --noteEn "English" [--push]
 - 结算页在判定条下方加了 25 档误差分布（±160ms，绿=贴准、黄=偏、红=抢/拖），数据来自 `S.hitErrors`；为了样本够用把环形缓冲从 60 提到 240。
 - 设置 → GAMEPLAY 新增「指针拖尾」，std / catch 光标后面拖 16 个渐隐残影；暂停/关闭/切模式立刻清空，避免留下一串旧点。
 - 复核：`wake`（Screen Wake Lock）/ `haptic`（`navigator.vibrate`，45ms 节流）早已接入 `osu-game.js` / `osu-core.js`，`DEF` 里也有默认值，设置能持久化——上一条建议把它们当成缺口是错的，改代码前先 grep 实现。
+
+## 31. v7.55.0 · 练习模式 + osu 全量双语（2026-12-13）
+
+- 练习模式：`osu-btn-practice` → `#osu-practice` 弹层（0.5×–1.5×、NO FAIL），`OSU.game.start(chart, mode, {practice})`；`S.practiceMode` 时结算不写 PB / 本地榜 / 历史 / 远程榜，标题显示 PRACTICE。
+- A-B 循环：暂停面板里「设 A / 设 B」，`G.loopTo(t)` 重建音符、清计数、从 t 重新起播（`songStartAt = now + 0.02 - t / speed`），循环段每遍重新计分，只服务练习。重试要把 `S.practice` 透传，否则变速和循环会丢。
+- 暂停层 `z-index:7`：HUD 是 6，同层会被后插入的 HUD 盖住，进度条横穿暂停卡。
+- 双语：设置面板走「中文原文查表」（EN 表），新增行必须同时补表；其余走 `OSU.i18n` 的 key。占位符要 `data-o` + `data-o-ph` 两个都写，`apply()` 只遍历 `[data-o]`。经典曲目面板的层级名是数据里的 `name/en`，按语言取，否则英文界面还是「入门/普通」。
+- 验收脚本：`/tmp/i18n_audit.py`（遍历 menu/select/download/settings 六页 + classics，收集英文模式下可见中文）、`/tmp/qa755b.py`（练习循环、结算标题）、`/tmp/qa755c.py`（暂停 A/B 截图）。

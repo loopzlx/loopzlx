@@ -57,22 +57,24 @@
   }
 
   /* ---------- 面板 ---------- */
+  function T(k) { return OSU.i18n ? OSU.i18n.t(k) : k; }
   var panel = null;
   function render() {
     if (!panel || !CAT) return;
     var have = doneNames(), auto = lsGet(AUTO_KEY, '1') !== '0';
     panel.querySelector('.cl-body').innerHTML =
-      '<p class="cl-note">经典曲目从 osu! 镜像站在线下载（需要能访问镜像站），保存在你浏览器本地；下载完成前仍可使用内置演示谱。谱面与音乐版权归原作者 / mapper 所有。</p>' +
-      '<label class="cl-auto"><input type="checkbox" id="cl-auto"' + (auto ? ' checked' : '') + '> 首次打开时自动后台下载「入门」文件夹</label>' +
+      '<p class="cl-note">' + esc(T('classics.note')) + '</p>' +
+      '<label class="cl-auto"><input type="checkbox" id="cl-auto"' + (auto ? ' checked' : '') + '> ' + esc(T('classics.auto')) + '</label>' +
       CAT.tiers.map(function (t) {
         var songs = CAT.songs.filter(function (s) { return s.tier === t.id; });
         var n = songs.filter(function (s) { return have[name(s)]; }).length;
-        return '<details class="cl-tier"' + (t.id === 1 ? ' open' : '') + '><summary><b>' + t.id + ' · ' + esc(t.name) + '</b><em>' + esc(t.en) + ' · ' + esc(t.stars) + '</em><span>' + n + '/' + songs.length + '</span></summary>' +
+        var en = OSU.i18n && OSU.i18n.lang() === 'en';
+        return '<details class="cl-tier"' + (t.id === 1 ? ' open' : '') + '><summary><b>' + t.id + ' · ' + esc(en ? t.en : t.name) + '</b>' + (en ? '' : '<em>' + esc(t.en) + '</em>') + '<em>' + esc(t.stars) + '</em><span>' + n + '/' + songs.length + '</span></summary>' +
           '<div class="cl-rows">' + songs.map(function (s) {
             var ok = !!have[name(s)];
             return '<div class="cl-row" data-n="' + esc(name(s)) + '"><span class="cl-t">' + esc(s.title) + '<small>' + esc(s.artist) + '</small></span><span class="cl-st">' + (ok ? '✓' : '') + '</span>' +
               '<button type="button" class="osu-btn" data-dl="' + CAT.songs.indexOf(s) + '"' + (ok ? ' disabled' : '') + '>' + (ok ? 'READY' : 'GET') + '</button></div>';
-          }).join('') + '</div><button type="button" class="osu-btn cl-all" data-tier="' + t.id + '">下载本文件夹 · GET ALL</button></details>';
+          }).join('') + '</div><button type="button" class="osu-btn cl-all" data-tier="' + t.id + '">' + esc(T('classics.getAll')) + '</button></details>';
       }).join('');
   }
   function status(row, txt) { var st = row && row.querySelector('.cl-st'); if (st) st.textContent = txt; }
@@ -80,20 +82,20 @@
     load().then(function () {
       if (!panel) {
         panel = document.createElement('div'); panel.id = 'osu-classics'; panel.className = 'osu-classics';
-        panel.innerHTML = '<div class="cl-box"><div class="cl-head"><b>CLASSICS · 经典曲目</b><button type="button" class="osu-btn" data-x>✕</button></div><div class="cl-body"></div></div>';
+        panel.innerHTML = '<div class="cl-box"><div class="cl-head"><b>' + esc(T('classics.head')) + '</b><button type="button" class="osu-btn" data-x>✕</button></div><div class="cl-body"></div></div>';
         var host = document.getElementById('osu-layer') || document.getElementById('osu-app') || document.body; host.appendChild(panel);
         panel.addEventListener('click', function (e) {
           if (e.target === panel || e.target.closest('[data-x]')) { panel.classList.remove('is-on'); return; }
           var b = e.target.closest('[data-dl],[data-tier]'); if (!b) return;
           var songs = b.hasAttribute('data-dl') ? [CAT.songs[+b.getAttribute('data-dl')]] : CAT.songs.filter(function (s) { return s.tier === +b.getAttribute('data-tier'); });
-          if (busy) { UI.toast('正在下载其他曲目，请稍候'); return; }
+          if (busy) { UI.toast(T('classics.busy')); return; }
           batch(songs, function (s, st) { status(panel.querySelector('[data-n="' + name(s) + '"]'), st === 'FAIL' ? '✗' : st === 'DONE' ? '' : '…' + st); })
-            .then(function (r) { UI.toast('经典曲目：成功 ' + r.ok + (r.fail ? '，失败 ' + r.fail + '（镜像站不可达或没找到）' : '')); render(); });
+            .then(function (r) { UI.toast(T('classics.done') + r.ok + (r.fail ? T('classics.partial') + r.fail + T('classics.partialWhy') : '')); render(); });
         });
         panel.addEventListener('change', function (e) { if (e.target.id === 'cl-auto') lsSet(AUTO_KEY, e.target.checked ? '1' : '0'); });
       }
       render(); panel.classList.add('is-on');
-    }).catch(function () { UI.toast('经典曲目目录加载失败'); });
+    }).catch(function () { UI.toast(T('classics.loadFail')); });
   }
 
   /* 首次打开 osu：后台自动下载「入门」文件夹；失败不打扰（内置演示谱一直可用） */
@@ -103,7 +105,7 @@
       var songs = c.songs.filter(function (s) { return s.tier === 1; }), have = doneNames();
       songs = songs.filter(function (s) { return !have[name(s)]; });
       if (!songs.length) { lsSet(DONE_KEY, '1'); return; }
-      UI.toast('正在后台下载入门经典曲目（内置演示谱可先玩）…');
+      UI.toast(T('classics.bg'));
       batch(songs).then(function (r) { if (r.ok) UI.toast('入门经典曲目已就绪 · ' + r.ok + ' 首'); if (r.ok + 0 === songs.length || r.ok) lsSet(DONE_KEY, '1'); });
     }).catch(function () {});
   }
@@ -112,6 +114,6 @@
   var btn = document.createElement('button'); btn.id = 'osu-classics-btn'; btn.className = 'osu-btn'; btn.type = 'button'; btn.textContent = 'CLASSICS';
   var anchor = $('osu-btn-download');
   if (anchor && anchor.parentNode) { anchor.parentNode.insertBefore(btn, anchor); btn.addEventListener('click', open); }
-  OSU.classics = { open: open, load: load, name: name, auto: autoStart, tierOf: function (zip) { var m = /^classic~(\d)~/.exec(zip || ''); return m ? +m[1] : 0; }, tiers: function () { return CAT && CAT.tiers; } };
+  OSU.classics = { open: open, load: load, refresh: function () { if (panel) render(); }, name: name, auto: autoStart, tierOf: function (zip) { var m = /^classic~(\d)~/.exec(zip || ''); return m ? +m[1] : 0; }, tiers: function () { return CAT && CAT.tiers; } };
   setTimeout(autoStart, 2500);
 })();

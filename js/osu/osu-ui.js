@@ -679,6 +679,70 @@ var OSU = window.Osu = window.Osu || {};
     g.fillText('点击链接直接开打 · ' + UI.shareUrl().replace(/^https?:\/\//, ''), 64, 586);
     return cv;
   }
+  /* ---------------- 练习模式 ---------------- */
+  var PR_KEY = 'osu_practice_v1';
+  var practiceOpt = (function () {
+    try {
+      var o = JSON.parse(localStorage.getItem(PR_KEY) || 'null');
+      if (o && typeof o.speed === 'number') return { speed: o.speed, noFail: o.noFail !== false };
+    } catch (e) {}
+    return { speed: 1, noFail: true };
+  })();
+  function savePractice() { try { localStorage.setItem(PR_KEY, JSON.stringify(practiceOpt)); } catch (e) {} }
+
+  UI.openPractice = function () {
+    if (!selected) return;
+    var box = $('osu-practice');
+    if (!box) return;
+    var wrap = $('osu-pr-speed');
+    if (wrap) {
+      wrap.innerHTML = '';
+      [0.5, 0.75, 1, 1.25, 1.5].forEach(function (v) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'osu-chip' + (Math.abs(practiceOpt.speed - v) < 0.001 ? ' is-on' : '');
+        b.textContent = v + '×';
+        b.addEventListener('click', function () {
+          practiceOpt.speed = v; savePractice();
+          Array.prototype.forEach.call(wrap.children, function (c) { c.classList.remove('is-on'); });
+          b.classList.add('is-on');
+        });
+        wrap.appendChild(b);
+      });
+    }
+    var nf = $('osu-pr-nf');
+    if (nf) {
+      nf.classList.toggle('is-on', practiceOpt.noFail);
+      nf.setAttribute('aria-pressed', practiceOpt.noFail ? 'true' : 'false');
+    }
+    box.classList.add('is-on');
+  };
+  UI.closePractice = function () { var b = $('osu-practice'); if (b) b.classList.remove('is-on'); };
+  UI.startPractice = function () {
+    if (!selected) return;
+    var chart = OSU.ui.curChart();
+    if (!chart) return;
+    UI.closePractice();
+    S.speed = practiceOpt.speed;
+    OSU.game.start(chart, viewMode, { practice: { speed: practiceOpt.speed, noFail: !!practiceOpt.noFail } });
+  };
+  UI.practiceRange = function () {
+    var row = $('osu-pause-practice'), lab = $('osu-pr-range');
+    var pr = S.practice;
+    if (row) row.hidden = !pr;
+    if (!pr || !lab) return;
+    function mm(t) { t = Math.max(0, t || 0); return Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0'); }
+    var range = (pr.a || pr.b) ? (mm(pr.a) + ' – ' + (pr.b ? mm(pr.b) : '…')) : t('practice.noAB', '还没有设 A / B');
+    lab.textContent = (pr.speed || 1) + '× · ' + (pr.noFail ? t('practice.nfOn', 'NO FAIL') : '') + ' · ' + range;
+  };
+  UI.setMark = function (which) {
+    if (!S.practice) return;
+    var now = Math.max(0, S.songTime || 0);
+    if (which === 'a') { S.practice.a = now; }
+    else { S.practice.b = now; if (S.practice.b <= (S.practice.a || 0)) { S.practice.b = 0; UI.toast(t('practice.bBeforeA', 'B 必须晚于 A')); } }
+    UI.practiceRange();
+    UI.toast((which === 'a' ? 'A' : 'B') + ' · ' + now.toFixed(1) + 's');
+  };
   UI.sharePortable = function () {
     if (!selected) return false;
     return !!(selected.setId || /^demo-/.test(String(selected.id || '')));
@@ -939,7 +1003,7 @@ var OSU = window.Osu = window.Osu || {};
     if (!box) return;
     box.querySelector('#osu-result-rank').textContent = rank;
     box.querySelector('#osu-result-rank').style.color = OSU.rankColor(rank);
-    box.querySelector('#osu-result-title').textContent = failed ? 'FAILED' : 'RESULT';
+    box.querySelector('#osu-result-title').textContent = failed ? 'FAILED' : (S.practiceMode ? t('practice.badge', 'PRACTICE') : 'RESULT');
     var cnt = S.counts;
     var pp = OSU.pp(S.chart);
     var stars = OSU.starRating(S.chart);
@@ -1016,7 +1080,7 @@ var OSU = window.Osu = window.Osu || {};
     var key = chartKey();
     var pbs = readJson(PB_KEY_(), {});
     var prev = pbs[key];
-    var isPB = !failed && (!prev || S.score > prev.score);
+    var isPB = !failed && !S.practiceMode && (!prev || S.score > prev.score);
     if (isPB) {
       pbs[key] = {
         score: S.score, acc: acc, rank: rank, combo: S.maxCombo,
@@ -1025,10 +1089,10 @@ var OSU = window.Osu = window.Osu || {};
       writeJson(PB_KEY_(), pbs);
     }
 
-    var lbId = !failed ? lbBoard(selected, S.chart) : '';
+    var lbId = (!failed && !S.practiceMode) ? lbBoard(selected, S.chart) : '';
     if (lbId && window.LZXLB) LZXLB.report(lbId, S.score, { acc: Math.round(acc * 100) / 100, rank: rank, combo: S.maxCombo, mods: modIds().join('') || 'NM' });
     var board = readJson(BOARD_KEY_(), []);
-    if (!failed) {
+    if (!failed && !S.practiceMode) {
       board.push({
         key: key, title: (S.chart && S.chart.title) || '', ver: (S.chart && S.chart.version) || '',
         mode: S.mode, score: S.score, acc: acc, rank: rank, combo: S.maxCombo, at: Date.now()
@@ -1039,7 +1103,7 @@ var OSU = window.Osu = window.Osu || {};
     }
     /* osu! 本地个人成绩历史：包含失败局，按谱面保存最近 100 次记录。 */
     var history = readJson(HISTORY_KEY_(), []);
-    history.unshift({ key: key, title: (S.chart && S.chart.title) || '', ver: (S.chart && S.chart.version) || '',
+    if (!S.practiceMode) history.unshift({ key: key, title: (S.chart && S.chart.title) || '', ver: (S.chart && S.chart.version) || '',
       mode: S.mode, score: S.score, acc: acc, rank: rank, combo: S.maxCombo, failed: !!failed,
       mods: modIds().join('') || 'NM', at: Date.now() });
     history = history.slice(0, 100);
@@ -1172,6 +1236,7 @@ var OSU = window.Osu = window.Osu || {};
   UI.showPause = function (on) {
     var p = $('osu-pause');
     if (p) p.classList.toggle('is-on', !!on);
+    if (on && UI.practiceRange) UI.practiceRange();
   };
 
   UI.loading = function (on, text) {
@@ -1790,6 +1855,18 @@ var OSU = window.Osu = window.Osu || {};
       } catch (e) {}
       OSU.game.start(c, c.mode);
     });
+    on($('osu-btn-practice'), 'click', UI.openPractice);
+    on($('osu-practice-close'), 'click', UI.closePractice);
+    on($('osu-practice'), 'click', function (e) { if (e.target === $('osu-practice')) UI.closePractice(); });
+    on($('osu-practice-start'), 'click', UI.startPractice);
+    on($('osu-pr-nf'), 'click', function () {
+      practiceOpt.noFail = !practiceOpt.noFail; savePractice();
+      var nf = $('osu-pr-nf');
+      if (nf) { nf.classList.toggle('is-on', practiceOpt.noFail); nf.setAttribute('aria-pressed', practiceOpt.noFail ? 'true' : 'false'); }
+    });
+    on($('osu-pr-a'), 'click', function () { UI.setMark('a'); });
+    on($('osu-pr-b'), 'click', function () { UI.setMark('b'); });
+    on($('osu-pr-clear'), 'click', function () { if (S.practice) { S.practice.a = 0; S.practice.b = 0; UI.practiceRange(); } });
     on($('osu-btn-share'), 'click', UI.openShare);
     on($('osu-share-close'), 'click', UI.closeShare);
     on($('osu-share-copy'), 'click', UI.copyLink);
@@ -1800,9 +1877,9 @@ var OSU = window.Osu = window.Osu || {};
     on($('osu-btn-pause'), 'click', function () { OSU.game.pause(); });
     on($('osu-btn-quit'), 'click', function () { OSU.game.quit(); });
     on($('osu-pause-resume'), 'click', function () { OSU.game.resume(); });
-    on($('osu-pause-retry'), 'click', function () { OSU.game.resume(); OSU.game.start(S.chart, S.mode); });
+    on($('osu-pause-retry'), 'click', function () { OSU.game.resume(); OSU.game.start(S.chart, S.mode, S.practice ? { practice: S.practice } : undefined); });
     on($('osu-pause-menu'), 'click', function () { OSU.game.quit(); });
-    on($('osu-btn-retry'), 'click', function () { OSU.game.start(S.chart, S.mode); });
+    on($('osu-btn-retry'), 'click', function () { OSU.game.start(S.chart, S.mode, S.practice ? { practice: S.practice } : undefined); });
     on($('osu-btn-card'), 'click', function () { UI.makeScoreCard(); });
     on($('osu-btn-tomenu'), 'click', function () { UI.showView('menu'); });
     on($('osu-settings-back'), 'click', function () { UI.showView('menu'); });

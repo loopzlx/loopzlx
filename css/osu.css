@@ -516,7 +516,7 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
   position: absolute; inset: 0; display: none; place-items: center;
   background: color-mix(in srgb, #000 72%, transparent);
   backdrop-filter: blur(6px);
-  z-index: 6;
+  z-index: 7;   /* 必须压在 HUD(6) 之上，否则进度条会横穿暂停卡 */
 }
 .osu-pause.is-on { display: grid; }
 .osu-pause-card {
@@ -1963,6 +1963,52 @@ html.theme-paper .osu-classics .cl-box, html.theme-paper .cl-tier { border-radiu
 }
 .osu-res-timing b { color: rgba(255,255,255,.92); font-weight: 600; margin-left: 4px; font-variant-numeric: tabular-nums; }
 .osu-res-timing.is-empty em { font-style: normal; opacity: .6; letter-spacing: .02em; }
+
+/* 练习模式 */
+.osu-practice-card {
+  width: min(460px, 92vw);
+  background: linear-gradient(160deg, #170c26, #0b0614);
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 16px; padding: 16px 18px;
+  box-shadow: 0 24px 60px rgba(0,0,0,.55);
+  color: #fff;
+}
+.osu-practice-card .osu-share-head { margin-bottom: 4px; }
+.osu-practice-sub, .osu-practice-tip {
+  margin: 0 0 10px; font: 11px/1.55 "Share Tech Mono", ui-monospace, monospace;
+  color: rgba(255,255,255,.52);
+}
+.osu-practice-row { display: flex; align-items: center; gap: 12px; margin: 9px 0; flex-wrap: wrap; }
+.osu-practice .osu-chips { gap: 6px; flex-wrap: nowrap; }
+.osu-practice .osu-chip { padding: 6px 9px; font-size: 11px; min-width: 0; }
+.osu-practice-label {
+  width: 62px; flex: none;
+  font: 600 10px/1 "Share Tech Mono", ui-monospace, monospace;
+  letter-spacing: .16em; color: rgba(255,255,255,.48);
+}
+.osu-practice-actions { display: flex; justify-content: flex-end; margin-top: 14px; }
+.osu-pause-practice {
+  margin-top: 14px; padding-top: 12px; width: 100%;
+  border-top: 1px solid rgba(255,255,255,.1);
+  display: flex; flex-direction: column; gap: 7px; align-items: center;
+}
+.osu-pp-row { display: flex; gap: 6px; width: 100%; }
+.osu-pp-row .osu-btn { flex: 1; padding: 9px 6px; font-size: 11px; }
+.osu-pp-range {
+  font: 500 10px/1.4 "Share Tech Mono", ui-monospace, monospace;
+  color: rgba(255,255,255,.5); letter-spacing: .04em;
+}
+@media (max-width: 560px) {
+  .osu-practice-btn { font-size: 0; padding: 8px 9px; }
+  .osu-practice-btn::before { content: "◐"; font-size: 13px; }
+}
+@media (max-height: 430px) {
+  .osu-practice-card { padding: 10px 14px; }
+  .osu-practice-sub { display: none; }
+  .osu-practice-tip { font-size: 10px; margin-bottom: 4px; }
+  .osu-practice-row { margin: 5px 0; }
+  .osu-practice-actions { margin-top: 8px; }
+}
 
 /* 设置里的体积读数 */
 .osu-set-value { font: 600 13px/1 ui-monospace, monospace; color: rgba(255,255,255,.88); letter-spacing: .04em; }

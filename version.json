@@ -1,7 +1,13 @@
 {
-  "version": "7.54.0",
+  "version": "7.55.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.55.0",
+      "date": "2026-12-13",
+      "note": "osu 新增练习模式：0.5×–1.5× 变速、无限血、暂停里设 A/B 两点循环啃难点，练习不计成绩；同时把 osu 全界面补齐中英文（设置、排序筛选、经典曲目面板、练习与分享全部可切）",
+      "noteEn": "osu practice mode: 0.5×–1.5× speed, no fail, and A/B section loops set from the pause menu — practice runs are not scored. Also completed the bilingual pass across the whole osu UI (settings, sorting/filters, classics panel, practice and share)."
+    },
     {
       "version": "7.54.0",
       "date": "2026-12-13",
