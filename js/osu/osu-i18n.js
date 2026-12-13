@@ -23,6 +23,8 @@ var OSUN = window.Osu = window.Osu || {};
       'menu.hint': '选一个模式进入选曲 · 演示谱面可直接游玩',
       'select.tip': '选一张谱面 → 开始',
       'select.start': '开始 ▶',
+      'select.share': '分享链接',
+      'select.copied': '链接已复制',
       'play.quit': '✕',
       'play.pause': '❚❚',
       'pause.title': '已暂停',
@@ -81,6 +83,10 @@ var OSUN = window.Osu = window.Osu || {};
       'calib.apply': '应用偏移',
       'calib.clear': '清零',
       'calib.applied': '偏移已应用',
+      'calib.current': '当前偏移',
+      'calib.sd': '波动',
+      'calib.ready': '可以应用了',
+      'calib.need': '至少敲 3 下再应用',
       'calib.cleared': '偏移已清零'
     },
     en: {
@@ -99,6 +105,8 @@ var OSUN = window.Osu = window.Osu || {};
       'menu.hint': 'pick a mode to browse songs · demo charts are playable',
       'select.tip': 'pick a beatmap → START',
       'select.start': 'START ▶',
+      'select.share': 'COPY LINK',
+      'select.copied': 'Link copied',
       'play.quit': '✕',
       'play.pause': '❚❚',
       'pause.title': 'PAUSED',
@@ -157,6 +165,10 @@ var OSUN = window.Osu = window.Osu || {};
       'calib.apply': 'APPLY OFFSET',
       'calib.clear': 'CLEAR',
       'calib.applied': 'offset applied',
+      'calib.current': 'current offset',
+      'calib.sd': 'jitter',
+      'calib.ready': 'ready to apply',
+      'calib.need': 'tap at least 3 times first',
       'calib.cleared': 'offset cleared'
     }
   };

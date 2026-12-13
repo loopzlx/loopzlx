@@ -22,7 +22,8 @@ var OSUS = window.Osu = window.Osu || {};
     judgeText: 1,    // 判定文字
     maniaKeys: 4,    // mania 键数 1–10K
     fpsLimit: 0,     // 帧率上限：0 = 不限制
-    hitOffset: 0     // 校准得到的平均偏移（ms），判定前补偿
+    hitOffset: 0,    // 校准得到的平均偏移（ms），判定前补偿
+    hudScale: 1      // HUD 尺寸：0 紧凑 / 1 标准 / 2 大号
   };
 
   var cur = {};
@@ -71,6 +72,12 @@ var OSUS = window.Osu = window.Osu || {};
 
   /* 把设置推给音频与渲染层 */
   SET.apply = function () {
+    var hud = document.getElementById('osu-hud');
+    if (hud) {
+      var sc = cur.hudScale;
+      hud.classList.toggle('hud-size-compact', sc === 0);
+      hud.classList.toggle('hud-size-large', sc === 2);
+    }
     if (OSUS.audio && OSUS.audio.applyMix) {
       OSUS.audio.applyMix({ master: cur.master, music: cur.music, sfx: cur.sfx });
     }
@@ -211,6 +218,26 @@ var OSUS = window.Osu = window.Osu || {};
         Array.prototype.forEach.call(box.children, function (c) { c.classList.remove('is-on'); });
         b.classList.add('is-on');
         if (OSUS.log) OSUS.log('FRAME LIMIT // ' + (o.v ? o.v + ' fps' : 'unlimited'));
+      });
+      box.appendChild(b);
+    });
+    row.appendChild(box);
+    page.appendChild(row);
+  }
+
+  function addHudScale(page) {
+    var opts = [{ v: 0, zh: '紧凑', en: 'Compact' }, { v: 1, zh: '标准', en: 'Standard' }, { v: 2, zh: '大号', en: 'Large' }];
+    var row = rowBox('HUD 尺寸', '左上分数、右上 pp、底部判定统计的大小；横屏小屏选紧凑，平板选大号');
+    var box = el('div', 'osu-chips');
+    opts.forEach(function (o) {
+      var label = (OSUS.i18n && OSUS.i18n.lang() === 'en') ? o.en : o.zh;
+      var b = el('button', 'osu-chip' + (SET.num('hudScale', 1) === o.v ? ' is-on' : ''), label);
+      b.type = 'button';
+      b.addEventListener('click', function () {
+        SET.set('hudScale', o.v);
+        Array.prototype.forEach.call(box.children, function (c) { c.classList.remove('is-on'); });
+        b.classList.add('is-on');
+        if (OSUS.log) OSUS.log('HUD SIZE // ' + label);
       });
       box.appendChild(b);
     });
@@ -378,6 +405,7 @@ var OSUS = window.Osu = window.Osu || {};
       addAction(page, '计分系统 / Score Mode', 'V1 连击加成计分（本项目近似）；V2 当前归一化分数模型。', OSUS.scoreMode && OSUS.scoreMode() === 'v1' ? '切换至 ScoreV2' : '切换至 ScoreV1', function () { if (OSUS.setScoreMode) OSUS.setScoreMode(OSUS.scoreMode() === 'v1' ? 'v2' : 'v1'); render(); });
       addToggle(page, 'judgeText', '显示判定文字', 'PERFECT / GREAT / MISS 等弹字');
       addToggle(page, 'showFps', '显示帧率', '游玩界面右下角显示实时 FPS');
+      addHudScale(page);
       addToggle(page, 'hitLight', '命中光效', '打击时的粒子与扩散环');
       var tip = el('p', 'osu-set-tip', 'osu!lazer 的皮肤、音频设备、语言等系统级选项在此为浏览器实现版：字体与配色跟随站点主题，音频设备由浏览器接管。');
       page.appendChild(tip);
@@ -406,6 +434,7 @@ var OSUS = window.Osu = window.Osu || {};
       addToggle(page, 'hitError', '打击误差条', '游玩时显示最近判定的偏差（左早右晚）');
       addToggle(page, 'comboNum', '连击数字跟随光标', 'std / catch 的 combo 显示在指针旁');
       addToggle(page, 'showFps', '显示帧率', '游玩界面右下角显示实时 FPS');
+      addHudScale(page);
     }
 
     if (tab === 'input') {
@@ -494,6 +523,8 @@ var OSUS = window.Osu = window.Osu || {};
     '背景暗度': 'Background dim', '0% 原图 · 100% 全黑': '0% original · 100% fully black',
     '滚动速度': 'Scroll speed', '影响 std 打圈收缩与 mania 下落速度': 'approach rate in std, fall speed in mania',
     '延迟校准': 'Delay calibration', '敲击节拍，测出输入与音频的偏移': 'tap to the beat to measure input latency',
+    'HUD 尺寸': 'HUD size', '左上分数、右上 pp、底部判定统计的大小；横屏小屏选紧凑，平板选大号': 'size of the score, pp and judgement row — compact on small landscape screens, large on tablets',
+    '紧凑': 'Compact', '标准': 'Standard', '大号': 'Large',
     '恢复默认设置': 'Restore defaults', '音效、画面、游玩选项全部回到默认': 'reset audio, graphics and gameplay options',
     '清空自定义键位': 'Reset keybinds', '只重置按键，不影响其他选项': 'only the keys, nothing else',
     '退出 osu!': 'Exit osu!', '卸载覆盖层回到主页（等同顶栏 HOME）': 'unload the overlay back to home',

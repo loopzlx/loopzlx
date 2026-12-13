@@ -17,6 +17,9 @@ async def main():
         await pg.evaluate("window.OsuWarp.open()")
         await pg.wait_for_function("()=>!!(window.OSU && window.OSU.game)", timeout=30000)
         await pg.wait_for_timeout(1200)
+        # 竖屏会弹「把手机横过来玩」提示层，会吃掉后续 touch 事件；回归里先关掉
+        await pg.evaluate("()=>{const h=document.getElementById('ml-hint');if(h)h.remove();const M=window.MobileLandscape;if(M&&M.setEnabled)M.setEnabled(false);}")
+        await pg.wait_for_timeout(200)
 
         # 引擎模块是否都挂上了
         info = await pg.evaluate("()=>({touch:!!window.Osu.touch, map:!!(window.Osu.touch&&window.Osu.touch.map), drop:!!window.Osu.dropTouches})")

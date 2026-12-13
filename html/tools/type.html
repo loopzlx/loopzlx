@@ -31,6 +31,10 @@
 <section class="panel on" id="p-type">
   <div class="card">
     <div class="ftabs" id="tfTabs"></div>
+    <div class="row tfupload">
+      <label class="act file">加载本地字体<input type="file" id="tfFont" accept=".woff2,.woff,.ttf,.otf,.TTF,.OTF" hidden></label>
+      <span class="hint" id="tfFontHint">.woff2 / .woff / .ttf / .otf · 只在浏览器内存里预览，不上传</span>
+    </div>
     <div class="row" style="margin-top:14px">
       <label class="hint">预览文本 <input type="text" id="tfText" value="The quick brown fox" spellcheck="false"></label>
       <label class="hint">字号 <input type="range" id="tfSize" min="24" max="160" step="2" value="92"></label>

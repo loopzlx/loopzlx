@@ -1640,6 +1640,8 @@
         try { q = new URLSearchParams(location.search); } catch (e) { return; }
         var want = null;
         ['tools', 'gamehub', 'osu', 'celeste'].some(function (k) { if (q.has(k)) { want = k; return true; } return false; });
+        /* osu 谱面深链要等曲库（IndexedDB）读完才用得上，先存一份再清地址栏 */
+        if (q.has('osu')) { try { sessionStorage.setItem('osu_deeplink', location.search); } catch (e) {} }
         if (!want) return;
         var tries = 0, tick = setInterval(function () {
             var W = want === 'tools' ? window.ToolsWarp : want === 'gamehub' ? window.GameHubWarp : want === 'osu' ? window.OsuWarp : window.CelesteWarp;

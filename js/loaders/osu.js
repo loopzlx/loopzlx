@@ -13,7 +13,7 @@
     ];
     var JSZIP = ['js/vendor/jszip.min.js'];   /* 已本地化，不再回退 CDN */
 
-    var VER = '?v=7.51.1';
+    var VER = '?v=7.53.0';
 
     /* 强制横屏模块：loader 一载入就预加载（全屏必须趁用户点击的手势内触发） */
     if (!window.MobileLandscape) {
@@ -32,7 +32,7 @@
     function loadScript(src) {
         return new Promise(function (resolve, reject) {
             var s = document.createElement('script');
-            s.src = src + '?v=7.51.1';  /* 版本号：避免浏览器拿旧的缓存脚本 */
+            s.src = src + '?v=7.53.0';  /* 版本号：避免浏览器拿旧的缓存脚本 */
             s.async = false;
             s.onload = function () { resolve(); };
             s.onerror = function () { reject(new Error('script fail: ' + src)); };
@@ -47,7 +47,7 @@
         if (document.querySelector('link[data-osu-css]')) return;
         var l = document.createElement('link');
         l.rel = 'stylesheet';
-        l.href = CSS_PATH + '?v=7.51.1';
+        l.href = CSS_PATH + '?v=7.53.0';
         l.setAttribute('data-osu-css', '1');
         document.head.appendChild(l);
     }
@@ -207,4 +207,15 @@
     };
 
     if (window.OSU) window.OSU.isOpen = function () { return isOpen; };
+
+    /* 带 ?osu=<id> 打开（分享出去的谱面链接）：自动拉起覆盖层 */
+    try {
+        var deeplinkSearch = location.search;
+        if (!new URLSearchParams(deeplinkSearch).get('osu')) { try { deeplinkSearch = sessionStorage.getItem('osu_deeplink') || deeplinkSearch; } catch (e) {} }
+        if (new URLSearchParams(deeplinkSearch).get('osu')) {
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', function () { setTimeout(open, 60); });
+            } else setTimeout(open, 60);
+        }
+    } catch (e) {}
 })();

@@ -1,6 +1,12 @@
 {
-  "version": "7.51.1",
+  "version": "7.53.0",
   "items": [
+    {
+      "version": "7.53.0",
+      "date": "2026-12-13",
+      "note": "osu 横屏补全：选曲详情/榜单筛选/结算两列、谱面深链分享、切后台自动暂停、HUD 尺寸档、触屏校准打磨；TYPE 支持本地字体预览",
+      "noteEn": "Landscape select detail, ranked tabs, 2-column results, beatmap deep links, auto-pause on blur, HUD size presets, calibration polish; TYPE local font preview"
+    },
     {
       "version": "7.51.1",
       "date": "2026-12-13",
@@ -12,12 +18,6 @@
       "date": "2026-12-13",
       "note": "手机版 osu 横屏：顶栏加了 ⛶ 手动横屏/全屏；修好「全屏后旋转提示层被压在下面看不见」的问题；横屏 HUD 自动收小一档（分数/准度/连击），横屏结算压紧并给常驻按钮留出滚动余量。",
       "noteEn": "Mobile osu landscape: a ⛶ button in the top bar for manual rotate/fullscreen; fixed the rotate hint being painted under the fullscreen element; the HUD tightens automatically in landscape (score/accuracy/combo), and the result screen compacts with scroll room above the pinned actions."
-    },
-    {
-      "version": "7.50.1",
-      "date": "2026-12-13",
-      "note": "工具卡名字里的 &amp; 修掉了（TYPE & CSS 正常显示）；桌面小工具副标题中英都能对上；顺手在 AGENTS 记下 HUD 分层与新工具页的几个坑。",
-      "noteEn": "Fixed literal &amp; in the tool card names (TYPE & CSS now renders); the desk subtitle translates properly in both languages; noted the HUD layering and new-tool-page gotchas in AGENTS."
     }
   ]
 }

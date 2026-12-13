@@ -408,8 +408,67 @@ var OSU = window.Osu = window.Osu || {};
       });
       if (rows.length) OSU.log('LIBRARY // restored ' + rows.length + ' set(s)');
       if (S.view === 'select') UI.renderSelect();
+      try { UI.applyDeepLink(); } catch (e) {}
       return rows.length;
     });
+  };
+
+  /* ---------------- 谱面深链 ---------------- */
+  /* ?osu=<setId>&mode=std|taiko|catch|mania&mods=HDDT[&play=1]
+     分享出去后打开就落在同一张谱面（默认停在选曲页，play=1 直接开打） */
+  var MODS_ALL = ['EZ', 'NF', 'HT', 'HR', 'HD', 'FL', 'DT', 'SD', 'AT', 'SO'];
+  function qp(name) {
+    try {
+      var search = location.search;
+      if (!new URLSearchParams(search).has(name)) {
+        /* 主页深链会在打开覆盖层后清掉 query，参数提前存进了 sessionStorage */
+        search = sessionStorage.getItem('osu_deeplink') || search;
+      }
+      return new URLSearchParams(search).get(name);
+    } catch (e) { return null; }
+  }
+  UI.shareUrl = function () {
+    if (!selected) return '';
+    var chart = UI.curChart() || {};
+    var mode = chart.mode || viewMode || 'std';
+    var mods = modIds().join('');
+    var q = 'osu=' + encodeURIComponent(selected.id) + '&mode=' + mode + (mods ? '&mods=' + mods : '');
+    return location.origin + location.pathname + '?' + q;
+  };
+  UI.applyDeepLink = function () {
+    var id = qp('osu');
+    if (!id) return false;
+    var item = UI.getItem(id);
+    if (!item) {
+      var low = id.toLowerCase();
+      for (var i = 0; i < library.length; i++) {
+        if (String(library[i].title || '').toLowerCase() === low) { item = library[i]; break; }
+      }
+    }
+    if (!item) return false;
+    var m = qp('mode');
+    if (m && MODE_NUM[m] != null) viewMode = m;
+    else if (item.charts && item.charts[0] && item.charts[0].mode) viewMode = item.charts[0].mode;
+    selected = item;
+    var ms = (qp('mods') || '').toUpperCase();
+    if (ms) {
+      S.mods = {};
+      for (var k = 0; k < MODS_ALL.length; k++) if (ms.indexOf(MODS_ALL[k]) >= 0) S.mods[MODS_ALL[k]] = true;
+    }
+    UI.renderMods();
+    UI.showView('select');
+    UI.renderSelect();
+    OSU.log('DEEPLINK // ' + item.title + ' · ' + viewMode + (ms ? ' +' + ms : ''));
+    try { sessionStorage.removeItem('osu_deeplink'); } catch (e) {}
+    if (qp('play') === '1') setTimeout(function () { var b = $('osu-btn-start'); if (b) b.click(); }, 400);
+    return true;
+  };
+  UI.copyLink = function () {
+    var url = UI.shareUrl();
+    if (!url) return;
+    function done() { UI.toast(t('select.copied', '链接已复制') ); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { UI.toast(url); });
+    else UI.toast(url);
   };
 
   /* ---------------- Mods ---------------- */
@@ -1309,7 +1368,8 @@ var OSU = window.Osu = window.Osu || {};
     box.classList.add('is-on');
     calib.beats = []; calib.idx = 0;
     var status = box.querySelector('.calib-status');
-    status.textContent = '' + t('calib.tap', '跟着节拍敲击（空格 / 点击）…') + '';
+    var curOff = Math.round(OSU.settings.num('hitOffset', 0));
+    status.textContent = t('calib.current', '当前偏移') + ' ' + curOff + ' ms · ' + t('calib.tap', '跟着节拍敲击（空格 / 点击）…');
     OSU.audio.init();
     calib.timer = setInterval(function () {
       calib.idx++;
@@ -1327,10 +1387,15 @@ var OSU = window.Osu = window.Osu || {};
     var off = (OSU.audio.now() - calib.start) * 1000;
     if (off > 300) off -= 600;
     calib.beats.push(off);
-    var avg = calib.beats.reduce(function (a, b) { return a + b; }, 0) / calib.beats.length;
+    var n = calib.beats.length;
+    var avg = calib.beats.reduce(function (a, b) { return a + b; }, 0) / n;
+    var sd = Math.sqrt(calib.beats.reduce(function (a, b) { return a + (b - avg) * (b - avg); }, 0) / n);
     calib.avg = avg;
     var box = $('osu-calib');
-    if (box) box.querySelector('.calib-status').textContent = t('calib.avg', '平均偏移') + ' ' + Math.round(avg) + ' ms (' + calib.beats.length + 'x)';
+    if (box) box.querySelector('.calib-status').textContent =
+      t('calib.avg', '平均偏移') + ' ' + Math.round(avg) + ' ms · ' +
+      t('calib.sd', '波动') + ' ±' + Math.round(sd) + ' ms (' + n + 'x)' +
+      (n >= 3 ? ' · ' + t('calib.ready', '可以应用了') : '');
   };
 
   UI.applyCalib = function () {
@@ -1342,6 +1407,7 @@ var OSU = window.Osu = window.Osu || {};
   };
 
   UI.clearCalib = function () {
+    calib.beats = []; calib.avg = 0;
     OSU.settings.set('hitOffset', 0);
     UI.toast(t('calib.cleared', '偏移已清零'));
   };
@@ -1402,8 +1468,13 @@ var OSU = window.Osu = window.Osu || {};
         return;
       }
       recordPlay(selected, c);
+      try {
+        var q = 'osu=' + encodeURIComponent(selected.id) + '&mode=' + (c.mode || 'std') + '&mods=' + modIds().join('');
+        history.replaceState(null, '', location.pathname + '?' + q);
+      } catch (e) {}
       OSU.game.start(c, c.mode);
     });
+    on($('osu-btn-share'), 'click', UI.copyLink);
 
     on($('osu-btn-pause'), 'click', function () { OSU.game.pause(); });
     on($('osu-btn-quit'), 'click', function () { OSU.game.quit(); });

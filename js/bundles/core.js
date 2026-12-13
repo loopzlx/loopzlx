@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:core v7.51.1 — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:core v7.53.0 — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/achievements.js、js/app/site-nav.js、js/app/oauth.js、js/app/leaderboard.js、js/app/audio-player.js、js/app/main.js、js/app/cmdk.js */
 /* ==== js/app/achievements.js ==== */
 /* achievements.js —— 跨模块成就系统
@@ -3251,6 +3251,8 @@ window.CyberAudioPlayer = (function () {
         try { q = new URLSearchParams(location.search); } catch (e) { return; }
         var want = null;
         ['tools', 'gamehub', 'osu', 'celeste'].some(function (k) { if (q.has(k)) { want = k; return true; } return false; });
+        /* osu 谱面深链要等曲库（IndexedDB）读完才用得上，先存一份再清地址栏 */
+        if (q.has('osu')) { try { sessionStorage.setItem('osu_deeplink', location.search); } catch (e) {} }
         if (!want) return;
         var tries = 0, tick = setInterval(function () {
             var W = want === 'tools' ? window.ToolsWarp : want === 'gamehub' ? window.GameHubWarp : want === 'osu' ? window.OsuWarp : window.CelesteWarp;

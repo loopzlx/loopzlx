@@ -59,6 +59,9 @@
     }
   ];
   var active = 0;
+  var userSeq = 0;
+  var FMT = { woff2: 'woff2', woff: 'woff', ttf: 'truetype', otf: 'opentype' };
+  function setHint(txt) { var h = $('#tfFontHint'); if (h) h.textContent = txt; }
   var NARROW = window.innerWidth < 640;
   var UPPER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
   var LONG = { 'noto-serif-sc': true, 'playfair': true, 'zcool01': true, 'zcool02': true };
@@ -119,7 +122,10 @@
   function paintCode() {
     var f = FONTS[active];
     var code;
-    if (f.local) {
+    if (f.upload) {
+      var ext = f.ext || 'woff2';
+      code = "@font-face {\n  font-family: '" + f.face + "';\n  src: url('" + f.note + "') format('" + (FMT[ext] || ext) + "');\n  font-display: swap;\n}\n\n.sample { font-family: " + f.stack + "; }";
+    } else if (f.local) {
       var base = f.note.replace(/\.woff2$/, '');
       code = "@font-face {\n  font-family: '" + f.face + "';\n  src: url('" + base + ".woff2') format('woff2'),\n       url('" + base + ".ttf') format('truetype');\n  font-display: swap;\n}\n\n.sample { font-family: " + f.stack + "; }";
     } else {
@@ -127,8 +133,46 @@
         f.name.replace(/ /g, '+') + '&display=swap">\n\n.sample { font-family: ' + f.stack + '; }';
     }
     $('#tfCode').textContent = code;
-    TPset($('#tfNote'), f.local ? '字体已随站点打包，离线可用。' : '首次加载需要联网，之后走浏览器缓存。', f.local ? 'Bundled with the site — works offline.' : 'Needs network on first load, then cached.');
+    TPset($('#tfNote'),
+      f.upload ? '本地文件只在当前页面预览，刷新即失效；正式用请把文件放进 assets/fonts/。'
+        : (f.local ? '字体已随站点打包，离线可用。' : '首次加载需要联网，之后走浏览器缓存。'),
+      f.upload ? 'Local file is previewed in this tab only — put it under assets/fonts/ to ship it.'
+        : (f.local ? 'Bundled with the site — works offline.' : 'Needs network on first load, then cached.'));
   }
+
+  /* 本地字体：读进 ArrayBuffer → FontFace 注册到 document.fonts → 当成一款新字体参与所有展示 */
+  function loadLocalFont(file) {
+    var ext = (file.name.split('.').pop() || '').toLowerCase();
+    if (!FMT[ext]) { setHint(TP('不支持的格式：', 'unsupported: ') + ext); return; }
+    setHint(TP('读取中…', 'reading…') + ' ' + file.name);
+    var reader = new FileReader();
+    reader.onerror = function () { setHint(TP('读取失败', 'read failed')); };
+    reader.onload = function () {
+      var family = 'LZXUserFont' + (++userSeq);
+      var face;
+      try { face = new FontFace(family, reader.result); } catch (e) { setHint(TP('字体解析失败', 'failed to parse font')); return; }
+      face.load().then(function (loaded) {
+        document.fonts.add(loaded);
+        var base = file.name.replace(/\.[^.]+$/, '');
+        FONTS.push({
+          id: 'user-' + userSeq, name: base, cat: TP('本地文件', 'local file'),
+          face: family, stack: "'" + family + "','PingFang SC','Microsoft YaHei',sans-serif",
+          text: 'The quick brown fox jumps over the lazy dog. 字体预览 0123',
+          local: true, upload: true, ext: ext, note: file.name
+        });
+        active = FONTS.length - 1;
+        paintTabs(); paintSpec(); paintGlyphs(); paintScale(); paintCode();
+        setHint(TP('已加载 ', 'loaded ') + file.name + ' · ' + Math.max(1, Math.round(file.size / 1024)) + ' KB');
+      }).catch(function () { setHint(TP('字体解析失败，换个文件试试', 'failed to parse — try another file')); });
+    };
+    reader.readAsArrayBuffer(file);
+  }
+  var fontInput = $('#tfFont');
+  if (fontInput) fontInput.addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (f) loadLocalFont(f);
+    e.target.value = '';
+  });
 
   $('#tfText').addEventListener('input', paintSpec);
   $('#tfSize').addEventListener('input', paintSpec);

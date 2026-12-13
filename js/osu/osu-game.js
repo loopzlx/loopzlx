@@ -564,6 +564,11 @@ var OSU = window.Osu = window.Osu || {};
     }
   };
 
+  /* 切到后台自动暂停：回来时停在 PAUSED，点继续仍走 3-2-1，不会白吃一串 miss */
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden && S.running && !S.paused) G.pause(true);
+  });
+
   var resumeTimer = 0;
 
   G.pause = function (force) {

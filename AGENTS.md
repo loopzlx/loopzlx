@@ -351,3 +351,16 @@ npm run release -- --patch --note "中文" --noteEn "English" [--push]
 - **横屏媒体查询要写文件末尾**：`.osu-hud .hud-score b` 这类基础规则在中间，横屏压缩块如果写在前面会被同优先级覆盖。
 - **`#osu-result` 的 sticky 动作条**：给容器加 `padding-bottom` 会把 sticky 往上顶，滚动余量要加在 `.osu-result-extra` 的 padding 上。
 - 顶栏新增 `#osu-land-btn`（⛶，`@media (max-width:1024px)` 才显示），点它走 `MobileLandscape.toggle()`，不叠加 depth。
+
+## 28. v7.52 · osu 横屏补全 + 谱面深链 + TYPE 本地字体（2026-12-13）
+
+- **横屏选曲别整块藏详情**：`.osu-detail{display:none}` 在 `@media(max-width:860px)` 里，844×390 也会命中；横屏块要在文件末尾改回 `display:flex`（232px 右栏），封面 / 预览 / 排行榜 / MODE 格全部隐藏，`overflow-y:auto` 兜底。
+- **横屏下载页的状态 tabs 被藏**：`.osu-web-tabs{display:none}`（约 934 行）。横屏块改成 `display:flex; overflow-x:auto`，否则 Ranked/Loved/Pending 全没了。
+- **结算改 grid 必须挂 `.is-on`**：`.osu-view` 默认 `display:none`，写 `#osu-result{display:grid}` 会让结算视图一直占着布局（选曲页会被挤成一条），必须写 `#osu-result.is-on`。
+- **结算横屏排布**：`grid-template-areas:"head stats" "actions extra"`，左列评级 + 竖排按钮（RETRY/SCORE CARD/MENU 首屏可见），右列分数/判定/历史；判定格 4 列、ppline 左对齐。
+- **深链 `?osu=<id>&mode=&mods=[&play=1]`**：主页 `main.js` 的 deepLink 会 `history.replaceState` 清掉 query，所以它先把 `location.search` 存进 `sessionStorage.osu_deeplink`；`osu-ui.js` 的 `qp()` 读不到 query 时回退到这份快照，`UI.applyDeepLink()` 在 `UI.loadLibrary()` resolve 后执行，用完删掉。分享按钮 `#osu-btn-share` 复制 `UI.shareUrl()`，窄屏只显示 `⧉`。
+- **切后台自动暂停**：`osu-game.js` 监听 `visibilitychange`，`document.hidden && S.running && !S.paused` 时 `G.pause(true)`；回到前台停在 PAUSED，点继续仍走 3-2-1。
+- **HUD 尺寸档**：`SET` 新键 `hudScale`（0 紧凑 / 1 标准 / 2 大号，数字才能过 `load()` 的 number 过滤），`SET.apply()` 给 `#osu-hud` 加 `hud-size-compact|large` 类；设置项在 GAMEPLAY 页。
+- **校准**：面板打开先回显当前 `hitOffset`，敲击时显示平均值 + 标准差，少于 3 下不给应用（`calib.need`）。
+- **TYPE 本地字体**：`#tfFont` 读成 ArrayBuffer → `new FontFace('LZXUserFontN', buf)` → `await face.load()` → `document.fonts.add()`，再 push 进 `FONTS` 当普通字体参与 tabs/样张/glyph/阶梯/代码；只在当前页有效，不落盘。
+- **测试坑**：竖屏打开 osu 会弹「把手机横过来玩」提示层，`#ml-hint` 会吃掉 CDP 的 touchStart，`tests/57-osu-touch.py` 已改为先移除提示层并 `MobileLandscape.setEnabled(false)`。

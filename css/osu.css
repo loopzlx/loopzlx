@@ -1771,3 +1771,107 @@ html.theme-paper .osu-classics .cl-box, html.theme-paper .cl-tier { border-radiu
   .osu-res-grid b { font-size: 13px; }
   .osu-result-actions { margin-top: 6px; padding: 6px 10px; gap: 8px; }
 }
+
+/* ---------------- v7.52：横屏选曲 / 下载 / 结算，以及 HUD 尺寸档 ---------------- */
+
+/* 横屏手机：右侧把谱面详情收成一列，别再整块藏掉 */
+@media (orientation: landscape) and (max-height: 520px) {
+  .osu-select-body { grid-template-columns: minmax(0, 1fr) minmax(0, 232px); gap: 8px; }
+  .osu-detail {
+    display: flex; max-height: none; padding: 9px 10px; gap: 5px;
+    border-radius: 8px;
+  }
+  .osu-detail .osu-detail-cover { display: none; }
+  .osu-detail .osu-detail-main { margin: 0; padding: 0; }
+  .osu-detail .detail-title { font-size: 15px; }
+  .osu-detail .detail-artist { font-size: 11px; }
+  .osu-detail .detail-mapper { font-size: 9.5px; }
+  .osu-detail { overflow-y: auto; overscroll-behavior: contain; }
+  .osu-detail .detail-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; margin-top: 2px; }
+  .osu-detail .detail-grid > div { padding: 3px 6px; }
+  .osu-detail .detail-grid > div:nth-child(5),
+  .osu-detail .detail-grid > div:nth-child(6) { display: none; }   /* 标题里已经写了模式 */
+  .osu-detail .detail-grid span { font-size: 7.5px; letter-spacing: .12em; }
+  .osu-detail .detail-grid b { font-size: 11px; }
+  .osu-detail .osu-preview-control, .osu-detail #osu-lb-host { display: none; }
+  .osu-detail .osu-diffs { margin-top: 4px; }
+  .osu-detail .osu-diff { padding: 3px 6px; font-size: 10px; }
+
+  /* mods 只留缩写，把高度让给曲目列表 */
+  .osu-select-foot .osu-mods { max-width: none; flex-wrap: wrap; gap: 4px; }
+  .osu-select-foot .osu-mod { padding: 5px 8px; }
+  .osu-select-foot .osu-mod span { display: none; }
+  .osu-select-foot .osu-foot-right { gap: 8px; }
+  .osu-select-foot .osu-mult { display: none; }
+
+  /* 下载页：榜单状态不该因为窄而被藏，改成一条可横滑的 tab */
+  .osu-web-tabs {
+    display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
+    max-width: 100%; gap: 4px; padding-bottom: 2px;
+  }
+  .osu-web-tabs::-webkit-scrollbar { display: none; }
+  .osu-web-tabs button { flex: 0 0 auto; padding: 5px 8px; }
+  .osu-web-filters { gap: 8px; }
+  .osu-web-head { gap: 8px; }
+
+  /* 结算：左边评级 + 分数，右边判定 + 历史，一屏装完 */
+  #osu-result.is-on {
+    display: grid; grid-template-columns: 190px minmax(0, 1fr);
+    grid-template-areas: "head stats" "actions extra";
+    grid-template-rows: auto minmax(0, 1fr);
+    column-gap: 18px; row-gap: 4px; align-content: start; align-items: start; justify-items: stretch;
+    text-align: left;
+  }
+  #osu-result > .osu-result-head { grid-area: head; margin: 0 !important; flex-direction: column; align-items: flex-start; gap: 2px; padding-top: 4px; }
+  #osu-result > #osu-result-stats { grid-area: stats; width: auto; margin: 0; }
+  #osu-result > #osu-result-extra { grid-area: extra; overflow-y: auto; min-height: 0; }
+  #osu-result > .osu-result-actions {
+    grid-area: actions; flex-direction: column; align-items: stretch;
+    width: 100% !important; max-width: 100%; margin: 10px 0 0 !important;
+    padding: 0; border: 0; background: none; position: static; gap: 6px;
+  }
+  #osu-result > .osu-result-actions .osu-btn { width: 100%; padding: 8px 10px; font-size: 11px; }
+  #osu-result .osu-res-ppline { justify-content: flex-start; margin: 2px 0 0; font-size: 11px; }
+  #osu-result .osu-res-ppline .osu-res-pp { font-size: 20px; }
+  #osu-result .osu-res-ppline .osu-res-stars { margin-left: 6px; font-size: 10.5px; }
+  #osu-result .osu-res-acc { font-size: 13px; margin: 2px 0 6px; }
+  #osu-result .osu-res-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-bottom: 6px; }
+  #osu-result .osu-res-grid > div { padding: 4px 5px; }
+  #osu-result .osu-res-grid b { font-size: 12px; }
+  #osu-result .osu-res-grid span { font-size: 7.5px; }
+  #osu-result .osu-res-dist { margin-bottom: 3px; }
+  #osu-result .osu-res-dist-legend { font-size: 9.5px; gap: 8px; }
+  #osu-result .osu-res-sub { font-size: 10px; }
+  #osu-result .osu-res-pb { padding: 6px 8px; }
+  #osu-result .osu-res-pb b { font-size: 22px; }
+  #osu-result-rank { font-size: 46px; }
+  #osu-result .osu-result-title { font-size: 10px; letter-spacing: .3em; }
+  #osu-result .osu-res-acc { margin-bottom: 6px; }
+  #osu-result .osu-res-history { max-height: none; }
+  #osu-result .osu-res-score { font-size: 26px; }
+  #osu-result .osu-res-grid { margin-bottom: 8px; }
+}
+
+/* HUD 尺寸档：紧凑 / 标准 / 大号（设置 → 游玩） */
+.osu-hud.hud-size-compact .hud-score b { font-size: clamp(18px, 3vw, 26px); }
+.osu-hud.hud-size-compact .hud-acc-row { margin-top: 3px; }
+.osu-hud.hud-size-compact .hud-acc-row b { font-size: 12px; }
+.osu-hud.hud-size-compact .hud-pp b { font-size: clamp(15px, 2.2vw, 20px); }
+.osu-hud.hud-size-compact .hud-rank { font-size: 22px; }
+.osu-hud.hud-size-compact .hud-combo b { font-size: 18px; }
+.osu-hud.hud-size-compact .hud-hits { font-size: 9px; }
+.osu-hud.hud-size-large .hud-score b { font-size: clamp(32px, 5.4vw, 48px); }
+.osu-hud.hud-size-large .hud-acc-row b { font-size: 16px; }
+.osu-hud.hud-size-large .hud-pp b { font-size: clamp(24px, 3.4vw, 34px); }
+.osu-hud.hud-size-large .hud-rank { font-size: 38px; }
+.osu-hud.hud-size-large .hud-combo b { font-size: 30px; }
+.osu-hud.hud-size-large .hud-hits { font-size: 12px; }
+
+/* 竖屏窄屏：分享只在图标上，别和 START 抢位置；mods 放整行再换行 */
+@media (max-width: 560px) {
+  #osu-btn-share { font-size: 0; padding: 9px 12px; }
+  #osu-btn-share::before { content: '⧉'; font-size: 14px; }
+  .osu-select-foot { flex-wrap: wrap; align-items: center; }
+  .osu-mods { max-width: 100%; flex-wrap: wrap; }
+  .osu-foot-right { margin-left: auto; }
+}

@@ -97,3 +97,14 @@ input[type=range]{width:170px;accent-color:var(--accent)}
   .glyph .ch { font-size: 26px; }
   .ftab { min-width: 0; flex: 1 1 132px; }
 }
+/* 本地字体上传 */
+.tfupload { margin-top: 12px; align-items: center; gap: 10px; }
+.tfupload .act.file {
+  display: inline-flex; align-items: center; cursor: pointer;
+  padding: 8px 14px; border-radius: 8px; font-size: 12px; font-weight: 700;
+  border: 1px solid color-mix(in srgb, var(--primary, #8a2be2) 55%, transparent);
+  background: color-mix(in srgb, var(--primary, #8a2be2) 14%, transparent);
+  color: var(--text-main, #fff);
+}
+.tfupload .act.file:hover { border-color: var(--primary, #8a2be2); }
+.tfupload .hint { font-size: 11.5px; opacity: .72; }

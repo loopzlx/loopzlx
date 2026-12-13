@@ -458,7 +458,9 @@
         '径向': 'Radial',
         '锥形': 'Conic',
         '角度': 'Angle',
-        '色标数': 'Stops'
+        '色标数': 'Stops',
+        '加载本地字体': 'Load a local font',
+        '.woff2 / .woff / .ttf / .otf · 只在浏览器内存里预览，不上传': '.woff2 / .woff / .ttf / .otf · previewed in memory, never uploaded'
     };
 
     var DICTS = {

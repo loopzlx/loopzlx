@@ -1,7 +1,13 @@
 {
-  "version": "7.51.1",
+  "version": "7.53.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.53.0",
+      "date": "2026-12-13",
+      "note": "osu 横屏补全：选曲详情/榜单筛选/结算两列、谱面深链分享、切后台自动暂停、HUD 尺寸档、触屏校准打磨；TYPE 支持本地字体预览",
+      "noteEn": "Landscape select detail, ranked tabs, 2-column results, beatmap deep links, auto-pause on blur, HUD size presets, calibration polish; TYPE local font preview"
+    },
     {
       "version": "7.51.1",
       "date": "2026-12-13",
