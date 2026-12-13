@@ -387,3 +387,16 @@ npm run release -- --patch --note "中文" --noteEn "English" [--push]
 - 暂停层 `z-index:7`：HUD 是 6，同层会被后插入的 HUD 盖住，进度条横穿暂停卡。
 - 双语：设置面板走「中文原文查表」（EN 表），新增行必须同时补表；其余走 `OSU.i18n` 的 key。占位符要 `data-o` + `data-o-ph` 两个都写，`apply()` 只遍历 `[data-o]`。经典曲目面板的层级名是数据里的 `name/en`，按语言取，否则英文界面还是「入门/普通」。
 - 验收脚本：`/tmp/i18n_audit.py`（遍历 menu/select/download/settings 六页 + classics，收集英文模式下可见中文）、`/tmp/qa755b.py`（练习循环、结算标题）、`/tmp/qa755c.py`（暂停 A/B 截图）。
+
+## 32. v7.56.0 · 校准向导 + 歌单模式 + 小屏重叠修复（2026-12-13）
+
+- 校准面板照 osu! offset wizard 重做：`#osu-calib-bpm`（60–240，步进 5，存 `calibBpm`）+ 轨道 `#osu-calib-lane`（`.calib-zone` 中心线、`#osu-calib-sweep` rAF 扫线、`#osu-calib-marks` 敲击刻度）。开面板不自动打拍，第一次敲击=开节拍器 + 计这一下；`calibTap` 取 `((now-t0)%I + I)%I` 折到 ±I/2 转 ms，`calibPaint` 去掉最高最低各 10% 再算均值/标准差，apply 钳 ±150ms 写 `hitOffset`（`OSU.util.judge` 已做 `diffMs -= hitOffset`）。
+- 校准卡必须用实底 `#0d0814`：`var(--glass-bg)` 半透明会让背后菜单字透出来。
+- 歌单：`PL_KEY='osu_playlist_v1'`，`pl={ids,run,idx,timer}`。加入口三处——详情面板 `#osu-detail-pl`、选曲工具栏 `#osu-pl-btn`（角标数量）、**每张卡左上角 `.song-pl`**（窄屏 `#osu-detail` 是 `display:none`，没有卡角标手机上根本加不进去）。
+- 歌单抽屉挂在 `.osu-shell` 上而不是 `#osu-select`：`position:fixed` 在有 transform 的祖先里会以该元素为包含块，实测抽屉 bottom 比视口多出顶栏高度、PLAY ALL 被裁；挂到 `.osu-shell`（高度=100%）后用 `position:absolute;inset:0`，四个尺寸都正好贴底。
+- 结算 NEXT：`#osu-btn-next` 存在即 5 秒倒计时自动 `plStart(next)`，`showResult` 末尾调 `UI.plOnResult()`；点「开始」和回菜单都要 `plStop()`。
+- 小屏布局硬伤：`.osu-top` 锁死 `height:54px` 但 `flex-wrap:wrap`，英文按钮更宽会换行压到视图上——`@media(max-width:760px)` 改 `height:auto;min-height:54px`。
+- `.osu-local-search{flex:1}`（700px 断点）把宽度压成 0% 基准，搜索框塌成 23px；改 `flex:1 1 150px`。
+- 矮横屏（≤480 高）选曲：详情 `max-height:none` + 两列 `minmax(0,300px)`，`.osu-detail-main` 改 flex 后把「加入歌单」`order:1` 提到属性格之前，否则 121px 高的面板里永远滚不到。
+- `#osu-result` 横向溢出 8px：`.osu-result-stats{width:min(620px,92vw)}` 不认父级 padding，改 `100%`。
+- 重叠审计脚本按容器分别量（`#osu-menu/#osu-select/#osu-download/#osu-settings/#osu-calib/#osu-classics/#osu-play/#osu-pause/#osu-result`），classics 那批 GET 告警是入场动画期间的瞬时位移，等 1.5s 后行高 52 / 按钮 40，不重叠。

@@ -93,6 +93,7 @@
           <div class="osu-local-filter" id="osu-local-filter"><button type="button" data-local-filter="all" class="is-on" data-o="sort.all">ALL</button><button type="button" data-local-filter="fav" data-o="sort.fav">★ FAV</button><button type="button" data-local-filter="recent" data-o="sort.recentOnly">RECENT</button></div>
           <select id="osu-local-sort" aria-label="Sort beatmaps"><option value="recent" data-o="sort.recent">Recently added</option><option value="played" data-o="sort.played">Recently played</option><option value="title" data-o="sort.title">Title A–Z</option><option value="stars" data-o="sort.stars">Difficulty</option><option value="bpm" data-o="sort.bpm">BPM</option><option value="length" data-o="sort.length">Length</option></select>
           <button type="button" id="osu-batch-btn" class="osu-edit-btn" title="批量选择 / 删除" aria-label="批量选择 / 删除">☐</button>
+          <button type="button" id="osu-pl-btn" class="osu-edit-btn osu-pl-btn" title="歌单 / Playlist" aria-label="歌单"><span>▤</span><i id="osu-pl-count">0</i></button>
           <div class="osu-select-tip" data-o="select.tip">选一张谱面 → START</div>
         </div>
       </div>
@@ -119,6 +120,7 @@
               <label class="osu-preview-volume" title="Preview volume"><span>VOL</span><input id="osu-preview-volume" type="range" min="0" max="1" step="0.05" value="0.65" aria-label="Preview volume"></label>
               <span class="osu-preview-status" id="osu-preview-status">NO AUDIO</span>
             </div>
+            <button type="button" id="osu-detail-pl" class="osu-btn ghost osu-detail-pl" data-o="pl.add">＋ ADD TO PLAYLIST</button>
           </div>
         </div>
       </div>
@@ -128,6 +130,19 @@
         <button id="osu-batch-del" class="osu-btn danger small">DELETE</button>
         <button id="osu-batch-cancel" class="osu-btn ghost small">CANCEL</button>
       </div>
+
+      <aside id="osu-playlist" class="osu-playlist" aria-label="Playlist">
+        <div class="osu-pl-head">
+          <b data-o="pl.title">PLAYLIST</b>
+          <span id="osu-pl-n">0</span>
+          <button type="button" id="osu-pl-close" class="osu-icon-btn" aria-label="Close">✕</button>
+        </div>
+        <div id="osu-pl-list" class="osu-pl-list"></div>
+        <div class="osu-pl-foot">
+          <button type="button" id="osu-pl-play" class="osu-btn primary" data-o="pl.playAll">▶ PLAY ALL</button>
+          <button type="button" id="osu-pl-clear" class="osu-btn" data-o="pl.clear">CLEAR</button>
+        </div>
+      </aside>
 
       <div class="osu-select-foot">
         <div id="osu-mods" class="osu-mods"></div>
@@ -145,6 +160,7 @@
       <div class="osu-play-top">
         <button id="osu-btn-quit" class="osu-btn ghost small" data-o="play.quit" aria-label="退出" title="退出">✕</button>
         <div class="osu-play-mode" id="osu-play-mode">mania</div>
+        <div class="osu-pl-badge" id="osu-pl-badge" hidden></div>
         <button id="osu-btn-pause" class="osu-btn ghost small" data-o="play.pause" aria-label="暂停" title="暂停">❚❚</button>
       </div>
 
@@ -204,6 +220,7 @@
         <button id="osu-btn-replay" class="osu-btn" data-o="result.replay" hidden>REPLAY</button>
         <button id="osu-btn-card" class="osu-btn" data-o="result.card">SCORE CARD</button>
         <button id="osu-btn-copy" class="osu-btn" data-o="result.copy">COPY</button>
+        <button id="osu-btn-next" class="osu-btn primary" data-o="pl.next" hidden>NEXT ▸</button>
         <button id="osu-btn-tomenu" class="osu-btn" data-o="result.menu">MENU</button>
       </div>
     </section>
@@ -279,17 +296,36 @@
       <div class="osu-loading-text">LOADING…</div>
     </div>
 
-    <!-- 校准 -->
+    <!-- 校准：osu! 风格的 offset wizard（节拍器 + 敲击采样） -->
     <div id="osu-calib" class="osu-calib">
       <div class="osu-calib-card">
-        <h3>DELAY CALIBRATION</h3>
-        <p data-o="calib.hint">跟着节拍敲空格或点击此处</p>
-        <div class="calib-pulse"></div>
-        <p class="calib-status">准备中…</p>
+        <div class="calib-top">
+          <h3 data-o="calib.title">DELAY CALIBRATION</h3>
+          <button id="osu-btn-calib-close" class="osu-icon-btn" aria-label="Close">✕</button>
+        </div>
+        <p class="calib-sub" data-o="calib.hint">跟着节拍敲空格，或点下面这条轨道</p>
+        <div class="calib-bpm-row">
+          <span class="calib-lab">BPM</span>
+          <button type="button" class="calib-nudge" id="osu-calib-bpm-dn" aria-label="Slower">−</button>
+          <b id="osu-calib-bpm">120</b>
+          <button type="button" class="calib-nudge" id="osu-calib-bpm-up" aria-label="Faster">+</button>
+          <span class="calib-bpm-hint" data-o="calib.bpmHint">挑一首你熟的歌的速度</span>
+        </div>
+        <div class="calib-lane" id="osu-calib-lane" role="button" tabindex="0" aria-label="Tap along to the beat">
+          <div class="calib-zone"></div>
+          <div class="calib-sweep" id="osu-calib-sweep"></div>
+          <div class="calib-marks" id="osu-calib-marks"></div>
+        </div>
+        <div class="calib-stats">
+          <div><span data-o="calib.offset">OFFSET</span><b id="osu-calib-avg">—</b></div>
+          <div><span data-o="calib.jitter">JITTER</span><b id="osu-calib-sd">—</b></div>
+          <div><span data-o="calib.taps">TAPS</span><b id="osu-calib-n">0</b></div>
+        </div>
+        <p class="calib-status" id="osu-calib-status">…</p>
         <div class="calib-actions">
+          <button id="osu-btn-calib-run" class="osu-btn" data-o="calib.startMetro">START METRONOME</button>
           <button id="osu-btn-calib-apply" class="osu-btn primary" data-o="calib.apply">APPLY OFFSET</button>
-          <button id="osu-btn-calib-reset" class="osu-btn" data-o="calib.clear">CLEAR</button>
-          <button id="osu-btn-calib-close" class="osu-btn">CLOSE</button>
+          <button id="osu-btn-calib-reset" class="osu-btn" data-o="calib.clear">RESET</button>
         </div>
       </div>
     </div>

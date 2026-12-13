@@ -261,6 +261,11 @@ var OSU = window.Osu = window.Osu || {};
       var fav = document.createElement('span');
       fav.className = 'song-fav' + (isFavorite(it) ? ' is-on' : ''); fav.textContent = isFavorite(it) ? '★' : '☆'; fav.title = 'Toggle favorite';
       card.appendChild(fav);
+      var plb = document.createElement('span');
+      plb.className = 'song-pl' + (UI.plHas(it) ? ' is-on' : '');
+      plb.textContent = UI.plHas(it) ? '▤' : '＋';
+      plb.title = UI.plHas(it) ? t('pl.inList', '已在歌单') : t('pl.add', '加入歌单');
+      card.appendChild(plb);
       card.addEventListener('click', function (e) {
         if (e.target.closest('.song-del')) return;
         if (batchMode) {
@@ -272,6 +277,7 @@ var OSU = window.Osu = window.Osu || {};
           return;
         }
         if (e.target.closest('.song-fav')) { e.preventDefault(); e.stopPropagation(); toggleFavorite(it); return; }
+        if (e.target.closest('.song-pl')) { e.preventDefault(); e.stopPropagation(); UI.plToggle(it); UI.renderSelect(); return; }
         selected = it;
         if (it.charts.length > 1) {
           /* 多难度：直接在行下面展开难度，点一下就切（osu 选曲的 diff picker） */
@@ -393,13 +399,24 @@ var OSU = window.Osu = window.Osu || {};
         diffs.appendChild(b);
       });
     }
+    var plBtn = $('osu-detail-pl');
+    if (plBtn) {
+      var inPl = UI.plHas(selected);
+      plBtn.textContent = inPl ? t('pl.inList', '✓ IN PLAYLIST') : t('pl.add', '＋ ADD TO PLAYLIST');
+      plBtn.classList.toggle('is-on', inPl);
+    }
   };
 
   /* ---------------- 曲库增删 ---------------- */
   UI.getItem = function (id) {
     var key = String(id);
+    /* 内置演示谱不存在 library 里，是 songsForMode 现造的 */
+    if (key.indexOf('demo-') === 0) {
+      var dm = key.slice(5);
+      if (C.MODES.indexOf(dm) >= 0) return { demo: true, id: key, charts: [OSU.bm.demoChart(dm)], dl: 0, mode: dm };
+    }
     for (var i = 0; i < library.length; i++) {
-      if (library[i].id === id) return library[i];
+      if (String(library[i].id) === key) return library[i];
       if (library[i].setId && String(library[i].setId) === key) return library[i];
     }
     return null;
@@ -1158,6 +1175,7 @@ var OSU = window.Osu = window.Osu || {};
     }
 
     UI.showView('result');
+    UI.plOnResult();
     OSU.log('FINISH // ' + rank + ' · ' + acc.toFixed(2) + '%');
   };
 
@@ -1742,71 +1760,290 @@ var OSU = window.Osu = window.Osu || {};
     return true;
   };
 
-  /* 延迟校准（简化：以敲击偏差给建议） */
-  var calib = { beats: [], start: 0, timer: 0, idx: 0 };
+  /* 延迟校准：复刻 osu! 的 offset wizard —— 节拍器扫线 + 敲击采样 + 平均/抖动 */
+  var calib = { taps: [], t0: 0, interval: .5, timer: 0, raf: 0, bpm: 120, running: false, avg: 0, sd: 0 };
+
+  function cnode(id) { return document.getElementById(id); }
+
+  function calibPaint(msg) {
+    var n = calib.taps.length, avg = 0, sd = 0;
+    if (n) {
+      var arr = calib.taps.slice().sort(function (a, b) { return a - b; });
+      /* 去掉最高/最低各 10% 再算，防手滑一下把结果带偏 */
+      var cut = n >= 5 ? Math.floor(n * 0.1) : 0;
+      var use = arr.slice(cut, n - cut);
+      avg = use.reduce(function (a, b) { return a + b; }, 0) / use.length;
+      sd = Math.sqrt(use.reduce(function (a, b) { return a + (b - avg) * (b - avg); }, 0) / use.length);
+    }
+    calib.avg = avg; calib.sd = sd;
+    if (cnode('osu-calib-avg')) cnode('osu-calib-avg').textContent = n ? (avg >= 0 ? '+' : '') + Math.round(avg) + ' ms' : '—';
+    if (cnode('osu-calib-sd')) cnode('osu-calib-sd').textContent = n ? '±' + Math.round(sd) + ' ms' : '—';
+    if (cnode('osu-calib-n')) cnode('osu-calib-n').textContent = n;
+    var st = cnode('osu-calib-status');
+    if (st) {
+      if (msg) st.textContent = msg;
+      else if (!n) st.textContent = t('calib.tap', '跟着节拍敲击（空格 / 点击）…');
+      else {
+        var last = calib.taps[n - 1];
+        st.textContent = t('calib.last', '最近一次') + ' ' + (last >= 0 ? '+' : '') + Math.round(last) + ' ms · ' +
+          (n >= 5 ? t('calib.ready', '可以应用了') : t('calib.need', '至少敲 3 下再应用'));
+      }
+    }
+  }
+
+  function calibMark(ms) {
+    var wrap = cnode('osu-calib-marks'); if (!wrap) return;
+    var i = document.createElement('i');
+    i.style.left = (50 + ms / 1000 / calib.interval * 100) + '%';
+    if (Math.abs(ms) > 60) i.className = 'bad';
+    wrap.appendChild(i);
+    while (wrap.children.length > 14) wrap.removeChild(wrap.firstChild);
+  }
+
+  function calibFrame() {
+    if (!calib.running) return;
+    var sweep = cnode('osu-calib-sweep');
+    if (sweep) {
+      var ph = ((OSU.audio.now() - calib.t0) % calib.interval + calib.interval) % calib.interval;
+      sweep.style.left = (ph / calib.interval * 100) + '%';
+    }
+    calib.raf = requestAnimationFrame(calibFrame);
+  }
+
+  function calibBeat() {
+    if (!calib.running) return;
+    OSU.audio.tick();
+    var now = OSU.audio.now();
+    var next = calib.t0 + (Math.floor((now - calib.t0) / calib.interval) + 1) * calib.interval;
+    calib.timer = setTimeout(calibBeat, Math.max(0, (next - now) * 1000));
+  }
+
+  function calibStop() {
+    calib.running = false;
+    clearTimeout(calib.timer); calib.timer = 0;
+    if (calib.raf) cancelAnimationFrame(calib.raf); calib.raf = 0;
+    var b = $('osu-btn-calib-run');
+    if (b) b.textContent = t('calib.startMetro', 'START METRONOME');
+  }
+
+  UI.calibRun = function (on) {
+    if (on === undefined) on = !calib.running;
+    if (!on) { calibStop(); return; }
+    OSU.audio.init(); OSU.audio.resume();
+    calib.interval = 60 / calib.bpm;
+    calib.t0 = OSU.audio.now() + 0.2;
+    calib.running = true;
+    var b = $('osu-btn-calib-run');
+    if (b) b.textContent = t('calib.stopMetro', 'STOP');
+    calibBeat(); calibFrame();
+  };
+
+  UI.calibBpm = function (d) {
+    calib.bpm = Math.max(60, Math.min(240, calib.bpm + d));
+    OSU.settings.set('calibBpm', calib.bpm);
+    if (cnode('osu-calib-bpm')) cnode('osu-calib-bpm').textContent = calib.bpm;
+    if (calib.running) {
+      calib.interval = 60 / calib.bpm;
+      calib.t0 = OSU.audio.now() + 0.2;
+      clearTimeout(calib.timer);
+      calibBeat();
+    }
+  };
 
   UI.startCalib = function () {
     var box = $('osu-calib');
     if (!box) return;
     box.classList.add('is-on');
-    calib.beats = []; calib.idx = 0;
-    var status = box.querySelector('.calib-status');
-    var curOff = Math.round(OSU.settings.num('hitOffset', 0));
-    status.textContent = t('calib.current', '当前偏移') + ' ' + curOff + ' ms · ' + t('calib.tap', '跟着节拍敲击（空格 / 点击）…');
-    OSU.audio.init();
-    calib.timer = setInterval(function () {
-      calib.idx++;
-      OSU.audio.tick();
-      calib.start = OSU.audio.now();
-      var pulse = box.querySelector('.calib-pulse');
-      pulse.classList.remove('beat');
-      void pulse.offsetWidth;
-      pulse.classList.add('beat');
-    }, 600);
+    calib.taps = [];
+    var marks = cnode('osu-calib-marks'); if (marks) marks.innerHTML = '';
+    calib.bpm = Math.max(60, Math.min(240, OSU.settings.num('calibBpm', 120) || 120));
+    if (cnode('osu-calib-bpm')) cnode('osu-calib-bpm').textContent = calib.bpm;
+    calibPaint(t('calib.current', '当前偏移') + ' ' + Math.round(OSU.settings.num('hitOffset', 0)) + ' ms · ' + t('calib.tap', '跟着节拍敲击…'));
+    UI.calibRun(true);
   };
 
+  UI.calibState = function () { return { t0: calib.t0, interval: calib.interval, taps: calib.taps.slice(), running: calib.running }; };
+
   UI.calibTap = function () {
-    if (!calib.start) return;
-    var off = (OSU.audio.now() - calib.start) * 1000;
-    if (off > 300) off -= 600;
-    calib.beats.push(off);
-    var n = calib.beats.length;
-    var avg = calib.beats.reduce(function (a, b) { return a + b; }, 0) / n;
-    var sd = Math.sqrt(calib.beats.reduce(function (a, b) { return a + (b - avg) * (b - avg); }, 0) / n);
-    calib.avg = avg;
-    var box = $('osu-calib');
-    if (box) box.querySelector('.calib-status').textContent =
-      t('calib.avg', '平均偏移') + ' ' + Math.round(avg) + ' ms · ' +
-      t('calib.sd', '波动') + ' ±' + Math.round(sd) + ' ms (' + n + 'x)' +
-      (n >= 3 ? ' · ' + t('calib.ready', '可以应用了') : '');
+    if (!calib.running) { UI.calibRun(true); return; }   /* 第一次敲自动开节拍器，这一下不计 */
+    var now = OSU.audio.now();
+    var off = ((now - calib.t0) % calib.interval + calib.interval) % calib.interval;
+    if (off > calib.interval / 2) off -= calib.interval;
+    var ms = off * 1000;
+    calib.taps.push(ms);
+    calibMark(ms);
+    calibPaint();
   };
 
   UI.applyCalib = function () {
-    if (!calib.beats.length) { UI.toast(t('calib.tap', '先跟着节拍敲几下')); return; }
-    /* 正常人不会偏 120ms 以上，超出多为脚本/输入延迟异常，钳一下防止把判定带偏 */
-    var v = Math.max(-120, Math.min(120, Math.round(calib.avg * 10) / 10));
+    if (calib.taps.length < 3) { UI.toast(t('calib.need', '至少敲 3 下再应用')); return; }
+    /* 正常人不会偏 150ms 以上，超出多为输入异常，钳一下 */
+    var v = Math.max(-150, Math.min(150, Math.round(calib.avg * 10) / 10));
     OSU.settings.set('hitOffset', v);
-    UI.toast(t('calib.applied', '偏移已应用') + ' ' + v + ' ms');
+    UI.toast(t('calib.applied', '偏移已应用') + ' ' + (v >= 0 ? '+' : '') + v + ' ms');
+    calibStop();
   };
 
   UI.clearCalib = function () {
-    calib.beats = []; calib.avg = 0;
+    calib.taps = [];
+    var marks = cnode('osu-calib-marks'); if (marks) marks.innerHTML = '';
     OSU.settings.set('hitOffset', 0);
+    calibPaint();
     UI.toast(t('calib.cleared', '偏移已清零'));
   };
 
   UI.closeCalib = function () {
-    clearInterval(calib.timer);
-    calib.timer = 0;
+    calibStop();
     var box = $('osu-calib');
     if (box) box.classList.remove('is-on');
   };
 
+  /* ---------------- 歌单 / playlist ---------------- */
+  var PL_KEY = 'osu_playlist_v1';
+  var pl = { ids: [], run: false, idx: -1, timer: 0 };
+
+  function plSave() { try { localStorage.setItem(PL_KEY, JSON.stringify(pl.ids)); } catch (e) {} }
+  function plLoad() { try { var a = JSON.parse(localStorage.getItem(PL_KEY) || '[]'); if (Array.isArray(a)) pl.ids = a.map(String); } catch (e) { pl.ids = []; } }
+  function plNextIndex(from) {
+    for (var j = from + 1; j < pl.ids.length; j++) if (UI.getItem(pl.ids[j])) return j;
+    return -1;
+  }
+
+  UI.plHas = function (it) { return !!it && pl.ids.indexOf(String(it.id)) >= 0; };
+
+  UI.plBadge = function () {
+    var b = $('osu-pl-badge');
+    if (!b) return;
+    if (!pl.run || pl.idx < 0) { b.hidden = true; return; }
+    b.hidden = false;
+    b.textContent = 'PLAYLIST ' + (pl.idx + 1) + ' / ' + pl.ids.length;
+  };
+
+  UI.plRender = function () {
+    if (library.length) pl.ids = pl.ids.filter(function (id) { return !!UI.getItem(id); });
+    var box = $('osu-pl-list');
+    var cnt = $('osu-pl-count');
+    if (cnt) { cnt.textContent = pl.ids.length; cnt.dataset.n = pl.ids.length; }
+    var n = $('osu-pl-n'); if (n) n.textContent = pl.ids.length;
+    if (!box) return;
+    box.innerHTML = '';
+    if (!pl.ids.length) {
+      box.innerHTML = '<div class="osu-pl-empty">' + t('pl.empty', '歌单还是空的。') + '</div>';
+      plSave();
+      return;
+    }
+    pl.ids.forEach(function (id, i) {
+      var it = UI.getItem(id); if (!it) return;
+      var c = it.charts[it.dl || 0] || {};
+      var row = document.createElement('div');
+      row.className = 'osu-pl-row' + (pl.run && i === pl.idx ? ' is-cur' : '');
+      row.innerHTML = '<span class="i">' + (i + 1) + '</span>' +
+        '<div class="c"' + (it.bgUrl ? ' style="background-image:url(&quot;' + esc(it.bgUrl) + '&quot;)"' : '') + '>' +
+        (it.bgUrl ? '' : (C.MODE_ICON[c.mode || 'std'] || '♪')) + '</div>' +
+        '<div class="t"><b>' + esc(c.title || '—') + '</b><small>' + esc(c.artist || '') + ' · ★' + OSU.starRating(c).toFixed(1) + '</small></div>' +
+        '<button type="button" class="x" title="Remove">✕</button>';
+      row.addEventListener('click', function (e) { if (e.target.closest('.x')) return; UI.plStart(i); });
+      row.querySelector('.x').addEventListener('click', function (e) { e.stopPropagation(); UI.plRemove(id); });
+      box.appendChild(row);
+    });
+    plSave();
+  };
+
+  UI.plToggle = function (it) {
+    if (!it) return;
+    var id = String(it.id), k = pl.ids.indexOf(id);
+    if (k >= 0) { pl.ids.splice(k, 1); UI.toast(t('pl.removed', '已从歌单移除')); }
+    else { pl.ids.push(id); UI.toast(t('pl.added', '已加入歌单')); }
+    UI.plRender(); UI.renderDetail();
+  };
+
+  UI.plRemove = function (id) {
+    var k = pl.ids.indexOf(String(id));
+    if (k >= 0) { pl.ids.splice(k, 1); if (pl.run && k < pl.idx) pl.idx--; }
+    UI.plRender();
+  };
+
+  UI.plOpen = function () { var b = $('osu-playlist'); if (b) { UI.plRender(); b.classList.add('is-on'); } };
+  UI.plClose = function () { var b = $('osu-playlist'); if (b) b.classList.remove('is-on'); };
+
+  UI.plClear = function () { pl.ids = []; pl.run = false; pl.idx = -1; UI.plRender(); UI.plBadge(); UI.toast(t('pl.cleared', '歌单已清空')); };
+
+  UI.plStop = function () {
+    pl.run = false; pl.idx = -1; clearTimeout(pl.timer); pl.timer = 0;
+    UI.plBadge();
+    var b = $('osu-btn-next'); if (b) b.hidden = true;
+  };
+
+  UI.plStart = function (i, opts) {
+    opts = opts || {};
+    clearTimeout(pl.timer); pl.timer = 0;
+    for (var j = Math.max(0, i || 0); j < pl.ids.length; j++) {
+      var it = UI.getItem(pl.ids[j]);
+      if (!it) continue;
+      var c = it.charts[it.dl || 0];
+      if (!c) continue;
+      pl.run = true; pl.idx = j;
+      if (c.mode) viewMode = c.mode;
+      selected = it;
+      UI.plClose();
+      if (S.view !== 'select') { /* 从结算直接续播时不重建列表 */ }
+      recordPlay(it, c);
+      UI.plBadge();
+      if (it.bufferRef) c.song = { bufferRef: it.bufferRef };
+      else if (it.audioBlob && !c.song) {
+        UI.loading(true, 'DECODING AUDIO…');
+        OSU.audio.decode(it.audioBlob).then(function (buf) {
+          it.bufferRef = buf; c.song = { bufferRef: buf }; UI.loading(false);
+          OSU.game.start(c, c.mode, opts.game);
+        }).catch(function () { UI.loading(false); OSU.game.start(c, c.mode, opts.game); });
+        return;
+      }
+      OSU.game.start(c, c.mode, opts.game);
+      return;
+    }
+    UI.toast(t('pl.end', '歌单播完了'));
+    UI.plStop();
+  };
+
+  UI.plPlayAll = function () {
+    if (!pl.ids.length) { UI.toast(t('pl.empty', '歌单还是空的。')); return; }
+    UI.plStart(0);
+  };
+
+  /* 结算页：歌单模式下 5 秒后自动下一首，NEXT 可立即跳 */
+  UI.plOnResult = function () {
+    var btn = $('osu-btn-next');
+    if (!btn) return;
+    clearTimeout(pl.timer); pl.timer = 0;
+    var next = pl.run ? plNextIndex(pl.idx) : -1;
+    if (next < 0) {
+      btn.hidden = true;
+      if (pl.run) { pl.run = false; UI.plBadge(); }
+      return;
+    }
+    btn.hidden = false;
+    var left = 5;
+    function paint() { btn.textContent = t('pl.next', 'NEXT') + ' ▸ (' + left + ')'; }
+    paint();
+    (function tick() {
+      pl.timer = setTimeout(function () {
+        left--;
+        if (left <= 0) { UI.plStart(next); return; }
+        paint(); tick();
+      }, 1000);
+    })();
+  };
+
   /* ---------------- 事件绑定 ---------------- */
   UI.init = function () {
+    /* 抽屉挂在 shell 上，absolute inset 才是整屏，不会被选曲区自身高度带偏 */
+    var plNode = $('osu-playlist'), shell = document.querySelector('.osu-shell');
+    if (plNode && shell && plNode.parentNode !== shell) shell.appendChild(plNode);
+    plLoad();
     UI.renderMods();
     UI.renderKeybinds();
     UI.renderMenu();
+    UI.plRender();
     UI.showView('menu');
     UI.loadLibrary();
 
@@ -1831,6 +2068,7 @@ var OSU = window.Osu = window.Osu || {};
     if (dropArea) { on(dropArea, 'dragover', function (e) { e.preventDefault(); dropArea.classList.add('osu-drop-active'); }); on(dropArea, 'dragleave', function (e) { if (!dropArea.contains(e.relatedTarget)) dropArea.classList.remove('osu-drop-active'); }); on(dropArea, 'drop', function (e) { e.preventDefault(); dropArea.classList.remove('osu-drop-active'); UI.handleFiles(e.dataTransfer.files); }); }
     on($('osu-btn-start'), 'click', function () {
       stopPreview();
+      UI.plStop();
       if (!selected) return;
       var c = UI.curChart();
       if (!c) return;
@@ -1857,6 +2095,12 @@ var OSU = window.Osu = window.Osu || {};
       } catch (e) {}
       OSU.game.start(c, c.mode);
     });
+    on($('osu-pl-btn'), 'click', UI.plOpen);
+    on($('osu-pl-close'), 'click', UI.plClose);
+    on($('osu-detail-pl'), 'click', function () { UI.plToggle(selected); });
+    on($('osu-pl-play'), 'click', UI.plPlayAll);
+    on($('osu-pl-clear'), 'click', UI.plClear);
+    on($('osu-btn-next'), 'click', function () { clearTimeout(pl.timer); UI.plStart(pl.idx + 1); });
     on($('osu-btn-practice'), 'click', UI.openPractice);
     on($('osu-practice-close'), 'click', UI.closePractice);
     on($('osu-practice'), 'click', function (e) { if (e.target === $('osu-practice')) UI.closePractice(); });
@@ -1883,10 +2127,10 @@ var OSU = window.Osu = window.Osu || {};
     on($('osu-pause-menu'), 'click', function () { OSU.game.quit(); });
     on($('osu-btn-retry'), 'click', function () { OSU.game.start(S.chart, S.mode, S.practice ? { practice: S.practice } : undefined); });
     on($('osu-btn-card'), 'click', function () { UI.makeScoreCard(); });
-    on($('osu-btn-tomenu'), 'click', function () { UI.showView('menu'); });
+    on($('osu-btn-tomenu'), 'click', function () { UI.plStop(); UI.showView('menu'); });
     on($('osu-settings-back'), 'click', function () { UI.showView('menu'); });
     on($('osu-btn-calib'), 'click', UI.startCalib);
-    /* 校准：面板打开时点脉冲 / 按空格都算一击（之前只定义了 calibTap，没人调用） */
+    /* 校准：点轨道 / 敲空格都算一击；按钮和 BPM 调整不吞成判定 */
     var calibBox = $('osu-calib');
     on(calibBox, 'click', function (e) {
       if (!calibBox.classList.contains('is-on')) return;
@@ -1900,11 +2144,12 @@ var OSU = window.Osu = window.Osu || {};
         UI.calibTap();
       }
     });
+    on($('osu-btn-calib-run'), 'click', function () { UI.calibRun(); });
     on($('osu-btn-calib-apply'), 'click', UI.applyCalib);
     on($('osu-btn-calib-reset'), 'click', UI.clearCalib);
     on($('osu-btn-calib-close'), 'click', UI.closeCalib);
-    on($('osu-btn-calib-close'), 'click', UI.closeCalib);
-    on($('osu-calib'), 'click', function (e) { if (e.target.id !== 'osu-btn-calib-close') UI.calibTap(); });
+    on($('osu-calib-bpm-dn'), 'click', function () { UI.calibBpm(-5); });
+    on($('osu-calib-bpm-up'), 'click', function () { UI.calibBpm(5); });
     on($('osu-download-back'), 'click', function () { UI.showView('menu'); });
     on($('osu-search-btn'), 'click', function () { UI.search($('osu-search-input').value.trim()); });
     on($('osu-search-input'), 'keydown', function (e) { if (e.key === 'Enter') UI.search(e.target.value.trim()); });

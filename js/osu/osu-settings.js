@@ -23,6 +23,7 @@ var OSUS = window.Osu = window.Osu || {};
     maniaKeys: 4,    // mania 键数 1–10K
     fpsLimit: 0,     // 帧率上限：0 = 不限制
     hitOffset: 0,    // 校准得到的平均偏移（ms），判定前补偿
+    calibBpm: 120,   // 校准节拍器速度
     hudScale: 1,     // HUD 尺寸：0 紧凑 / 1 标准 / 2 大号
     wake: 1,         // 游玩时防熄屏（Screen Wake Lock）
     haptic: 1,       // 命中触感反馈（手机）

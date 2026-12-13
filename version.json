@@ -1,7 +1,13 @@
 {
-  "version": "7.55.1",
+  "version": "7.56.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.56.0",
+      "date": "2026-12-13",
+      "note": "osu：校准向导按原版重做（BPM 节拍器 + 扫线 + 敲击均值/抖动）；新增歌单模式（卡片/详情加入、抽屉队列、结算 NEXT 倒计时自动下一首）；修小屏顶栏换行重叠、搜索框塌缩、结算横向溢出、矮横屏详情够不着",
+      "noteEn": "osu: offset wizard rebuilt (BPM metronome, sweep, mean/jitter); playlist mode (add from card/detail, queue drawer, auto-next with NEXT countdown); fixed small-screen topbar overlap, collapsed search field, result overflow and short-landscape detail reachability"
+    },
     {
       "version": "7.55.1",
       "date": "2026-12-13",

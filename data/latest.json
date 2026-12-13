@@ -1,6 +1,12 @@
 {
-  "version": "7.55.1",
+  "version": "7.56.0",
   "items": [
+    {
+      "version": "7.56.0",
+      "date": "2026-12-13",
+      "note": "osu：校准向导按原版重做（BPM 节拍器 + 扫线 + 敲击均值/抖动）；新增歌单模式（卡片/详情加入、抽屉队列、结算 NEXT 倒计时自动下一首）；修小屏顶栏换行重叠、搜索框塌缩、结算横向溢出、矮横屏详情够不着",
+      "noteEn": "osu: offset wizard rebuilt (BPM metronome, sweep, mean/jitter); playlist mode (add from card/detail, queue drawer, auto-next with NEXT countdown); fixed small-screen topbar overlap, collapsed search field, result overflow and short-landscape detail reachability"
+    },
     {
       "version": "7.55.1",
       "date": "2026-12-13",
@@ -12,12 +18,6 @@
       "date": "2026-12-13",
       "note": "osu 新增练习模式：0.5×–1.5× 变速、无限血、暂停里设 A/B 两点循环啃难点，练习不计成绩；同时把 osu 全界面补齐中英文（设置、排序筛选、经典曲目面板、练习与分享全部可切）",
       "noteEn": "osu practice mode: 0.5×–1.5× speed, no fail, and A/B section loops set from the pause menu — practice runs are not scored. Also completed the bilingual pass across the whole osu UI (settings, sorting/filters, classics panel, practice and share)."
-    },
-    {
-      "version": "7.54.0",
-      "date": "2026-12-13",
-      "note": "osu 结算新增 25 档打击误差分布（±160ms，一眼看出抢拍还是拖拍）；设置新增指针拖尾开关，std/catch 光标带渐隐残影",
-      "noteEn": "osu results gain a 25-bin hit-error histogram (±160ms, shows rushing vs dragging at a glance); new cursor trail toggle for std/catch"
     }
   ]
 }
