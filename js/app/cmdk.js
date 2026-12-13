@@ -76,6 +76,27 @@
             run: function () { return null; },
         },
         {
+            id: 'help', arg: '',
+            en: 'List terminal commands', zh: '列终端命令',
+            hintEn: 'prints in the console', hintZh: '输出到控制台',
+            run: function () {
+                if (!window.__lzxRun) return 'terminal not ready';
+                window.__lzxRun('/help');
+                return 'console ← /help';
+            },
+        },
+        {
+            id: 'console', arg: '<command>',
+            en: 'Run a terminal command', zh: '执行终端命令',
+            hintEn: '/console matrix', hintZh: '/console /matrix',
+            run: function (a) {
+                if (!a) return 'need a command';
+                if (!window.__lzxRun) return 'terminal not ready';
+                window.__lzxRun(a.charAt(0) === '/' ? a : '/' + a);
+                return 'console ← ' + a;
+            },
+        },
+        {
             id: 'cache', arg: 'clear',
             en: 'Clear offline cache', zh: '清空离线缓存', hintEn: 'reload afterwards', hintZh: '清完刷新一次',
             run: function () {

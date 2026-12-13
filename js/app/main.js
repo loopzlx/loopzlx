@@ -1176,95 +1176,23 @@
         '/exit': '复位画面特效'
     };
 
-    function initPalette() {
-        let wrap = null, input = null, listEl = null, all = [], shown = [], sel = 0;
-
-        function build() {
-            wrap = document.createElement('div');
-            wrap.className = 'lzx-pal';
-            wrap.innerHTML = '<div class="lzx-pal-box">' +
-                '<div class="lzx-pal-title">COMMAND PALETTE <span>⌘/Ctrl + K</span></div>' +
-                '<input class="lzx-pal-in" type="text" placeholder="输入命令或模块名…" spellcheck="false">' +
-                '<div class="lzx-pal-list"></div>' +
-                '<div class="lzx-pal-hint">↑↓ 选择 · Enter 执行 · Esc 关闭</div></div>';
-            document.body.appendChild(wrap);
-            input = wrap.querySelector('.lzx-pal-in');
-            listEl = wrap.querySelector('.lzx-pal-list');
-
-            wrap.addEventListener('click', e => { if (e.target === wrap) close(); });
-            input.addEventListener('input', () => render(input.value));
-            input.addEventListener('keydown', e => {
-                if (e.key === 'Escape') { close(); return; }
-                if (e.key === 'ArrowDown') { e.preventDefault(); sel = Math.min(shown.length - 1, sel + 1); paint(); }
-                if (e.key === 'ArrowUp') { e.preventDefault(); sel = Math.max(0, sel - 1); paint(); }
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    const it = shown[sel];
-                    if (!it) return;
-                    close();
-                    it.run();
-                }
-            });
-        }
-
-        function render(q) {
-            q = String(q || '').trim().toLowerCase();
-            shown = all.filter(it => !q || it.label.toLowerCase().includes(q) || (it.desc || '').toLowerCase().includes(q));
-            sel = 0;
-            paint();
-        }
-
-        function paint() {
-            if (!listEl) return;
-            listEl.innerHTML = '';
-            if (!shown.length) { listEl.innerHTML = '<div class="lzx-pal-empty">没有匹配项</div>'; return; }
-            shown.forEach((it, i) => {
-                const row = document.createElement('div');
-                row.className = 'lzx-pal-row' + (i === sel ? ' on' : '');
-                row.innerHTML = '<b>' + it.label + '</b><em>' + (it.desc || '') + '</em>';
-                row.addEventListener('mouseenter', () => { sel = i; paint(); });
-                row.addEventListener('click', () => { close(); it.run(); });
-                listEl.appendChild(row);
-            });
-        }
-
-        function open() {
-            if (!wrap) build();
-            all = Object.keys(commands).map(k => ({
-                label: k, desc: PALETTE_DESC[k] || '',
-                run: () => { addLog('Execute: ' + k); commands[k](); }
-            }));
-            all = all.concat([
-                { label: 'osu!', desc: '音游覆盖层', run: () => commands['/warp']('osu') },
-                { label: 'gamehub', desc: '小游戏中心', run: () => commands['/warp']('gamehub') },
-                { label: 'celeste', desc: '蔚蓝覆盖层', run: () => commands['/warp']('celeste') },
-                { label: 'wiki', desc: '站点百科（窗口）', run: () => openWiki() },
-                { label: 'home', desc: '回到主页顶部', run: () => commands['/goto']('home') }
-            ]);
-            render('');
-            wrap.classList.add('open');
-            setTimeout(() => input.focus(), 30);
-        }
-
-        function close() {
-            if (wrap) wrap.classList.remove('open');
-            if (input) input.value = '';
-        }
-
-        document.addEventListener('keydown', e => {
-            if ((e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'K')) {
-                e.preventDefault();
-                if (wrap && wrap.classList.contains('open')) close(); else open();
-            }
-        });
-        window.__lzxPalette = { open: open, close: close };
+    /* v7.44.1：旧的 COMMAND PALETTE 已并入 ⌘K 命令面板（js/app/cmdk.js），
+       这里只留一个给面板用的终端入口——把命令丢给终端执行。 */
+    function initTerminalBridge() {
+        window.__lzxRun = function (cmd) {
+            const di = $('danmaku-input');
+            if (!di) return false;
+            di.value = String(cmd || '');
+            if (typeof sendDanmaku === 'function') { sendDanmaku(); return true; }
+            return false;
+        };
     }
 
     function initHotkeys() {
         const rows = [
             ['⌘ / Ctrl + K', '命令面板（所有命令与模块）'],
             ['?', '这张速查表'],
-            ['/', '把焦点跳到终端输入框'],
+            ['/', '打开命令面板（输入 / 进命令模式）'],
             ['↑ / ↓', '终端里翻命令历史'],
             ['Tab', '补全命令'],
             ['1 / 2 / 3 / 4', '快速打开 osu! / gamehub / celeste / Wiki'],
@@ -1282,14 +1210,10 @@
         document.addEventListener('keydown', e => {
             const tag = (e.target && e.target.tagName) || '';
             const typing = tag === 'INPUT' || tag === 'TEXTAREA' || (e.target && e.target.isContentEditable);
-            if (e.key === 'Escape') { wrap.classList.remove('open'); if (window.__lzxPalette) window.__lzxPalette.close(); return; }
+            if (e.key === 'Escape') { wrap.classList.remove('open'); return; }
             if (typing) return;
             if (e.key === '?') { e.preventDefault(); wrap.classList.toggle('open'); return; }
-            if (e.key === '/' && !e.ctrlKey && !e.metaKey) {
-                const di = $('danmaku-input');
-                if (di) { e.preventDefault(); di.focus(); }
-                return;
-            }
+            /* "/" 交给 ⌘K 面板（js/app/cmdk.js）打开命令模式 */
             const anyOverlay = document.body.classList.contains('osu-open') ||
                 document.body.classList.contains('gamehub-open') ||
                 document.body.classList.contains('celeste-open') ||
@@ -1365,7 +1289,7 @@
             initRadar();
             initMenu();
             initHeroLaunch();
-            initPalette();
+            initTerminalBridge();
             initHotkeys();
             
             // 调用独立的音频模块

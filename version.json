@@ -1,7 +1,13 @@
 {
-  "version": "7.44.0",
+  "version": "7.44.1",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.44.1",
+      "date": "2026-12-13",
+      "note": "⌘K 只留一个面板：不再叠出旧的 COMMAND PALETTE；面板增加 /help 与 /console <cmd>，可直接把命令丢给终端执行",
+      "noteEn": "One palette only: the legacy COMMAND PALETTE no longer stacks under Cmd-K; added /help and /console <cmd> to drive the terminal from the palette"
+    },
     {
       "version": "7.44.0",
       "date": "2026-12-13",
