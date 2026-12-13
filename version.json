@@ -1,7 +1,13 @@
 {
-  "version": "7.48.0",
+  "version": "7.49.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.49.0",
+      "date": "2026-12-13",
+      "note": "404 回主页链接修正；首页 ABOUT 预告条不再被裁；osu 游玩 HUD 换 stable 皮肤布局（左上分数+准度条，右上 pp/连击）；结算页可滚动、按钮常驻；下载页支持存 .OSZ 到本地 + 跳 osu! 官网",
+      "noteEn": "Fix 404 home link; home ABOUT teaser no longer clipped; osu HUD now stable-style (score + accuracy bar, pp/combo); result screen scrolls with pinned actions; download saves .OSZ locally + links to osu!"
+    },
     {
       "version": "7.48.0",
       "date": "2026-12-13",

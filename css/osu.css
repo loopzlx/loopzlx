@@ -352,27 +352,50 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
   color: #fff;
   font-variant-numeric: tabular-nums;
 }
-.osu-hud .hud-main {
-  position: absolute; left: 0; right: 0;
-  top: calc(26px + env(safe-area-inset-top, 0px));
-  display: flex; align-items: baseline; justify-content: center;
-  gap: clamp(14px, 4vw, 34px);
-  padding: 0 12px; white-space: nowrap;
+/* osu!stable 皮肤布局：左上 score + acc + 准度条，右上 combo + pp */
+.osu-hud .hud-corner {
+  /* 压着 canvas 左上/右上，让开上面那行 ✕ / 模式 / ❚❚ */
+  position: absolute; top: calc(48px + env(safe-area-inset-top, 0px));
+  display: flex; flex-direction: column; gap: 2px;
+  max-width: 46%; z-index: 1;
 }
-.osu-hud .hud-main > span { text-shadow: 0 2px 12px rgba(0,0,0,.62); }
-.osu-hud .hud-acc {
-  font-size: clamp(12px, 2.4vw, 15px); font-weight: 600;
-  color: rgba(255,255,255,.82); letter-spacing: .02em;
+.osu-hud .hud-tl { left: 14px; align-items: flex-start; }
+.osu-hud .hud-tr { right: 16px; align-items: flex-end; gap: 3px; }
+.osu-hud .hud-corner b { font-weight: 700; text-shadow: 0 2px 14px rgba(0,0,0,.72); line-height: 1; }
+.osu-hud .hud-score b {
+  font-size: clamp(24px, 4.6vw, 40px); letter-spacing: .01em; color: #fff;
+  font-variant-numeric: tabular-nums;
 }
-.osu-hud .hud-score {
-  font-size: clamp(22px, 5vw, 36px); font-weight: 700;
-  letter-spacing: .01em; color: #fff;
+.osu-hud .hud-acc-row { display: flex; align-items: baseline; gap: 6px; margin-top: 3px; }
+.osu-hud .hud-label {
+  font-size: 8.5px; letter-spacing: .22em; color: rgba(255,255,255,.5);
+  text-shadow: 0 1px 8px rgba(0,0,0,.7);
 }
-.osu-hud .hud-combo {
-  font-size: clamp(15px, 3.2vw, 20px); font-weight: 700;
-  color: var(--osu-accent2, #ff66aa);
+.osu-hud .hud-acc-row b { font-size: clamp(12px, 1.9vw, 16px); color: rgba(255,255,255,.92); font-variant-numeric: tabular-nums; }
+/* 准度条（lazer 的 accuracy meter）：越准越长，低准度转红 */
+.osu-hud .hud-accbar {
+  width: clamp(96px, 15vw, 150px); height: 3px; margin-top: 4px; border-radius: 999px;
+  background: rgba(255,255,255,.18); overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.08);
 }
-.osu-hud .hud-combo:empty { display: none; }
+.osu-hud .hud-accbar i {
+  display: block; height: 100%; width: 100%; border-radius: 999px;
+  background: hsl(150, 68%, 58%);
+  transition: width .18s linear, background .3s linear;
+}
+.osu-hud .hud-pp { display: flex; align-items: baseline; gap: 3px; position: relative; }
+.osu-hud .hud-pp b { font-size: clamp(18px, 3vw, 26px); color: var(--osu-accent2, #ff66aa); font-variant-numeric: tabular-nums; }
+.osu-hud .hud-pp i { font-style: normal; font-size: 10px; letter-spacing: .12em; color: rgba(255,255,255,.6); text-shadow: 0 1px 8px rgba(0,0,0,.7); }
+.osu-hud .hud-pp em {
+  position: absolute; right: 100%; margin-right: 5px; top: 3px; font-style: normal; font-size: 10px;
+  letter-spacing: .06em; opacity: 0; transition: opacity .2s linear; white-space: nowrap;
+}
+.osu-hud .hud-pp em.up { color: hsl(150, 70%, 62%); opacity: 1; }
+.osu-hud .hud-pp em.down { color: hsl(4, 78%, 64%); opacity: 1; }
+.osu-hud .hud-combo { display: flex; align-items: baseline; gap: 2px; margin-top: 2px; }
+.osu-hud .hud-combo b { font-size: clamp(16px, 2.6vw, 22px); color: #fff; font-variant-numeric: tabular-nums; }
+.osu-hud .hud-combo i { font-style: normal; font-size: 10px; color: rgba(255,255,255,.55); }
+.osu-hud .hud-combo.is-zero { opacity: .45; }
 
 /* 血条：左下角一根细条（osu! 的位置），颜色随血量由红到绿 */
 .osu-hud .hud-hp {
@@ -464,7 +487,16 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
 .osu-pause-btns .osu-btn { width: 100%; }
 
 /* ---------------- 结算 ---------------- */
-#osu-result { align-items: center; justify-content: center; gap: 8px; text-align: center; }
+/* v7.49：结算内容比视口高时必须能滚，否则 rank / 底部按钮会被裁掉 */
+#osu-result {
+  align-items: center; justify-content: flex-start; gap: 6px; text-align: center;
+  overflow-y: auto; overscroll-behavior: contain;
+  padding: 14px 14px calc(16px + env(safe-area-inset-bottom, 0px));
+}
+#osu-result > * { flex: 0 0 auto; }
+/* 内容装得下就上下居中；装不下时 auto 边距自动归零，从顶部开始滚 */
+#osu-result > .osu-result-head { margin-top: auto; }
+#osu-result > .osu-result-actions { margin-bottom: auto; }
 .osu-result-head { display: flex; align-items: center; gap: 18px; }
 #osu-result-rank {
   font-size: clamp(72px, 12vw, 128px); font-weight: 900; line-height: .9;
@@ -485,7 +517,26 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
 .osu-res-grid b { font-size: 15px; }
 .osu-res-grid span { font-size: 8.5px; letter-spacing: .14em; color: var(--text-muted, #a78bcc); }
 .osu-res-sub { font-size: 11px; color: var(--text-muted, #a78bcc); }
-.osu-result-actions { display: flex; gap: 10px; margin-top: 14px; }
+/* 按钮常驻底部：列表再长也点得到 RETRY */
+.osu-result-actions {
+  display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; justify-content: center;
+  position: sticky; bottom: 0; z-index: 2;
+  padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+  width: max-content; max-width: 100%;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--text-main, #fff) 12%, transparent);
+  background: color-mix(in srgb, var(--bg-base, #0b0612) 88%, transparent);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 6px 24px rgba(0,0,0,.35);
+}
+@media (max-height: 780px) {
+  #osu-result { gap: 4px; padding-top: 8px; }
+  #osu-result-rank { font-size: clamp(52px, 9vh, 80px); }
+  .osu-res-score { font-size: 26px; }
+  .osu-res-acc { margin-bottom: 8px; }
+  .osu-res-grid > div { padding: 5px 3px; }
+  .osu-res-history { max-height: 96px; }
+}
 
 /* ---------------- 设置 / 下载 ---------------- */
 #osu-download { gap: 12px; padding: 16px 0; overflow-y: auto; }
@@ -579,8 +630,9 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
   .osu-pads.pads-taiko { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-flow: row; gap: 4px; }
   .osu-pads.pads-taiko .osu-pad { display: flex; flex-direction: column; height: 62px; font-size: 11px; }
   .osu-pads.pads-taiko .osu-pad .pad-hint { font-size: 10px; opacity: .6; }
-  .osu-hud .hud-score { font-size: clamp(20px, 5.4vw, 30px); }
-  .osu-hud .hud-acc { font-size: clamp(11px, 2.6vw, 14px); }
+  .osu-hud .hud-tl { left: 10px; }
+  .osu-hud .hud-tr { right: 14px; }
+  .osu-hud .hud-accbar { width: 92px; }
   .osu-hud .hud-hp { width: min(34%, 200px); height: 3px; }
   .osu-select-body { grid-template-columns: 1fr; }
   .osu-detail { display: none; }
@@ -1185,16 +1237,30 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
   cursor: pointer;
 }
 .osu-web-card .osu-web-dl:hover { background: var(--primary, #8a2be2); color: #fff; }
+/* v7.49：卡片右下角加一个「存到磁盘」小按钮，和 IMPORT 区分开 */
+.osu-web-card { position: relative; }
+.osu-web-card .osu-web-save {
+  position: absolute; right: 10px; bottom: 12px;
+  width: 26px; height: 26px; display: grid; place-items: center;
+  border-radius: 7px; border: 1px solid color-mix(in srgb, var(--text-main) 22%, transparent);
+  background: transparent; color: var(--text-muted);
+  font: 700 13px/1 "Share Tech Mono", monospace; cursor: pointer;
+}
+.osu-web-card .osu-web-save:hover { border-color: var(--osu-accent2, #8a2be2); color: var(--osu-accent2, #8a2be2); }
 .osu-web-list .osu-more { grid-column: 1 / -1; }
 
 /* ---------------- v1.8：游玩界面按模式 / 按主题自适应 ---------------- */
 /* 浅色主题下 HUD 与游玩控件用深色墨水，避免白字压在米白/白底上 */
-:root.theme-paper .osu-hud .hud-main > span,
-:root.theme-sneaker .osu-hud .hud-main > span { color: #1b1109 !important; text-shadow: none !important; }
+:root.theme-paper .osu-hud .hud-corner b,
+:root.theme-paper .osu-hud .hud-label,
+:root.theme-sneaker .osu-hud .hud-corner b,
+:root.theme-sneaker .osu-hud .hud-label { color: #1b1109 !important; text-shadow: none !important; }
+:root.theme-paper .osu-hud .hud-accbar,
+:root.theme-sneaker .osu-hud .hud-accbar { background: rgba(27,17,9,.22); }
 :root.theme-paper .osu-hud .hud-t,
 :root.theme-sneaker .osu-hud .hud-t { color: rgba(27,17,9,.6) !important; text-shadow: none !important; }
-:root.theme-paper .hud-combo span,
-:root.theme-sneaker .hud-combo span { color: var(--secondary) !important; }
+:root.theme-paper .hud-combo i,
+:root.theme-sneaker .hud-combo i { color: var(--secondary) !important; }
 :root.theme-paper .osu-hud small,
 :root.theme-sneaker .osu-hud small { color: rgba(27,17,9,.55) !important; }
 :root.theme-paper .hud-hp, :root.theme-paper .hud-prog,
@@ -1501,7 +1567,10 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
 @media(max-width:640px){ .osu-web-head{align-items:stretch;flex-direction:column;gap:8px}.osu-web-filters{gap:8px}.osu-web-tabs{order:3;width:100%}.osu-web-sort{order:4}.osu-web-right{margin-left:auto}.osu-web-card{gap:8px;padding:8px}.osu-web-cover{width:90px;height:56px}.osu-web-tags{flex-wrap:wrap;white-space:normal;gap:4px}.osu-web-sort select{max-width:130px}}
 
 /* Online beatmapset details dialog */
-.osu-set-modal{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:16px}.osu-set-modal.is-open{display:flex}.osu-set-modal-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.76);backdrop-filter:blur(5px)}.osu-set-modal-panel{position:relative;width:min(760px,96vw);max-height:88vh;overflow:auto;background:var(--bg-panel,#17121e);border:1px solid var(--primary,#9a50e8);border-radius:14px;box-shadow:0 24px 80px #0009;padding:20px}.osu-set-modal-close{position:absolute;right:12px;top:10px;border:0;background:transparent;color:inherit;font-size:28px;cursor:pointer}.osu-set-modal-title{font-size:22px;font-weight:800;padding-right:35px}.osu-set-modal-sub{opacity:.7;font-size:12px;margin:5px 0 14px}.osu-set-modal-state{font-size:11px;opacity:.65;margin:8px 0}.osu-set-modal-diffs{display:flex;flex-direction:column;gap:7px}.osu-set-diff-row{width:100%;text-align:left;display:grid;grid-template-columns:minmax(110px,1fr) auto;gap:5px 12px;padding:10px 12px;border:1px solid var(--border-color,#37303f);background:rgba(255,255,255,.025);color:inherit;border-radius:8px;cursor:pointer}.osu-set-diff-row:hover,.osu-set-diff-row.is-selected{border-color:var(--primary,#9a50e8);background:rgba(154,80,232,.12)}.osu-set-diff-name{font-weight:700}.osu-set-diff-name small{display:block;font-size:10px;opacity:.6;font-weight:400;text-transform:uppercase}.osu-set-diff-star{font-weight:800;color:#f2b64a}.osu-set-diff-stats{grid-column:1/-1;font-size:11px;opacity:.75}.osu-set-modal-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.osu-set-modal-actions button{border:1px solid var(--primary,#9a50e8);border-radius:8px;padding:10px 13px;background:var(--primary,#9a50e8);color:#fff;font-weight:700;cursor:pointer}.osu-set-modal-actions button:disabled{opacity:.4;cursor:not-allowed}.osu-set-modal-actions .osu-set-download-all{background:transparent;color:inherit}@media(max-width:560px){.osu-set-modal-panel{padding:15px}.osu-set-diff-row{grid-template-columns:1fr auto}.osu-set-modal-title{font-size:18px}}
+.osu-set-modal{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:16px}.osu-set-modal.is-open{display:flex}.osu-set-modal-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.76);backdrop-filter:blur(5px)}.osu-set-modal-panel{position:relative;width:min(760px,96vw);max-height:88vh;overflow:auto;background:var(--bg-panel,#17121e);border:1px solid var(--primary,#9a50e8);border-radius:14px;box-shadow:0 24px 80px #0009;padding:20px}.osu-set-modal-close{position:absolute;right:12px;top:10px;border:0;background:transparent;color:inherit;font-size:28px;cursor:pointer}.osu-set-modal-title{font-size:22px;font-weight:800;padding-right:35px}.osu-set-modal-sub{opacity:.7;font-size:12px;margin:5px 0 14px}.osu-set-modal-state{font-size:11px;opacity:.65;margin:8px 0}.osu-set-modal-diffs{display:flex;flex-direction:column;gap:7px}.osu-set-diff-row{width:100%;text-align:left;display:grid;grid-template-columns:minmax(110px,1fr) auto;gap:5px 12px;padding:10px 12px;border:1px solid var(--border-color,#37303f);background:rgba(255,255,255,.025);color:inherit;border-radius:8px;cursor:pointer}.osu-set-diff-row:hover,.osu-set-diff-row.is-selected{border-color:var(--primary,#9a50e8);background:rgba(154,80,232,.12)}.osu-set-diff-name{font-weight:700}.osu-set-diff-name small{display:block;font-size:10px;opacity:.6;font-weight:400;text-transform:uppercase}.osu-set-diff-star{font-weight:800;color:#f2b64a}.osu-set-diff-stats{grid-column:1/-1;font-size:11px;opacity:.75}.osu-set-modal-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.osu-set-modal-actions button{border:1px solid var(--primary,#9a50e8);border-radius:8px;padding:10px 13px;background:var(--primary,#9a50e8);color:#fff;font-weight:700;cursor:pointer}.osu-set-modal-actions button:disabled{opacity:.4;cursor:not-allowed}.osu-set-modal-actions .osu-set-download-all{background:transparent;color:inherit}
+.osu-set-modal-actions .osu-set-save{background:color-mix(in srgb,var(--primary,#9a50e8) 22%,transparent);color:var(--text-main,#fff)}
+.osu-set-modal-actions .osu-set-osu{display:inline-flex;align-items:center;border:1px dashed color-mix(in srgb,var(--text-main,#fff) 28%,transparent);border-radius:8px;padding:10px 13px;font-weight:700;font-size:12px;letter-spacing:.06em;color:inherit;text-decoration:none;opacity:.85}
+.osu-set-modal-actions .osu-set-osu:hover{opacity:1;border-color:var(--primary,#9a50e8)}@media(max-width:560px){.osu-set-modal-panel{padding:15px}.osu-set-diff-row{grid-template-columns:1fr auto}.osu-set-modal-title{font-size:18px}}
 
 /* Cross-device refinements */
 @media (max-width: 760px) { #osu-app { font-size: 14px; } .osu-shell { padding-left: 10px; padding-right: 10px; } .osu-top { gap: 8px; flex-wrap: wrap; } .osu-top-actions { gap: 5px; } .osu-top-actions .osu-btn { padding: 8px 10px; font-size: 11px; } .osu-mode-cards { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; } .osu-mode-card { min-height: 120px; } .osu-select-tools { flex-wrap: wrap; } .osu-local-search { flex: 1 1 100%; min-width: 0; } #osu-local-sort { flex: 1 1 45%; min-width: 0; } .osu-select-body { min-height: 0; } .osu-song-list { overflow-y: auto; -webkit-overflow-scrolling: touch; } .osu-set-modal { width: min(96vw, 700px); max-height: 88dvh; overflow-y: auto; } }

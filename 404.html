@@ -60,12 +60,17 @@ hr{width:220px;border:0;border-top:1px solid}
   /* 站点可能挂在根目录（Vercel），也可能挂在 GitHub Pages 的 /loopzlx/ 子路径下：
      按当前地址推断基准，别写死 "/"，否则子路径下会跳到根域的空白页 */
   var BASE = (function () {
-    var m = location.pathname.match(/^\/([^\/]+)\/(?:404\.html)?$/);
-    return (m && m[1] && m[1] !== '404.html') ? '/' + m[1] + '/' : '/';
+    /* GitHub Pages 对任意不存在的路径都吐 404，pathname 可能是 /loopzlx/foo/bar，
+       所以只取第一段当仓库名；Vercel / 本地根目录直接 '/' */
+    if (/\.github\.io$/i.test(location.hostname)) {
+      var seg = location.pathname.split('/').filter(Boolean)[0];
+      if (seg && seg !== '404.html') return '/' + seg + '/';
+    }
+    return '/';
   })();
   function abs(rel) { return BASE + String(rel || '').replace(/^\/+/, ''); }
   (function fixLinks() {
-    var h = document.getElementById('home-link'); if (h) h.href = BASE;
+    var h = document.getElementById('home-link'); if (h) h.href = abs('load.html');
     ['wiki-link', 'wiki-link-zh'].forEach(function (id) { var a = document.getElementById(id); if (a) a.href = abs('html/wiki/wiki.html'); });
   })();
   function stored() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }

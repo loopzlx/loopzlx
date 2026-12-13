@@ -1036,7 +1036,7 @@ body.lzx-tool-open { overflow: hidden; }
 }
 /* 顶部的 NEURAL LINK / 时钟：桌面改成正常文档流压在 hero 上方，不再压住头像 */
 @media (min-width: 768px) {
-    #hero-meta { position: static !important; width: 100%; max-width: 1300px; margin: 0 auto 26px; padding: 0 6px !important; opacity: .55 !important; }
+    #hero-meta { position: static !important; width: 100%; max-width: 1300px; margin: 0 auto 18px; padding: 0 6px !important; opacity: .55 !important; }
     #home { padding-top: 9vh !important; }
 }
 #home .hero-grid > * { min-width: 0; }
@@ -1467,10 +1467,12 @@ body.lzx-tool-open { overflow: hidden; }
    不再「跟着右栏卡片高度走」从而刚好被视口切掉半行。
    ========================================= */
 @media (min-width: 1024px) {
-    #home { display: flex; flex-direction: column; padding-bottom: 18px; justify-content: flex-start; }
-    /* 首屏内容整体落在视口中间：上下各分一份空白，避免底部空 300px、又刚好切到 About 标题 */
-    #home .hero-grid { flex: 0 0 auto; margin-top: auto; margin-bottom: auto; }
-    #home .hero-teaser { margin-top: 0; }
+    #home { display: flex; flex-direction: column; padding-top: clamp(10px, 2.4vh, 30px); padding-bottom: 14px; justify-content: flex-start;
+            /* 极矮视口（<690）也留一条可滚的余地，至少不会"半行被切掉" */
+            overflow-y: auto; scrollbar-width: thin; }
+    /* v7.49：不再上下 auto 居中——视口一矮（笔记本 1280×710 这种）就会把 ABOUT 预告条顶出屏幕半行 */
+    #home .hero-grid { flex: 0 0 auto; margin-top: 0; margin-bottom: 0; }
+    #home .hero-teaser { margin-top: 8px; }
 }
 
 /* portfolio motion/accessibility polish */

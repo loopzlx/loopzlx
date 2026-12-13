@@ -33,7 +33,10 @@ var OSU = window.Osu = window.Osu || {};
       prog: hudEl && hudEl.querySelector('[data-hud="prog"]'),
       hp: hudEl && hudEl.querySelector('[data-hud="hp"]'),
       tcur: hudEl && hudEl.querySelector('[data-hud="tcur"]'),
-      tend: hudEl && hudEl.querySelector('[data-hud="tend"]')
+      tend: hudEl && hudEl.querySelector('[data-hud="tend"]'),
+      accbar: hudEl && hudEl.querySelector('[data-hud="accbar"]'),
+      pp: hudEl && hudEl.querySelector('[data-hud="pp"]'),
+      ppd: hudEl && hudEl.querySelector('[data-hud="ppd"]')
     };
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     G.resize();
@@ -107,7 +110,7 @@ var OSU = window.Osu = window.Osu || {};
     fpsFrames = 0; fpsT0 = 0; fpsTimes = []; fpsLastRenderAt = 0; fpsPrevAt = 0;
     G.drawFpsGraph();
     if (fpsEl) fpsEl.style.display = (OSU.settings && OSU.settings.on('showFps')) ? 'block' : 'none';
-    hudCache = { score: -1, combo: -1, acc: -1, prog: -1, hp: -1 };
+    hudCache = { score: -1, combo: -1, acc: -1, prog: -1, hp: -1, pp: -1, tkey: '' };
     OSU.resetFx && OSU.resetFx();
 
     var last = 0;
@@ -473,7 +476,7 @@ var OSU = window.Osu = window.Osu || {};
     ctx.globalAlpha = 1;
   };
 
-  var hudCache = { score: -1, combo: -1, acc: -1, prog: -1, hp: -1, tsec: -1, tkey: '' };
+  var hudCache = { score: -1, combo: -1, acc: -1, prog: -1, hp: -1, tsec: -1, tkey: '', pp: -1 };
   function mmss(sec) {                     /* songTime / songEnd 都是秒 */
     var t = Math.max(0, Math.round(sec));
     var m = Math.floor(t / 60), ss = t % 60;
@@ -483,8 +486,37 @@ var OSU = window.Osu = window.Osu || {};
     if (!hudEl) return;
     var acc = OSU.acc();
     if (hud.score && hudCache.score !== S.score) { hud.score.textContent = U.fmt(S.score); hudCache.score = S.score; }
-    if (hud.combo && hudCache.combo !== S.combo) { hud.combo.textContent = S.combo + 'x'; hudCache.combo = S.combo; }
-    if (hud.acc && Math.abs(hudCache.acc - acc) > 0.005) { hud.acc.textContent = acc.toFixed(2) + '%'; hudCache.acc = acc; }
+    if (hud.combo && hudCache.combo !== S.combo) {
+      hud.combo.textContent = S.combo;
+      if (hud.combo.parentNode) hud.combo.parentNode.classList.toggle('is-zero', !S.combo);
+      hudCache.combo = S.combo;
+    }
+    if (hud.acc && Math.abs(hudCache.acc - acc) > 0.005) {
+      hud.acc.textContent = acc.toFixed(2) + '%';
+      /* 准度条：120ms 内 acc>97 绿、90–97 青、<90 转黄；宽度就是准度 */
+      if (hud.accbar) {
+        hud.accbar.style.width = acc.toFixed(2) + '%';
+        hud.accbar.style.background = 'hsl(' + Math.round(acc < 85 ? 38 : 20 + (acc - 85) * 5.6) + ', 70%, 58%)';
+      }
+      hudCache.acc = acc;
+    }
+    /* 实时 pp：osu! 玩家最看重的那个数，用当前 acc/combo 估算（MOD 已计入） */
+    if (hud.pp && OSU.pp && S.chart) {
+      var pv = OSU.pp(S.chart);
+      if (hudCache.pp !== pv) {
+        if (hudCache.pp >= 0 && hud.ppd) {
+          var d = pv - hudCache.pp;
+          if (Math.abs(d) >= 1) {
+            hud.ppd.textContent = (d > 0 ? '+' : '') + d + 'pp';
+            hud.ppd.className = d > 0 ? 'up' : 'down';
+            clearTimeout(hud.ppd._t);
+            hud.ppd._t = setTimeout(function () { if (hud.ppd) hud.ppd.className = ''; }, 900);
+          }
+        }
+        hud.pp.textContent = pv;
+        hudCache.pp = pv;
+      }
+    }
     var frac = S.songEnd ? U.clamp(S.songTime / S.songEnd, 0, 1) : 0;
     if (hud.prog && Math.abs(hudCache.prog - frac) > 0.002) { hud.prog.style.width = (frac * 100).toFixed(2) + '%'; hudCache.prog = frac; }
     var hpf = U.clamp(S.displayHealth, 0, 100);

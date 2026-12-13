@@ -316,3 +316,19 @@ npm run release -- --patch --note "中文" --noteEn "English" [--push]
   每章 `.nvp` 是「槽 + 3px 填充 + n/total」，外层 `::before` 画槽；`celeste.last` 记最后滚到的 section，
   `#cont-btn` 读它，没有就退回第一个未掌握完的章节。`toggleLang()` 里加了 `window._refreshNav()` 让按钮文案跟着语言走。
 - **博客静态页 ← →**：选择器要用 `nav.bl-pn a:is-next` 限定，`相关文章` 也复用 `.bl-pn`，不限定会切到相关文章。
+
+## 25. 404 子路径 / 首屏 teaser / osu HUD 与结算（v7.49.0）
+
+- **404 的 BASE**：GitHub Pages 对任意不存在的路径都吐 404，`location.pathname` 可能是 `/loopzlx/a/b`，
+  所以别再按「两段路径」正则猜仓库名，直接取 `/.github.io/` 主机下 pathname 的第一段；
+  `#home-link` 指向 `abs('load.html')` 而不是裸 `BASE`（裸 BASE 在 Pages 上会落到目录索引）。
+- **首页 `NEXT // ABOUT` 被切**：`@media (min-width:1024px)` 里 `.hero-grid` 原来是 `margin-block:auto`，
+  视口一矮（1280×710）就会把 teaser 顶出屏幕。改成 `margin:0` + `#home` 的 `padding-top: clamp(10px,2.4vh,30px)`，
+  teaser `margin-top:8px`，并给 `#home` 加 `overflow-y:auto` 兜底（<690 高时至少能滚），不再有半行被裁。
+- **osu HUD 改 stable 皮肤布局**：左上 `score / ACCURACY / 准度条`，右上 `pp(+Δ) / combo`，底部血条 + 进度条不变。
+  角标 `top: calc(48px + safe-area)` 让开 `✕ / 模式 / ❚❚` 那一行；`hudCache` 每次 `start()` 都要重置（含 `pp:-1`），
+  否则上一局的 pp 会算出巨大的 Δ。实时 pp 直接调 `OSU.pp(S.chart)`（内部读当前 acc/combo/mods）。
+- **结算页溢出**：`#osu-result` 改成 `justify-content:flex-start + overflow-y:auto`，首/末子元素 `margin:auto 0` 做「装得下居中、装不下从头滚」；
+  动作条 `position:sticky; bottom:0` + 胶囊底，别用负 `bottom`（会连按钮一起被裁）。
+- **DOWNLOAD 丰富**：卡片右下 `⤓` 直接 `UI.saveSet()` 存到磁盘（不进曲库）；详情弹窗四个动作
+  `IMPORT FULL SET / IMPORT SELECTED / SAVE .OSZ / VIEW ON OSU!`，新词条在 `osu-i18n.js` 的 `dl.*`。

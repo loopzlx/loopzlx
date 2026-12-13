@@ -1001,7 +1001,7 @@ var OSU = window.Osu = window.Osu || {};
     var modal=ensureSetModal(), body=modal.querySelector('.osu-set-modal-content'), id=valAny(set,['id','SetID','SetId'],'?');
     var title=valAny(set,['title','Title'],'Unknown'), artist=valAny(set,['artist','Artist'],'');
     var maps=Array.isArray(set.beatmaps)?set.beatmaps.slice():[];
-    body.innerHTML='<div class="osu-set-modal-title">'+esc(title)+'</div><div class="osu-set-modal-sub">'+esc(artist)+' · mapped by '+esc(valAny(set,['creator','Creator'],'—'))+' · #'+esc(id)+'</div><div class="osu-set-modal-state">Loading full beatmap details…</div><div class="osu-set-modal-diffs"></div><div class="osu-set-modal-actions"><button class="osu-set-download-all">DOWNLOAD FULL SET (.OSZ)</button><button class="osu-set-download-selected" disabled>IMPORT SELECTED DIFFICULTY</button></div>';
+    body.innerHTML='<div class="osu-set-modal-title">'+esc(title)+'</div><div class="osu-set-modal-sub">'+esc(artist)+' · mapped by '+esc(valAny(set,['creator','Creator'],'—'))+' · #'+esc(id)+'</div><div class="osu-set-modal-state">Loading full beatmap details…</div><div class="osu-set-modal-diffs"></div><div class="osu-set-modal-actions"><button class="osu-set-download-all">'+t('dl.importFull','IMPORT FULL SET')+' (.OSZ)</button><button class="osu-set-download-selected" disabled>'+t('dl.importDiff','IMPORT SELECTED')+'</button><button class="osu-set-save">'+t('dl.saveDisk','SAVE .OSZ')+'</button><a class="osu-set-osu" target="_blank" rel="noopener" href="https://osu.ppy.sh/beatmapsets/'+esc(id)+'">'+t('dl.viewOsu','VIEW ON OSU!')+'</a></div>';
     modal.classList.add('is-open'); var chosen=null;
     function draw() {
       var list=body.querySelector('.osu-set-modal-diffs'); list.innerHTML='';
@@ -1021,6 +1021,7 @@ var OSU = window.Osu = window.Osu || {};
     if(!maps.length){(function tryDetail(i){if(i>=detailUrls.length)return;timedFetch(detailUrls[i],6500).then(function(r){return r.json();}).then(function(d){var expanded=d.beatmapset||d; if(expanded.beatmaps&&expanded.beatmaps.length){maps=expanded.beatmaps;draw();}}).catch(function(){tryDetail(i+1);});})(0);}
     body.querySelector('.osu-set-download-all').addEventListener('click',function(){modal.classList.remove('is-open');UI.downloadSet(id,title);});
     body.querySelector('.osu-set-download-selected').addEventListener('click',function(){if(!chosen)return;pendingSelectVersion=valAny(chosen,['version','difficulty_name','name'],'');modal.classList.remove('is-open');UI.downloadSet(id,title+' · '+pendingSelectVersion);});
+    body.querySelector('.osu-set-save').addEventListener('click',function(){UI.saveSet(id,(artist?artist+' - ':'')+title);});
   }
 
   UI.search = function (q, isMore) {
@@ -1139,9 +1140,14 @@ var OSU = window.Osu = window.Osu || {};
           '<div class="osu-web-tags"><span class="w-mode">' + (['osu!', 'taiko', 'catch', 'mania'][webMode]) + '</span>' +
             (len ? '<em>' + len + '</em>' : '') + (bpm ? '<em>' + bpm + ' BPM</em>' : '') +
             (ranked ? '<em class="w-ranked">RANKED</em>' : '<em class="w-status">' + esc(String(s.status || (pick && pick.status) || 'UNKNOWN').toUpperCase()) + '</em>') + (bms.length ? '<em>' + bms.length + ' difficulties</em>' : '') + '</div>' +
-          '<button class="osu-web-dl" title="下载 .osz">' + (OSU.i18n ? OSU.i18n.t('dl.download') : 'DOWNLOAD') + '</button>';
-        card.addEventListener('click', function (ev) { if (ev.target.closest('.osu-web-dl')) return; openSetDetails(s); });
+          '<button class="osu-web-dl" title="下载 .osz 并导入">' + (OSU.i18n ? OSU.i18n.t('dl.download') : 'DOWNLOAD') + '</button>' +
+          '<button class="osu-web-save" title="保存 .osz 到本地磁盘">⤓</button>';
+        card.addEventListener('click', function (ev) { if (ev.target.closest('.osu-web-dl') || ev.target.closest('.osu-web-save')) return; openSetDetails(s); });
         card.querySelector('.osu-web-dl').addEventListener('click', function (ev) { ev.stopPropagation(); openSetDetails(s); });
+        card.querySelector('.osu-web-save').addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          UI.saveSet(id, (artist ? artist + ' - ' : '') + title);
+        });
         out.appendChild(card);
       });
 
@@ -1159,6 +1165,37 @@ var OSU = window.Osu = window.Osu || {};
       }
       if (st) st.textContent = searchTotal + ' sets';
     }
+  };
+
+  /* 存到本地磁盘（不进游戏库）：给想把 .osz 丢进客户端 osu!/Songs 的人 */
+  UI.saveSet = function (id, title) {
+    var st = $('osu-download-status');
+    if (st) st.textContent = 'SAVING #' + id + ' …';
+    var urls = [
+      'https://osu.direct/api/d/' + id,
+      'https://api.nerinyan.moe/d/' + id,
+      'https://catboy.best/d/' + id
+    ];
+    var i = 0;
+    var name = String(title || ('beatmapset-' + id)).replace(/[\\/:*?"<>|]+/g, '_').slice(0, 80) + '.osz';
+    function next() {
+      if (i >= urls.length) { var fmsg = t('dl.saveFail', 'save failed'); if (st) st.textContent = fmsg; UI.toast(fmsg); return; }
+      var u = urls[i++];
+      timedFetch(u, 20000).then(function (r) {
+        if (!r.ok) throw new Error(r.status);
+        return r.blob();
+      }).then(function (blob) {
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = name;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 20000);
+        var okmsg = t('dl.saved', 'saved') + ' · ' + name;
+        if (st) st.textContent = okmsg;
+        UI.toast(okmsg);
+      }).catch(function () { next(); });
+    }
+    next();
   };
 
   UI.downloadSet = function (id, title) {
