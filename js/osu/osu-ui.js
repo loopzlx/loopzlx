@@ -179,6 +179,27 @@ var OSU = window.Osu = window.Osu || {};
   }
   UI.curChart = curChart;
   var diffOpenId = 0;
+  var batchMode = false, batchSel = {};
+
+  function updateBatchBar() {
+    var bar = $('osu-batch-bar');
+    if (!bar) return;
+    var n = Object.keys(batchSel).length;
+    var cnt = $('osu-batch-count');
+    if (cnt) cnt.textContent = (OSU.i18n && OSU.i18n.lang() === 'en') ? n + ' selected' : '已选 ' + n + ' 张';
+    var del = $('osu-batch-del');
+    if (del) { del.classList.remove('is-armed'); del.textContent = 'DELETE'; }
+  }
+  function setBatch(on) {
+    batchMode = !!on; batchSel = {};
+    var bar = $('osu-batch-bar');
+    if (bar) bar.classList.toggle('is-on', batchMode);
+    var b = $('osu-batch-btn');
+    if (b) { b.classList.toggle('is-on', batchMode); b.textContent = batchMode ? '☑' : '☐'; }
+    UI.renderSelect();
+    updateBatchBar();
+  }
+  UI.setBatch = setBatch;
 
   function diffStars(c) { return OSU.starRating(c).toFixed(1); }
   function diffColor(stars) { return stars < 2 ? '#8bd3ff' : stars < 4 ? '#9ee493' : stars < 5.3 ? '#ffd166' : stars < 6.5 ? '#ff9b71' : '#ff6bcb'; }
@@ -197,6 +218,7 @@ var OSU = window.Osu = window.Osu || {};
     if (sort === 'title') items.sort(function (a,b) { return String(a.charts[a.dl||0].title||'').localeCompare(String(b.charts[b.dl||0].title||'')); });
     if (sort === 'stars') items.sort(function (a,b) { return OSU.starRating(b.charts[b.dl||0])-OSU.starRating(a.charts[a.dl||0]); });
     if (sort === 'bpm') items.sort(function (a,b) { return (b.charts[b.dl||0].bpm||0)-(a.charts[a.dl||0].bpm||0); });
+    if (sort === 'length') items.sort(function (a,b) { return (a.charts[a.dl||0].length||0)-(b.charts[b.dl||0].length||0); });
     /* 文件夹：内置演示谱 → 经典 1…5（由易到难）→ 其它导入 */
     var tierOf = function (it) { return (OSU.classics && it.zipName) ? OSU.classics.tierOf(it.zipName) : 0; };
     var grp = function (it) { return it.demo ? 0 : (tierOf(it) || 9); };
@@ -207,6 +229,7 @@ var OSU = window.Osu = window.Osu || {};
       return a.i - b.i;
     }).map(function (x) { return x.it; });
     list.innerHTML = '';
+    list.classList.toggle('is-batch', batchMode);
     var fixed = null, lastGrp = -1;
     items.forEach(function (it) {
       var gnow = grp(it);
@@ -221,7 +244,7 @@ var OSU = window.Osu = window.Osu || {};
       lastGrp = gnow;
       var c = it.charts[it.dl || 0];
       var card = document.createElement('button');
-      card.className = 'osu-song-card';
+      card.className = 'osu-song-card' + (batchMode && !it.demo ? ' is-batchable' : '') + (batchSel[it.id] ? ' is-picked' : '');
       card.dataset.id = it.id;
       var rating = OSU.starRating(c);
       var starTier = rating < 2 ? 'low' : rating < 4 ? 'mid' : rating < 6 ? 'high' : 'expert';
@@ -240,6 +263,14 @@ var OSU = window.Osu = window.Osu || {};
       card.appendChild(fav);
       card.addEventListener('click', function (e) {
         if (e.target.closest('.song-del')) return;
+        if (batchMode) {
+          e.preventDefault();
+          if (it.demo) { UI.toast('演示谱不能删除'); return; }
+          if (batchSel[it.id]) delete batchSel[it.id]; else batchSel[it.id] = it;
+          card.classList.toggle('is-picked', !!batchSel[it.id]);
+          updateBatchBar();
+          return;
+        }
         if (e.target.closest('.song-fav')) { e.preventDefault(); e.stopPropagation(); toggleFavorite(it); return; }
         selected = it;
         if (it.charts.length > 1) {
@@ -385,6 +416,21 @@ var OSU = window.Osu = window.Osu || {};
     UI.renderSelect();
   };
 
+  UI.removeMany = function (items) {
+    var n = 0;
+    (items || []).forEach(function (item) {
+      if (!item || item.demo) return;
+      var i = library.indexOf(item);
+      if (i >= 0) library.splice(i, 1);
+      if (item.bgUrl) { try { URL.revokeObjectURL(item.bgUrl); } catch (e) {} }
+      OSU.bm.deleteItem(item.id);
+      n++;
+    });
+    OSU.log('DELETE // ' + n + ' set(s)');
+    UI.toast((OSU.i18n && OSU.i18n.lang() === 'en' ? 'Deleted ' : '已删除 ') + n + (OSU.i18n && OSU.i18n.lang() === 'en' ? ' beatmap set(s)' : ' 张谱面'));
+    setBatch(false);
+  };
+
   UI.clearLibrary = function () {
     for (var i = 0; i < library.length; i++) {
       if (library[i].bgUrl) { try { URL.revokeObjectURL(library[i].bgUrl); } catch (e) {} }
@@ -431,6 +477,33 @@ var OSU = window.Osu = window.Osu || {};
       return new URLSearchParams(search).get(name);
     } catch (e) { return null; }
   }
+  /* 成绩一行文本：复制到群里当战绩用 */
+  UI.copyScore = function () {
+    var c = S.chart || {};
+    var ur = OSU.ur && OSU.ur();
+    var mods = (modIds && modIds().join('')) || 'NM';
+    var line = (c.title || 'Untitled') + ' — ' + (c.version || '') +
+      ' · ★' + OSU.starRating(c).toFixed(1) +
+      ' · ' + OSU.acc().toFixed(2) + '%' +
+      ' · ' + U.fmt(S.score) +
+      ' · ' + S.maxCombo + 'x' +
+      ' · ' + mods +
+      ' · ' + String(S.mode || '').toUpperCase() +
+      (ur ? ' · UR ' + ur.ur.toFixed(1) : '');
+    var url = (selected && UI.shareUrl()) || '';
+    var text = line + (url ? '\n' + url : '');
+    function done() { UI.toast(OSU.i18n && OSU.i18n.lang() === 'en' ? 'Score copied' : '成绩已复制'); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { UI.toast(text); });
+      return;
+    }
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) { UI.toast(text); }
+    document.body.removeChild(ta);
+  };
+
   UI.shareUrl = function () {
     if (!selected) return '';
     var chart = UI.curChart() || {};
@@ -536,7 +609,8 @@ var OSU = window.Osu = window.Osu || {};
     cv.width = 1200; cv.height = 630;
     var g = cv.getContext('2d');
     var mode = c.mode || viewMode || 'std';
-    var accent = (C.MODE_COLOR && C.MODE_COLOR[mode]) || '#8a2be2';
+    var skObj = OSU.skin && OSU.skin();
+    var accent = (skObj && skObj.accent && skObj.accent[0]) || (C.MODE_COLOR && C.MODE_COLOR[mode]) || '#8a2be2';
     var bg = g.createLinearGradient(0, 0, 1200, 630);
     bg.addColorStop(0, '#08050e'); bg.addColorStop(.6, '#150a24'); bg.addColorStop(1, '#211033');
     g.fillStyle = bg; g.fillRect(0, 0, 1200, 630);
@@ -908,6 +982,34 @@ var OSU = window.Osu = window.Osu || {};
           '<div><b>' + ((cnt.MISS || 0) + (cnt.BREAK || 0)) + '</b><span>MISS</span></div>') +
       '</div>' +
       distBar + distLegend +
+      (function () {
+        /* 打击误差分布：25 档，±160ms，偏绿=贴准，偏红=抢/拖得远 */
+        var e = S.hitErrors || [];
+        if (e.length < 8) return '';
+        var B = 25, lo = -160, hi = 160, bins = [], mx = 1, i;
+        for (i = 0; i < B; i++) bins.push(0);
+        e.forEach(function (v) {
+          var bi = Math.floor((v - lo) / (hi - lo) * B);
+          bi = Math.max(0, Math.min(B - 1, bi));
+          bins[bi]++;
+        });
+        bins.forEach(function (n) { if (n > mx) mx = n; });
+        var bars = bins.map(function (n, bi) {
+          var c = lo + (bi + 0.5) * (hi - lo) / B, col;
+          col = Math.abs(c) < 34 ? '#6ee7a7' : (Math.abs(c) < 88 ? '#ffd166' : '#ff6b81');
+          return '<span style="height:' + Math.max(1, n / mx * 100).toFixed(1) + '%;background:' + col + ';opacity:' + (n ? 0.9 : 0.18) + '"></span>';
+        }).join('');
+        return '<div class="osu-res-hiterr"><em>EARLY</em><div class="osu-res-he-bars">' + bars + '</div><em>LATE</em></div>';
+      })() +
+      (function () {
+        var ur = OSU.ur && OSU.ur();
+        if (!ur) return '<div class="osu-res-timing is-empty"><span>UR —</span><em>need 5+ judgements</em></div>';
+        return '<div class="osu-res-timing">' +
+          '<span>UR <b>' + ur.ur.toFixed(1) + '</b></span>' +
+          '<span>AVG <b>' + (ur.mean >= 0 ? '+' : '') + ur.mean.toFixed(1) + 'ms</b></span>' +
+          '<span>SPREAD <b>±' + ur.sd.toFixed(1) + 'ms</b></span>' +
+        '</div>';
+      })() +
       '<div class="osu-res-sub">max combo ' + S.maxCombo + ' · ' + (modIds().join('') || 'NM') + ' · SCORE V2</div>';
     rollScore(box.querySelector('.osu-res-score'), S.score);
     /* ---- PB、本地排行榜、成绩卡、成就 ---- */
@@ -1295,6 +1397,15 @@ var OSU = window.Osu = window.Osu || {};
     q = q || '';
     if (!isMore) { searchQ = q; searchOffset = 0; searchTotal = 0; searchSeq++; }
     var seq = searchSeq;
+
+    /* 粘贴 osu! 官网链接：osu.ppy.sh/beatmapsets/123#osu/456 → 直接下 123 */
+    var lm = /beatmapsets\/(\d+)/i.exec(q);
+    if (lm) {
+      var lid = Number(lm[1]);
+      out.innerHTML = '<div class="osu-empty">' + t('dl.direct', 'DIRECT DOWNLOAD · SET') + ' #' + lid + '</div>';
+      UI.downloadSet(lid, 'Set #' + lid);
+      return;
+    }
 
     /* 纯数字：直接按谱面集 ID 下载，跳过搜索 */
     if (/^\d+$/.test(q)) {
@@ -1752,6 +1863,27 @@ var OSU = window.Osu = window.Osu || {};
     on($('osu-preview-seek'), 'change', function (e) { if (previewAudio && isFinite(previewAudio.duration) && previewAudio.duration > 0) previewAudio.currentTime = previewAudio.duration * Number(e.target.value) / 1000; previewSeekDragging = false; updatePreviewProgress(); });
     on($('osu-local-search'), 'input', function () { UI.renderSelect(); });
     on($('osu-local-sort'), 'change', function () { UI.renderSelect(); });
+    on($('osu-batch-btn'), 'click', function () { setBatch(!batchMode); });
+    on($('osu-batch-cancel'), 'click', function () { setBatch(false); });
+    (function () {
+      var del = $('osu-batch-del');
+      if (!del) return;
+      var t0 = 0;
+      del.addEventListener('click', function () {
+        var pick = Object.keys(batchSel).map(function (k) { return batchSel[k]; });
+        if (!pick.length) { UI.toast('先点几张谱面'); return; }
+        if (!del.classList.contains('is-armed')) {
+          del.classList.add('is-armed');
+          del.textContent = (OSU.i18n && OSU.i18n.lang() === 'en') ? 'SURE? ' + pick.length : '确认删除 ' + pick.length + ' 张？';
+          clearTimeout(t0);
+          t0 = setTimeout(function () { del.classList.remove('is-armed'); del.textContent = 'DELETE'; }, 4000);
+          return;
+        }
+        clearTimeout(t0);
+        UI.removeMany(pick);
+      });
+    })();
+    on($('osu-btn-copy'), 'click', UI.copyScore);
     on($('osu-local-filter'), 'click', function (e) { var b = e.target.closest('[data-local-filter]'); if (!b) return; localFilter = b.dataset.localFilter; this.querySelectorAll('[data-local-filter]').forEach(function (x) { x.classList.toggle('is-on', x === b); }); UI.renderSelect(); });
     on($('osu-mode-row-select'), 'click', function (e) {
       var b = e.target.closest('[data-mode]');

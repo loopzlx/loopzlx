@@ -85,6 +85,25 @@ var OSU = window.Osu = window.Osu || {};
     return { x: (e.clientX - r.left) * (G.view.w / r.width), y: (e.clientY - r.top) * (G.view.h / r.height) };
   };
 
+  /* ---------- 防熄屏：游玩时锁住屏幕，暂停/结算/退出立即释放 ---------- */
+  var trailPts = [];
+  var wakeLock = null;
+  function wakeOn() {
+    if (!OSU.settings || !OSU.settings.on('wake')) return;
+    if (!navigator.wakeLock || wakeLock) return;
+    try {
+      navigator.wakeLock.request('screen').then(function (w) {
+        wakeLock = w;
+        w.addEventListener('release', function () { if (wakeLock === w) wakeLock = null; });
+      }, function () {});
+    } catch (e) {}
+  }
+  function wakeOff() {
+    if (!wakeLock) return;
+    try { wakeLock.release(); } catch (e) {}
+    wakeLock = null;
+  }
+
   G.start = function (chart, modeKey) {
     S.mode = modeKey;
     S.chart = chart;
@@ -155,6 +174,7 @@ var OSU = window.Osu = window.Osu || {};
     S.running = true;
     S.lastFrame = performance.now();
     S.loopId++;
+    wakeOn();
     requestAnimationFrame(G.loop);
     OSU.log('START // ' + (chart.title || 'untitled') + ' [' + modeKey.toUpperCase() + ']');
   };
@@ -349,7 +369,7 @@ var OSU = window.Osu = window.Osu || {};
     var blurOn = OSU.settings ? OSU.settings.on('bgBlur') : 0;
     var light = pal.light;
     var key = Math.round(l.w) + 'x' + Math.round(l.h) + '|' + pal.primary + '|' + (blurOn ? 'b' : '-') + (light ? '|L' : '|D');
-    if (bgKey !== key || !bgCanvas) {
+    if (l.w > 0 && l.h > 0 && (bgKey !== key || !bgCanvas)) {
       bgKey = key;
       var pm = (window.devicePixelRatio || 1) > 1 ? Math.min(2, window.devicePixelRatio) : 1;
       bgCanvas = document.createElement('canvas');
@@ -378,7 +398,7 @@ var OSU = window.Osu = window.Osu || {};
       for (var gy = 0; gy < l.h; gy += step) { b.moveTo(0, gy); b.lineTo(l.w, gy); }
       b.stroke();
     }
-    ctx.drawImage(bgCanvas, 0, 0, l.w, l.h);
+    if (bgCanvas && bgCanvas.width && bgCanvas.height && l.w > 0 && l.h > 0) ctx.drawImage(bgCanvas, 0, 0, l.w, l.h);
 
     /* 背景暗度（lazer 的 background dim） */
     var dim = OSU.settings ? OSU.settings.num('bgDim', 50) / 100 : 0.5;
@@ -393,6 +413,22 @@ var OSU = window.Osu = window.Osu || {};
     OSU.drawSparks(ctx);
 
     /* 光标（std / catch 可视化） */
+    if ((S.mode === 'std' || S.mode === 'catch') && OSU.settings && OSU.settings.on('trail') && !S.paused) {
+      trailPts.push({ x: S.cursor.x, y: S.cursor.y });
+      if (trailPts.length > 16) trailPts.shift();
+    } else {
+      /* 关掉拖尾 / 暂停 / 切模式时清空，避免残留一串旧点 */
+      trailPts.length = 0;
+    }
+    if ((S.mode === 'std' || S.mode === 'catch') && trailPts.length > 1) {
+      for (var ti = 0; ti < trailPts.length; ti++) {
+        var tp = trailPts[ti], k = (ti + 1) / trailPts.length;
+        ctx.beginPath();
+        ctx.arc(tp.x, tp.y, 1.5 + 5 * k, 0, 6.283);
+        ctx.fillStyle = U.rgba(pal.secondary, 0.03 + 0.14 * k);
+        ctx.fill();
+      }
+    }
     if (S.mode === 'std' || S.mode === 'catch') {
       ctx.beginPath();
       ctx.arc(S.cursor.x, S.cursor.y, 7, 0, 6.283);
@@ -566,7 +602,9 @@ var OSU = window.Osu = window.Osu || {};
 
   /* 切到后台自动暂停：回来时停在 PAUSED，点继续仍走 3-2-1，不会白吃一串 miss */
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden && S.running && !S.paused) G.pause(true);
+    if (document.hidden && S.running && !S.paused) { G.pause(true); return; }
+    /* 切回来时浏览器会释放 wake lock，还在玩就重新申请 */
+    if (!document.hidden && S.running && !S.paused) wakeOn();
   });
 
   var resumeTimer = 0;
@@ -580,6 +618,7 @@ var OSU = window.Osu = window.Osu || {};
     S.paused = true;
     if (OSU.dropTouches) OSU.dropTouches();   /* 暂停时松开所有触点，免得住手卡键 */
     OSU.audio.suspend();
+    wakeOff();
     OSU.ui.showPause(true);
   };
 
@@ -600,6 +639,7 @@ var OSU = window.Osu = window.Osu || {};
       S.countdown = 0;
       S.paused = false;
       OSU.audio.resume();
+      wakeOn();
       S.lastFrame = performance.now();
       /* 暂停倒计时期间不应计入墙钟回退；重新锚定冻结的谱面时间。 */
       if (S.clockMode === 'wall') {
@@ -619,6 +659,7 @@ var OSU = window.Osu = window.Osu || {};
     S.paused = false;
     if (OSU.dropTouches) OSU.dropTouches();
     S.loopId++;
+    wakeOff();
     OSU.audio.stopBuffer();
     OSU.ui.showPause(false);
     OSU.ui.showView('menu');
@@ -629,6 +670,7 @@ var OSU = window.Osu = window.Osu || {};
     if (resumeTimer) { clearInterval(resumeTimer); resumeTimer = 0; }
     S.running = false;
     S.loopId++;
+    wakeOff();
     OSU.audio.stopBuffer();
     OSU.audio.suspend();
     if (OSU.replay && OSU.replay.active()) {

@@ -23,7 +23,10 @@ var OSUS = window.Osu = window.Osu || {};
     maniaKeys: 4,    // mania 键数 1–10K
     fpsLimit: 0,     // 帧率上限：0 = 不限制
     hitOffset: 0,    // 校准得到的平均偏移（ms），判定前补偿
-    hudScale: 1      // HUD 尺寸：0 紧凑 / 1 标准 / 2 大号
+    hudScale: 1,     // HUD 尺寸：0 紧凑 / 1 标准 / 2 大号
+    wake: 1,         // 游玩时防熄屏（Screen Wake Lock）
+    haptic: 1,       // 命中触感反馈（手机）
+    trail: 0         // 指针拖尾
   };
 
   var cur = {};
@@ -435,6 +438,9 @@ var OSUS = window.Osu = window.Osu || {};
       addToggle(page, 'comboNum', '连击数字跟随光标', 'std / catch 的 combo 显示在指针旁');
       addToggle(page, 'showFps', '显示帧率', '游玩界面右下角显示实时 FPS');
       addHudScale(page);
+      addToggle(page, 'wake', '游玩时防熄屏', '锁住屏幕，长图不会打到一半自动变暗（浏览器支持时生效）');
+      addToggle(page, 'haptic', '命中触感反馈', '手机上每一下判定轻震一下，MISS 稍长；桌面浏览器无效果');
+      addToggle(page, 'trail', '指针拖尾', 'std / catch 的光标后面拖一串渐隐残影');
     }
 
     if (tab === 'input') {
@@ -502,6 +508,20 @@ var OSUS = window.Osu = window.Osu || {};
       warnRow.appendChild(clsBtn);
       page.appendChild(warnRow);
 
+      /* 本地占用：曲库音频与背景都在 IndexedDB，给出真实体积方便判断要不要清 */
+      var useRow = rowBox('本地占用', '导入谱面的音频与背景存在浏览器 IndexedDB 里，这里是实际占用体积', '');
+      var useVal = el('div', 'osu-set-value', '…');
+      useRow.appendChild(useVal);
+      function paintUsage() {
+        if (!navigator.storage || !navigator.storage.estimate) { useVal.textContent = 'N/A'; return; }
+        navigator.storage.estimate().then(function (e) {
+          var mb = (e.usage || 0) / 1048576;
+          useVal.textContent = mb >= 1024 ? (mb / 1024).toFixed(2) + ' GB' : mb.toFixed(1) + ' MB';
+        }, function () { useVal.textContent = 'N/A'; });
+      }
+      paintUsage();
+      page.appendChild(useRow);
+
       var p = el('p', 'osu-set-tip', '设置与键位保存在 localStorage（osu_settings / osu_keybinds）；导入的谱面和音频已存进浏览器 IndexedDB，刷新、重开站点都还在，可在选曲页逐张删除，或在这里一键清空。');
       page.appendChild(p);
     }
@@ -523,6 +543,10 @@ var OSUS = window.Osu = window.Osu || {};
     '背景暗度': 'Background dim', '0% 原图 · 100% 全黑': '0% original · 100% fully black',
     '滚动速度': 'Scroll speed', '影响 std 打圈收缩与 mania 下落速度': 'approach rate in std, fall speed in mania',
     '延迟校准': 'Delay calibration', '敲击节拍，测出输入与音频的偏移': 'tap to the beat to measure input latency',
+    '游玩时防熄屏': 'Keep screen awake', '锁住屏幕，长图不会打到一半自动变暗（浏览器支持时生效）': 'hold a screen wake lock so long maps do not dim the display (where supported)',
+    '指针拖尾': 'Cursor trail', 'std / catch 的光标后面拖一串渐隐残影': 'fade a short ghost trail behind the cursor in std / catch',
+    '命中触感反馈': 'Hit haptics', '手机上每一下判定轻震一下，MISS 稍长；桌面浏览器无效果': 'a short vibration per judgement on phones, longer on misses; no effect on desktop',
+    '本地占用': 'Local storage', '导入谱面的音频与背景存在浏览器 IndexedDB 里，这里是实际占用体积': 'audio and backgrounds of imported beatmaps live in IndexedDB — this is the real footprint',
     'HUD 尺寸': 'HUD size', '左上分数、右上 pp、底部判定统计的大小；横屏小屏选紧凑，平板选大号': 'size of the score, pp and judgement row — compact on small landscape screens, large on tablets',
     '紧凑': 'Compact', '标准': 'Standard', '大号': 'Large',
     '恢复默认设置': 'Restore defaults', '音效、画面、游玩选项全部回到默认': 'reset audio, graphics and gameplay options',
@@ -584,6 +608,8 @@ var OSUS = window.Osu = window.Osu || {};
   }
 
   SET.refresh = function () { if (mounted) render(); };
+  SET.tab = function (k) { activeTab = k || 'general'; if (mounted) render(); return activeTab; };
+  SET.activeTab = function () { return activeTab; };
 
   SET.mount = function () {
     if (!mounted) {

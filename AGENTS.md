@@ -373,3 +373,9 @@ npm run release -- --patch --note "中文" --noteEn "English" [--push]
 - **深链要每次 open 都查**：`loadLibrary()` 只在首次 init resolve，用户中途关掉再开时不会重跑；`osu-boot.js` 的 `onOpen` 里再调一次 `applyDeepLink()`。
 - **演示谱深链**：`?osu=demo-<mode>` 没有曲库条目，直接切模式、渲染选曲页并点第一张卡；`UI.sharePortable()` 判断链接是否跨设备可用，本机导入的谱面在分享面板里改提示「发图更靠谱」。
 - **弹层在横屏要两栏**：1200×630 的图缩到 95vw 后有 300+ 高，竖排按钮会溢出屏幕；横屏块用 `grid-template-areas:"cv head" "cv link" "cv actions" "cv hint"`，右侧 178px 放按钮。
+
+## 30. v7.54.0 · osu 结算误差分布 + 指针拖尾（2026-12-13）
+
+- 结算页在判定条下方加了 25 档误差分布（±160ms，绿=贴准、黄=偏、红=抢/拖），数据来自 `S.hitErrors`；为了样本够用把环形缓冲从 60 提到 240。
+- 设置 → GAMEPLAY 新增「指针拖尾」，std / catch 光标后面拖 16 个渐隐残影；暂停/关闭/切模式立刻清空，避免留下一串旧点。
+- 复核：`wake`（Screen Wake Lock）/ `haptic`（`navigator.vibrate`，45ms 节流）早已接入 `osu-game.js` / `osu-core.js`，`DEF` 里也有默认值，设置能持久化——上一条建议把它们当成缺口是错的，改代码前先 grep 实现。

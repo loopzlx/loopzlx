@@ -1912,3 +1912,97 @@ html.theme-paper .osu-classics .cl-box, html.theme-paper .cl-tier { border-radiu
   .osu-share-hint { grid-area: hint; font-size: 9.5px; }
   .osu-share-head h3 { font-size: 10px; letter-spacing: .12em; white-space: nowrap; }
 }
+
+/* ===== v7.54 曲库批量管理 / 成绩 UR / 战绩复制 ===== */
+.osu-edit-btn {
+  border: 1px solid rgba(255,255,255,.16); background: transparent; color: rgba(255,255,255,.62);
+  border-radius: 6px; padding: 7px 9px; font-size: 12px; line-height: 1; cursor: pointer;
+}
+.osu-edit-btn:hover { color: #fff; border-color: rgba(255,255,255,.32); }
+.osu-edit-btn.is-on { background: var(--osu-accent, #b066ff); border-color: transparent; color: #fff; }
+
+.osu-batch-bar {
+  display: none; align-items: center; gap: 8px; padding: 8px 2px 0;
+  border-top: 1px dashed rgba(255,255,255,.14); color: rgba(255,255,255,.72); font-size: 12px;
+}
+.osu-batch-bar.is-on { display: flex; }
+.osu-batch-bar #osu-batch-count { margin-right: auto; letter-spacing: .04em; }
+
+.osu-song-list.is-batch .song-del,
+.osu-song-list.is-batch .song-fav { display: none; }
+.osu-song-list.is-batch .osu-song-card:not(.is-batchable) { opacity: .38; }
+.osu-song-list.is-batch .osu-song-card.is-batchable::before {
+  content: ""; position: absolute; left: 8px; top: 8px; width: 16px; height: 16px; z-index: 4;
+  border: 1px solid rgba(255,255,255,.42); border-radius: 4px; background: rgba(10,6,18,.55);
+}
+.osu-song-card.is-picked { outline: 2px solid var(--osu-accent, #b066ff); outline-offset: -2px; background: rgba(176,102,255,.12); }
+.osu-song-list.is-batch .osu-song-card.is-picked::before {
+  background: var(--osu-accent, #b066ff); border-color: transparent;
+}
+.osu-song-card.is-picked::after {
+  content: "✓"; position: absolute; left: 8px; top: 7px; width: 16px; height: 16px; z-index: 5;
+  display: grid; place-items: center; font-size: 11px; line-height: 16px; text-align: center; color: #fff;
+}
+.osu-song-card.is-batchable .song-cover { padding-left: 0; }
+
+/* 结算：UR / AVG / SPREAD 一行 */
+.osu-res-hiterr {
+  display: flex; align-items: center; gap: 8px;
+  margin: 7px auto 0; max-width: 420px;
+  font: 500 9px/1 "Share Tech Mono", ui-monospace, monospace;
+  letter-spacing: .1em; color: rgba(255,255,255,.38);
+}
+.osu-res-he-bars {
+  flex: 1; display: flex; align-items: flex-end; gap: 2px;
+  height: 34px; padding-bottom: 1px; border-bottom: 1px solid rgba(255,255,255,.14);
+}
+.osu-res-he-bars span { flex: 1; border-radius: 1px 1px 0 0; min-height: 1px; }
+.osu-res-timing {
+  display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: center;
+  margin: 8px 0 2px; font-size: 11px; letter-spacing: .06em; color: rgba(255,255,255,.55);
+}
+.osu-res-timing b { color: rgba(255,255,255,.92); font-weight: 600; margin-left: 4px; font-variant-numeric: tabular-nums; }
+.osu-res-timing.is-empty em { font-style: normal; opacity: .6; letter-spacing: .02em; }
+
+/* 设置里的体积读数 */
+.osu-set-value { font: 600 13px/1 ui-monospace, monospace; color: rgba(255,255,255,.88); letter-spacing: .04em; }
+
+@media (max-width: 560px) {
+  .osu-batch-bar { gap: 6px; font-size: 11px; }
+  .osu-batch-bar .osu-btn { padding: 8px 10px; font-size: 11px; }
+}
+
+/* 横屏结算：把右列统计压紧，URI/AVG 这行不把按钮顶出屏幕 */
+@media (orientation: landscape) and (max-height: 520px) {
+  .osu-result-stats { width: min(560px, 100%); }
+  .osu-res-score { font-size: 20px; }
+  .osu-res-ppline { margin: 1px 0 2px; font-size: 11px; }
+  .osu-res-pp { font-size: 17px; }
+  .osu-res-acc { font-size: 12px; margin-bottom: 5px; }
+  .osu-res-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; margin-bottom: 6px; }
+  .osu-res-grid > div { padding: 3px 2px; gap: 1px; }
+  .osu-res-grid b { font-size: 12px; }
+  .osu-res-grid span { font-size: 7px; letter-spacing: .1em; }
+  .osu-res-dist { margin: 2px 0; height: 4px; }
+  .osu-res-dist-legend { font-size: 9px; gap: 8px; }
+  .osu-res-hiterr {
+  display: flex; align-items: center; gap: 8px;
+  margin: 7px auto 0; max-width: 420px;
+  font: 500 9px/1 "Share Tech Mono", ui-monospace, monospace;
+  letter-spacing: .1em; color: rgba(255,255,255,.38);
+}
+.osu-res-he-bars {
+  flex: 1; display: flex; align-items: flex-end; gap: 2px;
+  height: 34px; padding-bottom: 1px; border-bottom: 1px solid rgba(255,255,255,.14);
+}
+.osu-res-he-bars span { flex: 1; border-radius: 1px 1px 0 0; min-height: 1px; }
+.osu-res-timing { margin: 4px 0 0; font-size: 10px; gap: 4px 12px; }
+  .osu-res-sub { font-size: 9.5px; margin-top: 2px; }
+  #osu-result-extra { padding-bottom: 12px; }
+  .osu-result-actions {
+    position: static; margin-top: 6px; padding: 0; gap: 6px;
+    display: grid; grid-template-columns: 1fr 1fr;
+  }
+  .osu-result-actions .osu-btn { padding: 7px 10px; font-size: 10.5px; }
+  .osu-result-head { gap: 10px; }
+}

@@ -96,6 +96,14 @@ var OSU = window.Osu = window.Osu || {};
       id: 'neon', name: 'NEON', cn: '霓虹', accent: ['#7dffb0', '#18e0a8'],
       judge: { PERFECT: '#eaffd6', GREAT: '#7dffb0', GOOD: '#4fe3ff', OK: '#66d9c2', MEH: '#5c8a80' }
     },
+    sakura: {
+      id: 'sakura', name: 'SAKURA', cn: '樱粉', accent: ['#ffb3d1', '#ff5c9e'],
+      judge: { PERFECT: '#fff0f6', GREAT: '#ffb3d1', GOOD: '#ff8fb8', OK: '#d98aa6', MEH: '#a87a8c' }
+    },
+    vapor: {
+      id: 'vapor', name: 'VAPOR', cn: '蒸汽波', accent: ['#8ef0ff', '#7b6bff'],
+      judge: { PERFECT: '#eafcff', GREAT: '#8ef0ff', GOOD: '#b48cff', OK: '#8f9ec4', MEH: '#6f7a94' }
+    },
     mono: {
       id: 'mono', name: 'MONO', cn: '单色', accent: ['#e8e8e8', '#8a8a8a'],
       judge: { PERFECT: '#ffffff', GREAT: '#dcdcdc', GOOD: '#b8b8b8', OK: '#909090', MEH: '#6a6a6a' }
@@ -459,6 +467,7 @@ var OSU = window.Osu = window.Osu || {};
     OSU.popup(res, j.color, x, y);
     OSU.spark(x, y, j.color);
     OSU.audio.hitSfx(res);
+    OSU.buzz(j.key === 'MEH' || j.key === 'OK' ? 12 : 7);
     if (OSU.replay && OSU.replay.active()) {
       var ji = C.JUDGE.indexOf(j);
       OSU.replay.record(ji < 0 ? 0 : ji, x, y, S.songTime);
@@ -475,6 +484,7 @@ var OSU = window.Osu = window.Osu || {};
     S.score = OSU.scoreNow();
     OSU.popup(isBreak ? 'BREAK' : 'MISS', C.MISS_COLOR, x, y);
     OSU.spark(x, y, C.MISS_COLOR);
+    if (!isBreak) OSU.buzz(28);
     if (S.mods.SD && !S.mods.NF) S.failed = true;
     if (S.health <= 0 && !S.mods.NF) S.failed = true;   /* 血条见底 → 判定失败 */
     if (OSU.replay && OSU.replay.active()) OSU.replay.record(isBreak ? 6 : 5, x, y, S.songTime);
@@ -559,7 +569,30 @@ var OSU = window.Osu = window.Osu || {};
   OSU.recordHit = function (diffMs) {
     if (!isFinite(diffMs)) return;
     S.hitErrors.push(diffMs);
-    if (S.hitErrors.length > 60) S.hitErrors.shift();
+    if (S.hitErrors.length > 240) S.hitErrors.shift();
+  };
+
+  /* 不稳定度：osu! 的 UR = 判定偏差标准差 × 10；样本太少时不报 */
+  OSU.ur = function () {
+    var e = S.hitErrors || [];
+    if (e.length < 5) return null;
+    var sum = 0, i;
+    for (i = 0; i < e.length; i++) sum += e[i];
+    var mean = sum / e.length, sq = 0;
+    for (i = 0; i < e.length; i++) sq += (e[i] - mean) * (e[i] - mean);
+    var sd = Math.sqrt(sq / e.length);
+    return { ur: sd * 10, mean: mean, sd: sd, n: e.length };
+  };
+
+  /* 触感反馈：命中短震一下，miss 稍长；节流避免连打时震成蜂鸣 */
+  var lastBuzz = 0;
+  OSU.buzz = function (ms) {
+    if (!OSU.settings || !OSU.settings.on('haptic')) return;
+    if (!navigator.vibrate) return;
+    var now = performance.now();
+    if (now - lastBuzz < 45) return;
+    lastBuzz = now;
+    try { navigator.vibrate(ms); } catch (e) {}
   };
 
   /* 曲库存储 */

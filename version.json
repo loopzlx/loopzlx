@@ -1,7 +1,13 @@
 {
-  "version": "7.53.1",
+  "version": "7.54.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.54.0",
+      "date": "2026-12-13",
+      "note": "osu 结算新增 25 档打击误差分布（±160ms，一眼看出抢拍还是拖拍）；设置新增指针拖尾开关，std/catch 光标带渐隐残影",
+      "noteEn": "osu results gain a 25-bin hit-error histogram (±160ms, shows rushing vs dragging at a glance); new cursor trail toggle for std/catch"
+    },
     {
       "version": "7.53.1",
       "date": "2026-12-13",
