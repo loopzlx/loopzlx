@@ -7,13 +7,10 @@
 
     var THEMES = [
         { id: 'theme-cyber', n: 'CYBER', zh: '赛博紫' },
-        { id: 'theme-hacker', n: 'HACKER', zh: '终端绿' },
         { id: 'theme-ocean', n: 'OCEAN', zh: '深海蓝' },
         { id: 'theme-sunset', n: 'SUNSET', zh: '落日橙' },
         { id: 'theme-sweet-pink', n: 'SWEET', zh: '樱粉' },
-        { id: 'theme-sneaker', n: 'SNEAKER', zh: '浅灰' },
-        { id: 'theme-paper', n: 'SWISS', zh: '瑞士' },
-        { id: 'theme-synthwave', n: 'SYNTHWAVE', zh: '合成波' }
+        { id: 'theme-paper', n: 'SWISS', zh: '瑞士' }
     ];
 
     /* ---------------- 1. 频谱可视化 ---------------- */

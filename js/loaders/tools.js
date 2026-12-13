@@ -14,8 +14,8 @@
     var layer = document.getElementById('tools-layer');
     if (!layer) return;
 
-    var THEMES = ['theme-cyber', 'theme-hacker', 'theme-sweet-pink', 'theme-sunset', 'theme-ocean', 'theme-synthwave', 'theme-sneaker', 'theme-paper'];
-    var CSS_HREF = 'css/tools.css?v=7.41.1';
+    var THEMES = ['theme-cyber', 'theme-sweet-pink', 'theme-sunset', 'theme-ocean', 'theme-paper'];
+    var CSS_HREF = 'css/tools.css?v=7.42.0';
     var home = document.getElementById('tools-home');
     var backBtn = document.getElementById('tools-back');
     var themeBtn = document.getElementById('tools-theme');

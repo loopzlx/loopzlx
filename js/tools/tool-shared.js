@@ -1,7 +1,7 @@
 /* 工具页共享脚本：接收站点主题 / 语言（沿用 lzx-vpn-site-palette 协议），独立打开时用本地保存的主题。 */
 (function () {
     'use strict';
-    var THEMES = ['theme-cyber', 'theme-hacker', 'theme-sweet-pink', 'theme-sunset', 'theme-ocean', 'theme-synthwave', 'theme-sneaker', 'theme-paper'];
+    var THEMES = ['theme-cyber', 'theme-sweet-pink', 'theme-sunset', 'theme-ocean', 'theme-paper'];
     function apply(theme, vars) {
         var r = document.documentElement;
         THEMES.forEach(function (t) { r.classList.remove(t); });

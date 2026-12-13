@@ -208,3 +208,12 @@ npm run build
 - iframe 地址带 `?embed=1&t=light|dark&lang=zh|en`，`t` 跟主题走、`lang` 跟站点语言走；改其中一个都要同步改这三段 query。
 - `body.wiki-open` 锁滚动，同时把音频播放器 / 频谱 / 日志窗 / 成就堆叠隐藏掉（`body.wiki-open .audio-player-wrapper` 那一串）。
 - 顶栏 `✕` 有 `:focus` 去掉 outline、只留 `:focus-visible` 的 `outline-offset:-3px`，否则程序 focus 会在整屏右边缘留下被裁掉的焦点环。
+
+## 19. 主题（7.42.0 起 5 个，此前 8 个）
+
+- 可选主题只有 5 个：`theme-cyber`（默认）、`theme-sweet-pink`、`theme-sunset`、`theme-ocean`、`theme-paper`（界面名 SWISS）。`hacker / sneaker / synthwave` 已从所有选择器撤下：`hacker` 与 cyber 同色系、`synthwave` 与 sweet-pink 撞色（色相 330° vs 340°）、`sneaker` 与 paper 都是浅色且只写了 29 条规则。
+- 三者的 CSS 变量块**故意保留**：`css/osu.css`（19 处）、`css/gamehub.css`、`css/tools.css` 的浅色/深色判断都在用 `theme-sneaker` 这个类名，删变量块会连带打断 osu 与 GameHub 的浅色分支。要真想删，先把那些判断改成 `theme-paper` 再动。
+- 选择器分布在 10 个地方，加/删主题要同步改完：`js/app/effects.js` 的 `THEMES`、`js/app/main.js` 的 `themes` 数组与 `/theme` 命令名单、`js/app/savecode.js`、`js/loaders/tools.js` 与 `js/tools/tool-shared.js` 的 `THEMES`、`html/home/home.html` 的 `[data-site-palette]` 按钮、`html/about/about.html` 与 `blog/index.html` 的 `<option>`、`html/tools/{toolkit,lan-share,vpn-node-manager}.html` 的内联数组、`css/tools.css` 的色板小方块、`css/style.css` 的 `.lzx-pk-prev[data-t]` 预览。
+- 启动期必须归一：`load.html` 头部、`index.html` 的 `MAP`、`js/blog/blog-theme-init.js`、`js/app/main.js` 都会先读 `localStorage.theme`，四处都用 5 个白名单过滤，旧存档里的 hacker/sneaker/synthwave 一律回落 cyber。少改一处就会出现「整站是 cyber，但某个页面记得旧主题」。
+- `theme-paper` 是瑞士风：`--glass-border:#0a0a0a` 是黑发丝线（故意的），`h2` 顶部那道横线 2px 也是风格的一部分，别再当 bug 拉粗或去掉。
+- wiki **不跟主题**：`html/wiki` 只用 `?t=dark|light` 与自己的 `html.light` 规则，是独立皮肤。改主题不用管 wiki，改 wiki 也不要指望它跟站内调色板联动。

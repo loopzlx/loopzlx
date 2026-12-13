@@ -553,8 +553,8 @@
 
 
     /* ---------- 控制台：概览快捷操作 / 外观 / 账号 / 数据 ---------- */
-    var THEME_LIST = [['theme-cyber', 'CYBER', '赛博紫'], ['theme-hacker', 'HACKER', '终端绿'], ['theme-ocean', 'OCEAN', '深海蓝'], ['theme-sunset', 'SUNSET', '落日橙'],
-        ['theme-sweet-pink', 'SWEET', '樱粉'], ['theme-sneaker', 'SNEAKER', '浅灰'], ['theme-paper', 'SWISS', '瑞士'], ['theme-synthwave', 'SYNTHWAVE', '合成波']];
+    var THEME_LIST = [['theme-cyber', 'CYBER', '赛博紫'], ['theme-ocean', 'OCEAN', '深海蓝'], ['theme-sunset', 'SUNSET', '落日橙'],
+        ['theme-sweet-pink', 'SWEET', '樱粉'], ['theme-paper', 'SWISS', '瑞士'], ];
     function lsg(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }
     function lss(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
     function esc2(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }

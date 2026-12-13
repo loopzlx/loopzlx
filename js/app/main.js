@@ -1,8 +1,9 @@
 (function () {
     'use strict';
 
-    const themes = ['theme-cyber', 'theme-sweet-pink', 'theme-hacker', 'theme-sneaker', 'theme-sunset', 'theme-ocean', 'theme-paper', 'theme-synthwave'];
-    let currentTheme = localStorage.getItem('theme') || 'theme-cyber';
+    const themes = ['theme-cyber', 'theme-sweet-pink', 'theme-sunset', 'theme-ocean', 'theme-paper'];
+    /* 7.42：主题收到 5 个，旧存档里的 hacker/sneaker/synthwave 统一回落到 cyber */
+    let currentTheme = themes.includes(localStorage.getItem('theme')) ? localStorage.getItem('theme') : 'theme-cyber';
     let currentLang = 'en';
 
     let progress = 0;
@@ -956,7 +957,7 @@
             addLog('Error: /goto <osu|gamehub|celeste|home>');
         },
         '/theme': (arg) => {
-            const names = ['cyber', 'hacker', 'ocean', 'swiss', 'sneaker', 'sunset', 'sweet', 'synthwave'];
+            const names = ['cyber', 'ocean', 'sunset', 'sweet', 'swiss'];
             const alias = { swiss: 'paper', paper: 'paper', sweet: 'sweet-pink' };   /* swiss 的内部 id 仍是 theme-paper */
             let t = String(arg || '').toLowerCase().replace('theme-', '').trim();
             if (!t) { addLog('Themes: ' + names.join(' · ')); return; }

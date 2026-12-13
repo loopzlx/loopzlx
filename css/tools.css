@@ -68,12 +68,9 @@ body.tools-open #preloader { display: none !important; }
 .tools-palette button.active { border-color: var(--primary); color: var(--primary); }
 .tools-palette i { width: 14px; height: 14px; border-radius: 50%; flex: none; background: var(--sw); box-shadow: 0 0 0 1px var(--glass-border), 0 0 10px color-mix(in srgb, var(--sw) 55%, transparent); }
 .tools-palette [data-site-palette="theme-cyber"] { --sw: #8a2be2; }
-.tools-palette [data-site-palette="theme-hacker"] { --sw: #00ff41; }
 .tools-palette [data-site-palette="theme-sweet-pink"] { --sw: #e6397c; }
 .tools-palette [data-site-palette="theme-sunset"] { --sw: #ff6b35; }
 .tools-palette [data-site-palette="theme-ocean"] { --sw: #00b4d8; }
-.tools-palette [data-site-palette="theme-synthwave"] { --sw: #ff2d95; }
-.tools-palette [data-site-palette="theme-sneaker"] { --sw: #111; }
 .tools-palette [data-site-palette="theme-paper"] { --sw: #e10600; }
 
 /* 首页：标题 + 卡片 */
