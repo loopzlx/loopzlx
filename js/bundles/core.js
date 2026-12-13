@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:core v7.46.1 — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:core v7.46.2 — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/achievements.js、js/app/effects.js、js/app/site-nav.js、js/app/oauth.js、js/app/leaderboard.js、js/app/savecode.js、js/app/audio-player.js、js/app/main.js、js/app/cmdk.js */
 /* ==== js/app/achievements.js ==== */
 /* achievements.js —— 跨模块成就系统
@@ -261,6 +261,8 @@
             ctx.clearRect(0, 0, W, H);
 
             var playing = !audio.paused && !audio.ended;
+            /* 没在播的时候不画那排静止的短横：它看着像一条被截断的进度条 */
+            cv.style.opacity = playing ? (cvBlend === 'normal' ? '.62' : '.9') : '0';
             if (playing) {
                 var now = audio.currentTime || 0;
                 var sum = 0;

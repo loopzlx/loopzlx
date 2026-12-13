@@ -1,6 +1,12 @@
 {
-  "version": "7.46.1",
+  "version": "7.46.2",
   "items": [
+    {
+      "version": "7.46.2",
+      "date": "2026-12-13",
+      "note": "播放器加宽：时间不再被截断、进度条拿到完整宽度；补 fa-moon 图标（睡眠按钮之前是空的）；暂停时不再画那排静止的频谱短横，避免看着像断掉的进度条",
+      "noteEn": "Wider player pill: the time no longer truncates and the progress rail gets full room; added the fa-moon icon the sleep button was missing; the idle spectrum dashes are hidden while paused so they stop reading as a broken progress bar"
+    },
     {
       "version": "7.46.1",
       "date": "2026-12-13",
@@ -12,12 +18,6 @@
       "date": "2026-12-13",
       "note": "404 页可站内搜索；每个子页面配分享图，canonical 与 sitemap 补全；首屏 13 个脚本并成 2 个包；歌单可搜索并加了睡眠定时淡出；断网有提示，百科可一键离线保存；仓库数据改读构建快照",
       "noteEn": "404 page can now search the site; per-page share cards plus canonical and a full sitemap; 13 boot scripts merged into 2 bundles; playlist search and a fading sleep timer; offline badge and a one-tap offline pack for the wiki; repo data read from a build snapshot"
-    },
-    {
-      "version": "7.45.1",
-      "date": "2026-12-13",
-      "note": "启动页小字亮度提一档（次要文字对比度从 4.0 到 5.2）",
-      "noteEn": "Boot screen secondary text nudged brighter (contrast 4.0 to 5.2)"
     }
   ]
 }

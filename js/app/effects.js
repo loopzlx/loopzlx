@@ -96,6 +96,8 @@
             ctx.clearRect(0, 0, W, H);
 
             var playing = !audio.paused && !audio.ended;
+            /* 没在播的时候不画那排静止的短横：它看着像一条被截断的进度条 */
+            cv.style.opacity = playing ? (cvBlend === 'normal' ? '.62' : '.9') : '0';
             if (playing) {
                 var now = audio.currentTime || 0;
                 var sum = 0;

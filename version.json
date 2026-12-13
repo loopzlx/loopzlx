@@ -1,7 +1,13 @@
 {
-  "version": "7.46.1",
+  "version": "7.46.2",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.46.2",
+      "date": "2026-12-13",
+      "note": "播放器加宽：时间不再被截断、进度条拿到完整宽度；补 fa-moon 图标（睡眠按钮之前是空的）；暂停时不再画那排静止的频谱短横，避免看着像断掉的进度条",
+      "noteEn": "Wider player pill: the time no longer truncates and the progress rail gets full room; added the fa-moon icon the sleep button was missing; the idle spectrum dashes are hidden while paused so they stop reading as a broken progress bar"
+    },
     {
       "version": "7.46.1",
       "date": "2026-12-13",
