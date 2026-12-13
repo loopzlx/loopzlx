@@ -1,7 +1,13 @@
 {
-  "version": "7.46.0",
+  "version": "7.46.1",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.46.1",
+      "date": "2026-12-13",
+      "note": "404 页：开始搜索时让地址猜测块自动让位，不再和结果叠在一起",
+      "noteEn": "404: the address-based guess list now steps aside while you type, so it no longer stacks on top of results"
+    },
     {
       "version": "7.46.0",
       "date": "2026-12-13",

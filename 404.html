@@ -88,6 +88,7 @@ hr{width:220px;border:0;border-top:1px solid}
   var TOOL = { suite: 'toolkit', share: 'lan-share', vpn: 'vpn-node-manager', ascii: 'ascii', media: 'media',
                songid: 'songid', speed: 'speed', unicode: 'unicode', utils: 'desk' };
   var input = document.getElementById('q'), list = document.getElementById('qr'), items = null, loading = false;
+  var guessBox = document.getElementById('sg'), guessShown = false;   /* 地址猜出来的建议：用户一打字就让位给搜索结果 */
   function lang() { return root.lang === 'zh-CN' ? 'zh' : 'en'; }
   function href(it) {
     var a = (it && it.a) || {};
@@ -119,6 +120,7 @@ hr{width:220px;border:0;border-top:1px solid}
   function render(q) {
     list.textContent = '';
     var ws = String(q || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+    if (guessBox) guessBox.hidden = ws.length ? true : !guessShown;
     if (!items || !ws.length) return;
     var zh = lang() === 'zh';
     items.map(function (it) { return { it: it, s: score(it, ws) }; })
@@ -172,7 +174,9 @@ hr{width:220px;border:0;border-top:1px solid}
       if (!sc.length) return;
       var box = document.getElementById('sg-list');
       sc.forEach(function (x, i) { var a = document.createElement('a'); a.textContent = x.it.t; a.href = abs((x.it.k === 'post' ? 'blog/' : '') + x.it.u); if (i) box.appendChild(document.createTextNode('  ·  ')); box.appendChild(a); });
-      document.getElementById('sg').hidden = false;
+      var gb = document.getElementById('sg');
+      gb.hidden = false; guessShown = true;
+      if (input && input.value.trim()) gb.hidden = true;   /* 已经在搜索了，别再插一块猜的 */
     }).catch(function () {});
   } catch (e) {}
 })();
