@@ -48,7 +48,7 @@
             '#ml-hint .ml-t{font-size:17px;letter-spacing:.06em}' +
             '#ml-hint .ml-s{font-size:12px;opacity:.62;font-weight:400;letter-spacing:.04em;max-width:20em}' +
             '#ml-hint .ml-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px}' +
-            '#ml-hint button{padding:9px 16px;border-radius:9px;border:1px solid rgba(255,255,255,.24);' +
+            '#ml-hint button{padding:12px 20px;border-radius:9px;border:1px solid rgba(255,255,255,.24);' +
             'background:rgba(120,80,200,.28);color:#fff;font:600 13px/1 inherit;cursor:pointer}' +
             '#ml-hint button.ghost{background:transparent;opacity:.7}';
         document.head.appendChild(st);
@@ -74,8 +74,17 @@
         return hint;
     }
 
+    /* 全屏后 body 层的东西会被压在下面（全屏元素在 top layer），
+       提示层必须挂进当前全屏元素里才看得见 */
+    function placeHint() {
+        if (!hint) return;
+        var host = fsEl() || document.body;
+        if (host && hint.parentElement !== host) host.appendChild(hint);
+    }
+
     function paint() {
         if (!hint) return;
+        placeHint();
         var want = enabled && depth > 0 && isTouch() && portrait() && !dismissed;
         hint.classList.toggle('on', want);
     }
@@ -113,7 +122,7 @@
     function listen() {
         if (listened) return;
         listened = true;
-        var upd = function () { setTimeout(paint, 80); };
+        var upd = function () { setTimeout(paint, 80); setTimeout(paint, 320); };
         window.addEventListener('resize', upd);
         window.addEventListener('orientationchange', upd);
         document.addEventListener('fullscreenchange', upd);
@@ -158,6 +167,7 @@
             apply(lastEl);
             listen();
             setTimeout(paint, 120);
+            setTimeout(paint, 400);
             return true;
         },
         isEnabled: function () { return enabled; },

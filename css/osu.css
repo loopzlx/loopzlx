@@ -360,6 +360,10 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
 }
 .osu-hud .hud-tl { left: 12px; align-items: flex-start; }
 .osu-hud .hud-tr { right: 16px; align-items: flex-end; gap: 6px; }
+
+/* 手动的横屏 / 全屏按钮：只在窄屏（手机、平板竖放）出现 */
+.osu-land-btn { display: none; }
+@media (max-width: 1024px) { .osu-land-btn { display: inline-flex; } }
 .osu-hud .hud-corner b { font-weight: 700; text-shadow: 0 2px 14px rgba(0,0,0,.72); line-height: 1; }
 
 /* 分数面板：左下切角 + 左侧强调条，照着原版皮肤的斜切框 */
@@ -1742,4 +1746,28 @@ html.theme-paper .osu-classics .cl-box, html.theme-paper .cl-tier { border-radiu
   .osu-song-card .song-del { right: 5px; }
   .osu-song-card .song-badge { display: none; }
   .osu-song-card .song-title { font-size: 12.5px; }
+}
+
+/* 横屏手机（高度 < 520）：HUD 收小一档，把画面中间让出来 */
+@media (orientation: landscape) and (max-height: 520px) {
+  .osu-hud .hud-corner { top: calc(44px + env(safe-area-inset-top, 0px)); }
+  .osu-hud .hud-scorewrap { padding: 5px 24px 5px 10px; }
+  .osu-hud .hud-score b { font-size: clamp(22px, 3.4vw, 30px); }
+  .osu-hud .hud-acc-row { margin-top: 4px; }
+  .osu-hud .hud-accbar { width: 108px; height: 3px; margin-top: 4px; }
+  .osu-hud .hud-pp b { font-size: clamp(18px, 2.6vw, 24px); }
+  .osu-hud .hud-rank { font-size: 26px; }
+  .osu-hud .hud-combo-wrap { bottom: calc(46px + env(safe-area-inset-bottom, 0px)); }
+  .osu-hud .hud-combo b { font-size: 20px; }
+  .osu-hud .hud-hp { bottom: calc(32px + env(safe-area-inset-bottom, 0px)); }
+  .osu-hud .hud-hits { bottom: calc(12px + env(safe-area-inset-bottom, 0px)); font-size: 9.5px; gap: 9px; }
+  #osu-result { gap: 2px; padding-top: 6px; }
+  /* 给常驻按钮留出滚动的余量，不能改 #osu-result 的 padding，否则 sticky 会被顶上去 */
+  #osu-result-extra { padding-bottom: 72px; }
+  #osu-result-rank { font-size: clamp(42px, 8vh, 64px); }
+  .osu-res-score { font-size: 22px; }
+  .osu-res-acc { font-size: 13px; margin-bottom: 6px; }
+  .osu-res-grid > div { padding: 4px 2px; }
+  .osu-res-grid b { font-size: 13px; }
+  .osu-result-actions { margin-top: 6px; padding: 6px 10px; gap: 8px; }
 }

@@ -1451,6 +1451,14 @@ var OSU = window.Osu = window.Osu || {};
     on($('osu-top-home'), 'click', function () {
       if (window.OsuWarp && window.OsuWarp.close) window.OsuWarp.close();
     });
+    on($('osu-land-btn'), 'click', function () {
+      var layer = document.getElementById('osu-layer') || document.documentElement;
+      if (window.MobileLandscape) window.MobileLandscape.toggle(layer);
+      else if (document.documentElement.requestFullscreen) {
+        try { document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(function () {}); } catch (e) {}
+      }
+      OSU.log('VIEW // landscape / fullscreen');
+    });
     on($('osu-sound-btn'), 'click', function () {
       OSU.audio.setMuted(!OSU.audio.muted);
       var b = $('osu-sound-btn');

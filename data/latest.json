@@ -1,6 +1,12 @@
 {
-  "version": "7.51.0",
+  "version": "7.51.1",
   "items": [
+    {
+      "version": "7.51.1",
+      "date": "2026-12-13",
+      "note": "补上手机版 osu 横屏的实际改动：顶栏 ⛶ 手动横屏/全屏；旋转提示层挂进全屏元素，不再被盖住；横屏 HUD 收小一档；横屏结算压紧并让常驻按钮不遮内容。",
+      "noteEn": "Ships the actual mobile osu landscape work: a ⛶ rotate/fullscreen button in the top bar; the rotate hint now lives inside the fullscreen element so it can't be covered; the HUD tightens in landscape; the result screen compacts and its pinned actions no longer cover content."
+    },
     {
       "version": "7.51.0",
       "date": "2026-12-13",
@@ -12,12 +18,6 @@
       "date": "2026-12-13",
       "note": "工具卡名字里的 &amp; 修掉了（TYPE & CSS 正常显示）；桌面小工具副标题中英都能对上；顺手在 AGENTS 记下 HUD 分层与新工具页的几个坑。",
       "noteEn": "Fixed literal &amp; in the tool card names (TYPE & CSS now renders); the desk subtitle translates properly in both languages; noted the HUD layering and new-tool-page gotchas in AGENTS."
-    },
-    {
-      "version": "7.50.0",
-      "date": "2026-12-13",
-      "note": "osu 游玩界面按原版皮肤重排：左上斜切分数+准确率条、右上 pp、右侧评级、左下连击、底部判定统计；pp 从 0 随进度涨，不再一进图就满。新增 TYPE & CSS 工具（字体样张/字符集/字号阶梯 + 渐变），桌面小工具里的渐变搬了过去。",
-      "noteEn": "osu play HUD rebuilt to match the stable skin: slanted score + accuracy bar, pp and rank, bottom-left combo, judgement row; live pp now starts at 0 and grows with progress. New TYPE & CSS tool (specimens, glyphs, type scale, gradients); the old desk gradient tab moved there."
     }
   ]
 }
