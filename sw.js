@@ -4,7 +4,7 @@
  *   lzx-assets    图片、字体、图标      —— 跨版本保留
  *   lzx-media     音频、WASM、大体积资源 —— 跨版本保留，按条数封顶，先进先出
  */
-var CACHE = 'lzx-v7.46.2';
+var CACHE = 'lzx-v7.47.0';
 var CORE = [
   "./",
   "./admin.html",
@@ -180,6 +180,7 @@ var CORE = [
   "./js/vendor/purify.min.js",
   "./load.html",
   "./manifest.json",
+  "./offline.html",
   "./vercel.json"
 ];
 var ASSET = 'lzx-assets';
@@ -253,7 +254,10 @@ self.addEventListener('fetch', function (e) {
         return res;
       }).catch(function () {
         return caches.match(req, MATCH).then(function (r) {
-          return r || caches.match('./load.html', MATCH);
+          if (r) return r;
+          /* 整页导航断网 → 专门的离线页（说明能干什么）；其它资源仍回骨架页，避免白屏 */
+          if (req.mode === 'navigate') return caches.match('./offline.html', MATCH).then(function (o) { return o || caches.match('./load.html', MATCH); });
+          return caches.match('./load.html', MATCH);
         });
       })
     );

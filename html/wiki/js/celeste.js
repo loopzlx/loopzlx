@@ -6,7 +6,20 @@ function _hit(txt,v){ if(txt.indexOf(v)>=0) return true;
   if(v.indexOf(k)>=0){ for(var i=0;i<syn.length;i++){ if(txt.indexOf(syn[i])>=0) return true; } }
   for(var i=0;i<syn.length;i++){ if(v.indexOf(syn[i])>=0 && txt.indexOf(k)>=0) return true; }
  } return false; }
-function filter(){const v=q.value.trim().toLowerCase();
+/* 页内搜索：卡片、表格行、导语/标题/代码（正文里没包成卡的部分）一起搜；
+   给命中数、回车跳到第一条、Esc 清空、/ 直接聚焦搜索框 */
+function _proseHit(sec,v){
+ if(!v) return false;
+ const parts=sec.querySelectorAll('h2,p,li,dt,dd,pre,code,th,td');
+ for(const el of parts){
+   if(el.closest('.card')||el.closest('.hidden')) continue;
+   if(_hit(el.innerText.toLowerCase(),v)) return true;
+ }
+ return false;
+}
+function filter(){
+ const v=q.value.trim().toLowerCase();
+ let total=0, firstSec=null;
  document.querySelectorAll('main .sec').forEach(sec=>{
    let hit=0;
    sec.querySelectorAll('.card').forEach(c=>{
@@ -18,10 +31,33 @@ function filter(){const v=q.value.trim().toLowerCase();
      const m=!v||r.innerText.toLowerCase().includes(v);
      r.classList.toggle('hidden',!m); if(m) hit++;
    });
-   sec.classList.toggle('hidden',!!v&&hit===0);
-   if(v){document.querySelectorAll('.band').forEach(b=>{let n=b.nextElementSibling,vis=false;while(n&&!n.classList.contains('band')){if(n.classList.contains('sec')&&!n.classList.contains('hidden'))vis=true;n=n.nextElementSibling}if(!vis)b.classList.add('hidden');else b.classList.remove('hidden')})}
-   if(v&&hit>0) sec.classList.remove('hidden');
- });}
+   const prose=v?_proseHit(sec,v):false;
+   const on=!v||hit>0||prose;
+   sec.classList.toggle('hidden',!on);
+   if(v&&on){ total+=Math.max(1,hit); if(!firstSec) firstSec=sec; }
+ });
+ if(v){
+   document.querySelectorAll('.band').forEach(b=>{let n=b.nextElementSibling,vis=false;
+     while(n&&!n.classList.contains('band')){if(n.classList.contains('sec')&&!n.classList.contains('hidden'))vis=true;n=n.nextElementSibling}
+     b.classList.toggle('hidden',!vis)});
+ }
+ const badge=document.getElementById('qhit');
+ if(badge){
+   badge.textContent = !v ? '' : (total ? total+' 命中 · Enter 跳转' : '没有结果');
+   badge.classList.toggle('is-empty', !!v && !total);
+   badge.dataset.first = firstSec ? (firstSec.id||'') : '';
+ }
+}
+document.addEventListener('keydown',e=>{
+ const badge=document.getElementById('qhit');
+ if(e.key==='Enter'&&document.activeElement===q){
+   const id=badge&&badge.dataset.first; if(id){document.getElementById(id).scrollIntoView({behavior:'smooth',block:'start'});} e.preventDefault(); return;
+ }
+ if(e.key==='Escape'&&document.activeElement===q){ resetSearch(); q.blur(); return; }
+ if(e.key==='/'&&document.activeElement!==q&&!/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)&&!document.activeElement.isContentEditable){
+   e.preventDefault(); q.focus(); q.select();
+ }
+});
 q.addEventListener('input',filter);
 function resetSearch(){q.value='';filter();document.querySelectorAll('.card').forEach(c=>c.open=false)}
 function allCards(v){document.querySelectorAll('details.card').forEach(d=>d.open=v)}

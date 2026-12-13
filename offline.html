@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>离线 · OFFLINE · LOOPZLX</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#050508">
+<style>
+  :root { --bg:#050508; --fg:#f2f2f5; --muted:#8a8a99; --line:#1e1e28; --primary:#8a2be2; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--bg); color: var(--fg); display: flex; align-items: center; justify-content: center;
+    padding: 32px 20px; font: 400 15px/1.7 "Inter", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; }
+  main { width: min(560px, 100%); }
+  .brand { font: 800 14px/1 "Inter", system-ui, sans-serif; letter-spacing: .18em; }
+  .brand b { color: var(--primary); }
+  .code { margin: 26px 0 10px; font: 700 11px/1 ui-monospace, "SFMono-Regular", Menlo, monospace;
+    letter-spacing: .22em; color: var(--primary); }
+  h1 { margin: 0 0 14px; font: 800 clamp(28px, 7vw, 40px)/1.15 "Inter", system-ui, sans-serif; letter-spacing: -.01em; }
+  p { margin: 0 0 14px; color: var(--muted); }
+  .note { color: var(--fg); }
+  ul { margin: 22px 0 26px; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+  li { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+  li span { color: var(--fg); flex: 0 0 auto; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; }
+  button, a.btn { font: inherit; padding: 11px 18px; border-radius: 10px; border: 1px solid var(--line);
+    background: none; color: var(--fg); text-decoration: none; cursor: pointer; }
+  button { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600; }
+  a.btn:hover, button:hover { opacity: .85; }
+  footer { margin-top: 26px; font-size: 12px; color: #55555f; letter-spacing: .04em; }
+  @media (prefers-color-scheme: light) { :root { --bg:#f7f7f8; --fg:#111; --muted:#5f5f6b; --line:#e2e2e6; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">LOOPZLX<b>/</b></div>
+  <div class="code">OFFLINE // 无网络</div>
+  <h1>网络断了，页面没拿到。</h1>
+  <p class="note">The request didn't reach the network. 你还在离线缓存里，可以继续用下面这些。</p>
+  <ul>
+    <li><span>主页</span>已经缓存过，直接打开还能用</li>
+    <li><span>百科</span>若之前点过「保存离线包」，断网也能翻</li>
+    <li><span>工具</span>ASCII / 速度 / 歌曲识别等纯前端页照常可用</li>
+  </ul>
+  <div class="row">
+    <button type="button" onclick="location.reload()">重试 Retry</button>
+    <a class="btn" href="./load.html">回主页 Home</a>
+  </div>
+  <footer>LOOPZLX // ALL SYSTEMS OFFLINE</footer>
+</main>
+</body>
+</html>

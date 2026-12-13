@@ -257,7 +257,8 @@ npm run release -- --patch --note "中文" --noteEn "English" [--push]
 ## 22. 首屏打包 / 分享图 / 离线（7.46.0）
 
 - **首屏脚本只有两个请求**（`tools/build-bundles.mjs`，`npm run build:bundles`，已挂进 `npm run build`）：
-  `js/bundles/core.js` = achievements → effects → site-nav → oauth → leaderboard → savecode → audio-player → main → cmdk；
+  `js/bundles/core.js` = achievements → site-nav → oauth → leaderboard → audio-player → main → cmdk（181KB，首屏必读）；
+  `js/bundles/deferred.js` = effects → savecode（108KB，`requestIdleCallback` 后追加，只影响频谱 / 主题菜单 / 离线小标 / 存档码）；
   `js/bundles/loaders.js` = osu → gamehub → celeste → tools → blog。**顺序有依赖，别随手调**（audio-player 先于 main，blog 最后，它负责触发 `window.__lzxBoot.chain()`）。
   源码仍在 `js/app`、`js/loaders`，**只改源码，产物由构建重拼**；`load.html` 里只保留「core → loaders」两级追加。
   `tools/build.mjs` 的预缓存扫描会把被打包的 13 个源文件（`BUNDLED` 正则）排除掉 —— 运行时不请求它们，别再加回去。
@@ -277,3 +278,23 @@ npm run release -- --patch --note "中文" --noteEn "English" [--push]
 - **百科离线包**：`tools/build.mjs` 生成 `data/precache-wiki.json`（wiki 的 html/css/js，3 个文件约 0.6MB）；
   控制台「数据」面板里点「保存百科离线包」→ 向 SW 发 `wiki-cache` 消息 → 存进 `lzx-wiki` 缓存（**跨版本保留**，`wiki-clear` 删除）。
   SW 侧代码走网络优先、断网回落 `caches.match`，所以 wiki 存进独立缓存也能离线打开。
+
+## 23. 静态博客页 / 通栏进度 / 断网兜底 / WASM 续玩 / wiki 搜索（v7.47.0）
+
+- **博客静态全文页**：`tools/build-blog.mjs` 用站点自己的 `js/vendor/marked.min.js`（`createRequire` 加载）在构建期渲染
+  `blog/p/<slug>.html`，带 canonical、og、`BlogPosting` JSON-LD、`h2/h3 id` 目录、代码块 COPY 按钮、上下篇。
+  正文与 md 源同源（`content/blog/*.md`），**不要手改 `blog/p/*.html`**（每次构建先清空再写）。阅读器 `blog/#/post/<slug>` 仍是评论入口。
+- **sitemap 收博客**：`tools/build.mjs` 在固定 `PAGES` 之后追加 `blog/p/<slug>.html`，`lastmod` 取文章自己的 `updated`。
+- **首屏三包**：`core / deferred / loaders`；`deferred` 由 `load.html` 在 loaders 之后用 idle 回调追加。
+  往 `effects.js` / `savecode.js` 里加东西不会再顶首屏，但**别让 core 里的代码在首帧就依赖它们**（现存调用都有 `if (!window.LZXTool)` 兜底）。
+- **贴底通栏进度**：`#lzx-rail` / `#lzx-rail-fill`，`audio-player.js` 在 `timeupdate`、拖拽 `paint()`、切歌归零时同步。
+  `home.html` 会被塞进带 transform 的容器，fixed 会变成相对容器定位，所以 `initRail()` 里把它 **hoist 到 `document.body`**——别删这一步。
+- **睡眠定时持久化**：`lzx.sleep.until` / `lzx.sleep.min` / `lzx.sleep.vol` 三个 key；恢复时直接用存下的结束时刻（不会「刷新续命」），
+  剩余时间挂 `#sleep-btn[data-left]` 由 CSS `::after` 显示（`top:-8px; right:-12px`，再加 2px 描边让它在胶囊上边沿也看得清）。
+  tick 逻辑抽成 `run()`，`set()` 与刷新恢复共用，`arguments.callee` 在严格模式下会炸。
+- **断网兜底页**：根目录 `offline.html`（自包含样式，无外链、无脚本依赖，不进 sitemap）。`tools/sw.template.js` 里
+  `req.mode === 'navigate'` 才回落它，其它资源仍回 `load.html` 骨架，避免图片/字体请求拿到一整页 HTML。
+- **WASM 续玩**：zip 本来就存 IndexedDB（`lzx-wasm/packs`），`lzx.wasm.last` 只记 id；`renderLast()` 把上次的包摆成面板第一行，
+  点一下 `playFile`，`×` 只清「上次」不删包。
+- **wiki 页内搜索**：`filter()` 同时扫卡片、`tbody tr` 和**非卡片的正文**（`_proseHit`，跳过 `.card` 内的节点，否则整段命中）；
+  `#qhit` 显示命中数 / 「没有结果」，`Enter` 跳到第一条可见章节，`Esc` 清空，`/` 聚焦搜索框（输入框里让路）。

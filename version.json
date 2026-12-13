@@ -1,7 +1,13 @@
 {
-  "version": "7.46.2",
+  "version": "7.47.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.47.0",
+      "date": "2026-12-13",
+      "note": "博客有了静态全文页（可被搜索引擎单独收录，sitemap 同步）；播放器贴底加一条通栏进度，睡眠定时显示倒计时并在刷新后继续；断网时整页导航落到 offline.html，WASM 加载器记住上次的 zip；wiki 搜索覆盖正文并给出命中数，回车跳转；播放器支持 Space/←→/↑↓/M 快捷键",
+      "noteEn": "Static full-text pages for every post (indexable, in sitemap); a 3px progress rail pinned to the viewport bottom; sleep timer shows a countdown badge and survives reloads; offline.html takes over navigation when the network dies and the WASM loader remembers your last zip; wiki search now scans prose, shows a hit count, and jumps on Enter; player gains Space/arrows/M shortcuts"
+    },
     {
       "version": "7.46.2",
       "date": "2026-12-13",

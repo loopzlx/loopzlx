@@ -719,6 +719,20 @@ body.gamehub-open #log-window { opacity: 0; pointer-events: none; }
 }
 .gh-wasm-warn > em { font-style: normal; min-width: 0; }
 
+/* 上次玩的：一模一样的行，但用强调色描边，一眼能认出来 */
+.gh-wasm-resume-row {
+  display: flex; align-items: center; gap: 7px; padding: 6px 8px; border-radius: 9px;
+  border: 1px solid color-mix(in srgb, var(--gh-accent, #8a2be2) 45%, transparent);
+  background: color-mix(in srgb, var(--gh-accent, #8a2be2) 9%, transparent);
+}
+.gh-wasm-resume-play {
+  flex: 1 1 auto; min-width: 0; text-align: left; background: none; border: 0; padding: 0;
+  cursor: pointer; color: var(--text-main); font-size: 10.5px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.gh-wasm-resume-play::before { content: '▶ '; color: var(--gh-accent, #8a2be2); }
+.gh-wasm-resume-play:hover { color: var(--gh-accent2, #ff69b4); }
+
 /* 最近玩过 */
 .gh-wasm-recent { display: flex; flex-direction: column; gap: 5px; }
 .gh-wasm-recent-item {

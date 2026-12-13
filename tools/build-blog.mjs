@@ -5,6 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.join(ROOT, 'content/blog');
@@ -12,6 +13,9 @@ const OUT = path.join(ROOT, 'blog');
 const args = new Set(process.argv.slice(2));
 const CFG = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8'));
 const SITE = String(CFG.siteUrl || 'https://example.com/').replace(/\/?$/, '/');
+/* 复用站点自己的 marked（js/vendor/marked.min.js），静态页和阅读器渲染出来完全一致 */
+const require = createRequire(import.meta.url);
+const { marked } = require(path.join(ROOT, 'js/vendor/marked.min.js'));
 
 /* 极简 frontmatter 解析：标量 / 布尔 / 行内数组 [a, b] / "- x" 列表 */
 function parseFront(src, file) {
@@ -87,23 +91,120 @@ fs.writeFileSync(path.join(OUT, 'feed.xml'),
   `<title>LOOPZLX Blog</title><link>${SITE}blog/</link><description>LOOPZLX Blog</description>\n` +
   pub.map((p) => `<item><title>${esc(p.title)}</title><link>${SITE}blog/#/post/${p.slug}</link><guid isPermaLink="false">lzx-blog-${p.slug}</guid><pubDate>${new Date(p.date + 'T00:00:00Z').toUTCString()}</pubDate><description>${esc(p.description)}</description></item>`).join('\n') +
   '\n</channel></rss>\n');
-/* 分享页：blog/p/<slug>.html 带 OG/Twitter 标签（哈希路由对爬虫不可见），再跳转到真正的文章 */
-const escA = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+/* 单篇静态页：blog/p/<slug>.html 直接渲染正文，搜索引擎能读、收藏夹能开；
+   顶部给一个「进阅读器」的入口（阅读器里有评论、目录高亮、字号等）。 */
+const escH = (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const slugify = (t) => String(t).toLowerCase().replace(/<[^>]+>/g, '').replace(/[^\w\u4e00-\u9fff]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'sec';
+
+function renderBody(md) {
+  let html = marked.parse(md, { gfm: true, mangle: false, headerIds: false });
+  /* 给 h2/h3 补 id（marked 新版本默认不加），顺便收一份目录 */
+  const toc = [];
+  html = html.replace(/<h([23])>([\s\S]*?)<\/h\1>/g, (m, lv, inner) => {
+    const id = slugify(inner);
+    toc.push({ lv: +lv, id, text: inner.replace(/<[^>]+>/g, '') });
+    return '<h' + lv + ' id="' + id + '">' + inner + '</h' + lv + '>';
+  });
+  /* 代码块套一层站内同款外框，带语言标签和复制按钮 */
+  html = html.replace(/<pre><code(?: class="language-([\w-]+)")?>([\s\S]*?)<\/code><\/pre>/g,
+    (m, lang, code) => '<div class="bl-code"><div class="bl-code-bar"><span>' + escH(lang || 'text') +
+      '</span><button type="button" class="bl-copy">COPY</button></div><pre><code>' + code + '</code></pre></div>');
+  return { html, toc };
+}
+
+function staticPage(p, html, toc, prev, next) {
+  const url = SITE + 'blog/p/' + p.slug + '.html';
+  const img = SITE + 'blog/og/' + p.slug + '.png';
+  const alternates = [prev, next].filter(Boolean).map((x) => ({ '@type': 'Article', name: x.title, url: SITE + 'blog/p/' + x.slug + '.html' }));
+  const ld = {
+    '@context': 'https://schema.org', '@type': 'BlogPosting',
+    headline: p.title, description: p.description, datePublished: p.date, dateModified: p.updated,
+    inLanguage: p.lang, image: img, url, mainEntityOfPage: url,
+    author: { '@type': 'Person', name: 'LOOPZLX', url: SITE },
+    keywords: p.tags.join(', '), articleSection: p.category,
+    ...(alternates.length ? { relatedLink: alternates.map((x) => x.url) } : {}),
+  };
+  return `<!doctype html>
+<html lang="${escH(p.lang)}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${escH(p.title)} · LOOPZLX Blog</title>
+<meta name="description" content="${escH(p.description)}">
+<link rel="canonical" href="${url}">
+<link rel="alternate" type="application/rss+xml" title="LOOPZLX Blog" href="../feed.xml">
+<link rel="icon" href="../../assets/avatar.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LOOPZLX">
+<meta property="og:title" content="${escH(p.title)}">
+<meta property="og:description" content="${escH(p.description)}">
+<meta property="og:url" content="${url}">
+<meta property="og:image" content="${img}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="article:published_time" content="${p.date}">
+<meta property="article:modified_time" content="${p.updated}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${escH(p.title)}">
+<meta name="twitter:description" content="${escH(p.description)}">
+<meta name="twitter:image" content="${img}">
+<script type="application/ld+json">${JSON.stringify(ld)}</script>
+<script src="../../js/blog/blog-theme-init.js"></script>
+<link rel="stylesheet" href="../../css/fonts.css">
+<link rel="stylesheet" href="../../css/style.css">
+<link rel="stylesheet" href="../../css/icons.css">
+<link rel="stylesheet" href="../../css/blog.css">
+</head>
+<body class="bl-static">
+<header class="bl-top">
+  <a class="bl-brand" href="../">LOOPZLX<b>/</b>BLOG</a>
+  <nav class="bl-nav" aria-label="Blog"><a href="../">文章</a><a href="../feed.xml">RSS</a></nav>
+  <div class="bl-tools">
+    <a class="bl-btn" href="../#/post/${p.slug}"><i class="fas fa-book" aria-hidden="true"></i> 阅读器</a>
+    <a class="bl-btn" href="../../load.html">← 主页</a>
+  </div>
+</header>
+<main class="bl-main">
+  <div class="bl-layout bl-layout-post">
+    <article class="bl-article">
+      <a class="bl-link" href="../">← 全部文章</a>
+      <header class="bl-ahead">
+        <div class="bl-chips"><span class="bl-chip bl-chip-cat">${escH(p.category)}</span>${p.tags.map((x) => '<span class="bl-chip">#' + escH(x) + '</span>').join('')}</div>
+        <h1>${escH(p.title)}</h1>
+        <div class="bl-meta"><time datetime="${p.date}">${p.date}</time><span>· ${p.minutes} 分钟</span>${p.updated !== p.date ? '<span>· 更新于 ' + p.updated + '</span>' : ''}<span>· ${escH(p.lang)}</span></div>
+      </header>
+      <div class="bl-md">${html}</div>
+      <p class="bl-static-note">这是文章的静态全文页；<a href="../#/post/${p.slug}">在阅读器里打开</a>可以看目录跳转、评论和阅读进度。</p>
+      <nav class="bl-pn" aria-label="上一篇 / 下一篇">${prev ? '<a href="' + prev.slug + '.html"><small>← 上一篇</small><span>' + escH(prev.title) + '</span></a>' : '<span></span>'}${next ? '<a class="is-next" href="' + next.slug + '.html"><small>下一篇 →</small><span>' + escH(next.title) + '</span></a>' : '<span></span>'}</nav>
+    </article>
+    <aside class="bl-side bl-toc-wrap">${toc.length ? '<details class="bl-toc" open><summary>目录</summary><ul>' + toc.map((t) => '<li class="l' + t.lv + '"><a href="#' + t.id + '">' + escH(t.text) + '</a></li>').join('') + '</ul></details>' : ''}</aside>
+  </div>
+</main>
+<footer class="bl-foot"><span>© LOOPZLX</span><span>静态站 · 评论由 GitHub Issues 提供</span><a href="#">回到顶部 ↑</a></footer>
+<script>
+/* 手机上目录本来就只占版面，先收起，点了再展开 */
+if (window.innerWidth < 900) { var dt = document.querySelector('.bl-toc'); if (dt) dt.open = false; }
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('.bl-copy'); if (!b) return;
+  var code = b.closest('.bl-code').querySelector('code'); if (!code) return;
+  navigator.clipboard.writeText(code.textContent).then(function () {
+    b.textContent = 'COPIED'; setTimeout(function () { b.textContent = 'COPY'; }, 1200);
+  });
+});
+</script>
+</body>
+</html>
+`;
+}
+
 fs.mkdirSync(path.join(OUT, 'p'), { recursive: true });
 for (const f of fs.readdirSync(path.join(OUT, 'p'))) if (f.endsWith('.html')) fs.unlinkSync(path.join(OUT, 'p', f));
-for (const p of index.filter((x) => !x.draft)) {
-  const url = SITE + 'blog/p/' + p.slug + '.html', dest = SITE + 'blog/#/post/' + p.slug;
-  const img = SITE + 'blog/og/' + p.slug + '.png';
-  fs.writeFileSync(path.join(OUT, 'p', p.slug + '.html'),
-    `<!doctype html>\n<html lang="${escA(p.lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">\n` +
-    `<title>${escA(p.title)} · LOOPZLX Blog</title><meta name="description" content="${escA(p.description)}">\n` +
-    `<link rel="canonical" href="${url}">\n<meta property="og:type" content="article"><meta property="og:title" content="${escA(p.title)}"><meta property="og:description" content="${escA(p.description)}">\n` +
-    `<meta property="og:url" content="${url}"><meta property="og:image" content="${img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">\n` +
-    `<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escA(p.title)}"><meta name="twitter:image" content="${img}">\n` +
-    `<meta http-equiv="refresh" content="0;url=../#/post/${p.slug}"></head><body><p><a href="../#/post/${p.slug}">${escA(p.title)}</a></p>\n` +
-    `<script>location.replace('../#/post/${p.slug}');</script></body></html>\n`);
-}
-console.log('→ blog/data/posts.json · blog/posts/*.md · blog/p/*.html · blog/feed.xml');
+const live = posts.filter((p) => !p.draft);
+live.forEach((p, i) => {
+  const { html, toc } = renderBody(p._body);
+  fs.writeFileSync(path.join(OUT, 'p', p.slug + '.html'), staticPage(p, html, toc, live[i + 1], live[i - 1]));
+});
+console.log('→ blog/data/posts.json · blog/posts/*.md · blog/p/*.html（静态全文） · blog/feed.xml');
 
 /* ---------- 站内搜索索引：博客文章 + html/ 下的静态页 ---------- */
 const strip = (h) => String(h).replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ')

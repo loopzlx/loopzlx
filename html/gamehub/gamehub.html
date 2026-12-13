@@ -202,6 +202,14 @@ console.log('[LZX] toy unlocked');})();</pre>
             <input type="file" id="gh-wasm-zip" accept=".zip,application/zip,application/x-zip-compressed" hidden>
           </div>
 
+          <div class="gh-wasm-sec" id="gh-wasm-resume" hidden>
+            <i data-i18n="wasm.last">上次玩的</i>
+            <div class="gh-wasm-resume-row">
+              <button type="button" class="gh-wasm-resume-play" id="gh-wasm-resume-play"><span id="gh-wasm-resume-name">—</span></button>
+              <button type="button" class="gh-wasm-recent-del" id="gh-wasm-resume-x" title="Remove">×</button>
+            </div>
+          </div>
+
           <div class="gh-wasm-sec" id="gh-wasm-recent-group" hidden>
             <i data-i18n="wasm.recent">最近玩过（存在本机 IndexedDB）</i>
             <div class="gh-wasm-recent" id="gh-wasm-recent"></div>

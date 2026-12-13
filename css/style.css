@@ -208,6 +208,15 @@ body.js-ready .reveal:not(.active) { opacity: 0; transform: translateY(30px); }
 /* =========================================
    4. 音乐播放器与歌单 (宽幅精致版)
    ========================================= */
+/* 贴底通栏进度条：3px 贯穿屏幕，胶囊收起来 / 划到别处也能看到播到哪 */
+#lzx-rail { position: fixed; left: 0; right: 0; bottom: 0; height: 3px; z-index: 90;
+  background: rgba(255,255,255,.07); pointer-events: none; }
+#lzx-rail > i { display: block; height: 100%; width: 0; background: var(--primary);
+  box-shadow: 0 0 10px var(--primary); transition: width .2s linear; }
+html.theme-paper #lzx-rail { background: #e6e6e6; }
+html.theme-paper #lzx-rail > i { box-shadow: none; }
+@media print { #lzx-rail { display: none !important; } }
+
 .audio-player-wrapper { position: fixed; bottom: 30px; left: 30px; z-index: 100; display: flex; flex-direction: column; align-items: flex-start; }
 
 .audio-player { display: flex; align-items: center; gap: 12px; padding: 12px 18px; background: var(--log-bg); border: 1px solid var(--glass-border); border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); transition: border-color 0.3s, box-shadow 0.3s; width: 452px; max-width: calc(100vw - 40px); }
@@ -238,6 +247,16 @@ body.js-ready .reveal:not(.active) { opacity: 0; transform: translateY(30px); }
 .progress-bar-bg.dragging .progress-bar-fill { transition: none; }
 
 .player-right { flex-shrink: 0; }
+/* 睡眠定时在跑时，月亮右上角挂个剩余时间小角标（不占布局） */
+#sleep-btn { position: relative; }
+#sleep-btn.on::after {
+    content: attr(data-left); position: absolute; top: -8px; right: -12px;
+    min-width: 20px; padding: 0 3px; border-radius: 5px; z-index: 2;
+    background: var(--primary); color: #0a0a0a; font-size: 7.5px; font-weight: 700;
+    line-height: 1.35; letter-spacing: 0; text-align: center; pointer-events: none;
+    box-shadow: 0 0 0 2px var(--log-bg);
+}
+html.theme-paper #sleep-btn.on::after { border: 1px solid #0a0a0a; }
 #playlist-btn { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; color: var(--text-muted); transition: color 0.3s, transform 0.3s; }
 #playlist-btn:hover { color: var(--primary); transform: scale(1.1); }
 

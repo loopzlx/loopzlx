@@ -259,3 +259,11 @@ body.is-embedded .bl-tools a[href="../admin.html"] { display: none; }
 /* 无障碍：主色小字 3.5:1，往正文色混一档 */
 .bl-link, .bl-catlist a.is-on { color: color-mix(in oklab, var(--primary) 58%, var(--text-main)); }
 .bl-pin { background: color-mix(in oklab, var(--primary) 78%, #fff); color: #111; }
+
+/* 静态全文页（blog/p/<slug>.html）：正文和头部之间留口气，手机上略收 */
+.bl-static .bl-md { margin-top: 26px; }
+.bl-static .bl-static-note { margin: 26px 0 0; padding: 12px 14px; border: 1px dashed var(--glass-border);
+  border-radius: 12px; font-size: 12.5px; color: var(--text-muted); background: var(--glass-bg); }
+.bl-static .bl-static-note a { color: var(--primary-ink); text-decoration: underline; text-underline-offset: 3px; }
+.bl-static .bl-toc-wrap { position: sticky; top: 84px; align-self: start; }
+@media (max-width: 920px) { .bl-static .bl-md { margin-top: 18px; } .bl-static .bl-toc-wrap { position: static; } }

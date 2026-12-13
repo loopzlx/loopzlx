@@ -13,14 +13,17 @@ const OUT = path.join(ROOT, 'js/bundles');
 const BUNDLES = {
   core: [
     'js/app/achievements.js',
-    'js/app/effects.js',
     'js/app/site-nav.js',
     'js/app/oauth.js',
     'js/app/leaderboard.js',
-    'js/app/savecode.js',
     'js/app/audio-player.js',
     'js/app/main.js',
     'js/app/cmdk.js',
+  ],
+  /* 首帧用不到：频谱/主题挑submenu/离线小标（effects）+ 存档码面板与自检（savecode） */
+  deferred: [
+    'js/app/effects.js',
+    'js/app/savecode.js',
   ],
   loaders: [
     'js/loaders/osu.js',

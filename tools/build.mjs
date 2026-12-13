@@ -129,10 +129,19 @@ const PAGES = [
   ['html/tools/vpn-node-manager.html', 'monthly', '0.3'],
 ];
 const today = new Date().toISOString().slice(0, 10);
+/* 博客每篇文章都有静态全文页 blog/p/<slug>.html，单独进 sitemap，lastmod 用文章自己的更新日期 */
+let postUrls = [];
+try {
+  const posts = JSON.parse(fs.readFileSync('blog/data/posts.json', 'utf8')).posts || [];
+  postUrls = posts.filter((x) => !x.draft)
+    .map((x) => ['blog/p/' + x.slug + '.html', x.updated || x.date || today, '0.6']);
+} catch (e) { console.warn('· 读不到 blog/data/posts.json，sitemap 只收录固定页'); }
 writeIfChanged('sitemap.xml',
   '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   PAGES.map(([p, f, w]) => '  <url><loc>' + SITE + p + '</loc><lastmod>' + today +
     '</lastmod><changefreq>' + f + '</changefreq><priority>' + w + '</priority></url>\n').join('') +
+  postUrls.map(([p, d, w]) => '  <url><loc>' + SITE + p + '</loc><lastmod>' + d +
+    '</lastmod><changefreq>monthly</changefreq><priority>' + w + '</priority></url>\n').join('') +
   '</urlset>\n');
 
 /* 1c) 博客配置里的域名跟随 siteUrl（后台生成链接、OAuth/阅读量来源校验） */

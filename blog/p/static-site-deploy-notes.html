@@ -1,9 +1,98 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>纯静态站上线实录：从 zip 到两套域名 · LOOPZLX Blog</title><meta name="description" content="把一个纯静态站从压缩包推到线上，中间踩了编码、构建产物、部署保护和权限四类坑。">
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>纯静态站上线实录：从 zip 到两套域名 · LOOPZLX Blog</title>
+<meta name="description" content="把一个纯静态站从压缩包推到线上，中间踩了编码、构建产物、部署保护和权限四类坑。">
 <link rel="canonical" href="https://loopzlx.vercel.app/blog/p/static-site-deploy-notes.html">
-<meta property="og:type" content="article"><meta property="og:title" content="纯静态站上线实录：从 zip 到两套域名"><meta property="og:description" content="把一个纯静态站从压缩包推到线上，中间踩了编码、构建产物、部署保护和权限四类坑。">
-<meta property="og:url" content="https://loopzlx.vercel.app/blog/p/static-site-deploy-notes.html"><meta property="og:image" content="https://loopzlx.vercel.app/blog/og/static-site-deploy-notes.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="纯静态站上线实录：从 zip 到两套域名"><meta name="twitter:image" content="https://loopzlx.vercel.app/blog/og/static-site-deploy-notes.png">
-<meta http-equiv="refresh" content="0;url=../#/post/static-site-deploy-notes"></head><body><p><a href="../#/post/static-site-deploy-notes">纯静态站上线实录：从 zip 到两套域名</a></p>
-<script>location.replace('../#/post/static-site-deploy-notes');</script></body></html>
+<link rel="alternate" type="application/rss+xml" title="LOOPZLX Blog" href="../feed.xml">
+<link rel="icon" href="../../assets/avatar.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LOOPZLX">
+<meta property="og:title" content="纯静态站上线实录：从 zip 到两套域名">
+<meta property="og:description" content="把一个纯静态站从压缩包推到线上，中间踩了编码、构建产物、部署保护和权限四类坑。">
+<meta property="og:url" content="https://loopzlx.vercel.app/blog/p/static-site-deploy-notes.html">
+<meta property="og:image" content="https://loopzlx.vercel.app/blog/og/static-site-deploy-notes.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="article:published_time" content="2026-12-05">
+<meta property="article:modified_time" content="2026-12-05">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="纯静态站上线实录：从 zip 到两套域名">
+<meta name="twitter:description" content="把一个纯静态站从压缩包推到线上，中间踩了编码、构建产物、部署保护和权限四类坑。">
+<meta name="twitter:image" content="https://loopzlx.vercel.app/blog/og/static-site-deploy-notes.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"纯静态站上线实录：从 zip 到两套域名","description":"把一个纯静态站从压缩包推到线上，中间踩了编码、构建产物、部署保护和权限四类坑。","datePublished":"2026-12-05","dateModified":"2026-12-05","inLanguage":"zh-CN","image":"https://loopzlx.vercel.app/blog/og/static-site-deploy-notes.png","url":"https://loopzlx.vercel.app/blog/p/static-site-deploy-notes.html","mainEntityOfPage":"https://loopzlx.vercel.app/blog/p/static-site-deploy-notes.html","author":{"@type":"Person","name":"LOOPZLX","url":"https://loopzlx.vercel.app/"},"keywords":"部署, Vercel, 踩坑","articleSection":"技术","relatedLink":["https://loopzlx.vercel.app/blog/p/theme-fouc.html","https://loopzlx.vercel.app/blog/p/hello-loopzlx.html"]}</script>
+<script src="../../js/blog/blog-theme-init.js"></script>
+<link rel="stylesheet" href="../../css/fonts.css">
+<link rel="stylesheet" href="../../css/style.css">
+<link rel="stylesheet" href="../../css/icons.css">
+<link rel="stylesheet" href="../../css/blog.css">
+</head>
+<body class="bl-static">
+<header class="bl-top">
+  <a class="bl-brand" href="../">LOOPZLX<b>/</b>BLOG</a>
+  <nav class="bl-nav" aria-label="Blog"><a href="../">文章</a><a href="../feed.xml">RSS</a></nav>
+  <div class="bl-tools">
+    <a class="bl-btn" href="../#/post/static-site-deploy-notes"><i class="fas fa-book" aria-hidden="true"></i> 阅读器</a>
+    <a class="bl-btn" href="../../load.html">← 主页</a>
+  </div>
+</header>
+<main class="bl-main">
+  <div class="bl-layout bl-layout-post">
+    <article class="bl-article">
+      <a class="bl-link" href="../">← 全部文章</a>
+      <header class="bl-ahead">
+        <div class="bl-chips"><span class="bl-chip bl-chip-cat">技术</span><span class="bl-chip">#部署</span><span class="bl-chip">#Vercel</span><span class="bl-chip">#踩坑</span></div>
+        <h1>纯静态站上线实录：从 zip 到两套域名</h1>
+        <div class="bl-meta"><time datetime="2026-12-05">2026-12-05</time><span>· 2 分钟</span><span>· zh-CN</span></div>
+      </header>
+      <div class="bl-md"><h2 id="这个站为什么没有后端">这个站为什么没有后端</h2>
+<p>没有数据库，没有登录，没有管理后台。整站就是 HTML、CSS、JS 加几个 JSON，扔到任何能托管静态文件的地方都能跑起来。</p>
+<p>好处很直接：不用担心服务挂掉，首页不会被某个慢接口拖死，想搬家的话复制目录就行。代价是所有&quot;动态&quot;的东西都得借别人的：评论借 GitHub Issues，浏览量借一个外部计数服务，发布就是往仓库里提交文件。</p>
+<h2 id="上线链路">上线链路</h2>
+<p>一开始只是把压缩包解压，然后整个目录推上去。后来发现这样会丢掉提交历史，改成先克隆远程、再用 <code>rsync</code> 覆盖、最后提交。文件数从 95 涨到 171，diff 里 73 处改动，历史还在，回滚也还能用。</p>
+<p>真正麻烦的不是推代码，是推上去之后不进部署。这里有两个坑值得记下来。</p>
+<h2 id="坑一-文件编码">坑一：文件编码</h2>
+<p>部署接口接受文件清单，每个文件带一个 <code>data</code> 字段。看起来无所谓，实际上是分两种解析方式的：</p>
+<ul>
+<li>纯文本文件按 UTF-8 原样传，<code>data</code> 直接放字符串；</li>
+<li>二进制文件必须加 <code>&quot;encoding&quot;: &quot;base64&quot;</code>。</li>
+</ul>
+<p>我一开始图省事全部 base64，结果报 <code>Invalid JSON content inside file &quot;vercel.json&quot;</code>——因为服务端把 base64 字符串当成 JSON 内容去解析了。改成&quot;能按 UTF-8 解码就传原文，否则才 base64&quot;之后一次通过。</p>
+<p>验证办法很简单：部署完成后的文件列表里每个文件带一个 <code>uid</code>，把它和你本地文件的 sha1 比一下，一致就说明传的是原始字节，没在路上被转码。</p>
+<h2 id="坑二-配置里的-null">坑二：配置里的 null</h2>
+<p>配置文件里写着 <code>&quot;framework&quot;: null</code>、<code>&quot;buildCommand&quot;: null</code>，本意是&quot;不要自动推断&quot;，但校验不认 null。删干净之后只剩三条响应头规则，反而更清爽。</p>
+<h2 id="坑三-部署保护">坑三：部署保护</h2>
+<p>新项目的 Deployment Protection 默认是开的，效果是 <code>*.vercel.app</code> 打开先跳登录页。自己看没问题，给别人看就尴尬了。这个开关不在项目设置首页，得单独改一次。</p>
+<h2 id="坑四-预缓存列表">坑四：预缓存列表</h2>
+<p>Service Worker 的预缓存列表是脚本生成的。加了新模块但忘了重跑构建，列表里就会缺文件，构建检查直接判失败——这算好事，至少它拦住了一次带着半套缓存上线的发布。</p>
+<p>顺带一个权限问题：某些自动化凭据没有 workflow 权限，<code>.github/workflows/</code> 下的文件推不上去，会明确报&quot;refusing to allow&quot;。要么换凭据，要么先不推这个目录。</p>
+<h2 id="国内访问这件绕不过去的事">国内访问这件绕不过去的事</h2>
+<p>站能上线，和站能被打开，是两件事。</p>
+<p><code>*.vercel.app</code> 在大陆基本打不开：没有本地节点，域名被针对性阻断，也没有备案。这不是配置问题，改配置解决不了。评估过几家同类平台，结论差不多——想在国内稳定访问，绕不开&quot;一个自己的域名&quot;。</p>
+<p>所以现在的做法是双入口：主站走 Vercel，另一个镜像放 GitHub Pages。两边读的是同一个仓库，内容天然一致，只是镜像会慢几十秒。等哪天有域名了，再统一到一个地址上。</p>
+<h2 id="现在的发布流程">现在的发布流程</h2>
+<p>写 markdown、跑一次构建、提交、推送。构建会顺手生成索引、正文副本和 RSS，Service Worker 的版本号也跟着变，用户下次打开就是新的。</p>
+<p>看着步骤不少，但每一步都是确定的，没有&quot;等它转圈&quot;的环节。对个人站来说，这种确定性比什么自动化都值钱。</p>
+</div>
+      <p class="bl-static-note">这是文章的静态全文页；<a href="../#/post/static-site-deploy-notes">在阅读器里打开</a>可以看目录跳转、评论和阅读进度。</p>
+      <nav class="bl-pn" aria-label="上一篇 / 下一篇"><a href="theme-fouc.html"><small>← 上一篇</small><span>主题切换的首屏闪烁，是怎么被我治好的</span></a><a class="is-next" href="hello-loopzlx.html"><small>下一篇 →</small><span>你好，LOOPZLX Blog</span></a></nav>
+    </article>
+    <aside class="bl-side bl-toc-wrap"><details class="bl-toc" open><summary>目录</summary><ul><li class="l2"><a href="#这个站为什么没有后端">这个站为什么没有后端</a></li><li class="l2"><a href="#上线链路">上线链路</a></li><li class="l2"><a href="#坑一-文件编码">坑一：文件编码</a></li><li class="l2"><a href="#坑二-配置里的-null">坑二：配置里的 null</a></li><li class="l2"><a href="#坑三-部署保护">坑三：部署保护</a></li><li class="l2"><a href="#坑四-预缓存列表">坑四：预缓存列表</a></li><li class="l2"><a href="#国内访问这件绕不过去的事">国内访问这件绕不过去的事</a></li><li class="l2"><a href="#现在的发布流程">现在的发布流程</a></li></ul></details></aside>
+  </div>
+</main>
+<footer class="bl-foot"><span>© LOOPZLX</span><span>静态站 · 评论由 GitHub Issues 提供</span><a href="#">回到顶部 ↑</a></footer>
+<script>
+/* 手机上目录本来就只占版面，先收起，点了再展开 */
+if (window.innerWidth < 900) { var dt = document.querySelector('.bl-toc'); if (dt) dt.open = false; }
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('.bl-copy'); if (!b) return;
+  var code = b.closest('.bl-code').querySelector('code'); if (!code) return;
+  navigator.clipboard.writeText(code.textContent).then(function () {
+    b.textContent = 'COPIED'; setTimeout(function () { b.textContent = 'COPY'; }, 1200);
+  });
+});
+</script>
+</body>
+</html>

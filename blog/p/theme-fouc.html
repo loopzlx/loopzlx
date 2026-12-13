@@ -1,9 +1,123 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>主题切换的首屏闪烁，是怎么被我治好的 · LOOPZLX Blog</title><meta name="description" content="主题存在 localStorage，页面第一次渲染必然还没有它。这篇讲怎么在 CSP 允许范围内消掉那一帧闪烁。">
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>主题切换的首屏闪烁，是怎么被我治好的 · LOOPZLX Blog</title>
+<meta name="description" content="主题存在 localStorage，页面第一次渲染必然还没有它。这篇讲怎么在 CSP 允许范围内消掉那一帧闪烁。">
 <link rel="canonical" href="https://loopzlx.vercel.app/blog/p/theme-fouc.html">
-<meta property="og:type" content="article"><meta property="og:title" content="主题切换的首屏闪烁，是怎么被我治好的"><meta property="og:description" content="主题存在 localStorage，页面第一次渲染必然还没有它。这篇讲怎么在 CSP 允许范围内消掉那一帧闪烁。">
-<meta property="og:url" content="https://loopzlx.vercel.app/blog/p/theme-fouc.html"><meta property="og:image" content="https://loopzlx.vercel.app/blog/og/theme-fouc.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="主题切换的首屏闪烁，是怎么被我治好的"><meta name="twitter:image" content="https://loopzlx.vercel.app/blog/og/theme-fouc.png">
-<meta http-equiv="refresh" content="0;url=../#/post/theme-fouc"></head><body><p><a href="../#/post/theme-fouc">主题切换的首屏闪烁，是怎么被我治好的</a></p>
-<script>location.replace('../#/post/theme-fouc');</script></body></html>
+<link rel="alternate" type="application/rss+xml" title="LOOPZLX Blog" href="../feed.xml">
+<link rel="icon" href="../../assets/avatar.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LOOPZLX">
+<meta property="og:title" content="主题切换的首屏闪烁，是怎么被我治好的">
+<meta property="og:description" content="主题存在 localStorage，页面第一次渲染必然还没有它。这篇讲怎么在 CSP 允许范围内消掉那一帧闪烁。">
+<meta property="og:url" content="https://loopzlx.vercel.app/blog/p/theme-fouc.html">
+<meta property="og:image" content="https://loopzlx.vercel.app/blog/og/theme-fouc.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="article:published_time" content="2026-12-05">
+<meta property="article:modified_time" content="2026-12-05">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="主题切换的首屏闪烁，是怎么被我治好的">
+<meta name="twitter:description" content="主题存在 localStorage，页面第一次渲染必然还没有它。这篇讲怎么在 CSP 允许范围内消掉那一帧闪烁。">
+<meta name="twitter:image" content="https://loopzlx.vercel.app/blog/og/theme-fouc.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"主题切换的首屏闪烁，是怎么被我治好的","description":"主题存在 localStorage，页面第一次渲染必然还没有它。这篇讲怎么在 CSP 允许范围内消掉那一帧闪烁。","datePublished":"2026-12-05","dateModified":"2026-12-05","inLanguage":"zh-CN","image":"https://loopzlx.vercel.app/blog/og/theme-fouc.png","url":"https://loopzlx.vercel.app/blog/p/theme-fouc.html","mainEntityOfPage":"https://loopzlx.vercel.app/blog/p/theme-fouc.html","author":{"@type":"Person","name":"LOOPZLX","url":"https://loopzlx.vercel.app/"},"keywords":"CSS, 主题, 前端","articleSection":"技术","relatedLink":["https://loopzlx.vercel.app/blog/p/github-issues-comments.html","https://loopzlx.vercel.app/blog/p/static-site-deploy-notes.html"]}</script>
+<script src="../../js/blog/blog-theme-init.js"></script>
+<link rel="stylesheet" href="../../css/fonts.css">
+<link rel="stylesheet" href="../../css/style.css">
+<link rel="stylesheet" href="../../css/icons.css">
+<link rel="stylesheet" href="../../css/blog.css">
+</head>
+<body class="bl-static">
+<header class="bl-top">
+  <a class="bl-brand" href="../">LOOPZLX<b>/</b>BLOG</a>
+  <nav class="bl-nav" aria-label="Blog"><a href="../">文章</a><a href="../feed.xml">RSS</a></nav>
+  <div class="bl-tools">
+    <a class="bl-btn" href="../#/post/theme-fouc"><i class="fas fa-book" aria-hidden="true"></i> 阅读器</a>
+    <a class="bl-btn" href="../../load.html">← 主页</a>
+  </div>
+</header>
+<main class="bl-main">
+  <div class="bl-layout bl-layout-post">
+    <article class="bl-article">
+      <a class="bl-link" href="../">← 全部文章</a>
+      <header class="bl-ahead">
+        <div class="bl-chips"><span class="bl-chip bl-chip-cat">技术</span><span class="bl-chip">#CSS</span><span class="bl-chip">#主题</span><span class="bl-chip">#前端</span></div>
+        <h1>主题切换的首屏闪烁，是怎么被我治好的</h1>
+        <div class="bl-meta"><time datetime="2026-12-05">2026-12-05</time><span>· 2 分钟</span><span>· zh-CN</span></div>
+      </header>
+      <div class="bl-md"><h2 id="症状">症状</h2>
+<p>主题存在 localStorage 里，主脚本放在 <code>&lt;/body&gt;</code> 前面。结果是每次进站都能看到一帧默认配色，然后&quot;啪&quot;地跳成你选的配色。深色主题下尤其明显，白闪一下，眼睛很难忽略。</p>
+<p>这个问题有个专门的名字：FOUC，样式未加载完导致的闪烁。听起来像加载速度问题，其实不是——是<strong>顺序问题</strong>。</p>
+<h2 id="第一反应-把判断搬到-head-里">第一反应：把判断搬到 head 里</h2>
+<p>最直接的改法是在 <code>&lt;head&gt;</code> 里放一段内联脚本，趁着还没渲染就把 class 打上：</p>
+<div class="bl-code"><div class="bl-code-bar"><span>html</span><button type="button" class="bl-copy">COPY</button></div><pre><code>&lt;script&gt;
+  document.documentElement.dataset.theme =
+    localStorage.getItem(&#39;theme&#39;) || &#39;theme-default&#39;;
+&lt;/script&gt;
+</code></pre></div>
+<p>在普通页面里这样就好了。但这个站的 CSP 是 <code>script-src &#39;self&#39;</code>，内联脚本直接被拦掉。放宽 CSP 加 <code>&#39;unsafe-inline&#39;</code> 当然能解决，但那等于把这一层防护拆了换一次不闪，不划算。</p>
+<h2 id="实际做法-一个只干一件事的小文件">实际做法：一个只干一件事的小文件</h2>
+<p>head 里改成引一个独立的、极小的脚本：</p>
+<div class="bl-code"><div class="bl-code-bar"><span>html</span><button type="button" class="bl-copy">COPY</button></div><pre><code>&lt;script src=&quot;./js/blog/blog-theme-init.js&quot;&gt;&lt;/script&gt;
+</code></pre></div>
+<p>它只做三件事：</p>
+<ol>
+<li>读 localStorage 里的主题名；</li>
+<li>写到 <code>&lt;html&gt;</code> 的 <code>data-theme</code> 属性上；</li>
+<li>顺手把 <code>color-scheme</code> 设对，免得表单控件和滚动条还是亮色。</li>
+</ol>
+<p>不 fetch，不等 DOMContentLoaded，不查任何元素。<strong>它必须同步执行完</strong>，因为它的价值就在于&quot;比第一次绘制更早&quot;。</p>
+<div class="bl-code"><div class="bl-code-bar"><span>js</span><button type="button" class="bl-copy">COPY</button></div><pre><code>(function () {
+  var t;
+  try { t = localStorage.getItem(&#39;theme&#39;); } catch (e) {}
+  var el = document.documentElement;
+  el.dataset.theme = t || &#39;theme-default&#39;;
+  el.style.colorScheme = /dark|cyber|hacker|synthwave/.test(el.dataset.theme) ? &#39;dark&#39; : &#39;light&#39;;
+})();
+</code></pre></div>
+<p><code>try/catch</code> 不是洁癖：隐私模式下访问 localStorage 会抛异常，抛在这里就白屏了。</p>
+<h2 id="主脚本只负责-quot-改-quot-不负责-quot-初值-quot">主脚本只负责&quot;改&quot;，不负责&quot;初值&quot;</h2>
+<p>初始化搬走之后，主脚本里凡是&quot;启动时读一次主题&quot;的逻辑都可以删掉，只留切换时的写入：</p>
+<div class="bl-code"><div class="bl-code-bar"><span>js</span><button type="button" class="bl-copy">COPY</button></div><pre><code>function setTheme(name) {
+  document.documentElement.dataset.theme = name;
+  try { localStorage.setItem(&#39;theme&#39;, name); } catch (e) {}
+}
+</code></pre></div>
+<p>一个来源，一个出口。之前最容易出的 bug 就是两处都读、两处都写，然后某次改完只有一个地方生效。</p>
+<h2 id="八套主题-其实只是变量">八套主题，其实只是变量</h2>
+<p>主题本身没有各自的样式表，全是 CSS 变量：</p>
+<div class="bl-code"><div class="bl-code-bar"><span>css</span><button type="button" class="bl-copy">COPY</button></div><pre><code>[data-theme=&quot;theme-cyber&quot;] {
+  --bg-base: #07080d;
+  --text-main: #e6f1ff;
+  --primary: #00e5ff;
+}
+</code></pre></div>
+<p>组件永远只引用变量。所以加一套主题的成本是&quot;写十几个变量值&quot;，而不是&quot;改几十个选择器&quot;。Blog、Tools、几个小游戏页面都能自动跟着换，因为它们读的是同一批变量。</p>
+<h2 id="最后别忘了缓存">最后别忘了缓存</h2>
+<p>Service Worker 会预缓存这个 init 脚本。如果它被缓存成旧版本，用户就会一直看到旧主题——即使你明明改了默认值。</p>
+<p>所以这个文件在响应头里是 <code>must-revalidate</code>，跟 <code>index.html</code> 同级对待。<strong>影响首屏的极小的文件，都不该被长时间缓存。</strong></p>
+<h2 id="一句话总结">一句话总结</h2>
+<p>闪烁不是性能问题，是&quot;谁先跑&quot;的问题。把决定主题的那几行代码提前到渲染之前，剩下的就只是把缓存策略配对。</p>
+</div>
+      <p class="bl-static-note">这是文章的静态全文页；<a href="../#/post/theme-fouc">在阅读器里打开</a>可以看目录跳转、评论和阅读进度。</p>
+      <nav class="bl-pn" aria-label="上一篇 / 下一篇"><a href="github-issues-comments.html"><small>← 上一篇</small><span>评论系统：用 GitHub Issues 当数据库</span></a><a class="is-next" href="static-site-deploy-notes.html"><small>下一篇 →</small><span>纯静态站上线实录：从 zip 到两套域名</span></a></nav>
+    </article>
+    <aside class="bl-side bl-toc-wrap"><details class="bl-toc" open><summary>目录</summary><ul><li class="l2"><a href="#症状">症状</a></li><li class="l2"><a href="#第一反应-把判断搬到-head-里">第一反应：把判断搬到 head 里</a></li><li class="l2"><a href="#实际做法-一个只干一件事的小文件">实际做法：一个只干一件事的小文件</a></li><li class="l2"><a href="#主脚本只负责-quot-改-quot-不负责-quot-初值-quot">主脚本只负责&amp;quot;改&amp;quot;，不负责&amp;quot;初值&amp;quot;</a></li><li class="l2"><a href="#八套主题-其实只是变量">八套主题，其实只是变量</a></li><li class="l2"><a href="#最后别忘了缓存">最后别忘了缓存</a></li><li class="l2"><a href="#一句话总结">一句话总结</a></li></ul></details></aside>
+  </div>
+</main>
+<footer class="bl-foot"><span>© LOOPZLX</span><span>静态站 · 评论由 GitHub Issues 提供</span><a href="#">回到顶部 ↑</a></footer>
+<script>
+/* 手机上目录本来就只占版面，先收起，点了再展开 */
+if (window.innerWidth < 900) { var dt = document.querySelector('.bl-toc'); if (dt) dt.open = false; }
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('.bl-copy'); if (!b) return;
+  var code = b.closest('.bl-code').querySelector('code'); if (!code) return;
+  navigator.clipboard.writeText(code.textContent).then(function () {
+    b.textContent = 'COPIED'; setTimeout(function () { b.textContent = 'COPY'; }, 1200);
+  });
+});
+</script>
+</body>
+</html>

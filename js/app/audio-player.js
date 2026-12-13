@@ -157,6 +157,13 @@ window.CyberAudioPlayer = (function () {
             
             const progressBg = document.getElementById('progress-bg');
             const progressFill = document.getElementById('progress-fill');
+            const railFill = document.getElementById('lzx-rail-fill');
+            /* home.html 会被塞进一个带 transform 的容器里，fixed 会变成相对容器定位；
+               把这条通栏挪到 body 上才是真的贴屏幕底 */
+            (function hoistRail() {
+                const rail = document.getElementById('lzx-rail');
+                if (rail && rail.parentNode !== document.body) document.body.appendChild(rail);
+            })();
             const progressHandle = document.getElementById('progress-handle');
             const currentTimeEl = document.getElementById('current-time');
             const totalTimeEl = document.getElementById('total-time');
@@ -411,6 +418,7 @@ window.CyberAudioPlayer = (function () {
                 if (trackNameLabel) trackNameLabel.textContent = track.title; 
                 
                 if(progressFill) progressFill.style.width = '0%';
+                if(railFill) railFill.style.width = '0%';
                 if(progressHandle) progressHandle.style.left = '0%';
                 if(currentTimeEl) currentTimeEl.textContent = '00:00';
                 if(totalTimeEl) totalTimeEl.textContent = track.duration || '--:--';
@@ -650,6 +658,17 @@ window.CyberAudioPlayer = (function () {
                 if (!btn || !pop || !opts) return;
                 var MIN = [15, 30, 45, 60];
                 var endAt = 0, tick = 0, baseVol = audio.volume, active = -1;
+                /* 刷新页面后定时器不该断：存结束时刻 + 档位 + 原音量，回来接着倒数 */
+                var KEY = 'lzx.sleep.until', KEYM = 'lzx.sleep.min', KEYV = 'lzx.sleep.vol';
+                function remember() {
+                    try {
+                        if (endAt) {
+                            localStorage.setItem(KEY, String(endAt));
+                            localStorage.setItem(KEYM, String(active));
+                            localStorage.setItem(KEYV, String(baseVol));
+                        } else { [KEY, KEYM, KEYV].forEach(function (k) { localStorage.removeItem(k); }); }
+                    } catch (e) {}
+                }
                 function zh() { return document.documentElement.lang === 'zh-CN'; }
                 function label() { titleEl.textContent = zh() ? '睡眠定时' : 'SLEEP'; }
                 function paint() {
@@ -677,14 +696,14 @@ window.CyberAudioPlayer = (function () {
                     endAt = 0; active = -1;
                     if (restore) { audio.volume = baseVol; if (volRange) volRange.value = String(baseVol); }
                     btn.title = zh() ? '睡眠定时' : 'Sleep timer';
+                    btn.removeAttribute('data-left');
+                    remember();
                     paint();
                     logFunc && logFunc('Sleep timer: off');
                 }
-                function set(min) {
+                /* 每秒的那一跳抽出来，set() 和刷新恢复共用 */
+                function run() {
                     clearInterval(tick);
-                    active = min; baseVol = audio.volume > 0.05 ? audio.volume : 1;
-                    endAt = Date.now() + min * 60000;
-                    audio.volume = baseVol;
                     tick = setInterval(function () {
                         var left = endAt - Date.now();
                         if (left <= 0) {
@@ -695,8 +714,17 @@ window.CyberAudioPlayer = (function () {
                         }
                         if (left < 20000) audio.volume = Math.max(0, baseVol * (left / 20000));
                         var mm = Math.floor(left / 60000), ss = Math.floor(left % 60000 / 1000);
+                        btn.setAttribute('data-left', mm ? mm + ':' + String(ss).padStart(2, '0') : ss + 's');
                         btn.title = (zh() ? '睡眠定时：剩余 ' : 'Sleep timer: ') + (mm ? mm + ':' : '') + String(mm ? String(ss).padStart(2, '0') : ss) + (mm ? '' : 's');
                     }, 500);
+                }
+                function set(min) {
+                    clearInterval(tick);
+                    active = min; baseVol = audio.volume > 0.05 ? audio.volume : 1;
+                    endAt = Date.now() + min * 60000;
+                    audio.volume = baseVol;
+                    remember();
+                    run();
                     paint();
                     logFunc && logFunc('Sleep timer: ' + min + 'min, fading in last 20s');
                 }
@@ -708,8 +736,49 @@ window.CyberAudioPlayer = (function () {
                 pop.addEventListener('click', function (e) { e.stopPropagation(); });
                 document.addEventListener('click', function () { pop.classList.remove('show'); btn.setAttribute('aria-expanded', 'false'); });
                 window.addEventListener('lzx-language-change', function () { paint(); });
-                paint();
+                (function restore() {
+                    var end = 0, m = 0, v = 0;
+                    try {
+                        end = parseInt(localStorage.getItem(KEY) || '0', 10);
+                        m = parseInt(localStorage.getItem(KEYM) || '0', 10);
+                        v = parseFloat(localStorage.getItem(KEYV) || '0');
+                    } catch (e) {}
+                    if (!end || end <= Date.now()) { if (end) { try { localStorage.removeItem(KEY); } catch (e) {} } paint(); return; }
+                    /* 直接把结束时刻写回去，不再加一整档，避免「刷新=续命」 */
+                    active = MIN.indexOf(m) >= 0 ? m : -1;
+                    baseVol = v > 0.05 ? v : 1;
+                    endAt = end;
+                    btn.dataset.left = '';
+                    run();
+                    paint();
+                })();
             })();
+
+            /* 键盘快捷键：空格播放/暂停、← → ±5 秒、↑ ↓ 音量、M 静音。
+               输入框、终端、可编辑区域里一律让路，别跟打字抢键。 */
+            document.addEventListener('keydown', function (e) {
+                if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+                var t = e.target;
+                if (t && (t.isContentEditable || /^(input|textarea|select)$/i.test(t.tagName) || t.closest && t.closest('[contenteditable="true"], #log-window, .cmdk, .playlist-search'))) return;
+                var k = e.key;
+                if (k === ' ' || k === 'Spacebar') {
+                    if (t && t.closest && t.closest('.audio-player')) return;  /* 按钮自己会处理 */
+                    e.preventDefault();
+                    playBtn.click();
+                } else if (k === 'ArrowLeft' || k === 'ArrowRight') {
+                    if (!isFinite(audio.duration)) return;
+                    e.preventDefault();
+                    audio.currentTime = Math.max(0, Math.min(audio.duration, audio.currentTime + (k === 'ArrowRight' ? 5 : -5)));
+                } else if (k === 'ArrowUp' || k === 'ArrowDown') {
+                    e.preventDefault();
+                    var nv = Math.max(0, Math.min(1, audio.volume + (k === 'ArrowUp' ? 0.05 : -0.05)));
+                    audio.volume = nv;
+                    if (volRange) volRange.value = String(nv);
+                } else if (k === 'm' || k === 'M') {
+                    audio.muted = !audio.muted;
+                    logFunc && logFunc('Mute: ' + (audio.muted ? 'on' : 'off'));
+                }
+            });
 
             /* 系统媒体键 / 锁屏控制 */
             if ('mediaSession' in navigator) {
@@ -757,6 +826,7 @@ window.CyberAudioPlayer = (function () {
                 const percent = (audio.currentTime / d) * 100;
                 if (progressCont) { progressCont.setAttribute('aria-valuenow', String(Math.round(audio.currentTime))); progressCont.setAttribute('aria-valuetext', formatTime(audio.currentTime) + ' / ' + formatTime(d)); }
                 if (progressFill) progressFill.style.width = `${percent}%`;
+                if (railFill) railFill.style.width = `${percent}%`;
                 if (progressHandle) progressHandle.style.left = `${percent}%`;
                 if (currentTimeEl) currentTimeEl.textContent = formatTime(audio.currentTime);
             });
@@ -775,6 +845,7 @@ window.CyberAudioPlayer = (function () {
                 const pctOf = (e) => { const r = progressBg.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); };
                 const paint = (pct) => {
                     if (progressFill) progressFill.style.width = (pct * 100) + '%';
+                    if (railFill) railFill.style.width = (pct * 100) + '%';
                     if (progressHandle) progressHandle.style.left = (pct * 100) + '%';
                     if (currentTimeEl && isFinite(audio.duration)) currentTimeEl.textContent = formatTime(pct * audio.duration);
                 };

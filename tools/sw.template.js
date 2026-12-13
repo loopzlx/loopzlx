@@ -77,7 +77,10 @@ self.addEventListener('fetch', function (e) {
         return res;
       }).catch(function () {
         return caches.match(req, MATCH).then(function (r) {
-          return r || caches.match('./load.html', MATCH);
+          if (r) return r;
+          /* 整页导航断网 → 专门的离线页（说明能干什么）；其它资源仍回骨架页，避免白屏 */
+          if (req.mode === 'navigate') return caches.match('./offline.html', MATCH).then(function (o) { return o || caches.match('./load.html', MATCH); });
+          return caches.match('./load.html', MATCH);
         });
       })
     );

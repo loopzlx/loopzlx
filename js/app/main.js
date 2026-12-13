@@ -948,6 +948,7 @@
                 grid.appendChild(cell);
             });
             addLogBlock('Available commands · ' + keys.length, grid, 'Click a command to fill it in.');
+            addLog('播放器快捷键：Space 播放/暂停 · ← → ±5 秒 · ↑ ↓ 量 · M 静音（输入框里不触发）');
         },
 
         /* ---- 实用命令（v4.9） ---- */

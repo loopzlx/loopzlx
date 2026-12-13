@@ -12,6 +12,7 @@
     var GH = window.GH = window.GH || {};
     var HOST = 'html/gamehub/wasm/host.html';
     var DB_NAME = 'lzx-wasm';
+    var LAST_KEY = 'lzx.wasm.last';   /* 上次玩的是哪个包（id），下次进来自动摆一个「继续」 */
     var STORE = 'packs';
     var VER = '?v=7.39.0';
 
@@ -50,7 +51,11 @@
             url: $('gh-wasm-url'),
             zip: $('gh-wasm-zip'),
             recent: $('gh-wasm-recent'),
-            recentGroup: $('gh-wasm-recent-group')
+            recentGroup: $('gh-wasm-recent-group'),
+            resume: $('gh-wasm-resume'),
+            resumePlay: $('gh-wasm-resume-play'),
+            resumeName: $('gh-wasm-resume-name'),
+            resumeX: $('gh-wasm-resume-x')
         };
         return els;
     }
@@ -261,7 +266,8 @@
         db().then(function (d) {
             var tx = d.transaction(STORE, 'readwrite');
             tx.objectStore(STORE).put({ id: packId(name, blob.size), name: name, size: blob.size, count: count, at: Date.now(), blob: blob });
-            tx.oncomplete = function () { renderRecent(); prune(d); };   /* 只留最近 5 个，别吃满配额 */
+            try { localStorage.setItem(LAST_KEY, packId(name, blob.size)); } catch (e) {}
+            tx.oncomplete = function () { renderRecent(); renderLast(); prune(d); };   /* 只留最近 5 个，别吃满配额 */
             tx.onerror = function () { d.close(); };
         }).catch(function () {});
     }
@@ -320,6 +326,33 @@
             };
             req.onerror = function () { d.close(); };
         }).catch(function () {});
+    }
+
+    /* 上次玩过的那个包：从 IDB 里捞出来摆在面板第一行，点一下就接着玩 */
+    function renderLast() {
+        var e = refs();
+        if (!e.resume) return;
+        var id = '';
+        try { id = localStorage.getItem(LAST_KEY) || ''; } catch (err) {}
+        if (!id) { e.resume.hidden = true; return; }
+        db().then(function (d) {
+            var tx = d.transaction(STORE, 'readonly');
+            var req = tx.objectStore(STORE).get(id);
+            req.onsuccess = function () {
+                var p = req.result;
+                d.close();
+                if (!p) { e.resume.hidden = true; return; }
+                e.resumeName.textContent = p.name;
+                e.resume.hidden = false;
+                e.resumePlay.onclick = function () { playFile(p.blob, p.name); };
+                if (e.resumeX) e.resumeX.onclick = function (ev) {
+                    ev.stopPropagation();
+                    try { localStorage.removeItem(LAST_KEY); } catch (err) {}
+                    e.resume.hidden = true;
+                };
+            };
+            req.onerror = function () { d.close(); e.resume.hidden = true; };
+        }).catch(function () { e.resume.hidden = true; });
     }
 
     function setSizeText(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
@@ -428,6 +461,7 @@
         }
 
         renderRecent();
+        renderLast();
     }
 
     GH.Wasm = {
