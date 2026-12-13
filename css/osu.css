@@ -387,14 +387,14 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
 .osu-hud .hud-pp b { font-size: clamp(18px, 3vw, 26px); color: var(--osu-accent2, #ff66aa); font-variant-numeric: tabular-nums; }
 .osu-hud .hud-pp i { font-style: normal; font-size: 10px; letter-spacing: .12em; color: rgba(255,255,255,.6); text-shadow: 0 1px 8px rgba(0,0,0,.7); }
 .osu-hud .hud-pp em {
-  position: absolute; right: 100%; margin-right: 5px; top: 3px; font-style: normal; font-size: 10px;
+  position: absolute; right: 100%; margin-right: 6px; bottom: 4px; font-style: normal; font-size: 10px;
   letter-spacing: .06em; opacity: 0; transition: opacity .2s linear; white-space: nowrap;
 }
 .osu-hud .hud-pp em.up { color: hsl(150, 70%, 62%); opacity: 1; }
 .osu-hud .hud-pp em.down { color: hsl(4, 78%, 64%); opacity: 1; }
 .osu-hud .hud-combo { display: flex; align-items: baseline; gap: 2px; margin-top: 2px; }
 .osu-hud .hud-combo b { font-size: clamp(16px, 2.6vw, 22px); color: #fff; font-variant-numeric: tabular-nums; }
-.osu-hud .hud-combo i { font-style: normal; font-size: 10px; color: rgba(255,255,255,.55); }
+.osu-hud .hud-combo i { font-style: normal; font-size: 12px; margin-left: 1px; color: rgba(255,255,255,.7); }
 .osu-hud .hud-combo.is-zero { opacity: .45; }
 
 /* 血条：左下角一根细条（osu! 的位置），颜色随血量由红到绿 */

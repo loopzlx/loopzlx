@@ -1,7 +1,13 @@
 {
-  "version": "7.49.0",
+  "version": "7.49.1",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.49.1",
+      "date": "2026-12-13",
+      "note": "osu HUD 微调：pp 变化提示挪到数值左侧、连击 x 更清晰；结算截图",
+      "noteEn": "osu HUD polish: pp delta sits left of the value, clearer combo x"
+    },
     {
       "version": "7.49.0",
       "date": "2026-12-13",
