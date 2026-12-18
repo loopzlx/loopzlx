@@ -87,13 +87,16 @@ var OSU = window.Osu = window.Osu || {};
     function timingAt(ms){var active={beatLength:60000/(bpm||120),sv:1};for(var ti=0;ti<timingPoints.length&&timingPoints[ti].time<=ms;ti++){var tp0=timingPoints[ti];if(tp0.uninherited)active.beatLength=tp0.beatLength;else active.sv=tp0.sv;}return active;}
 
     /* 背景图 */
-    var bgName = null;
+    var bgName = null, videoName = null, videoOffset = 0;
     var ev = text.split('[Events]')[1];
     var breaks = [];
     if (ev) {
       ev = ev.split('[')[0];
       var m = ev.match(/^\s*0\s*,\s*0\s*,\s*"([^"]+)"/m);
       if (m) bgName = m[1];
+      /* 背景视频：Video,offset,"file.mp4"（原版有视频就放视频，没有才用背景图） */
+      var vm = ev.match(/^\s*Video\s*,\s*(-?[0-9.]+)\s*,\s*"([^"]+)"/mi);
+      if (vm) { videoName = vm[2]; videoOffset = parseFloat(vm[1]) || 0; }
       /* Break 段：Events 里 2,start,end（毫秒）。原版 break 期间不掉血 */
       ev.split('\n').forEach(function (line) {
         var q = line.trim().split(',');
@@ -192,6 +195,8 @@ var OSU = window.Osu = window.Osu || {};
       audioName: meta('AudioFilename'),
       previewTime: Math.max(0, num('PreviewTime', 0) / 1000),
       bgName: bgName,
+      videoName: videoName,
+      videoOffset: videoOffset,
       objects: objects,
       length: objects.length ? objects[objects.length - 1].time + 2 : 0
     };
@@ -233,7 +238,7 @@ var OSU = window.Osu = window.Osu || {};
           else if (/\.(jpg|jpeg|png)$/i.test(n)) firstBg = firstBg || ent;
         }
         if (!osuEntries.length) { reject(new Error('.osz 内没有 .osu 文件')); return; }
-        var total = osuEntries.length + 2, done = 0;
+        var total = osuEntries.length + 3, done = 0;
         function tick() { if (onProgress) try { onProgress(++done / total); } catch (e) {} }
         /* 先读出所有难度文本（很小），再按谱面里声明的 AudioFilename / 背景图名精确取一个文件：
            以前是“包里第一个 mp3/wav / 第一张图”，既慢（可能把大图、hitsound 都解出来）也可能取错 */
@@ -247,15 +252,19 @@ var OSU = window.Osu = window.Osu || {};
             return fallback;
           }
           var audioEntry = pick(am && am[1], firstAudio), bgEntry = pick(bm && bm[1], firstBg);
+          var vem = head.match(/^\s*Video\s*,\s*(-?[0-9.]+)\s*,\s*"([^"]+)"/mi);
+          var videoEntry = vem ? pick(vem[2], null) : null;
           return Promise.all([
             audioEntry ? audioEntry.async('blob').then(function (b) { tick(); return b; }) : (tick(), null),
-            bgEntry ? bgEntry.async('blob').then(function (b) { tick(); return b; }) : (tick(), null)
+            bgEntry ? bgEntry.async('blob').then(function (b) { tick(); return b; }) : (tick(), null),
+            /* 视频动辄几十兆，超过 60MB 就不进库，免得把 IndexedDB 塞爆 */
+            videoEntry ? videoEntry.async('blob').then(function (b) { tick(); return (b && b.size && b.size < 60 * 1024 * 1024) ? b : null; }).catch(function () { tick(); return null; }) : (tick(), null)
           ]).then(function (ab) {
             resolve({
               osuText: maps[0].text,
               osuTexts: maps.map(function (x) { return x.text; }),
               osuNames: maps.map(function (x) { return x.name; }),
-              audioBlob: ab[0], bgBlob: ab[1], zipName: file.name
+              audioBlob: ab[0], bgBlob: ab[1], videoBlob: ab[2] || null, zipName: file.name
             });
           });
         });
@@ -298,7 +307,8 @@ var OSU = window.Osu = window.Osu || {};
     var rec = {
       id: item.id, mode: item.mode, title: item.title, artist: item.artist,
       creator: item.creator, charts: item.charts, dl: item.dl || 0,
-      audioBlob: item.audioBlob || null, bgBlob: item.bgBlob || null, zipName: item.zipName || '',
+      audioBlob: item.audioBlob || null, bgBlob: item.bgBlob || null,
+      videoBlob: item.videoBlob || null, zipName: item.zipName || '',
       setId: item.setId || '', savedAt: Date.now()
     };
     return tx('readwrite', function (s) { return s.put(rec); }).catch(function () { return null; });

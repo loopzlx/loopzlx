@@ -456,6 +456,7 @@ var OSU = window.Osu = window.Osu || {};
   UI.clearLibrary = function () {
     for (var i = 0; i < library.length; i++) {
       if (library[i].bgUrl) { try { URL.revokeObjectURL(library[i].bgUrl); } catch (e) {} }
+      if (library[i].videoUrl) { try { URL.revokeObjectURL(library[i].videoUrl); } catch (e) {} }
     }
     library.length = 0;
     selected = null;
@@ -471,10 +472,12 @@ var OSU = window.Osu = window.Osu || {};
       library.length = 0;
       rows.forEach(function (r) {
         var bgUrl = r.bgBlob ? URL.createObjectURL(r.bgBlob) : null;
+        var videoUrl = r.videoBlob ? URL.createObjectURL(r.videoBlob) : null;
         library.push({
           id: r.id, demo: false, mode: r.mode, title: r.title, artist: r.artist,
           charts: r.charts || [], dl: r.dl || 0,
           audioBlob: r.audioBlob || null, bgBlob: r.bgBlob || null, bgUrl: bgUrl,
+          videoBlob: r.videoBlob || null, videoUrl: videoUrl,
           zipName: r.zipName || '', setId: r.setId || ''
         });
       });
@@ -1389,19 +1392,30 @@ var OSU = window.Osu = window.Osu || {};
   };
 
   /* ---------------- 曲库 / 导入 ---------------- */
-  UI.addChart = function (charts, audioBlob, bgBlob, bgUrl, zipName, setId) {
+  UI.addChart = function (charts, audioBlob, bgBlob, bgUrl, zipName, setId, videoBlob, videoUrl) {
     var head = charts[0];
     var item = {
       id: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
       demo: false, mode: head.mode, title: head.title, artist: head.artist,
       creator: head.creator, charts: charts, dl: 0,
       audioBlob: audioBlob || null, bgBlob: bgBlob || null, bgUrl: bgUrl || null,
+      videoBlob: videoBlob || null, videoUrl: videoUrl || null,
       zipName: zipName || '', setId: setId || ''
     };
     library.push(item);
     OSU.bm.storeItem(item);
     OSU.log('IMPORT // ' + head.title + ' [' + head.mode + '] · ' + charts.length + ' diff(s) · ' + head.objects.length + ' objects');
     return item;
+  };
+
+  /* 谱面 → 所属谱面集里的背景视频 URL（库里的 item 才有） */
+  UI.videoUrlFor = function (chart) {
+    if (!chart) return null;
+    for (var i = 0; i < library.length; i++) {
+      var cs = library[i].charts || [];
+      for (var k = 0; k < cs.length; k++) if (cs[k] === chart) return library[i].videoUrl || null;
+    }
+    return null;
   };
 
   UI.openImport = function () {
@@ -1422,7 +1436,7 @@ var OSU = window.Osu = window.Osu || {};
     var tasks = packages.map(function (file) {
       var read = OSU.bm.readOsz(file);
       return Promise.race([read, new Promise(function (_, reject) { setTimeout(function(){ reject(new Error('导入超时')); }, 30000); })])
-        .then(function (r) { return finish(r.osuTexts || [r.osuText], r.audioBlob, r.bgBlob, file.name, r.osuNames); })
+        .then(function (r) { return finish(r.osuTexts || [r.osuText], r.audioBlob, r.bgBlob, file.name, r.osuNames, r.videoBlob); })
         .catch(function (e) { errors.push(file.name + ': ' + (e.message || 'failed')); });
     });
     singles.forEach(function (file) {
@@ -1449,7 +1463,7 @@ var OSU = window.Osu = window.Osu || {};
       if (errors.length) OSU.log('IMPORT WARN // ' + errors.join(' | '));
     }).catch(function(e){ UI.loading(false); UI.toast('导入异常：'+(e.message||e)); });
 
-    function finish(texts, audioBlob, bgBlob, name, names) {
+    function finish(texts, audioBlob, bgBlob, name, names, videoBlob) {
       return Promise.resolve().then(function () {
         var parsed = [];
         (texts || []).forEach(function (t, idx) {
@@ -1476,7 +1490,8 @@ var OSU = window.Osu = window.Osu || {};
           return;
         }
         var bgUrl = bgBlob ? URL.createObjectURL(bgBlob) : null;
-        var item = UI.addChart(charts, audioBlob, bgBlob, bgUrl, name, srcId);
+        var videoUrl = videoBlob ? URL.createObjectURL(videoBlob) : null;
+        var item = UI.addChart(charts, audioBlob, bgBlob, bgUrl, name, srcId, videoBlob, videoUrl);
         imported++;
         if (window.LZXAch) window.LZXAch.unlock('osu-import');
         UI.setBrowsedMode(mode); selected = item; if (pendingSelectVersion) { var pv = pendingSelectVersion; pendingSelectVersion = null; var pi = charts.findIndex(function (cc) { return cc.version === pv; }); if (pi >= 0) selected.dl = pi; } UI.showView('select');

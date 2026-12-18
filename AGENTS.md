@@ -743,3 +743,13 @@ ScoreV1 是 `00012345`（8 位补零、无千分位），V2 才用 `1,234,567`�
 **仍要说的实话**：标定系数是让内置谱面落在常识区间，不是逐位复刻 stable；`wobble`、滑条路径长度、角度加成都没有，同一张图跟官网差 0.1–0.5★ 是可能的。
 
 **7.87.1 补丁（同轮）**：7.87.0 里 `opts.skipCountdown` 只改了 `G.start`，两个 RETRY 按钮的绑定因为中间夹着 `osu-pause-menu` 那行、批量 replace 没匹配上，等于没传 → 重开还在数。现在抽了 `retryOpts()`（暂停层 RETRY / 结算页 RETRY 共用）。另外 `G.start` 在 `!S.cdFirst` 时主动 `showCountdown(0)`，把上一局残留的 3/2/1 清掉（否则重开瞬间还挂着上一次的数字）。
+
+## §65 · 7.88.0 谱面背景视频
+osu!stable 的 `[Events]` 里 `Video,offset,"file.mp4"` 是「有视频就放视频、没有才用背景图」，之前只认背景图。补全链路：
+- `parseOsu` 抓 `videoName` / `videoOffset`（毫秒），挂进谱面对象；
+- `readOsz` 用同一套 `pick()` 按名字精确取视频条目，`videoBlob` 一并返回；**超过 60MB 直接丢**（`videoEntry.async('blob')` 后判 `size`），否则一张图能把 IndexedDB 塞爆；
+- `UI.addChart` / `finish` / `loadLibrary` / `B.storeItem` 全部透传 `videoBlob` + `videoUrl`（`URL.createObjectURL`），删谱时 revoke；`UI.videoUrlFor(chart)` 反查谱面所属谱面集的视频 URL（`G.start` 拿到的只是难度对象，没有 URL）；
+- `G.setPlayVideo(url, offset)` 建一个 1px 全透明 `<video muted playsinline>` 挂进 DOM（Chrome 不挂 DOM 解码不稳），`tickVideo()` 每帧对齐：`want = songTime - offset`，偏差 >0.35s 才 seek（不停 seek 会抖），`playbackRate` 跟 `S.speed`（DT/HT 视频一起变速）。播放态 = `!S.paused && S.running`，`G.pause` / `G.resume` / `G.finish` / `G.quit` 都同步暂停；
+- 绘制插在「背景缓存 `drawImage(bgCanvas)`」之后、「背景暗度」之前，`cover` 铺满、`bgDim` 照常压暗；视频关掉时（设置项 `bgVideo`）退回静图 + 渐变；
+- 设置面板 graphics 页新增「背景视频 / Background video」开关（默认开），中英词条都补了。
+**验证**：`/tmp/t120.py` 注入 blob 播 6s 测试片，`video.currentTime` 与 `songTime` 差 ≈0.2s（阈值内不 seek）；`/tmp/t121.py` 造带 `Video,0,"clip.mp4"` 的 osz，`readOsz` 取回 129733 字节 `videoBlob`；`/tmp/t122.py` 走完整 `handleFiles` 导入，库里 `videoUrl` 有值、IndexedDB 落盘、从库直接起谱能播；`/tmp/t124.py` 长测 + 暂停/恢复对表。

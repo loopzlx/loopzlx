@@ -57,6 +57,45 @@ var OSU = window.Osu = window.Osu || {};
     bgImg = im;
   };
 
+  /* 背景视频：谱面 [Events] 里的 Video 事件。原版有视频就放视频（静音、跟谱面时间走），
+     帧直接画进画布，暗度和背景图走同一套。 */
+  var bgVideo = null, bgVideoUrl = '';
+  G.setPlayVideo = function (url, offset) {
+    S.videoOffset = (offset || 0) / 1000;
+    if (!url) {
+      if (bgVideo) { try { bgVideo.pause(); } catch (e) {} }
+      bgVideo = null; bgVideoUrl = '';
+      return;
+    }
+    if (url === bgVideoUrl && bgVideo) return;
+    if (bgVideo) {
+      try { bgVideo.pause(); } catch (e) {}
+      if (bgVideo.parentNode) bgVideo.parentNode.removeChild(bgVideo);
+    }
+    bgVideoUrl = url;
+    var v = document.createElement('video');
+    v.muted = true; v.playsInline = true; v.preload = 'auto'; v.loop = false;
+    /* 必须挂在 DOM 里 Chrome 才稳定解码，但只占 1px、完全透明 */
+    v.style.cssText = 'position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none';
+    v.src = url;
+    (wrapEl || document.body).appendChild(v);
+    bgVideo = v;
+  };
+  /* 每帧对一次表：差超过 0.35s 才 seek，免得不停抖动 */
+  function tickVideo(playing) {
+    if (!bgVideo) return;
+    var want = (S.songTime || 0) - (S.videoOffset || 0);
+    if (want < 0) want = 0;
+    try {
+      if (Math.abs(bgVideo.playbackRate - (S.speed || 1)) > 0.01) bgVideo.playbackRate = S.speed || 1;
+      if (bgVideo.readyState >= 1 && Math.abs(bgVideo.currentTime - want) > 0.35 && !bgVideo.seeking) {
+        bgVideo.currentTime = want;
+      }
+      if (playing && bgVideo.paused && bgVideo.readyState >= 2) bgVideo.play().catch(function () {});
+      if (!playing && !bgVideo.paused) bgVideo.pause();
+    } catch (e) {}
+  }
+
   G.resize = function () {
     var impl = OSU.modes[S.mode] || OSU.modes.mania;
     var base = impl.canvas;
@@ -135,6 +174,9 @@ var OSU = window.Osu = window.Osu || {};
     S.demo = !!chart.demo;
     /* 游戏背景：谱面自带 bg → 否则模式底图（和选曲页封面用的是同一套图） */
     G.setPlayBg(chart.bgUrl || ('img/osu/mode-' + modeKey + '.jpg'));
+    /* 谱面自带的背景视频（同一次导入里才有 URL；库里恢复的谱面靠 UI.videoUrlFor 查） */
+    var vUrl = chart.videoUrl || (OSU.ui && OSU.ui.videoUrlFor ? OSU.ui.videoUrlFor(chart) : null);
+    G.setPlayVideo(vUrl, chart.videoOffset || 0);
     S.view = 'play';
     OSU.ui.showView('play');
     OSU.game.resize();
@@ -505,6 +547,15 @@ var OSU = window.Osu = window.Osu || {};
       b.stroke();
     }
     if (bgCanvas && bgCanvas.width && bgCanvas.height && l.w > 0 && l.h > 0) ctx.drawImage(bgCanvas, 0, 0, l.w, l.h);
+    /* 视频帧盖在背景图/渐变之上、暗度之下（暗度是下一段统一叠的） */
+    var videoOn = !OSU.settings || !!OSU.settings.num('bgVideo', 1);
+    if (bgVideo && !videoOn && !bgVideo.paused) { try { bgVideo.pause(); } catch (e) {} }
+    if (videoOn && bgVideo && bgVideo.readyState >= 2 && bgVideo.videoWidth) {
+      var vsc = Math.max(l.w / bgVideo.videoWidth, l.h / bgVideo.videoHeight);
+      var vw = bgVideo.videoWidth * vsc, vh = bgVideo.videoHeight * vsc;
+      try { ctx.drawImage(bgVideo, (l.w - vw) / 2, (l.h - vh) / 2, vw, vh); } catch (e) {}
+      tickVideo(!S.paused && S.running && !S.finishedOnce);
+    }
 
     /* 背景暗度（lazer 的 background dim） */
     var dim = OSU.settings ? OSU.settings.num('bgDim', 50) / 100 : 0.5;
@@ -983,6 +1034,7 @@ var OSU = window.Osu = window.Osu || {};
     S.countdown = 0;
     OSU.ui.showCountdown(0);
     S.paused = true;
+    if (bgVideo) { try { bgVideo.pause(); } catch (e) {} }
     if (OSU.dropTouches) OSU.dropTouches();   /* 暂停时松开所有触点，免得住手卡键 */
     OSU.audio.suspend();
     wakeOff();
@@ -1005,6 +1057,7 @@ var OSU = window.Osu = window.Osu || {};
       resumeTimer = 0;
       S.countdown = 0;
       S.paused = false;
+      if (bgVideo) { try { bgVideo.play().catch(function () {}); } catch (e) {} }
       OSU.audio.resume();
       wakeOn();
       S.lastFrame = performance.now();
@@ -1024,6 +1077,7 @@ var OSU = window.Osu = window.Osu || {};
     OSU.ui.showCountdown(0);
     S.running = false;
     S.paused = false;
+    if (bgVideo) { try { bgVideo.pause(); } catch (e) {} }
     if (OSU.audio && OSU.audio.slideOn) OSU.audio.slideOn(false);
     if (OSU.dropTouches) OSU.dropTouches();
     S.loopId++;
@@ -1037,6 +1091,7 @@ var OSU = window.Osu = window.Osu || {};
     if (!S.running) return;
     if (resumeTimer) { clearInterval(resumeTimer); resumeTimer = 0; }
     S.running = false;
+    if (bgVideo) { try { bgVideo.pause(); } catch (e) {} }
     S.loopId++;
     wakeOff();
     OSU.audio.stopBuffer();

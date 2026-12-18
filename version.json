@@ -1,7 +1,13 @@
 {
-  "version": "7.87.1",
+  "version": "7.88.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.88.0",
+      "date": "2026-12-18",
+      "note": "谱面背景视频：支持 [Events] Video，静音跟随音乐，DT/HT 同步变速，设置里可关",
+      "noteEn": "Beatmap background video: [Events] Video support, muted and synced, follows DT/HT rate, toggle in settings"
+    },
     {
       "version": "7.87.1",
       "date": "2026-12-18",

@@ -1,6 +1,12 @@
 {
-  "version": "7.87.1",
+  "version": "7.88.0",
   "items": [
+    {
+      "version": "7.88.0",
+      "date": "2026-12-18",
+      "note": "谱面背景视频：支持 [Events] Video，静音跟随音乐，DT/HT 同步变速，设置里可关",
+      "noteEn": "Beatmap background video: [Events] Video support, muted and synced, follows DT/HT rate, toggle in settings"
+    },
     {
       "version": "7.87.1",
       "date": "2026-12-18",
@@ -12,12 +18,6 @@
       "date": "2026-12-18",
       "note": "星级换成 aim/speed 双 strain（距离+时间敏感，DT 会涨星）、pp 换 ppv2；reset/retry 不再数 3-2-1",
       "noteEn": "Real aim/speed strain star rating and ppv2 for osu!std; retry/reset no longer plays the start countdown"
-    },
-    {
-      "version": "7.86.0",
-      "date": "2026-12-18",
-      "note": "结算页重排：面板当卡片底、评级/分数分栏、手机单列；补齐 V1 滑条 tick 分、开局 3-2-1-GO、taiko 吉祥物 pippidon、HUD 分数 8 位补零",
-      "noteEn": "Result screen rebuilt (skin panel as card, two-column, mobile single column); V1 slider tick scoring, start 3-2-1-GO countdown, taiko pippidon mascot, 8-digit padded score"
     }
   ]
 }
