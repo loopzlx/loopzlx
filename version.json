@@ -1,7 +1,13 @@
 {
-  "version": "7.84.0",
+  "version": "7.84.1",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.84.1",
+      "date": "2026-12-18",
+      "note": "mania 判定线收进键列；列分隔线改读 ColumnLineWidth",
+      "noteEn": "Mania judgement line spans only the columns; respect ColumnLineWidth"
+    },
     {
       "version": "7.84.0",
       "date": "2026-12-18",

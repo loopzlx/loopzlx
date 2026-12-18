@@ -1,6 +1,12 @@
 {
-  "version": "7.84.0",
+  "version": "7.84.1",
   "items": [
+    {
+      "version": "7.84.1",
+      "date": "2026-12-18",
+      "note": "mania 判定线收进键列；列分隔线改读 ColumnLineWidth",
+      "noteEn": "Mania judgement line spans only the columns; respect ColumnLineWidth"
+    },
     {
       "version": "7.84.0",
       "date": "2026-12-18",
@@ -12,12 +18,6 @@
       "date": "2026-12-18",
       "note": "修血条：cIm 未定义导致皮肤血条整段失效、ki 继承绿底",
       "noteEn": "Fix scorebar: undefined cIm broke skin HP bar; ki inherited green fill"
-    },
-    {
-      "version": "7.83.0",
-      "date": "2026-12-18",
-      "note": "彻底原版化：移除局内评级与 pp；血条填充按 scorebar-bg 等比缩放并垂直居中",
-      "noteEn": "Full vanilla HUD: drop in-game rank & pp, scorebar fill scaled proportionally and centred"
     }
   ]
 }

@@ -661,3 +661,12 @@ npm run release -- --patch --note "中文" --noteEn "English" [--push]
 - 判定/音效：这套皮肤没有 `mania-hit0`，MISS 走默认样式，正常。
 
 **仍未接的**（都有图、键已加载但界面没有对应元素，等用户点名再做）：`count1..3/go`（开局 3-2-1 倒计时）、`pippidon*`（taiko 那只吉祥物，连键都没认）、`section-pass/fail`（需要"段落判定"概念）、`menu-back`（站内返回按钮是自家 UI）、`ranking-title/accuracy/maxcombo/replay/retry`（结算页目前只用 panel + 评级字母）。
+
+## §60 7.84.1 mania 舞台几何对齐原版
+
+用户贴 mania 截图问"但是？"，对着原版比对后改了两处**跟皮肤无关的自家几何**：
+
+1. **判定线/ stage-hint 原来横跨整个 playfield**（`fillRect(0, jy-2, l.w, 4)`），而原版的判定线只横跨键列。改成先由 `laneBox(0)` 和 `laneBox(cols-1)` 算出列区跨度 `spanX / spanW`，判定线、`mania-stage-hint`（宽度 = `spanW * 1.04`）、列区底色全部以它为准。
+2. **列分隔线无视 skin.ini 的 `ColumnLineWidth`**：Tom94 这套 4K 段是 `ColumnLine:0,0,0,0,0`（明确不要分隔线），我们却无条件画 3 条 `pal.primary .25` 的细线，粉色键列被切得像格子。现在 `parseIni` 读 `columnLineWidth`（兼容 `ColumnLine` 写法），`layout()` 输出 `lineW[]`，全 0 就一条都不画；皮肤没配这段才回退默认细线。
+
+**给用户的解释材料**：这套皮肤的 mania-key1 是 50×107 的粉色胶囊、mania-note1 是 256×82 银灰圆角条、mania-stage-hint 是 210×178 暗红块带底线。原版把 key 图纵向拉满整列当轨道底，note 按列宽等比缩 → 4K 列宽只有 28/24/24/28（该皮肤 ini 自己写的），所以画出来就是"画面正中一条窄粉色竖带 + 细银条音符"，不是我们缩错了。

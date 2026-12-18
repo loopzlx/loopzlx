@@ -181,6 +181,11 @@ var OSU = window.Osu = window.Osu || {};
         if (sum > total) { var k = total / sum; ws = ws.map(function (v) { return v * k; }); gap *= k; sum = total; }
         out.x0 = Math.max(0, Math.min(start, total - sum));
         out.w = ws; out.gap = gap;
+        /* ColumnLineWidth：原版用它决定列分隔线粗细，全 0 就是"不要分隔线"（Tom94 这套就是） */
+        out.lineW = (cfg.columnLineWidth && cfg.columnLineWidth.length)
+          ? cfg.columnLineWidth.map(function (v) { return Math.max(0, v * scale); })
+          : null;
+        out.hasSkinCfg = true;
       } else {
         for (i = 0; i < cols; i++) out.w.push(total / cols);
       }
@@ -222,6 +227,9 @@ var OSU = window.Osu = window.Osu || {};
       var ap = APPROACH * (100 / Math.max(60, (OSU.settings ? OSU.settings.num('scroll', 100) : 100)));
       var pps = (jy - 0) / ap;
 
+      /* 键列整体的横向跨度：判定线 / 提示条 / 底部键帽都以它为界 */
+      var LB0 = M.laneBox(l, 0), LBlast = M.laneBox(l, M.cols - 1);
+      var spanX = LB0.x, spanW = (LBlast.x + LBlast.w) - LB0.x;
       /* 轨道（皮肤自带键盘列图时不铺自家底色，否则两层叠一起会发灰） */
       var skKeys = OSU.skinpack && (OSU.skinpack.has('maniakey1') || OSU.skinpack.has('maniakey2') || OSU.skinpack.has('maniakeyS'));
       for (var c = 0; c < M.cols; c++) {
@@ -254,11 +262,23 @@ var OSU = window.Osu = window.Osu || {};
         ctx.fillStyle = g;
         var lb1 = M.laneBox(l, c2); ctx.fillRect(lb1.x, 0, lb1.w, jy);
       }
-      /* 分隔线 */
-      ctx.strokeStyle = U.rgba(pal.primary, .25);
-      ctx.lineWidth = 1;
-      for (var c3 = 1; c3 < M.cols; c3++) {
-        var lbr = M.laneBox(l, c3); ctx.beginPath(); ctx.moveTo(lbr.x, 0); ctx.lineTo(lbr.x, l.h); ctx.stroke();
+      /* 分隔线：皮肤给了 ColumnLineWidth 就按它画（全 0 = 不画），没皮肤才用默认细线 */
+      var LB2 = M._layout || M.layout(l);
+      if (LB2.lineW) {
+        ctx.strokeStyle = U.rgba(pal.primary, .45);
+        for (var c3 = 1; c3 < M.cols; c3++) {
+          var ww = LB2.lineW[c3 - 1] || 0;
+          if (!(ww > 0.15)) continue;
+          ctx.lineWidth = ww;
+          var lbr = M.laneBox(l, c3);
+          ctx.beginPath(); ctx.moveTo(lbr.x - (LB2.gap || 0) / 2, 0); ctx.lineTo(lbr.x - (LB2.gap || 0) / 2, l.h); ctx.stroke();
+        }
+      } else {
+        ctx.strokeStyle = U.rgba(pal.primary, .25);
+        ctx.lineWidth = 1;
+        for (var c4 = 1; c4 < M.cols; c4++) {
+          var lbr2 = M.laneBox(l, c4); ctx.beginPath(); ctx.moveTo(lbr2.x, 0); ctx.lineTo(lbr2.x, l.h); ctx.stroke();
+        }
       }
 
       /* ---- 原版 mania 舞台（stage-left / right / bottom / light） ---- */
@@ -303,23 +323,22 @@ var OSU = window.Osu = window.Osu || {};
           }
           ctx.restore();
         }
-        /* stage-hint：判定线中央的一条细条（原版用来提示判定线位置） */
+        /* stage-hint：判定线那条细条，宽度跟键列总宽走（原版就是压在这几列上的） */
         var him = SPm.img('stageHint');
         if (him && him.width) {
-          var hW = Math.min(l.w * 0.42, lw * 2.2);
-          var hH = hW * (him.height / him.width);
-          SPm.draw(ctx, 'stageHint', (l.w - hW) / 2, jy - hH / 2, hW, hH, .9);
+          var hW = spanW * 1.04, hH = hW * (him.height / him.width);
+          SPm.draw(ctx, 'stageHint', spanX + spanW / 2 - hW / 2, jy - hH / 2, hW, hH, .9);
         }
       }
-      /* 判定线 */
+      /* 判定线：只横跨键列，不是整块画面（原版判定线就是键列宽那一条） */
       ctx.save();
       ctx.shadowColor = pal.primary; ctx.shadowBlur = pal.light ? 0 : 10;
-      var jg = ctx.createLinearGradient(0, 0, l.w, 0);
+      var jg = ctx.createLinearGradient(spanX, 0, spanX + spanW, 0);
       jg.addColorStop(0, U.rgba(pal.secondary, .5));
       jg.addColorStop(.5, pal.primary);
       jg.addColorStop(1, U.rgba(pal.secondary, .5));
       ctx.fillStyle = jg;
-      ctx.fillRect(0, jy - 2, l.w, 4);
+      ctx.fillRect(spanX, jy - 2, spanW, 4);
       ctx.restore();
 
       /* 判定线光：命中后 0.14s 内在该列判定线上打一道光（有 hitlighting 贴图就用贴图） */

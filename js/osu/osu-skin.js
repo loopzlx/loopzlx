@@ -353,6 +353,7 @@
         columnWidth: (sec.vals.columnwidth || '').split(/[,\s]+/).map(function (x) { return parseFloat(x); }).filter(function (x) { return isFinite(x); }),
         columnStart: parseFloat(sec.vals.columnstart),
         columnSpacing: (sec.vals.columnspacing || '').split(/[,\s]+/).map(function (x) { return parseFloat(x); }).filter(function (x) { return isFinite(x); }),
+        columnLineWidth: (sec.vals.columnlinewidth || sec.vals.columnline || '').split(/[,\s]+/).map(function (x) { return parseFloat(x); }).filter(function (x) { return isFinite(x); }),
         upsideDown: sec.vals.upsidedown === '1',
         specialStyle: sec.vals.specialstyle === '1'
       });
