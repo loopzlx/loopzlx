@@ -197,6 +197,25 @@ var OSU = window.Osu = window.Osu || {};
         var CI = ['#ff4d6d', '#ff9f43', '#ffe14d', '#5ddc7b', '#4db8ff', '#c266ff'];
         var hue = n.banana ? '#ffd24d' : (n.type === 'tiny' ? '#e5fbff' : (n.type === 'drop' ? '#9ce8ff' : CI[(n.ci || 0) % CI.length]));
         var CP = OSU.skinpack;
+        /* hyperdash 拖尾：与下一个可接水果的水平距离超过接盘宽度就必冲刺，画一段虚线 */
+        if (!n.banana && n.type !== 'drop' && n.type !== 'tiny') {
+          var nx2 = null;
+          for (var j2 = i + 1; j2 < S.notes.length; j2++) {
+            var m2 = S.notes[j2];
+            if (m2.judged || m2.banana || m2.type === 'drop' || m2.type === 'tiny') continue;
+            nx2 = m2; break;
+          }
+          if (nx2 && Math.abs(nx2.x - n.x) > 0.34) {
+            var my2 = jy + 6;   /* 拖尾指向接盘要去的落点，而不是下一个水果本体 */
+            var dcol = ['#ff4d6d', '#ff9f43', '#ffe14d', '#5ddc7b', '#4db8ff', '#c266ff'][(nx2.ci || 0) % 6];
+            ctx.save();
+            ctx.setLineDash([6, 7]);
+            ctx.strokeStyle = U.rgba(dcol, pal.light ? .3 : .42);
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(x, y + 6); ctx.lineTo(nx2.x * l.w, my2); ctx.stroke();
+            ctx.restore();
+          }
+        }
         var fruitKey = n.banana ? 'fruit-banana'
           : (n.type === 'tiny' ? 'fruit-drop'
             : ['fruit-apple', 'fruit-orange', 'fruit-grapes', 'fruit-pear'][(n.ci || 0) % 4]);
@@ -234,7 +253,9 @@ var OSU = window.Osu = window.Osu || {};
         ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(px - dashDir * pw * .65, py - 8); ctx.lineTo(px - dashDir * pw * 1.25, py - 8); ctx.stroke();
       }
-      var CAP = OSU.skinpack, cimg = CAP && (dashActive && CAP.img('catcherKiai') ? CAP.img('catcherKiai') : CAP.img('catcher'));
+      var CAP = OSU.skinpack;
+      var cimg = CAP && (hot && CAP.img('catcherFail') ? CAP.img('catcherFail')
+        : (dashActive && CAP.img('catcherKiai') ? CAP.img('catcherKiai') : CAP.img('catcher')));
       if (cimg && cimg.width) {
         ctx.restore();
         /* 原版接盘：按碗宽等比放大，底边贴着判定带 */

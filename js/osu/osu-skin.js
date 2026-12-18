@@ -67,6 +67,8 @@
     'maniakey2': 'maniakey',
     'taikohitcircle': 'taikohitcircle',
     'taikohitcircleoverlay': 'taikohitcircleoverlay',
+    'taiko-bar-left': 'taikoBarLeft', 'taiko-bar-right': 'taikoBarRight',
+    'taiko-roll-middle': 'taikoRollMid', 'taiko-roll-end': 'taikoRollEnd',
     'fruit-apple': 'fruit-apple', 'fruit-orange': 'fruit-orange',
     'fruit-grapes': 'fruit-grapes', 'fruit-pear': 'fruit-pear',
     'fruit-drop': 'fruit-drop', 'fruit-banana': 'fruit-banana',

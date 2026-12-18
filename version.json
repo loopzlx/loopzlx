@@ -1,7 +1,13 @@
 {
-  "version": "7.73.0",
+  "version": "7.74.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.74.0",
+      "date": "2026-12-18",
+      "note": "四模式皮肤补完：taiko 轨道/鼓滚、catch 拖尾与红叉、mania 判定光；暂停改圆形图标",
+      "noteEn": "Taiko bars & drumroll, catch hyperdash trail & fail catcher, mania hit lighting, osu-style pause icons"
+    },
     {
       "version": "7.73.0",
       "date": "2026-12-18",

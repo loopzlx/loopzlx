@@ -304,6 +304,27 @@ var OSU = window.Osu = window.Osu || {};
       ctx.fillRect(0, jy - 2, l.w, 4);
       ctx.restore();
 
+      /* 判定线光：命中后 0.14s 内在该列判定线上打一道光（有 hitlighting 贴图就用贴图） */
+      for (var li = OSU.util.bisect(S.notes, t - 1.4); li < S.notes.length; li++) {
+        var ln = S.notes[li];
+        if (ln.time - t > 0.4) break;
+        if (!ln.judged || ln.fadeOut == null || ln.broken) continue;
+        var la = 1 - (t - ln.fadeOut) / 0.14;
+        if (la <= 0) continue;
+        var lbf = M.laneBox(l, ln.lane);
+        var lcx = lbf.x + lbf.w / 2, lhw = lbf.w * 1.15, lhh = Math.min(48, l.h * 0.12);
+        if (OSU.skinpack && OSU.skinpack.img('hitlighting')) {
+          OSU.skinpack.draw(ctx, 'hitlighting', lcx - lhw, jy - lhh, lhw * 2, lhh * 2, la * .9);
+        } else {
+          var lg = ctx.createRadialGradient(lcx, jy, 2, lcx, jy, lhw);
+          lg.addColorStop(0, U.rgba('#ffffff', .55 * la));
+          lg.addColorStop(.5, U.rgba(pal.primary, .3 * la));
+          lg.addColorStop(1, U.rgba(pal.primary, 0));
+          ctx.fillStyle = lg;
+          ctx.fillRect(lcx - lhw, jy - lhh, lhw * 2, lhh * 2);
+        }
+      }
+
       /* 音符（只画进入视野的，import 大谱面时省掉大量绘制） */
       var nh = Math.min(26, Math.max(14, (jy / ap) * 0.11));
       var from = OSU.util.bisect(S.notes, t - 0.35);

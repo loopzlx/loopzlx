@@ -198,6 +198,26 @@ var OSU = window.Osu = window.Osu || {};
       ctx.beginPath(); ctx.moveTo(0, yLine - bandH / 2); ctx.lineTo(l.w, yLine - bandH / 2); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(0, yLine + bandH / 2); ctx.lineTo(l.w, yLine + bandH / 2); ctx.stroke();
 
+      /* 皮肤轨道：taiko-bar-left 是判定圈那块底板，taiko-bar-right 是往右铺的条 */
+      var TKP = OSU.skinpack;
+      if (TKP && TKP.img('taikoBarRight')) {
+        var brIm = TKP.img('taikoBarRight');
+        var brH = Math.min(r * 1.55, l.h * 0.5);
+        var brW = brH * (brIm.width / Math.max(1, brIm.height));
+        var bx = jx + r * 0.6;
+        while (bx < l.w) {
+          var seg = Math.min(brW, l.w - bx);
+          TKP.draw(ctx, 'taikoBarRight', bx, yLine - brH / 2, seg, brH, 1);
+          bx += brW;
+        }
+      }
+      if (TKP && TKP.img('taikoBarLeft')) {
+        var blIm = TKP.img('taikoBarLeft');
+        var blH = r * 3.1;
+        var blW = blH * (blIm.width / Math.max(1, blIm.height));
+        TKP.draw(ctx, 'taikoBarLeft', jx - blW / 2, yLine - blH / 2, blW, blH, 1);
+      }
+
       var now = performance.now();
       /* 判定圈：单圈，最近一次命中是 don 就红、kat 就蓝 */
       var lastDon = M.flashDon || 0, lastKat = M.flashKat || 0;
@@ -247,6 +267,28 @@ var OSU = window.Osu = window.Osu || {};
           var col = n.kat ? '#66ccff' : '#ffcc22';
 
           ctx.globalAlpha = fade;
+          var rollMid = TKP && TKP.img('taikoRollMid'), rollEnd = TKP && TKP.img('taikoRollEnd');
+          if (rollMid) {
+            var rmH = rollH * 1.06, rmW = rmH * (rollMid.width / Math.max(1, rollMid.height));
+            var rx = left;
+            while (rx < right - 1) {
+              var rseg = Math.min(rmW, right - rx);
+              TKP.draw(ctx, 'taikoRollMid', rx, yy - rmH / 2, rseg, rmH, .92);
+              rx += rmW;
+            }
+            if (rollEnd && right < rightCap) {
+              var reH = rmH * 1.1, reW = reH * (rollEnd.width / Math.max(1, rollEnd.height));
+              TKP.draw(ctx, 'taikoRollEnd', right - reW * 0.5, yy - reH / 2, reW, reH, 1);
+            }
+            /* 连打计数仍然画在最上面 */
+            if (n.hits) {
+              ctx.fillStyle = '#fff';
+              ctx.font = '700 12px "Share Tech Mono", monospace';
+              ctx.fillText(String(n.hits), jx + 6, yy - rollH / 2 - 6);
+            }
+            ctx.globalAlpha = 1;
+            continue;
+          }
           /* 未打部分 */
           ctx.fillStyle = U.rgba(col, .26);
           M.rollPath(ctx, left, yy - rollH / 2, right - left, rollH);

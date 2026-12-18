@@ -531,3 +531,15 @@ npm run release -- --patch --note "中文" --noteEn "English" [--push]
 - **HUD 去底板**：`.hud-scorewrap` 删掉斜切渐变底 + `border-left` 强调条 + `clip-path`，只留 padding；`.hud-acc-row` margin 9px→2px，精度数字紧贴分数正下方。现在分数就是一串皮肤数字压左上，跟原版一致。
 - 坑：`tests/57-osu-touch.py` 的 std 两指断言偶发 `n=0`（CDP touch 时序），重跑即过，不是代码回归。
 - 验收：导入 unko 后 `overlayAboveNumber=true`、mania `laneBox(0)={x:0,w:66.83}`（267 宽等分 4 列）；线上 `version.json=7.73.0`，三个改动文件线上可 grep 到。
+
+## §49 7.74.0 四模式皮肤补完 + 暂停/结算 osu 化
+
+- **taiko 轨道**：接 `taiko-bar-left`（判定圈下的底板，按半径 3.1 倍铺）与 `taiko-bar-right`（从判定圈往右平铺的轨道，高 ≈ 1.55r，按图比例换宽后逐段铺到画布右边）。画在判定圈之前，免得盖住命中反馈。
+- **drumroll 皮肤**：`taiko-roll-middle` 平铺整条鼓滚、`taiko-roll-end` 当右端帽；有贴图时跳过原来的胶囊 + 白描边 + 点阵那套程序生成画法，连打计数照旧画在最上层。
+- **catch**：`fruit-catcher-fail` 接到接盘上——miss 后 0.38s 内接盘换成红叉图（原来只是发光变红）。新增 hyperdash 拖尾：与下一个可接水果水平差 > 画宽 34% 时，从该水果画一条虚线到接盘落点（阈值从 11% 起调到 34%，太松会满屏虚线）。
+- **mania 判定线光**：命中后 0.14s 内在该列判定线打一道光，有 `hitlighting` 贴图就用贴图，否则径向渐变；循环用 `bisect(t-1.4)` 起头，避免每帧从头扫。
+- **mania 场地加宽**：`G.view` 里 mania 宽度系数 0.82 → 1.02（4K 在 844×390 下 267 → 332px），四列不再挤成细条。
+- **暂停菜单**：改成 osu 的三个大圆形图标横排（▶ / ↻ / ✕，62px 圆圈 + 下方 9px 标签），整屏 `rgba(8,6,10,.82)+blur(3px)`，标题 `PAUSED` 在上。
+- **结算**：`ranking-panel` 底纹从 `contain / opacity .14` 改成 `100% 100% / .5`，再压一层 `linear-gradient(rgba(6,4,10,.55)→.72)` 保证文字可读（以前纯 0.14 几乎看不见，直接当背景又是"黑板"）。
+- 坑：`OSU.ui.showPause()` 不会真的进暂停（截图仍是游戏画面），要用 `OSU.game.pause()`；结算页上若刚解锁成就会弹出 `.lzx-ach-stack` 卡片盖住判定列，那是成就提示不是布局 bug。
+- 验收：自造皮肤（taiko 条 / drumroll / hitlighting / catcher-fail）导入后 6 个 key 全 true，taiko 轨道与鼓滚、catch 拖尾与红叉接盘、mania 判定光均可见；触屏测试与 .osz 导入测试 PASS。

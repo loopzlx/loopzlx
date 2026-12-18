@@ -59,7 +59,7 @@ var OSU = window.Osu = window.Osu || {};
       /* 全屏：画布铺满可用区域（和 osu! 一样，playfield 自己按比例居中，四周是背景）。
          mania 的轨道宽度按高度算，避免超宽屏把四列拉成四根柱子。 */
       w = boxW; h = boxH;
-      if (S.mode === 'mania') w = Math.min(boxW, h * 0.82);
+      if (S.mode === 'mania') w = Math.min(boxW, h * 1.02);
     }
     G.view = { w: w, h: h };
     if (!cv) return;

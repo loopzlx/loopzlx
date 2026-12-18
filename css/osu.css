@@ -2294,12 +2294,13 @@ html.theme-paper .osu-classics .cl-box, html.theme-paper .cl-tier { border-radiu
   content: '';
   position: absolute;
   inset: 0;
-  background: var(--skin-panel) center / contain no-repeat;
-  opacity: .14;
+  background: var(--skin-panel) center / 100% 100% no-repeat;
+  opacity: .5;
   pointer-events: none;
   z-index: 0;
 }
 #osu-result.has-skin-panel > * { position: relative; z-index: 1; }
+#osu-result.has-skin-panel { background-image: linear-gradient(rgba(6,4,10,.55), rgba(6,4,10,.72)); }
 #osu-result .skin-perfect { display: block; height: 34px; width: auto; margin: 4px 0 2px; }
 
 /* 判定行按模式避让底部按键区，别压在按键上 */
@@ -2315,22 +2316,35 @@ body[data-osu-mode="catch"] .osu-hud .hud-hits { bottom: calc(78px + env(safe-ar
 #osu-pause { background: rgba(8,6,10,.82); backdrop-filter: blur(3px); }
 #osu-pause .osu-pause-card {
   background: transparent; border: 0; box-shadow: none; padding: 0;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: flex-start; padding-top: 10vh; width: 100%;
 }
 #osu-pause .osu-pause-title {
-  font-size: 13px; letter-spacing: .42em; color: rgba(255,255,255,.55);
-  margin-bottom: 18px; font-weight: 700;
+  font-size: 12px; letter-spacing: .42em; color: rgba(255,255,255,.5);
+  margin-bottom: 22px; font-weight: 700;
 }
-#osu-pause .osu-pause-btns { flex-direction: column; width: min(340px, 74vw); gap: 9px; }
+/* osu 原版暂停是三个大圆形图标横排，文字标签在圆下面 */
+#osu-pause .osu-pause-btns { flex-direction: row; width: auto; gap: 26px; align-items: flex-start; }
 #osu-pause .osu-pause-btns .osu-btn {
-  height: 44px; border-radius: 6px; background: rgba(0,0,0,.42);
-  border: 1px solid rgba(255,255,255,.16); color: #fff;
-  letter-spacing: .16em; font-size: 13px; justify-content: center;
-  transition: background .15s ease, border-color .15s ease, transform .15s ease;
+  background: none; border: 0; padding: 0; height: auto; min-width: 0;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  color: rgba(255,255,255,.9); letter-spacing: .16em; font-size: 9px;
+  transition: transform .15s ease, color .15s ease;
 }
-#osu-pause .osu-pause-btns .osu-btn:hover { background: rgba(255,102,170,.22); border-color: rgba(255,102,170,.7); }
-#osu-pause .osu-pause-btns .osu-btn.primary { background: rgba(255,102,170,.16); border-color: rgba(255,102,170,.55); }
-#osu-pause .osu-pause-btns .osu-btn.danger { color: #ff6f86; border-color: rgba(255,111,134,.42); background: rgba(0,0,0,.38); }
+#osu-pause .osu-pause-btns .osu-btn::before {
+  display: grid; place-items: center;
+  width: 62px; height: 62px; border-radius: 50%;
+  border: 2px solid rgba(255,255,255,.55); background: rgba(255,255,255,.07);
+  font-size: 22px; line-height: 1; color: #fff;
+  transition: background .15s ease, border-color .15s ease;
+}
+#osu-pause-resume::before { content: '\25B6'; padding-left: 4px; }
+#osu-pause-retry::before { content: '\21BB'; font-size: 27px; }
+#osu-pause-menu::before { content: '\2715'; }
+#osu-pause .osu-pause-btns .osu-btn:hover { transform: translateY(-2px); color: #fff; }
+#osu-pause .osu-pause-btns .osu-btn:hover::before { background: rgba(255,102,170,.24); border-color: rgba(255,102,170,.85); }
+#osu-pause .osu-pause-btns .osu-btn.primary::before { border-color: rgba(255,102,170,.8); }
+#osu-pause .osu-pause-btns .osu-btn.danger::before { border-color: rgba(255,111,134,.5); }
 
 /* 结算页：去掉本站"药丸卡片"，学 osu 的裸数字排版 */
 .osu-res-grid { gap: 20px; }
