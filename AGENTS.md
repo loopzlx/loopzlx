@@ -486,3 +486,14 @@ npm run release -- --patch --note "中文" --noteEn "English" [--push]
 - **mania stage-hint**：判定线中央细条，宽度 `min(l.w*0.42, lw*2.2)`；**必须画在 stageBottom 之后**，否则被不透明的底部舞台图盖掉。
 - **taiko 高光**：音符 `judged && fadeOut != null` 且 0.12s 内，把 `taikohitcircleoverlay` 放大到 `1+1.5*age` 并淡出，模拟原版打击爆开。
 - 验收：测试皮肤（24 张图）下 spinner 竖条按 6/15 填充、kiai 满屏暖光、mania 判定线中央出现白色 hint 条、taiko 命中后 overlay 环放大淡出。
+
+## §44 7.69.0 真实皮肤保真（unko-2017-08-10.osk 验收）
+
+- `osu-skin.js`：新增 `sliderendcircle→sliderEnd`、`followpoint-0..3→follow0..3`、`scorebar-bg/scorebar-colour`、`default-comma/dot/percent/x`、`score-0..9`（子目录 `old numbers/` 也能认）、`score-comma/dot/percent/x`；`pack.url(k)` 把贴图转 dataURL 给 DOM 用。
+- **1×1 贴图 = 原版的"隐藏这个元素"**：`pack.img/has` 一律当不存在，`pack.declared(k)` 才能看"作者主动声明了"（followpoint、sliderendcircle 常用这招把元素藏掉）。
+- **滑条体只认 `sliderb`**：`sliderb0..9` 是滑条球帧，常是空心圆环，铺条会变成"一串圆圈"（本轮踩过）。皮肤没有 `sliderb` 时依旧走原版胶囊轨道（osu 自己也是这条回退）。
+- 尾圈：有 `sliderEnd` 用图（直径 = 圆直径）；只有 1×1 占位符就**什么都不画**；没声明才画默认小圆头。
+- 引导点：滑条尾 → 下一物件的点链，间距 `rad*1.55`，起点 `rad*1.35`，`follow0..3` 8fps 轮播，未 holding 时按 approach 进度淡入。
+- 光标：`cursor` + `cursormiddle`（半尺寸叠正中，缺图回退白点）。
+- HUD：分数/连击改成皮肤数字图 `<img>`（`scoreN` 优先、否则 `comboN`，缺图逐字回退文本；CSS 必须 `white-space: nowrap`，否则窄容器里一字一行）；HP 条换 `scorebar-bg`（父元素）+ `scorebar-colour`（填充），按 `skinpack.name` 变更重算一次。
+- 默认接近环加粗到 `rad*0.11` 白环，贴近 osu 无 approachcircle 皮肤时的观感。
