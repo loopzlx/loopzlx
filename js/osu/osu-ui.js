@@ -2340,9 +2340,15 @@ var OSU = window.Osu = window.Osu || {};
     on($('osu-btn-pause'), 'click', function () { OSU.game.pause(); });
     on($('osu-btn-quit'), 'click', function () { OSU.game.quit(); });
     on($('osu-pause-resume'), 'click', function () { OSU.game.resume(); });
-    on($('osu-pause-retry'), 'click', function () { OSU.game.resume(); OSU.game.start(S.chart, S.mode, S.practice ? { practice: S.practice } : undefined); });
+    /* reset / retry 直接重开，不再数 3-2-1（只有从选曲进谱面才数） */
+    function retryOpts() {
+      var o = { skipCountdown: true };
+      if (S.practice) o.practice = S.practice;
+      return o;
+    }
+    on($('osu-pause-retry'), 'click', function () { OSU.game.resume(); OSU.game.start(S.chart, S.mode, retryOpts()); });
     on($('osu-pause-menu'), 'click', function () { OSU.game.quit(); });
-    on($('osu-btn-retry'), 'click', function () { OSU.game.start(S.chart, S.mode, S.practice ? { practice: S.practice } : undefined); });
+    on($('osu-btn-retry'), 'click', function () { OSU.game.start(S.chart, S.mode, retryOpts()); });
     on($('osu-btn-card'), 'click', function () { UI.makeScoreCard(); });
     on($('osu-btn-tomenu'), 'click', function () { UI.plStop(); UI.showView('menu'); });
     on($('osu-settings-back'), 'click', function () { UI.showView('menu'); });

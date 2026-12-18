@@ -741,3 +741,5 @@ ScoreV1 是 `00012345`（8 位补零、无千分位），V2 才用 `1,234,567`�
 `OSU.hasRealStar(chart)` 决定结算页 pp 后面标不标 `EST`：std 不标，其余模式照旧标。
 
 **仍要说的实话**：标定系数是让内置谱面落在常识区间，不是逐位复刻 stable；`wobble`、滑条路径长度、角度加成都没有，同一张图跟官网差 0.1–0.5★ 是可能的。
+
+**7.87.1 补丁（同轮）**：7.87.0 里 `opts.skipCountdown` 只改了 `G.start`，两个 RETRY 按钮的绑定因为中间夹着 `osu-pause-menu` 那行、批量 replace 没匹配上，等于没传 → 重开还在数。现在抽了 `retryOpts()`（暂停层 RETRY / 结算页 RETRY 共用）。另外 `G.start` 在 `!S.cdFirst` 时主动 `showCountdown(0)`，把上一局残留的 3/2/1 清掉（否则重开瞬间还挂着上一次的数字）。

@@ -1,7 +1,13 @@
 {
-  "version": "7.87.0",
+  "version": "7.87.1",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.87.1",
+      "date": "2026-12-18",
+      "note": "retry/reset 真正不再数倒计时（补传 skipCountdown 并清掉残留数字）",
+      "noteEn": "Retry/reset really skips the countdown now (pass skipCountdown, clear leftovers)"
+    },
     {
       "version": "7.87.0",
       "date": "2026-12-18",

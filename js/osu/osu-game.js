@@ -185,6 +185,8 @@ var OSU = window.Osu = window.Osu || {};
     /* 开局 3-2-1：原版从第一个物件前 3 秒开始数，到物件那一刻出 GO */
     S.cdFirst = (S.notes.length && !(opts && opts.skipCountdown)) ? S.notes[0].time : 0;
     S.cdShown = 0;
+    /* 重开（reset / retry）不数倒计时，顺手把上一局残留的 3 / 2 / 1 清掉 */
+    if (!S.cdFirst && OSU.ui && OSU.ui.showCountdown) OSU.ui.showCountdown(0);
 
     var lead = chart.demo ? 1.0 : 1.6;   /* 演示谱前导缩短，进游戏 2 秒内就能看见第一批音符 */
     OSU.audio.init();
