@@ -66,7 +66,9 @@
     'mania-note2': 'mania-note2',
     'mania-note1h': 'mania-note1h',
     'mania-note2h': 'mania-note2h',
-    'mania-hit300': 'mania-hit300',
+    'mania-hit300': 'mania-hit300', 'mania-hit300g': 'mania-hit300g',
+    'mania-hit200': 'mania-hit200', 'mania-hit100': 'mania-hit100',
+    'mania-hit50': 'mania-hit50', 'mania-hit0': 'mania-hit0',
     'maniakey1': 'maniakey',
     'mania-stage-light0': 'stageLight0', 'mania-stage-light1': 'stageLight1',
     'mania-stage-light2': 'stageLight2', 'mania-stage-light3': 'stageLight3',
@@ -160,6 +162,7 @@
     'drum-hitnormal': 'snd:drumHit', 'normal-hitnormal-drum': 'snd:drumHit',
     'taiko-normal-hitnormal': 'snd:drumHit', 'taiko-normal-hitclap': 'snd:taikoClap',
     'combobreak': 'snd:combobreak', 'spinnertick': 'snd:spinnertick',
+    'spinnerbonus': 'snd:spinnerbonus',
     'sliderslide': 'snd:sliderslide', 'sliderwhistle': 'snd:sliderwhistle'
   };
   function soundKey(nm) {
@@ -342,7 +345,8 @@
       cursorSize: parseFloat(first('general', 'cursorsize')) || null,
       cursorExpand: first('general', 'cursorexpand') === '1',
       overlayAboveNumber: first('general', 'hitcircleoverlayabovenumber') !== '0',
-      cursorCentre: first('general', 'cursorcentre') === '1',
+      /* 缺省就是 1（居中对齐）；只有明确写 0 才是老式左上角锚点 */
+      cursorCentre: first('general', 'cursorcentre') !== '0',
       name: first('general', 'name') || '',
       colors: {
         sliderBorder: rgbOf('colours', 'sliderborder'),
@@ -462,6 +466,7 @@
     'drum-hitnormal': 'snd:drumHit', 'normal-hitnormal-drum': 'snd:drumHit',
     'taiko-normal-hitnormal': 'snd:drumHit', 'taiko-normal-hitclap': 'snd:taikoClap',
     'combobreak': 'snd:combobreak', 'spinnertick': 'snd:spinnertick',
+    'spinnerbonus': 'snd:spinnerbonus',
     'sliderslide': 'snd:sliderslide', 'sliderwhistle': 'snd:sliderwhistle'
   };
   function soundKey(nm) {

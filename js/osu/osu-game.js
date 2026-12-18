@@ -522,7 +522,12 @@ var OSU = window.Osu = window.Osu || {};
       if (ci && ci.width) {
         /* 原版皮肤光标：按屏幕高度等比缩放，跟 cursorSize 联动 */
         var cs = Math.max(18, l.h * 0.14) * csz;
-        ctx.drawImage(ci, S.cursor.x - cs / 2, S.cursor.y - cs / 2, cs, cs);
+        /* CursorExpand：按住时整体放大（原版是 1.0 → 1.2 左右来回压一下） */
+        if (OSU.skinpack.cursorExpand && S.cursor.down) cs *= 1.18;
+        /* CursorCentre:0 的老皮肤把光标图锚在左上角，要补半个身位 */
+        var ccx = OSU.skinpack.cursorCentre === false ? 0 : cs / 2;
+        var ccy = OSU.skinpack.cursorCentre === false ? 0 : cs / 2;
+        ctx.drawImage(ci, S.cursor.x - ccx, S.cursor.y - ccy, cs, cs);
         /* 原版光标 = cursor + cursormiddle（中心那层，半尺寸叠在正中） */
         var cmImg = OSU.skinpack.img('cursormiddle');
         if (cmImg && cmImg.width) ctx.drawImage(cmImg, S.cursor.x - cs * .25, S.cursor.y - cs * .25, cs * .5, cs * .5);
@@ -589,10 +594,14 @@ var OSU = window.Osu = window.Osu || {};
         /* 有皮肤判定图（hit300/hit100/hit50/hit0、mania-hit*）就画图，没有才回退文字 */
         var jk = null, P = OSU.skinpack;
         if (P) {
+          /* mania 的判定图是六档：300g(320/MAX) / 300 / 200 / 100 / 50 / 0，
+             std、taiko、catch 才是 hit300/hit100/hit50/hit0 那四张 */
           var jm = { PERFECT: 'hit300', GREAT: 'hit300', OK: 'hit100', GOOD: 'hit100', MEH: 'hit50', MISS: 'hit0', BREAK: 'hit0' };
-          var cand = jm[String(it.name || '').toUpperCase()];
+          var jmMania = { PERFECT: 'mania-hit300g', GREAT: 'mania-hit300', GOOD: 'mania-hit200', OK: 'mania-hit100', MEH: 'mania-hit50', MISS: 'mania-hit0', BREAK: 'mania-hit0' };
+          var nm = String(it.name || '').toUpperCase();
+          var cand = S.mode === 'mania' ? (P.has(jmMania[nm]) ? jmMania[nm] : null) : jm[nm];
           if (cand) {
-            if (S.mode === 'mania' && P.has('mania-' + cand)) cand = 'mania-' + cand;
+            if (S.mode !== 'mania' && P.has('mania-' + cand)) cand = 'mania-' + cand;
             /* kiai 段用带 k 的版本（hit300k / hit100k），这是原版皮肤的惯例 */
             if (S.kiai && P.has(cand + 'k')) cand = cand + 'k';
             if (P.has(cand)) jk = cand;

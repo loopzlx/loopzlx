@@ -165,6 +165,12 @@ var OSU = window.Osu = window.Osu || {};
     A.blip(300, .18, .06, 'sawtooth');
     A.blip(180, .22, .05, 'sawtooth');
   };
+  /* 转盘转满后继续转的奖励音：spinnerbonus.wav */
+  A.spinnerBonus = function () {
+    if (!ctx) return;
+    if (A.playSnd('snd:spinnerbonus', .7)) return;
+    A.blip(1480, .09, .05);
+  };
   /* 转盘每转一圈的滴答：spinnertick.wav */
   A.spinnerTick = function () {
     if (!ctx) return;

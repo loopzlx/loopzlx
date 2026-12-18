@@ -1,7 +1,13 @@
 {
-  "version": "7.80.0",
+  "version": "7.81.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.81.0",
+      "date": "2026-12-18",
+      "note": "mania 判定图六档（300g/300/200/100/50/0）、光标 CursorExpand/CursorCentre、spinnerbonus",
+      "noteEn": "Mania 6-tier judgement art, cursor expand/centre, spinner bonus sound"
+    },
     {
       "version": "7.80.0",
       "date": "2026-12-18",

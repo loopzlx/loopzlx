@@ -604,3 +604,11 @@ npm run release -- --patch --note "中文" --noteEn "English" [--push]
 - **三片式菜单按钮**：`button-left/middle/right` → `btnLeft/btnMiddle/btnRight`；`#osu-menu.has-skin-btn9` 下按钮 `::before/::after` 贴左右端帽、本体 `repeat-x` 平铺中间片，`--btn9-side` 由端帽宽高比 × 34 算出（限 8–60px）。三片齐全才启用，优先于 `menu-button-background`。
 - **评级贴图收口**：`#osu-result-rank.has-skin-rank` 改成 `width:100%; height:1.06em`，用 `text-indent:-9999px` 藏文字（**不能用 font-size:0**，那样 `em` 高度全变 0），保证贴图永不超过左栏宽度；各断点原本给 `#osu-result-rank` 调过的字号会自动带着它缩放。
 - 测试皮肤 `/tmp/skin-snd.osk`（soft/normal 采样 + combobreak + spinnertick）、`/tmp/skin-pause.osk` 追加三片按钮；生成脚本 `/tmp/mksnd.py`、`/tmp/mkskin3.py`。断言：`sampleAt` 返回 `{set:'soft',add:8,vol:70}`，`snd:soft:hitnormal`/`snd:soft:hitfinish`/`snd:combobreak` 均可播。
+
+## §55 7.81.0 mania 判定六档 / 光标 expand+centre / spinnerbonus
+
+- **mania 判定图六档**：mania 不再借用 `hit300/hit100/hit50/hit0`，改走 `mania-hit300g → PERFECT`、`mania-hit300 → GREAT`、`mania-hit200 → GOOD`、`mania-hit100 → OK`、`mania-hit50 → MEH`、`mania-hit0 → MISS`（老的 mania 320/MAX 判定就是 `mania-hit300g`）。`js/osu/osu-game.js` 的判定绘制拆成 `jm`（其他模式）与 `jmMania` 两张表，mania 只认自己那套，没有再往 `mania-` 前缀上兜。**注意**：mania 判定只有最近 3 条同屏，验收时逐条 popup 看不全，改成断言 `P.has('mania-hit300g')` 这类键是否存在 + 单张截图。
+- **CursorExpand**：`[General] CursorExpand:1` 且按住时，光标整体 ×1.18。原来只解析不用。
+- **CursorCentre**：**缺省必须当 1（居中）**，`parseIni` 原来写 `=== '1'`，没写这个字段的皮肤会被当成左上角锚点、光标整体偏半个身位。改成 `!== '0'`，并把解析结果透传到 `pack.cursorCentre`，绘制时 `false` 才把 `-cs/2` 去掉。
+- **spinnerbonus**：转盘结束 `bonusRotations >= 1` 时播 `snd:spinnerbonus`（无采样用 1480Hz blip 兜底）。
+- 断言：测试皮肤 `/tmp/skin-pause.osk` 里六档 mania 判定图 `P.has` 全 true；unko 光标居中（`pack.cursorCentre === true`）、`CursorExpand` 默认 false。截图 `/tmp/a11y/t98-maniajudge.png`（mania-hit0 的 MISS 图）、`t100-cursor.png`（unko 皮肤光标居中）。

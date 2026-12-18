@@ -466,6 +466,7 @@ var OSU = window.Osu = window.Osu || {};
           n.bonusRotations = Math.max(0, Math.floor(n.spinsDone - n.requiredSpins));
           if (t > n.endTime) {
             n.judged = true;
+            if (n.bonusRotations >= 1 && OSU.audio && OSU.audio.spinnerBonus) OSU.audio.spinnerBonus();
             var ratio = n.progress;
             if (S.mods.AT || ratio >= 1) OSU.addHit('PERFECT', p.x, p.y);
             else if (ratio > .9) OSU.addHit('GOOD', p.x, p.y);
