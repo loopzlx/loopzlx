@@ -466,7 +466,11 @@ var OSU = window.Osu = window.Osu || {};
           n.bonusRotations = Math.max(0, Math.floor(n.spinsDone - n.requiredSpins));
           if (t > n.endTime) {
             n.judged = true;
-            if (n.bonusRotations >= 1 && OSU.audio && OSU.audio.spinnerBonus) OSU.audio.spinnerBonus();
+            if (n.bonusRotations >= 1) {
+              if (OSU.audio && OSU.audio.spinnerBonus) OSU.audio.spinnerBonus();
+              /* 原版：转盘超出所需圈数后，每多一圈 +1000 分（不吃 mod 之外的影响） */
+              if (OSU.addBonusScore) OSU.addBonusScore(1000 * n.bonusRotations);
+            }
             var ratio = n.progress;
             if (S.mods.AT || ratio >= 1) OSU.addHit('PERFECT', p.x, p.y);
             else if (ratio > .9) OSU.addHit('GOOD', p.x, p.y);

@@ -1,6 +1,12 @@
 {
-  "version": "7.85.0",
+  "version": "7.85.1",
   "items": [
+    {
+      "version": "7.85.1",
+      "date": "2026-12-18",
+      "note": "补 Break 段不掉血、Flashlight 遮罩、转盘每圈 +1000",
+      "noteEn": "Honor break periods, implement flashlight, spinner bonus score"
+    },
     {
       "version": "7.85.0",
       "date": "2026-12-18",
@@ -12,12 +18,6 @@
       "date": "2026-12-18",
       "note": "mania 判定线收进键列；列分隔线改读 ColumnLineWidth",
       "noteEn": "Mania judgement line spans only the columns; respect ColumnLineWidth"
-    },
-    {
-      "version": "7.84.0",
-      "date": "2026-12-18",
-      "note": "兼容动画帧命名与 mania-key 皮肤；血条按 scorebar-bg 缩放比重算",
-      "noteEn": "Support numbered skin frames & mania-key columns; HP bar uses original ScoreBar scaling"
     }
   ]
 }

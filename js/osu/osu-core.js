@@ -345,7 +345,7 @@ var OSU = window.Osu = window.Osu || {};
     var maxCP = S.maxComboParams || 1;
     var comboPart = 200000 * Math.min(1, cSum / maxCP);
     var accPart = 800000 * Math.min(1, (S.accSum || 0) / total);
-    return Math.round((comboPart + accPart) * OSU.modMult() + (S.scoreCatchBonus || 0));
+    return Math.round((comboPart + accPart) * OSU.modMult() + (S.scoreCatchBonus || 0) + (S.scoreBonus || 0));
   };
 
   /* 星级：没有真实的 strain 计算，用密度/od/长度做近似（也用于 pp 基准） */
@@ -408,6 +408,23 @@ var OSU = window.Osu = window.Osu || {};
   OSU.normJudge = function (res) {
     if (!OSU.usesStdJudge()) return res;
     return C.STD_MAP[res] || res;
+  };
+
+  /* 原版 Break 段：不掉血、不打物件（谱面 Events 里的 2,start,end，单位毫秒） */
+  OSU.inBreak = function (sec) {
+    var bs = S.chart && S.chart.breaks;
+    if (!bs || !bs.length) return false;
+    var ms = (sec || 0) * 1000;
+    for (var i = 0; i < bs.length; i++) if (ms >= bs[i].a && ms <= bs[i].b) return true;
+    return false;
+  };
+
+  /* 额外分（转盘多余旋转、香蕉雨之类）：不参与 acc，只加分 */
+  OSU.addBonusScore = function (pts) {
+    pts = Math.max(0, Math.round(Number(pts) || 0));
+    if (!pts) return;
+    S.scoreBonus = (S.scoreBonus || 0) + pts * OSU.modMult();
+    S.score = OSU.scoreNow();
   };
 
   /* Catch bonus score: banana rain and tiny droplets do not alter combo or accuracy. */

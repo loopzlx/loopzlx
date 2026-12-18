@@ -683,3 +683,14 @@ npm run release -- --patch --note "中文" --noteEn "English" [--push]
 
 **顺带确认**：catch 之前"水果只在左上角 + 一条虚线"其实是 demo 谱本身的样子，铺满 + 背景图之后水果（strawberry / orange / lime）和接盘都正常了，不是 bug。
 **留着的疑点**：taiko 鼓条右端在这套皮肤里是 60×124 的纯白块（`taiko-roll-end`），mid 是 1×124 的白线，画出来像"悬空白框"，属于皮肤素材本身，暂不动。
+
+## §62 7.85.1 对齐原版：Break 段、Flashlight、转盘奖励分
+
+用户要求「检查有无和原版 osu 不一样的地方、功能和判定」。逐条比对 `osu-core.js` 的判定/计分/血量后，本轮补掉四个**确实是缺的**行为（判定窗口本身是对的，见下）：
+
+1. **Break 段没实现**：`.osu` 的 `[Events]` 里 `2,start,end`（毫秒）从没解析过，所以 break 期间血条照样掉。现在 `osu-beatmap.js` 解析出 `chart.breaks`，`osu-core.js` 加 `OSU.inBreak(sec)`，`G.loop` 的 drain 分支加 `!OSU.inBreak(S.songTime)`。
+2. **Flashlight 是个空模组**：`FL` 在 mod 列表和乘区里都有（1.12），但画面什么都不做，等于白送倍率。现在在物件画完之后叠一层遮罩：光标处 `max(64, min(w,h)*0.2)` 半径的径向渐变，边缘压到 `rgba(0,0,0,.95)`。光标、拖尾画在遮罩之上（原版也看得见光标）。
+3. **转盘多余旋转不给分**：原来只在 `bonusRotations>=1` 时播个音效。现在按原版每多一圈 +1000 分，走新加的 `OSU.addBonusScore()`（不参与 acc，`scoreNow()` 里在 catch bonus 之后直接加）。
+4. **额外分统一入口**：`S.scoreBonus`，与 `S.scoreCatchBonus` 分开存（香蕉雨那种是 catch 专属）。`addBonusScore` 内部乘 `modMult()`，和原版 V1/V2 的加成顺序一致。
+
+**比对结论（写进给用户的表）**：判定窗口 `U.win()` 走官方 `difficultyRange(od, min, mid, max)` + `floor(-0.5)`，std 80/50/20、taiko 50/35/20 与 120/80/50、mania 64/49/34 · 97/82/67 · 127/112/97 · 151/136/121 + 320 固定 16ms，与 lazer `difficultyRanges.ts` 一致；acc 权重 std/catch/taiko 用 300 基准、mania 用 320 基准；血量走官方 `ComputeDrainRate` 二分拟合。**仍不一致的**：成绩系统默认 ScoreV2（stable 是 V1）、星级与 pp 是估算（界面标 EST）、V1 的滑条 tick/尾部奖励分没建模、没有开局 3-2-1 倒计时（只有暂停恢复时才有）、taiko 吉祥物、storyboard/背景视频、结算页的 title/accuracy/maxcombo 图。

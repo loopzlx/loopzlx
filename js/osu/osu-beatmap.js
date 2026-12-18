@@ -89,10 +89,18 @@ var OSU = window.Osu = window.Osu || {};
     /* 背景图 */
     var bgName = null;
     var ev = text.split('[Events]')[1];
+    var breaks = [];
     if (ev) {
       ev = ev.split('[')[0];
       var m = ev.match(/^\s*0\s*,\s*0\s*,\s*"([^"]+)"/m);
       if (m) bgName = m[1];
+      /* Break 段：Events 里 2,start,end（毫秒）。原版 break 期间不掉血 */
+      ev.split('\n').forEach(function (line) {
+        var q = line.trim().split(',');
+        if (q[0] !== '2' || q.length < 3) return;
+        var ba = parseFloat(q[1]), bb = parseFloat(q[2]);
+        if (isFinite(ba) && isFinite(bb) && bb > ba) breaks.push({ a: ba, b: bb });
+      });
     }
 
     /* [Colours]：Combo1..8 : r,g,b（没有就用站点主题色） */
@@ -171,6 +179,7 @@ var OSU = window.Osu = window.Osu || {};
     return {
       mode: mode, cs: cs, bpm: bpm, sliderMultiplier: sliderMultiplier, sliderTickRate: tickRate, timingPoints: timingPoints,
       kiai: timingPoints.map(function (p) { return { time: p.time, kiai: !!p.kiai }; }),
+      breaks: breaks,
       od: num('OverallDifficulty', 5),
       ar: num('ApproachRate', num('OverallDifficulty', 5)),     /* 老格式没有 AR 行时 AR = OD */
       stackLeniency: num('StackLeniency', 0.7),

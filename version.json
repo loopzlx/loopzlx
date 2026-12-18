@@ -1,7 +1,13 @@
 {
-  "version": "7.85.0",
+  "version": "7.85.1",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.85.1",
+      "date": "2026-12-18",
+      "note": "补 Break 段不掉血、Flashlight 遮罩、转盘每圈 +1000",
+      "noteEn": "Honor break periods, implement flashlight, spinner bonus score"
+    },
     {
       "version": "7.85.0",
       "date": "2026-12-18",

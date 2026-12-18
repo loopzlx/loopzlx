@@ -355,7 +355,7 @@ var OSU = window.Osu = window.Osu || {};
 
     /* ---- 被动掉血（官方 DrainingHealthProcessor.Update）----
        每秒按拟合出的 drainRate 掉，判定回血由 addHit 负责；NF 不掉死。 */
-    if (S.drainRate > 0 && !S.failed && S.songTime > (S.drainFrom || 0)) {
+    if (S.drainRate > 0 && !S.failed && S.songTime > (S.drainFrom || 0) && !OSU.inBreak(S.songTime)) {
       S.health = U.clamp(S.health - S.drainRate * dt, 0, 100);
       if (S.health <= 0 && !S.mods.NF && !(S.practice && S.practice.noFail)) S.failed = true;
     }
@@ -522,6 +522,17 @@ var OSU = window.Osu = window.Osu || {};
 
     impl.draw(ctx, S.songTime, l);
     OSU.drawSparks(ctx);
+
+    /* Flashlight：原版只留光标周围一圈能看见，其余压到几乎全黑 */
+    if (S.mods.FL && l.w > 0) {
+      var fxr = Math.max(64, Math.min(l.w, l.h) * 0.2);
+      var fg = ctx.createRadialGradient(S.cursor.x, S.cursor.y, fxr * 0.28, S.cursor.x, S.cursor.y, fxr);
+      fg.addColorStop(0, 'rgba(0,0,0,0)');
+      fg.addColorStop(.62, 'rgba(0,0,0,.62)');
+      fg.addColorStop(1, 'rgba(0,0,0,.95)');
+      ctx.fillStyle = fg;
+      ctx.fillRect(0, 0, l.w, l.h);
+    }
 
     /* 光标（std / catch 可视化） */
     if ((S.mode === 'std' || S.mode === 'catch') && OSU.settings && OSU.settings.on('trail') && !S.paused) {
