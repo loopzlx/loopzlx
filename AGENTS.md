@@ -497,3 +497,12 @@ npm run release -- --patch --note "中文" --noteEn "English" [--push]
 - 光标：`cursor` + `cursormiddle`（半尺寸叠正中，缺图回退白点）。
 - HUD：分数/连击改成皮肤数字图 `<img>`（`scoreN` 优先、否则 `comboN`，缺图逐字回退文本；CSS 必须 `white-space: nowrap`，否则窄容器里一字一行）；HP 条换 `scorebar-bg`（父元素）+ `scorebar-colour`（填充），按 `skinpack.name` 变更重算一次。
 - 默认接近环加粗到 `rad*0.11` 白环，贴近 osu 无 approachcircle 皮肤时的观感。
+
+## §45 7.70.0 皮肤 UI 组件 + 各模式排版避让
+
+- 皮肤映射新增：`scorebar-ki / kidanger / kidanger2`、`pause-continue/retry/replay/back/overlay/button`、`ranking-panel/perfect/graph`、`mania-stage-light`、`lightingN/L`、`fruit-catcher-fail`。
+- **scorebar-ki**：`.hud-hp` 里插一层 `.hud-ki`，掉血时保留旧宽度再每秒 0.9% 退回，宽度见底就淡出（CSS `control: position absolute + z-index`，血条本体 z-index 1 压在上面）。
+- **暂停/结果页**：`pack.applyUi()` 在皮肤载入后与开局各调一次。**暂停按钮贴图不铺**——这类图多是"深色底 + 白字"，铺到深色卡片上按钮直接消失（本轮踩过，已撤回，只留 `pause-overlay` 做整屏底图）。结果页 `ranking-panel` 只做 `::before` 14% 淡底纹（直接当背景会变成一块黑板），全 300 时插 `ranking-perfect` 印章 `.skin-perfect`。
+- **mania-stage-light**：每列一根 `lighter` 混合光柱，按住 `.55`、未按 `.16`。
+- **排版避让**：`G.start` 给 `body[data-osu-mode]` 打模式标记，CSS 按模式把 `.hud-hits` 抬起来（mania 104px、taiko 96px、catch 78px），不再压在底部按键/接盘上。
+- catch 接盘 `chh` 提到 `min(l.h*0.18, 62)`。

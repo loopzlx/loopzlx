@@ -1,6 +1,12 @@
 {
-  "version": "7.69.0",
+  "version": "7.70.0",
   "items": [
+    {
+      "version": "7.70.0",
+      "date": "2026-12-18",
+      "note": "皮肤 UI：掉血残留条、结果页印章、mania 光柱；四模式判定行避让按键区",
+      "noteEn": "Skin UI: scorebar-ki damage trail, result stamp, mania stage light; per-mode HUD spacing"
+    },
     {
       "version": "7.69.0",
       "date": "2026-12-18",
@@ -12,12 +18,6 @@
       "date": "2026-12-18",
       "note": "没装皮肤的默认样式改成 osu 原版观感：圆圈/滑条头改浅色盘 + combo 色粗环、数字改深色描边、滑条体白边粉芯、光标改带柔光白圆环",
       "noteEn": "Default (no-skin) look now matches osu! classic: light discs with combo-coloured rings, outlined numbers, white-edged sliders, white glowing cursor"
-    },
-    {
-      "version": "7.67.0",
-      "date": "2026-12-18",
-      "note": "皮肤收尾：kiai 背景光、spinner 进度条、mania 判定提示、taiko 高光",
-      "noteEn": "Skin wrap-up: kiai lighting, spinner metre, mania stage hint, taiko hit glow"
     }
   ]
 }

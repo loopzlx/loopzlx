@@ -432,6 +432,9 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
 .osu-hud .hud-combo b { white-space: nowrap; }
 .osu-hud .hud-combo b img { display: inline-block; height: 1.04em; width: auto; margin: 0 -.015em; vertical-align: -.08em; }
 .osu-hud .hud-hp.is-skin { box-shadow: none; background: transparent; }
+.osu-hud .hud-hp { position: relative; }
+.osu-hud .hud-ki { position: absolute; left: 0; top: 0; height: 100%; width: 0; background-size: auto 100%; background-repeat: repeat-x; pointer-events: none; opacity: 0; transition: opacity .2s linear; z-index: 0; }
+.osu-hud .hud-hp i[data-hud="hp"] { position: relative; z-index: 1; }
 
 /* 判定统计：底部中间一行小字 */
 .osu-hud .hud-hits {
@@ -2285,3 +2288,22 @@ html.theme-paper .osu-classics .cl-box, html.theme-paper .cl-tier { border-radiu
   .ed-std-timebox{flex:1}
   .ed-std-hint{display:none}
 }
+
+/* 皮肤结果页：ranking-panel 只做淡底纹，别糊住内容 */
+#osu-result { position: relative; }
+#osu-result.has-skin-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--skin-panel) center / contain no-repeat;
+  opacity: .14;
+  pointer-events: none;
+  z-index: 0;
+}
+#osu-result.has-skin-panel > * { position: relative; z-index: 1; }
+#osu-result .skin-perfect { display: block; height: 34px; width: auto; margin: 4px 0 2px; }
+
+/* 判定行按模式避让底部按键区，别压在按键上 */
+body[data-osu-mode="mania"] .osu-hud .hud-hits { bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
+body[data-osu-mode="taiko"] .osu-hud .hud-hits { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+body[data-osu-mode="catch"] .osu-hud .hud-hits { bottom: calc(78px + env(safe-area-inset-bottom, 0px)); }

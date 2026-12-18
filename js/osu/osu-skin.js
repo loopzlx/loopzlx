@@ -29,6 +29,15 @@
     'followpoint-0': 'follow0', 'followpoint-1': 'follow1',
     'followpoint-2': 'follow2', 'followpoint-3': 'follow3',
     'scorebar-bg': 'scorebarBg', 'scorebar-colour': 'scorebarColour',
+    'scorebar-ki': 'scorebarKi', 'scorebar-kidanger': 'scorebarKiDanger',
+    'scorebar-kidanger2': 'scorebarKiDanger2',
+    'pause-continue': 'pauseContinue', 'pause-retry': 'pauseRetry',
+    'pause-replay': 'pauseReplay', 'pause-back': 'pauseBack',
+    'pause-overlay': 'pauseOverlay', 'pause-button': 'pauseButton',
+    'ranking-panel': 'rankingPanel', 'ranking-perfect': 'rankingPerfect',
+    'ranking-graph': 'rankingGraph',
+    'mania-stage-light': 'stageLight', 'lightingn': 'lightN', 'lightingl': 'lightL',
+    'fruit-catcher-fail': 'catcherFail',
     'hit300': 'hit300', 'hit100': 'hit100', 'hit50': 'hit50', 'hit0': 'hit0',
     'default-0': 'combo0', 'default-1': 'combo1', 'default-2': 'combo2', 'default-3': 'combo3',
     'default-4': 'combo4', 'default-5': 'combo5', 'default-6': 'combo6', 'default-7': 'combo7',
@@ -268,6 +277,70 @@
     return window.JSZip;
   };
 
+  /* 皮肤里的 UI 组件（暂停按钮、结果页面板）落到 DOM 上，仅在有对应贴图时改，保证没皮肤时完全不动 */
+  pack.applyUi = function () {
+    var P = pack;
+    function bg(id, key, hideText) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      var im = P.img(key);
+      if (!im) return;
+      el.style.backgroundImage = 'url(' + P.url(key) + ')';
+      el.style.backgroundSize = hideText ? '100% 100%' : 'contain';
+      el.style.backgroundRepeat = 'no-repeat';
+      el.style.backgroundPosition = 'center';
+      if (hideText) {
+        el.style.color = 'transparent';
+        el.style.border = '0';
+        el.style.boxShadow = 'none';
+        el.style.borderRadius = '0';
+        el.style.background = el.style.background;  /* 保留图片，清掉底色 */
+        el.style.backgroundColor = 'transparent';
+      }
+    }
+    /* 暂停按钮贴图先不铺：这类贴图常是"深色底 + 白字"，铺到深色卡片上等于按钮消失（本轮踩过），
+       只保留 pause-overlay 做整屏底图 */
+    bg('osu-btn-pause', 'pauseButton');
+    var ov = P.img('pauseOverlay');
+    var pz = document.getElementById('osu-pause');
+    if (pz) {
+      if (ov) {
+        pz.style.backgroundImage = 'url(' + P.url('pauseOverlay') + ')';
+        pz.style.backgroundSize = 'cover';
+        pz.style.backgroundPosition = 'center';
+        pz.style.backgroundRepeat = 'no-repeat';
+      } else {
+        pz.style.backgroundImage = '';
+      }
+    }
+  };
+
+  /* 结果页：ranking-panel 只做很淡的底纹（直接铺图会变成一块黑板），全 300 盖 ranking-perfect 印章 */
+  pack.applyResult = function (perfect) {
+    var P = pack;
+    var box = document.getElementById('osu-result');
+    if (!box) return;
+    var panel = P.img('rankingPanel');
+    if (panel) {
+      box.style.setProperty('--skin-panel', 'url(' + P.url('rankingPanel') + ')');
+      box.classList.add('has-skin-panel');
+    } else {
+      box.classList.remove('has-skin-panel');
+      box.style.removeProperty('--skin-panel');
+    }
+    var head = box.querySelector('.osu-result-head');
+    var old = head && head.querySelector('.skin-perfect');
+    if (perfect && P.img('rankingPerfect')) {
+      if (!old && head) {
+        var im = document.createElement('img');
+        im.className = 'skin-perfect';
+        im.src = P.url('rankingPerfect');
+        im.alt = 'PERFECT';
+        head.appendChild(im);
+      }
+    } else if (old && old.parentNode) old.parentNode.removeChild(old);
+  };
+
   pack.load = function (file, onProgress) {
     var Zip = pack.unzip();
     if (!Zip) {
@@ -334,6 +407,7 @@
             if (OSU.setOskSkin) OSU.setOskSkin(pack.name, meta.combo);
             return pack.restore();
           }).then(function () {
+            if (pack.applyUi) pack.applyUi();
             return { name: pack.name, count: Object.keys(pack.imgs).length };
           });
         });

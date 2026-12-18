@@ -117,7 +117,10 @@ var OSU = window.Osu = window.Osu || {};
   G.start = function (chart, modeKey, opts) {
     S.mode = modeKey;
     S.chart = chart;
+    /* 各模式的底部按键区高度不同（mania 4 键、taiko 4 区、catch 左右），给 CSS 一个钩子挪开判定行 */
+    try { document.body.setAttribute('data-osu-mode', modeKey); } catch (e) {}
     S.kiai = chart.kiai || [];
+    if (OSU.skinpack && OSU.skinpack.applyUi) OSU.skinpack.applyUi();
     S.demo = !!chart.demo;
     S.view = 'play';
     OSU.ui.showView('play');
@@ -687,6 +690,14 @@ var OSU = window.Osu = window.Osu || {};
       hud.hp.style.backgroundSize = 'auto 100%';
       hud.hp.style.backgroundRepeat = 'repeat-x';
     }
+    /* scorebar-ki：掉血时残留的那截"刚掉掉的血"，osu 里是一道红边慢慢退回去 */
+    var kiKey = P.img('scorebarKi') ? 'scorebarKi' : (P.img('scorebarKiDanger') ? 'scorebarKiDanger' : '');
+    if (kiKey) {
+      var ki = bar.querySelector('.hud-ki');
+      if (!ki) { ki = document.createElement('i'); ki.className = 'hud-ki'; bar.insertBefore(ki, hud.hp); }
+      ki.style.backgroundImage = 'url(' + P.url(kiKey) + ')';
+      hudCache.kiW = hudCache.kiW || 0;
+    }
     bar._skinBar = P.name;
     return !!P.img('scorebarColour');
   }
@@ -773,6 +784,13 @@ var OSU = window.Osu = window.Osu || {};
       /* 有皮肤血条就用图；没有才走"越低越红"的渐变 */
       if (hudCache.skinBar === 2) hud.hp.style.background = 'transparent';
       else hud.hp.style.background = 'hsl(' + Math.round(2 + hpf * 1.18) + ', 62%, 56%)';
+      var kiEl = hud.hp.parentNode && hud.hp.parentNode.querySelector('.hud-ki');
+      if (kiEl) {
+        if (hudCache.kiW == null || hpf > hudCache.kiW) hudCache.kiW = hpf;
+        else hudCache.kiW = Math.max(hpf, hudCache.kiW - 0.9);
+        kiEl.style.width = hudCache.kiW.toFixed(1) + '%';
+        kiEl.style.opacity = (hudCache.kiW - hpf > 0.3) ? '.85' : '0';
+      }
       hudCache.hp = hpf;
     }
     var cur = U.clamp(S.songTime, 0, S.songEnd || 0);

@@ -239,7 +239,7 @@ var OSU = window.Osu = window.Osu || {};
         ctx.restore();
         /* 原版接盘：按碗宽等比放大，底边贴着判定带 */
         var ratio = cimg.width / Math.max(1, cimg.height);
-        var chh = Math.min(l.h * 0.15, 54);
+        var chh = Math.min(l.h * 0.18, 62);
         var cw = Math.min(pw * 1.8, chh * ratio);
         ctx.drawImage(cimg, px - cw / 2, py + 18 - chh, cw, chh);
       } else {

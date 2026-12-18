@@ -243,6 +243,18 @@ var OSU = window.Osu = window.Osu || {};
           var bw2 = bh2 * (bim.width / bim.height);
           SPm.draw(ctx, 'stageBottom', (l.w - bw2) / 2, jy, bw2, bh2, 1);
         }
+        /* mania-stage-light：每列一根垂直光柱，按住时更亮（原版按键高光） */
+        if (SPm.img('stageLight')) {
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          for (var lc = 0; lc < M.cols; lc++) {
+            var hheld = !!(S.held && S.held[lc]);
+            var lx0 = lc * lw;
+            var al = hheld ? .55 : .16;
+            SPm.draw(ctx, 'stageLight', lx0, 0, lw, jy, al);
+          }
+          ctx.restore();
+        }
         /* stage-hint：判定线中央的一条细条（原版用来提示判定线位置） */
         var him = SPm.img('stageHint');
         if (him && him.width) {

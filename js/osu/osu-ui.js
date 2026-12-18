@@ -1084,6 +1084,12 @@ var OSU = window.Osu = window.Osu || {};
     if (!box) return;
     box.querySelector('#osu-result-rank').textContent = rank;
     box.querySelector('#osu-result-rank').style.color = OSU.rankColor(rank);
+    /* 皮肤结果页：ranking-panel 当底板，全 300 换 ranking-perfect 印章 */
+    if (OSU.skinpack && OSU.skinpack.applyResult) {
+      var cc = S.counts || {};
+      var perfect = !failed && !(cc.MISS || 0) && !(cc.BREAK || 0) && !(cc.MEH || 0) && !(cc.OK || 0) && !(cc.GOOD || 0) && !(cc.GREAT || 0);
+      OSU.skinpack.applyResult(perfect);
+    }
     box.querySelector('#osu-result-title').textContent = failed ? 'FAILED' : (S.practiceMode ? t('practice.badge', 'PRACTICE') : 'RESULT');
     var cnt = S.counts;
     var pp = OSU.pp(S.chart);
