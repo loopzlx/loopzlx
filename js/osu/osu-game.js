@@ -45,6 +45,18 @@ var OSU = window.Osu = window.Osu || {};
     window.addEventListener('resize', function () { G.resize(); });
   };
 
+  /* 游玩背景图：谱面的 bgUrl，没有就用模式底图；换图后让背景缓存失效重画 */
+  var bgImg = null, bgImgUrl = '';
+  G.setPlayBg = function (url) {
+    if (!url || url === bgImgUrl) return;
+    bgImgUrl = url;
+    var im = new Image();
+    im.onload = function () { bgKey = ''; };
+    im.onerror = function () { bgImg = null; bgImgUrl = ''; bgKey = ''; };
+    im.src = url;
+    bgImg = im;
+  };
+
   G.resize = function () {
     var impl = OSU.modes[S.mode] || OSU.modes.mania;
     var base = impl.canvas;
@@ -58,8 +70,7 @@ var OSU = window.Osu = window.Osu || {};
     } else {
       /* 全屏：画布铺满可用区域（和 osu! 一样，playfield 自己按比例居中，四周是背景）。
          mania 的轨道宽度按高度算，避免超宽屏把四列拉成四根柱子。 */
-      w = boxW; h = boxH;
-      if (S.mode === 'mania') w = Math.min(boxW, h * 1.02);
+      w = boxW; h = boxH;   /* 所有模式都铺满：背景要能盖住整屏，轨道宽度由模式自己算 */
     }
     G.view = { w: w, h: h };
     if (!cv) return;
@@ -122,6 +133,8 @@ var OSU = window.Osu = window.Osu || {};
     S.kiai = chart.kiai || [];
     if (OSU.skinpack && OSU.skinpack.applyUi) OSU.skinpack.applyUi();
     S.demo = !!chart.demo;
+    /* 游戏背景：谱面自带 bg → 否则模式底图（和选曲页封面用的是同一套图） */
+    G.setPlayBg(chart.bgUrl || ('img/osu/mode-' + modeKey + '.jpg'));
     S.view = 'play';
     OSU.ui.showView('play');
     OSU.game.resize();
@@ -454,12 +467,24 @@ var OSU = window.Osu = window.Osu || {};
       var b = bgCanvas.getContext('2d');
       b.setTransform(pm, 0, 0, pm, 0, 0);
       if (blurOn && 'filter' in b) b.filter = 'blur(9px)';
+        /* 谱面背景图（原版进图后的那张 bg）：cover 铺满，后面再叠一层暗度 */
+      if (bgImg && bgImg.complete && bgImg.width) {
+        var s2 = Math.max(l.w / bgImg.width, l.h / bgImg.height);
+        var dw = bgImg.width * s2, dh = bgImg.height * s2;
+        b.drawImage(bgImg, (l.w - dw) / 2, (l.h - dh) / 2, dw, dh);
+        b.fillStyle = light ? 'rgba(255,255,255,.18)' : 'rgba(0,0,0,.18)';
+        b.fillRect(0, 0, l.w, l.h);
+      }
       var bg = b.createLinearGradient(0, 0, 0, l.h);
       if (light) {
         /* 浅色主题：游玩底色跟着页面走（纸色/白），音符用深描边，不再一块黑 */
         bg.addColorStop(0, U.rgba(pal.primary, .03));
         bg.addColorStop(.55, U.rgba(pal.bg, .99));
         bg.addColorStop(1, U.rgba(pal.bg, 1));
+      } else if (bgImg && bgImg.complete) {
+        /* 有谱面背景时只用一层很淡的压暗，渐变不能盖死图 */
+        bg.addColorStop(0, 'rgba(0,0,0,.20)');
+        bg.addColorStop(1, 'rgba(0,0,0,.52)');
       } else {
         bg.addColorStop(0, U.rgba(pal.primary, .10));
         bg.addColorStop(1, 'rgba(0,0,0,.55)');

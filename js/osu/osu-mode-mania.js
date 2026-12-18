@@ -171,11 +171,14 @@ var OSU = window.Osu = window.Osu || {};
     layout: function (l) {
       var cols = M.cols, i, out = { x0: 0, w: [], gap: 0 };
       var P = OSU.skinpack, cfg = P && P.maniaFor ? P.maniaFor(cols) : null;
-      var total = l.w;
+      /* 舞台宽：原版 mania 的舞台是 4:3 区里的 512 宽一段，画布铺满后不能再拿 l.w 当 512 用，
+         否则超宽屏会把四列拉成四根柱子。舞台居中，列在舞台里按 ini 摆。 */
+      var stageW = Math.min(l.w, l.h * 1.34);
+      var total = stageW;
       if (cfg && cfg.columnWidth && cfg.columnWidth.length === cols) {
         var scale = total / 512;
         var ws = cfg.columnWidth.map(function (v) { return Math.max(4, v * scale); });
-        var start = (isFinite(cfg.columnStart) ? cfg.columnStart : 0) * scale;
+        var start = (isFinite(cfg.columnStart) ? cfg.columnStart : 0) * scale + (l.w - stageW) / 2;
         var gap = (cfg.columnSpacing && cfg.columnSpacing.length) ? Math.max(0, cfg.columnSpacing[0] * scale * 0.5) : 0;
         var sum = ws.reduce(function (a, b) { return a + b; }, 0) + gap * (cols - 1);
         if (sum > total) { var k = total / sum; ws = ws.map(function (v) { return v * k; }); gap *= k; sum = total; }

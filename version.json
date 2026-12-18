@@ -1,7 +1,13 @@
 {
-  "version": "7.84.1",
+  "version": "7.85.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.85.0",
+      "date": "2026-12-18",
+      "note": "游玩画面铺满整屏 + 谱面背景图（含暗度/模糊设置）",
+      "noteEn": "Full-bleed playfield + beatmap background image with dim/blur"
+    },
     {
       "version": "7.84.1",
       "date": "2026-12-18",

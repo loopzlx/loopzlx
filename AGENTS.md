@@ -670,3 +670,16 @@ npm run release -- --patch --note "中文" --noteEn "English" [--push]
 2. **列分隔线无视 skin.ini 的 `ColumnLineWidth`**：Tom94 这套 4K 段是 `ColumnLine:0,0,0,0,0`（明确不要分隔线），我们却无条件画 3 条 `pal.primary .25` 的细线，粉色键列被切得像格子。现在 `parseIni` 读 `columnLineWidth`（兼容 `ColumnLine` 写法），`layout()` 输出 `lineW[]`，全 0 就一条都不画；皮肤没配这段才回退默认细线。
 
 **给用户的解释材料**：这套皮肤的 mania-key1 是 50×107 的粉色胶囊、mania-note1 是 256×82 银灰圆角条、mania-stage-hint 是 210×178 暗红块带底线。原版把 key 图纵向拉满整列当轨道底，note 按列宽等比缩 → 4K 列宽只有 28/24/24/28（该皮肤 ini 自己写的），所以画出来就是"画面正中一条窄粉色竖带 + 细银条音符"，不是我们缩错了。
+
+## §61 7.85.0 游玩画面铺满 + 谱面背景图
+
+用户贴 2560×1600 截图：「排版很奇怪，背景全部覆盖，还有完善显示游戏背景功能」。三条对应三处改：
+
+1. **画布不再限宽**：`G.resize` 里原来给 mania 加了一条 `w = Math.min(boxW, h * 1.02)`（为了别把四列拉成柱子），结果整块 playfield 缩成中间一个方块，四周露出页面底色——这就是"排版很奇怪"。改成所有模式 `w = boxW, h = boxH` 铺满。
+2. **mania 轨道宽改由"舞台宽"决定**：`layout()` 里 `total = Math.min(l.w, l.h * 1.34)`（原版 mania 舞台是 4:3 区里 512 宽那一段），`x0` 再补 `(l.w - stageW) / 2` 居中。这样铺满之后四列不会被超宽屏拉成四根柱子。
+3. **补齐"游戏背景"**：新增 `G.setPlayBg(url)`，`G.start` 里取 `chart.bgUrl || 'img/osu/mode-<mode>.jpg'`；背景图在背景缓存 canvas 里按 cover 绘制（跟渐变、网格画在同一张离屏图上，设置里的模糊 `bgBlur` 会一起糊到），有图时渐变改成半透明压暗，最后再叠用户设置的 `bgDim`。
+   - 谱面背景来自 `.osz` 的 bg（已在库里的 `bgUrl` blob），demo 谱没有 bg 就退回 `img/osu/mode-*.jpg`，选曲页封面用的也是这套图，观感一致。
+   - `bgImg.onload → bgKey = ''` 让缓存失效重画，避免图还没 decode 就定格成纯渐变。
+
+**顺带确认**：catch 之前"水果只在左上角 + 一条虚线"其实是 demo 谱本身的样子，铺满 + 背景图之后水果（strawberry / orange / lime）和接盘都正常了，不是 bug。
+**留着的疑点**：taiko 鼓条右端在这套皮肤里是 60×124 的纯白块（`taiko-roll-end`），mid 是 1×124 的白线，画出来像"悬空白框"，属于皮肤素材本身，暂不动。
