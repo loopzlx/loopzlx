@@ -1,6 +1,12 @@
 {
-  "version": "7.90.0",
+  "version": "7.90.1",
   "items": [
+    {
+      "version": "7.90.1",
+      "date": "2026-12-18",
+      "note": "皮肤加载重写：按 skin.ini 所在层挑图、@2x 按半尺寸降采样、动画帧优先、HitCirclePrefix 数字图生效、补齐太鼓判定图与 SS 的 ranking-X，清掉整段重复定义",
+      "noteEn": "Skin loader rewritten: pick assets from the skin.ini layer, half-scale @2x art, prefer animation frames, make HitCirclePrefix digits work, add taiko judgement art and ranking-X as SS, drop the duplicated block"
+    },
     {
       "version": "7.90.0",
       "date": "2026-12-18",
@@ -12,12 +18,6 @@
       "date": "2026-12-18",
       "note": "故事板：支持 .osb 与谱面内联 Sprite/Animation（F/M/S/V/R/C/P、Loop、Trigger、33 种缓动），结算 RETRY/REPLAY/BACK 改用皮肤贴图",
       "noteEn": "Storyboard: .osb and inline Sprite/Animation (F/M/S/V/R/C/P, loops, triggers, 33 easings); result buttons use skin art"
-    },
-    {
-      "version": "7.88.0",
-      "date": "2026-12-18",
-      "note": "谱面背景视频：支持 [Events] Video，静音跟随音乐，DT/HT 同步变速，设置里可关",
-      "noteEn": "Beatmap background video: [Events] Video support, muted and synced, follows DT/HT rate, toggle in settings"
     }
   ]
 }

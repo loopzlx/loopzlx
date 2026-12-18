@@ -706,9 +706,14 @@ var OSU = window.Osu = window.Osu || {};
           var jmMania = { PERFECT: 'mania-hit300g', GREAT: 'mania-hit300', GOOD: 'mania-hit200', OK: 'mania-hit100', MEH: 'mania-hit50', MISS: 'mania-hit0', BREAK: 'mania-hit0' };
           var nm = String(it.name || '').toUpperCase();
           var cand = S.mode === 'mania' ? (P.has(jmMania[nm]) ? jmMania[nm] : null) : jm[nm];
+          if (cand && S.mode === 'taiko') {
+            /* 太鼓有自己的一套判定图：taiko-hit300g 是大音符满判，taiko-hit300 是普通 300 */
+            var tk = 'taiko-' + cand;
+            if (nm === 'PERFECT' && P.has('taiko-hit300g')) tk = 'taiko-hit300g';
+            if (P.has(tk)) cand = tk;
+          }
           if (cand) {
-            if (S.mode !== 'mania' && P.has('mania-' + cand)) cand = 'mania-' + cand;
-            /* kiai 段用带 k 的版本（hit300k / hit100k），这是原版皮肤的惯例 */
+            /* kiai 段用带 k 的版本（hit300k / hit100k / taiko-hit300k），这是原版皮肤的惯例 */
             if (S.kiai && P.has(cand + 'k')) cand = cand + 'k';
             if (P.has(cand)) jk = cand;
           }
@@ -716,12 +721,9 @@ var OSU = window.Osu = window.Osu || {};
         if (jk) {
           var im = P.img(jk);
           /* hit300-0 / -1 / -2 这类是命中动画帧：按 age 顺序播，没有帧就画单张 */
-          var frames = [], fi;
-          for (fi = 0; fi < 10; fi++) {
-            var fr = P.img('num:' + jk + ':' + fi);
-            if (!fr) break;
-            frames.push(fr);
-          }
+          /* hit300-0 / -1 / -2 这类是命中动画帧：加载时存在 key#帧号 上，按 age 顺序播 */
+          var fn = P.frameCount(jk), frames = [], fi;
+          if (fn > 1) for (fi = 0; fi < Math.min(24, fn); fi++) frames.push(P.frame(jk, fi));
           if (frames.length) im = frames[Math.min(frames.length - 1, Math.floor(age * frames.length * 1.15))];
           if (im && im.width) {
             var jh = l.h * 0.12 * (1 - age * 0.15);

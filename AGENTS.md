@@ -793,3 +793,27 @@ osu!stable 的 `[Events]` 里 `Video,offset,"file.mp4"` 是「有视频就放视
 **仍然要说清楚的**：lazer 主线的 taiko pp 已经换成「UR 估计 + 节奏惩罚 + 单色体力」，依赖 `RhythmDifficulty` / `MonoStaminaFactor` / `ConsistencyFactor` 这几个本地算不出来的属性，所以 taiko 只能沿用 ppv2 结构近似；mania/catch 是照 lazer 公式搬的，但 SR 本身是本地标定模型，和官网同一张图差 0.1–0.5★、几十 pp 都正常。完整移植 lazer 难度计算器（单 Aim 就依赖十几个类、数千行 C#）仍然判定为不划算，不做。
 
 **验证**：`/tmp/t151.py` 标定测量、`/tmp/t152.py` 三模式 pp 场景、`/tmp/t153.py` 带 Firstus 皮肤跑 taiko/catch/mania 结算（`showView('result') + showResult(false)`，卡片无溢出、pp 与 `EST` 正常显示、无 pageerror）。
+
+## §68 · 7.90.1 皮肤加载链路重写
+用户反馈「skin 加载有很多根本不对」。拿 `Firstus 10-08-17.osk`（Tom94's skin）逐条对着 osu! 的读取规则核，确实是整条挑选逻辑都有问题，不是缺一两张图。
+
+**根因一：挑图规则是扣分拼出来的 hack。** 旧 `realZipName` 用 `(hd ? 10 : 0) - 层数*3 - 帧号` 给每个候选打分，同 key 最高分胜出。后果：
+- `@2x` 得 +10 分，永远压掉普通图，但加载时**没有按一半尺寸降采样** → `reversearrow@2x.png`（156×116）直接当 78×58 的箭头用，活生生画成两倍大；
+- `- 帧号` 让「无编号原图」优先于动画帧，而 osu! 是有编号帧就用动画；
+- `- 层数*3` 让根目录的 1px「隐藏占位」能压掉子目录里真正的图，同时子目录里作者塞的备份又能冒充皮肤内容。
+
+现在按 osu! 的真实规则重写：**先定皮肤根目录**（有 `skin.ini` 的那层；没有就取最浅一层），**只在这一层里挑**，子目录（`Tom94/` 这种整包备份）一律忽略；层内同 key 优先 `@2x`，有 `#0` 帧就用第 0 帧当主图，其余帧挂成 `key#帧号`。
+
+**根因二：`@2x` 只有优先级、没有缩放。** 新增 `halfBlob()`：`@2x` 图解码后画到一半尺寸的 canvas 再 `toBlob` 回 PNG，存的直接是逻辑尺寸，`restore` 不用再区分。顺手补了 `bytesToImg` 里 objectURL 从没 revoke 的泄漏。
+
+**根因三：`HitCirclePrefix` / `ScorePrefix` 的数字图从来没生效。** `MAP` 把 `default-0` 映射成 `combo0`、`score-0` 映射成 `score0`，于是 `pack.numFor('default', 0)` 去找 `num:default:0` 永远找不到，`hasNumSet()` 恒为 false —— skin.ini 写了 `HitCirclePrefix: default` 也白写。现在 `baseName` 对任何 `<前缀>-<数字>` 额外产出一个 `num:<前缀>:<数字>` 别名一起入库（`default-*`、`score-*` 两套都能命中），`osu-mode-standard.js` 的 `comboNumber` 那条「优先 HitCirclePrefix 那套」的分支才真正跑起来。
+
+**根因四：MAP 漏了整整几族元素。** 补齐：`taiko-hit300/300g/300k/100/100k/50/0`（太鼓一套判定图，之前完全没加载，只能退到 hit300）、`hit300g/hit300k/hit100k/hit50k`、`sliderstartcircleoverlay` / `sliderendcircleoverlay`、`sliderpoint10/30`、`hitcircleselect`、`taiko-bar-right-glow`、`section-pass/fail`、`star`、`play-skip`、`play-warningarrow`、以及 `ranking-x → rankingSS`、`ranking-xh → rankingXH`（老皮肤的 SS 图就叫 `ranking-X`，之前 SS 结算永远退文字）。
+
+**顺带修的两处使用端**：
+- `osu-game.js` 判定图动画帧读的是 `P.img('num:' + jk + ':' + fi)`，而帧存在 `jk + '#帧号'` 上 → **hit300-0/-1/-2 的命中动画从来没播过**。改成 `P.frameCount(jk)` + `P.frame(jk, i)`。
+- 同一段里有一行 `if (S.mode !== 'mania' && P.has('mania-' + cand)) cand = 'mania-' + cand;`，会把 std/taiko/catch 的 `hit300` 换成 mania 的图，纯属错位；删掉，换成太鼓专用映射（PERFECT 且有大音符图用 `taiko-hit300g`，其余 `taiko-hit<档>`）。
+
+**清理**：`osu-skin.js` 里 `pack.url/img/frame/frameCount/tinted/draw`、`AUDIO_MAP`、`soundKey`、`db/tx/bytesToImg/restore`、`baseName/realZipName` **各有两份完全一样的定义**（第二份覆盖第一份，改一份等于没改），这轮删掉重复段。删的时候踩了个坑：`baseName` 在文件里出现在 `parseIni` 之前，按「从 baseName 替换到 pack.unzip」切会把 `parseIni/applyIni/maniaFor/numFor/digitBase` 和 `hex3` 一起切掉，加载时直接报 `parseIni is not defined`、`hex3 is not defined` —— 所以要在共享的 `stuck-loop` 之外另记一笔：**改这个文件先 `grep -n "^  function \|^  pack\."` 看一遍定义顺序**。
+
+**验证**：同一份 osk 加载后入库 key 从 205 → 244；`reverseArrow` 从 156×116 → 78×58（@2x 降采样生效）；`num:default:0..9`（55×61）、`num:score:0..9` 都在；`taikoHit*` 七张 256×256 齐；`rankingSS`/`rankingXH` 均有图；`fonts.hitCirclePrefix = 'default'`、`maniaSections = [4,5,6,7,8]`、`combo = ['#cc3300','#0099ff','#33ff33','#999933','#ffffff']` 都能解析出来。四模式实跑截图：std 圆圈数字用的是皮肤的 `default-5`、combo 色 `#cc3300`；taiko 红蓝鼓 + pippidon；catch 水果贴图 + 接盘；mania 按 `ColumnWidth 28,24,24,28` 的窄列 + 皮肤音符。无 pageerror。

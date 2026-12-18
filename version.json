@@ -1,7 +1,13 @@
 {
-  "version": "7.90.0",
+  "version": "7.90.1",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.90.1",
+      "date": "2026-12-18",
+      "note": "皮肤加载重写：按 skin.ini 所在层挑图、@2x 按半尺寸降采样、动画帧优先、HitCirclePrefix 数字图生效、补齐太鼓判定图与 SS 的 ranking-X，清掉整段重复定义",
+      "noteEn": "Skin loader rewritten: pick assets from the skin.ini layer, half-scale @2x art, prefer animation frames, make HitCirclePrefix digits work, add taiko judgement art and ranking-X as SS, drop the duplicated block"
+    },
     {
       "version": "7.90.0",
       "date": "2026-12-18",

@@ -41,6 +41,17 @@
     'ranking-panel': 'rankingPanel', 'ranking-perfect': 'rankingPerfect',
     'ranking-graph': 'rankingGraph',
     /* 评级字母贴图（原版结算中间那张大字母） */
+    'sliderpoint10': 'sliderPoint10', 'sliderpoint30': 'sliderPoint30',
+    'hitcircleselect': 'hitcircleSelect',
+    'sliderstartcircleoverlay': 'sliderStartOverlay', 'sliderendcircleoverlay': 'sliderEndOverlay',
+    'hit300g': 'hit300g', 'hit300k': 'hit300k', 'hit100k': 'hit100k', 'hit50k': 'hit50k',
+    'taiko-hit300': 'taikoHit300', 'taiko-hit300g': 'taikoHit300g', 'taiko-hit300k': 'taikoHit300k',
+    'taiko-hit100': 'taikoHit100', 'taiko-hit100k': 'taikoHit100k', 'taiko-hit50': 'taikoHit50',
+    'taiko-hit0': 'taikoHit0', 'taiko-bar-right-glow': 'taikoBarRightGlow',
+    'section-pass': 'sectionPass', 'section-fail': 'sectionFail', 'star': 'star',
+    'play-skip': 'playSkip', 'play-warningarrow': 'playWarn',
+    'ranking-x': 'rankingSS', 'ranking-xh': 'rankingXH',
+    'ranking-s': 'rankingS', 'ranking-sh': 'rankingSH',
     'ranking-a': 'rankingA', 'ranking-b': 'rankingB', 'ranking-c': 'rankingC',
     'ranking-d': 'rankingD', 'ranking-s': 'rankingS', 'ranking-ss': 'rankingSS',
     'ranking-sh': 'rankingSH', 'ranking-xh': 'rankingXH', 'ranking-f': 'rankingF',
@@ -234,10 +245,26 @@
   function bytesToImg(blob) {
     return new Promise(function (res, rej) {
       var url = URL.createObjectURL(blob), im = new Image();
-      im.onload = function () { res(im); };
+      im.onload = function () { URL.revokeObjectURL(url); res(im); };
       im.onerror = function () { URL.revokeObjectURL(url); rej(new Error('decode fail')); };
       im.src = url;
     });
+  }
+
+  /* @2x 是 HiDPI 用的 2 倍图，osu! 按一半逻辑尺寸画；这里直接降采样成逻辑尺寸存库 */
+  function halfBlob(blob) {
+    return bytesToImg(blob).then(function (im) {
+      if (im.width < 4 || im.height < 4) return blob;
+      var cv = document.createElement('canvas');
+      cv.width = Math.max(1, Math.round(im.width / 2));
+      cv.height = Math.max(1, Math.round(im.height / 2));
+      var c2 = cv.getContext('2d');
+      c2.imageSmoothingQuality = 'high';
+      c2.drawImage(im, 0, 0, cv.width, cv.height);
+      return new Promise(function (res) {
+        try { cv.toBlob(function (b) { res(b || blob); }, 'image/png'); } catch (e) { res(blob); }
+      });
+    }).catch(function () { return blob; });
   }
 
   /* ---------- 读取 / 恢复 ---------- */
@@ -282,43 +309,73 @@
   };
 
   /* ---------- 解析 .osk ---------- */
+  /* 文件名 → { key, hd(是否 @2x), frame(动画帧号), num(数字图别名) }
+     osu! 认 @2x 高清版、<元素>-<帧号> 动画、<前缀>-<数字> 数字图，这里一次拆干净 */
   function baseName(p) {
     var b = String(p).split('/').pop().split('\\').pop();
     var hd = /@2x/i.test(b);
     var n = b.replace(/\.[^.]+$/, '').replace(/@2x/i, '').trim().toLowerCase();
-    var k = MAP[n];
+    var k = MAP[n], frame = null, num = '';
+    var md = /^([a-z0-9_]+)-([0-9])$/.exec(n);
+    if (md && !MAP[md[1]]) num = 'num:' + md[1] + ':' + md[2];
     if (!k) {
-      /* 已知键带 -数字 后缀 = 该元素的动画帧（scorebar-colour-0、hitcircleoverlay-0/1/2、
-         lighting-0..13 这类），归到同一个键上，取第 0 帧当主图 */
       var mf = /^(.+)-([0-9]+)$/.exec(n);
-      if (mf && MAP[mf[1]]) return { key: MAP[mf[1]], hd: hd, raw: b, frame: +mf[2] };
-      /* pippidon 的帧名没有连字符：pippidonidle0..5 / kiai0..3 / clear0..6 / fail0..1 */
-      var mp = /^(pippidon(idle|kiai|clear|fail))([0-9]+)$/.exec(n);
-      if (mp) return { key: MAP[mp[1]], hd: hd, raw: b, frame: +mp[3] };
-      /* 任意 <前缀>-<数字>.png 都当一套数字图（HitCirclePrefix / 自定义字体都靠这个） */
-      var m = /^([a-z0-9_]+)-([0-9])$/.exec(n);
-      if (m) k = 'num:' + m[1] + ':' + m[2];
+      if (mf && MAP[mf[1]]) { k = MAP[mf[1]]; frame = +mf[2]; }
+      else {
+        /* pippidon 的帧名没有连字符：pippidonidle0..5 / kiai0..3 / clear0..6 / fail0..1 */
+        var mp = /^(pippidon(idle|kiai|clear|fail))([0-9]+)$/.exec(n);
+        if (mp) { k = MAP[mp[1]]; frame = +mp[3]; }
+        else if (num) k = num;
+      }
     }
-    return { key: k || '', hd: hd, raw: b };
+    return { key: k || '', hd: hd, raw: b, frame: frame, num: k === num ? '' : num };
   }
 
+  /* 挑图：先定皮肤根目录（有 skin.ini 的那层，没有就取最浅一层），只在这一层里挑。
+     层内同 key 优先 @2x（HiDPI，按一半尺寸用），带编号帧的优先第 0 帧（osu! 动画优先于单图）。
+     以前是「层数越浅分越高 + 帧号减分」，结果根目录的 1px 隐藏占位能压掉真正的图，
+     子目录里的备份又能冒充皮肤内容 —— 这条规则整个换掉 */
   function realZipName(z) {
-    /* 有些皮肤把文件放在子目录里，挑名字最短的那份（根目录优先） */
-    var keys = Object.keys(z.files);
-    var best = {};
-    keys.forEach(function (k) {
-      var f = z.files[k];
-      if (!f || f.dir) return;
+    var names = [];
+    Object.keys(z.files).forEach(function (k) { var f = z.files[k]; if (f && !f.dir) names.push(k); });
+    var root = null;
+    for (var i = 0; i < names.length; i++) {
+      if (/(^|\/)skin\.ini$/i.test(names[i])) { root = names[i].replace(/skin\.ini$/i, ''); break; }
+    }
+    if (root === null) {
+      var min = 99;
+      names.forEach(function (k) { var d = k.split('/').length - 1; if (d < min) min = d; });
+      root = '';
+      if (min > 0) {
+        for (var q = 0; q < names.length; q++) {
+          if (names[q].split('/').length - 1 === min) { root = names[q].slice(0, names[q].lastIndexOf('/') + 1); break; }
+        }
+      }
+    }
+    var pics = {}, frames = {};
+    function put(map, idx, path, hd) {
+      var cur = map[idx], score = hd ? 10 : 0;
+      if (!cur || score > cur.score) map[idx] = { path: path, score: score, hd: hd };
+    }
+    names.forEach(function (k) {
+      var rel = k.indexOf(root) === 0 ? k.slice(root.length) : k;
+      if (rel.indexOf('/') >= 0) return;          /* 子目录是作者塞的备份/多皮肤，不认 */
       var b = baseName(k);
       if (!b.key) return;
-      var cur = best[b.key];
-      /* 没编号的原图优先，其次第 0 帧，再按帧号（动画帧只是没有原图时的替代） */
-      var score = (b.hd ? 10 : 0) - (k.split('/').length - 1) * 3 - (b.frame != null ? b.frame + 1 : 0);
-      if (!cur || score > cur.score) best[b.key] = { path: k, score: score, hd: b.hd, frames: cur && cur.frames };
-      if (b.frame != null) {
-        var fm = best[b.key].frames || (best[b.key].frames = {});
-        if (!fm[b.frame] || score > fm[b.frame].score) fm[b.frame] = { path: k, score: score };
+      if (b.frame != null) put(frames, b.key + '#' + b.frame, k, b.hd);
+      put(pics, b.key, k, b.hd);
+      if (b.num) put(pics, b.num, k, b.hd);
+    });
+    var best = {};
+    Object.keys(pics).forEach(function (k) { best[k] = { path: pics[k].path, hd: pics[k].hd }; });
+    Object.keys(frames).forEach(function (k) {
+      var key = k.split('#')[0], n = +k.split('#')[1];
+      var fr = frames[k];
+      if (!best[key] || n === 0) {
+        if (n === 0 || !best[key]) best[key] = { path: fr.path, hd: fr.hd };
       }
+      var tgt = best[key] || (best[key] = { path: fr.path, hd: fr.hd });
+      (tgt.frames || (tgt.frames = {}))[n] = { path: fr.path, hd: fr.hd };
     });
     return best;
   }
@@ -451,199 +508,6 @@
     if (kind === 'combo') return pack.img('combo0') ? 'combo' : (pack.img('score0') ? 'score' : '');
     return pack.img('score0') ? 'score' : (pack.img('combo0') ? 'combo' : '');
   };
-
-  /* 皮肤图的 objectURL（给 DOM/CSS 用，比如 HP 条、分数数字），按 img 缓存一份 */
-  pack.url = function (k) {
-    var im = pack.imgs[k];
-    if (!im) return '';
-    if (!im._url) {
-      try {
-        var cv = document.createElement('canvas');
-        cv.width = im.width; cv.height = im.height;
-        cv.getContext('2d').drawImage(im, 0, 0);
-        im._url = cv.toDataURL('image/png');
-      } catch (e) { im._url = ''; }
-    }
-    return im._url;
-  };
-  pack.img = function (k) { var im = pack.imgs[k]; return blankIm(im) ? null : im; };
-  /* 动画帧：pippidonidle0..5 这类按帧号取，缺帧回退主图 */
-  pack.frame = function (k, i) { var im = pack.imgs[k + '#' + i]; return blankIm(im) ? pack.img(k) : im; };
-  pack.frameCount = function (k) {
-    var n = 0;
-    while (pack.imgs[k + '#' + n]) n++;
-    return n || (pack.img(k) ? 1 : 0);
-  };
-  /* 原版 hitcircle 是灰白图，靠 combo 色染上去；这里用离屏 source-in 染色并缓存 */
-  var tintCache = {};
-  pack.tinted = function (k, color, w, h) {
-    var im = pack.imgs[k];
-    if (!im) return null;
-    w = Math.max(8, Math.round(w)); h = Math.max(8, Math.round(h));
-    var key = k + '|' + color + '|' + w + 'x' + h;
-    if (tintCache[key]) return tintCache[key];
-    var cv = document.createElement('canvas');
-    cv.width = w; cv.height = h;
-    var c2 = cv.getContext('2d');
-    c2.drawImage(im, 0, 0, w, h);
-    c2.globalCompositeOperation = 'source-in';
-    c2.fillStyle = color;
-    c2.fillRect(0, 0, w, h);
-    tintCache[key] = cv;
-    return cv;
-  };
-  pack.clearTint = function () { tintCache = {}; };
-
-  pack.draw = function (ctx, k, x, y, w, h, alpha) {
-    var im = pack.imgs[k];
-    if (!im) return false;
-    var a0 = ctx.globalAlpha;
-    if (alpha != null) ctx.globalAlpha = a0 * alpha;
-    ctx.drawImage(im, x, y, w, h);
-    ctx.globalAlpha = a0;
-    return true;
-  };
-
-  /* zip 里的音效文件名（去扩展名小写）→ 本站 key。只收常用的几类，避免把整包 bgm 塞进库 */
-  /* 音效名 → key。三套采样（normal/soft/drum）分开存，播放时按 timing point 选；
-     不在表里的 <set>-<hitxxx> 交给 soundKey() 的正则收（finish/whistle 就那么来的） */
-  var AUDIO_MAP = {
-    'hitnormal': 'snd:hitnormal', 'hitclap': 'snd:hitclap',
-    'hitfinish': 'snd:hitfinish', 'hitwhistle': 'snd:hitwhistle',
-    'normal-hitnormal': 'snd:normal:hitnormal', 'soft-hitnormal': 'snd:soft:hitnormal',
-    'normal-hitclap': 'snd:normal:hitclap', 'soft-hitclap': 'snd:soft:hitclap',
-    'drum-hitnormal': 'snd:drumHit', 'normal-hitnormal-drum': 'snd:drumHit',
-    'taiko-normal-hitnormal': 'snd:drumHit', 'taiko-normal-hitclap': 'snd:taikoClap',
-    'combobreak': 'snd:combobreak', 'spinnertick': 'snd:spinnertick',
-    'spinnerbonus': 'snd:spinnerbonus',
-    'sliderslide': 'snd:sliderslide', 'sliderwhistle': 'snd:sliderwhistle'
-  };
-  function soundKey(nm) {
-    var k = AUDIO_MAP[nm];
-    if (k) return k;
-    var m = /^(normal|soft|drum)-(hitnormal|hitclap|hitfinish|hitwhistle)$/.exec(nm);
-    return m ? 'snd:' + m[1] + ':' + m[2] : '';
-  }
-
-  /* ---------- IndexedDB ---------- */
-  var dbP = null;
-  function db() {
-    if (dbP) return dbP;
-    dbP = new Promise(function (res, rej) {
-      if (!('indexedDB' in window)) { rej(new Error('no idb')); return; }
-      var req = indexedDB.open(DB_NAME, DB_VER);
-      req.onupgradeneeded = function () {
-        var d = req.result;
-        if (!d.objectStoreNames.contains(STORE)) d.createObjectStore(STORE, { keyPath: 'key' });
-      };
-      req.onsuccess = function () { res(req.result); };
-      req.onerror = function () { rej(req.error || new Error('idb fail')); };
-      req.onblocked = function () { rej(new Error('idb blocked')); };
-    });
-    return dbP;
-  }
-
-  function tx(mode, fn) {
-    return db().then(function (d) {
-      return new Promise(function (res, rej) {
-        var t = d.transaction(STORE, mode), st = t.objectStore(STORE), out = null;
-        out = fn(st);
-        t.oncomplete = function () { res(out && out.result !== undefined ? out.result : out); };
-        t.onerror = function () { rej(t.error || new Error('tx fail')); };
-        t.onabort = function () { rej(t.error || new Error('tx abort')); };
-      });
-    });
-  }
-
-  function bytesToImg(blob) {
-    return new Promise(function (res, rej) {
-      var url = URL.createObjectURL(blob), im = new Image();
-      im.onload = function () { res(im); };
-      im.onerror = function () { URL.revokeObjectURL(url); rej(new Error('decode fail')); };
-      im.src = url;
-    });
-  }
-
-  /* ---------- 读取 / 恢复 ---------- */
-  pack.restore = function () {
-    return db().then(function (d) {
-      return new Promise(function (res) {
-        var t = d.transaction(STORE, 'readonly'), st = t.objectStore(STORE), rows = [];
-        var rq = st.openCursor();
-        rq.onsuccess = function () {
-          var c = rq.result;
-          if (c) { rows.push(c.value); c.continue(); return; }
-          t.oncomplete = function () {
-            var jobs = [];
-            pack.imgs = {}; pack.name = ''; pack.combo = null; pack.snd = {};
-            rows.forEach(function (r) {
-              if (r.key === '__meta') {
-                pack.name = r.name || ''; pack.combo = r.combo || null; return;
-              }
-              if (!r.blob) return;
-              if (String(r.key).indexOf('snd:') === 0) {
-                if (OSU.audio && OSU.audio.decode) {
-                  jobs.push(OSU.audio.decode(r.blob).then(function (buf) { pack.snd[r.key] = buf; }).catch(function () {}));
-                }
-                return;
-              }
-              jobs.push(bytesToImg(r.blob).then(function (im) {
-                im._key = r.key; pack.imgs[r.key] = im;
-              }).catch(function () {}));
-            });
-            Promise.all(jobs).then(function () {
-              pack.ready = Object.keys(pack.imgs).length > 0;
-              if (OSU.settings && pack.combo && OSU.setOskSkin) OSU.setOskSkin(pack.name, pack.combo);
-              res(pack);
-            });
-          };
-        };
-        rq.onerror = function () { res(pack); };
-      });
-    }).catch(function () { return pack; });
-  };
-
-  /* ---------- 解析 .osk ---------- */
-  function baseName(p) {
-    var b = String(p).split('/').pop().split('\\').pop();
-    var hd = /@2x/i.test(b);
-    var n = b.replace(/\.[^.]+$/, '').replace(/@2x/i, '').trim().toLowerCase();
-    var k = MAP[n];
-    if (!k) {
-      /* 已知键带 -数字 后缀 = 该元素的动画帧（scorebar-colour-0、hitcircleoverlay-0/1/2、
-         lighting-0..13 这类），归到同一个键上，取第 0 帧当主图 */
-      var mf = /^(.+)-([0-9]+)$/.exec(n);
-      if (mf && MAP[mf[1]]) return { key: MAP[mf[1]], hd: hd, raw: b, frame: +mf[2] };
-      /* pippidon 的帧名没有连字符：pippidonidle0..5 / kiai0..3 / clear0..6 / fail0..1 */
-      var mp = /^(pippidon(idle|kiai|clear|fail))([0-9]+)$/.exec(n);
-      if (mp) return { key: MAP[mp[1]], hd: hd, raw: b, frame: +mp[3] };
-      /* 任意 <前缀>-<数字>.png 都当一套数字图（HitCirclePrefix / 自定义字体都靠这个） */
-      var m = /^([a-z0-9_]+)-([0-9])$/.exec(n);
-      if (m) k = 'num:' + m[1] + ':' + m[2];
-    }
-    return { key: k || '', hd: hd, raw: b };
-  }
-
-  function realZipName(z) {
-    /* 有些皮肤把文件放在子目录里，挑名字最短的那份（根目录优先） */
-    var keys = Object.keys(z.files);
-    var best = {};
-    keys.forEach(function (k) {
-      var f = z.files[k];
-      if (!f || f.dir) return;
-      var b = baseName(k);
-      if (!b.key) return;
-      var cur = best[b.key];
-      /* 没编号的原图优先，其次第 0 帧，再按帧号（动画帧只是没有原图时的替代） */
-      var score = (b.hd ? 10 : 0) - (k.split('/').length - 1) * 3 - (b.frame != null ? b.frame + 1 : 0);
-      if (!cur || score > cur.score) best[b.key] = { path: k, score: score, hd: b.hd, frames: cur && cur.frames };
-      if (b.frame != null) {
-        var fm = best[b.key].frames || (best[b.key].frames = {});
-        if (!fm[b.frame] || score > fm[b.frame].score) fm[b.frame] = { path: k, score: score };
-      }
-    });
-    return best;
-  }
 
   pack.unzip = function () {
     return window.JSZip;
@@ -927,17 +791,18 @@
         /* 主图 + 该元素的动画帧（key#帧号）一起解出来 */
         var jobs = [];
         keys.forEach(function (k) {
-          jobs.push({ store: k, path: picks[k].path });
+          jobs.push({ store: k, path: picks[k].path, hd: picks[k].hd });
           var fr = picks[k].frames;
-          if (fr) Object.keys(fr).forEach(function (f) { jobs.push({ store: k + '#' + f, path: fr[f].path }); });
+          if (fr) Object.keys(fr).forEach(function (f) { jobs.push({ store: k + '#' + f, path: fr[f].path, hd: fr[f].hd }); });
         });
         return Promise.all(jobs.map(function (job) {
           var p = job;
           return z.files[p.path].async('blob').then(function (blob) {
-            if (blob && blob.size && blob.size < 2.5 * 1024 * 1024) {
-              rows.push({ key: p.store, blob: blob, name: meta.name });
-            }
-            done++; if (onProgress) onProgress(done, total);
+            if (!(blob && blob.size && blob.size < 2.5 * 1024 * 1024)) { done++; return; }
+            return (p.hd ? halfBlob(blob) : Promise.resolve(blob)).then(function (b2) {
+              rows.push({ key: p.store, blob: b2, name: meta.name });
+              done++; if (onProgress) onProgress(done, total);
+            });
           }).catch(function () { done++; });
         })).then(function () {
           if (!rows.length) throw new Error('no usable images');
