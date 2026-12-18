@@ -396,6 +396,136 @@ var OSU = window.Osu = window.Osu || {};
     return c;
   };
 
+  /* ---- taiko / catch / mania 的 strain：结构同 std（400ms 分段取峰值、0.9 衰减加权），
+     权重按各自玩法定，只是不做逐位复刻 ---- */
+  function strainSections(items, decay, rate, weightFn) {
+    var cur = 0, peak = 0, sectionEnd = -1, peaks = [], prev = null;
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i], tMs = it.t * 1000;
+      if (!prev) { prev = it; sectionEnd = tMs + 400; continue; }
+      var dt = Math.max(0, (tMs - prev.t * 1000) / rate);
+      if (dt > 2000) cur = 0;                       /* 长空档等于重新开始积累 */
+      cur = Math.pow(decay, dt / 1000) * cur + weightFn(it, prev, dt);
+      if (tMs > sectionEnd) { peaks.push(peak); peak = 0; sectionEnd = tMs + 400; }
+      if (cur > peak) peak = cur;
+      prev = it;
+    }
+    peaks.push(peak);
+    peaks.sort(function (a, b) { return b - a; });
+    var sum = 0, w = 1;
+    for (var k = 0; k < peaks.length; k++) { sum += peaks[k] * w; w *= 0.9; }
+    return sum;
+  }
+
+  /* taiko：dt 越紧越难，单色长串（体力）与换色（手）都加成，大音符更重 */
+  function taikoItems(chart, rate) {
+    var objs = chart.objects || [], out = [], r = rate || 1;
+    for (var i = 0; i < objs.length; i++) {
+      var o = objs[i];
+      if (o.type === 'spinner') continue;
+      out.push({ t: o.time / r, kat: (o.hitSound & 10) !== 0, big: (o.hitSound & 4) !== 0, roll: o.type === 'slider' });
+    }
+    return out;
+  }
+  function taikoWeight(n, p, dt) {
+    var w;
+    if (dt <= 60) w = 2.0; else if (dt <= 90) w = 1.7; else if (dt <= 120) w = 1.45;
+    else if (dt <= 170) w = 1.15; else if (dt <= 240) w = 0.95; else if (dt <= 340) w = 0.8; else w = 0.55;
+    if (dt <= 170 && n.kat === p.kat) w += 0.3;     /* 单色串：纯体力 */
+    if (dt <= 130 && n.kat !== p.kat) w += 0.4;     /* 换色：最难的一类 */
+    if (n.big) w += 0.5;
+    if (n.roll) w *= 0.6;
+    return w;
+  }
+
+  /* catch：横向位移速度决定难度（dx/dt），大幅位移再补一点 */
+  function catchItems(chart, rate) {
+    var objs = chart.objects || [], out = [], r = rate || 1;
+    for (var i = 0; i < objs.length; i++) {
+      var o = objs[i];
+      if (o.type === 'spinner') continue;
+      out.push({ t: o.time / r, x: o.x || 0 });
+    }
+    return out;
+  }
+  function catchWeight(n, p, dt) {
+    var dx = Math.abs((n.x || 0) - (p.x || 0));
+    var v = dx / Math.max(1, dt);
+    return 1 + Math.min(3.2, v * 2.4) + (dx > 160 ? 0.5 : 0);
+  }
+
+  /* mania：同列时间差（连打密度）+ 和弦宽度（同时按几个键） */
+  function maniaItems(chart, rate) {
+    var objs = chart.objects || [], r = rate || 1, out = [], i;
+    for (i = 0; i < objs.length; i++) {
+      var o = objs[i];
+      if (o.type === 'spinner') continue;
+      out.push({ t: o.time / r, col: Math.max(0, (o.x | 0)) });
+    }
+    out.sort(function (a, b) { return a.t - b.t; });
+    var last = {}, groups = [], cur = null;
+    for (i = 0; i < out.length; i++) {
+      var n = out[i];
+      if (!cur || Math.abs(n.t - cur.t) * 1000 > 8) { cur = { t: n.t, cols: [n.col] }; groups.push(cur); }
+      else cur.cols.push(n.col);
+    }
+    for (i = 0; i < groups.length; i++) {
+      var g = groups[i];
+      g.size = g.cols.length;
+      g.dtCols = g.cols.map(function (c) {
+        var prev = last[c], dtc = prev == null ? 999 : (g.t - prev) * 1000;
+        last[c] = g.t;
+        return dtc;
+      });
+    }
+    return groups;
+  }
+  function maniaWeight(g) {
+    var w = 0;
+    for (var i = 0; i < g.cols.length; i++) {
+      var dtc = g.dtCols[i];
+      w += 1 + Math.min(3, 220 / Math.max(20, dtc));
+    }
+    return w + 0.35 * Math.max(0, g.size - 1) * 2;
+  }
+
+  /* 标定：三个模式都取「加权峰值和」的幂函数，系数让常见谱面落在社区常识区间 */
+  var MODE_K = { taiko: 0.46, catch: 0.42, mania: 3.03 };
+  var MODE_P = { taiko: 0.62, catch: 0.62, mania: 0.664 };
+  function modeStars(mode, chart, rate) {
+    var r = rate || 1, key = '_strain_' + mode + '_' + r;
+    if (chart[key] != null) return chart[key];
+    var sum;
+    if (mode === 'taiko') sum = strainSections(taikoItems(chart, r), 0.9, r, taikoWeight);
+    else if (mode === 'catch') sum = strainSections(catchItems(chart, r), 0.88, r, catchWeight);
+    else {
+      /* mania 用和弦列表：相邻和弦的 dt 自带在 t 上，权重用列内密度算 */
+      var groups = maniaItems(chart, r);
+      var cur = 0, peak = 0, sectionEnd = -1, peaks = [], prevT = null;
+      for (var i = 0; i < groups.length; i++) {
+        var g = groups[i], tMs = g.t * 1000;
+        if (prevT != null) {
+          var dt = Math.max(0, (tMs - prevT) / r);
+          if (dt > 2000) cur = 0;
+          cur = Math.pow(0.86, dt / 1000) * cur + maniaWeight(g);
+        }
+        if (tMs > sectionEnd) { peaks.push(peak); peak = 0; sectionEnd = tMs + 400; }
+        if (cur > peak) peak = cur;
+        prevT = g.t;
+      }
+      peaks.push(peak);
+      peaks.sort(function (a, b) { return b - a; });
+      var s2 = 0, w2 = 1;
+      for (var k = 0; k < peaks.length; k++) { s2 += peaks[k] * w2; w2 *= 0.9; }
+      sum = s2;
+    }
+    var dur = Math.max(1, (chart.length || 30));
+    var stars = 0.75 + MODE_K[mode] * Math.pow(Math.max(0, sum) / dur, MODE_P[mode]);
+    chart[key] = stars;
+    chart['_sum_' + mode] = sum / dur;
+    return stars;
+  }
+
   /* 星级：std 走上面的真 strain；taiko / catch / mania 仍是密度模型（各自的 difficulty 模型没实现） */
   OSU.starRating = function (chart) {
     if (!chart || !chart.objects) return 1;
@@ -405,16 +535,8 @@ var OSU = window.Osu = window.Osu || {};
     var od = chart.od || 5;
     var mode = chart.mode || 'std';
     var stars;
-    if (mode === 'mania') {
-      var cols = Math.max(1, chart.cs || 4);
-      stars = 0.55 + 0.85 * Math.pow(nps, 0.92) * Math.pow(cols / 4, 0.28) + od * 0.055;
-    } else if (mode === 'taiko') {
-      stars = 0.55 + 1.05 * Math.pow(nps, 0.82) + od * 0.06;
-    } else if (mode === 'catch') {
-      stars = 0.55 + 0.95 * Math.pow(nps, 0.80) + od * 0.06;
-    } else {
-      stars = OSU.strainOf(chart, 1).stars;
-    }
+    if (mode === 'std') stars = OSU.strainOf(chart, 1).stars;
+    else stars = modeStars(mode, chart, 1);
     return U.clamp(Math.round(stars * 100) / 100, 1, 9.9);
   };
   /* 该谱面的星级是不是真 strain（std 才有 aim/speed） */
@@ -428,15 +550,8 @@ var OSU = window.Osu = window.Osu || {};
     var acc = OSU.acc() / 100;
     var combo = S.maxCombo || 0;
     var misses = (S.counts && (S.counts.MISS || 0)) || 0;
-    if (mode !== 'std') {
-      var starsE = OSU.starRating(chart);
-      var lenSecE = Math.min(420, Math.max(20, (chart && chart.length) || 60));
-      var comboFrac = Math.min(1, combo / total);
-      var baseE = 2.6 * Math.pow(starsE, 2.5) * (1 + 0.004 * lenSecE);
-      var ppE = baseE * Math.pow(acc, 5.6) * (0.6 + 0.4 * comboFrac) * OSU.modMult();
-      if (S.failed) ppE = 0;
-      return Math.max(0, Math.round(ppE));
-    }
+    if (mode !== 'std') return Math.max(0, Math.round(OSU.ppFor(mode, chart)));
+
     var md = S.mods || {};
     var od = chart.od || 5, ar = chart.ar != null ? chart.ar : od;
     if (md.HR) { od = Math.min(10, od * 1.4); ar = Math.min(10, ar * 1.4); }
@@ -464,6 +579,66 @@ var OSU = window.Osu = window.Osu || {};
     var pp = Math.pow(Math.pow(aimV, 1.1) + Math.pow(spdV, 1.1) + Math.pow(accV, 1.1), 1 / 1.1) * mult;
     if (S.failed) pp = 0;
     return Math.max(0, Math.round(pp));
+  };
+
+  /* 分模式 pp：mania / catch 直接照 osu!lazer 的 PerformanceCalculator，
+     taiko 用 ppv2 经典式（lazer 主线现在改成 UR 估计 + 节奏惩罚，需要的属性本地算不出来，硬凑反而不准）。
+     三者都建立在本地的星级上，星级本身是近似值，结算仍标 EST。 */
+  OSU.ppFor = function (mode, chart) {
+    var md = S.mods || {};
+    var stars = OSU.starRating(chart);
+    var c = S.counts || {};
+    var miss = (c.MISS || 0) + (mode === 'catch' ? (c.BREAK || 0) : 0);
+    var total = Math.max(1, Math.round(OSU.totalObjects()));
+    var acc = OSU.acc() / 100;
+    var combo = S.maxCombo || 0;
+    var maxCombo = Math.max(1, total);   /* 本地没有单独统计「理论最大 combo」，用物件数近似 */
+    var pp = 0;
+
+    if (mode === 'mania') {
+      /* lazer: 8 × (SR-0.15)^2.2 × max(0, 5×acc-4) × (1 + 0.1×min(1, total/1500)) */
+      pp = 8 * Math.pow(Math.max(stars - 0.15, 0.05), 2.2) * Math.max(0, 5 * acc - 4);
+      pp *= 1 + 0.1 * Math.min(1, total / 1500);
+      if (md.NF) pp *= 0.75;
+      if (md.EZ) pp *= 0.5;
+    } else if (mode === 'catch') {
+      /* lazer CatchPerformanceCalculator：aim 为主，长度、miss、combo、AR、acc^5.5 */
+      var v = Math.pow(5 * Math.max(1, stars / 0.0049) - 4, 2) / 100000;
+      var comboHits = miss + (c.OK || 0) + (c.GREAT || 0);
+      var lenB = 0.95 + 0.3 * Math.min(1, comboHits / 2500) + (comboHits > 2500 ? Math.log(comboHits / 2500) / Math.LN10 * 0.475 : 0);
+      v *= lenB;
+      v *= Math.pow(0.97, miss);
+      if (maxCombo > 0) v *= Math.min(Math.pow(combo, 0.35) / Math.pow(maxCombo, 0.35), 1);
+      var od0 = chart.od || 5, ar0 = chart.ar != null ? chart.ar : od0;
+      if (md.HR) ar0 = Math.min(10, ar0 * 1.4);
+      if (md.EZ) ar0 = ar0 * 0.5;
+      var preempt = (ar0 < 5 ? 1800 - 120 * ar0 : 1200 - 150 * (ar0 - 5)) / ((S && S.speed) || 1);
+      var ar = preempt > 1200 ? -(preempt - 1800) / 120 : -(preempt - 1200) / 150 + 5;
+      var arF = 1;
+      if (ar > 9) arF += 0.1 * (ar - 9);
+      if (ar > 10) arF += 0.1 * (ar - 10);
+      else if (ar < 8) arF += 0.025 * (8 - ar);
+      v *= arF;
+      if (md.HD) v *= ar <= 10 ? 1.05 + 0.075 * (10 - ar) : 1.01 + 0.04 * (11 - Math.min(11, ar));
+      if (md.FL) v *= 1.35 * lenB;
+      v *= Math.pow(acc, 5.5);
+      if (md.NF) v *= Math.max(0.9, 1 - 0.02 * miss);
+      pp = v;
+    } else {
+      /* taiko：难度（stars/0.0075 的 5 次幂曲线）+ 准度两块 1.1 次幂合成。
+         lazer 主线现在改成「UR 估计 + 节奏惩罚 + 单色体力」，那几属性本地算不出来，这里用 ppv2 的结构近似 */
+      var dv = Math.pow(5 * Math.max(1, stars / 0.0075) - 4, 2) / 100000;
+      dv *= 1 + 0.1 * Math.min(1, total / 1500);
+      dv *= Math.pow(0.985, miss);
+      if (maxCombo > 0 && combo < maxCombo) dv *= Math.pow(combo / maxCombo, 0.5);
+      dv *= acc;
+      var accV = 70 * Math.pow(acc, 10) * Math.min(1.15, Math.pow(total / 1500, 0.3));
+      pp = Math.pow(Math.pow(Math.max(0, dv), 1.1) + Math.pow(Math.max(0, accV), 1.1), 1 / 1.1) * 1.1;
+      if (md.HD) pp *= 1.075;
+      if (md.NF) pp *= 0.9;
+    }
+    if (S.failed) pp = 0;
+    return pp;
   };
 
   /* 游玩中显示用的 pp：按已打音符比例放出来，开局是 0，越打越接近结算值

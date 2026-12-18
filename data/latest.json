@@ -1,6 +1,12 @@
 {
-  "version": "7.89.0",
+  "version": "7.90.0",
   "items": [
+    {
+      "version": "7.90.0",
+      "date": "2026-12-18",
+      "note": "taiko / catch / mania 真星级（strain 模型）与分模式 pp：太鼓按谱面密度+换色+大音符、接水果按位移速度、mania 按列密度+和弦，pp 分别照 lazer / ppv2 口径",
+      "noteEn": "Real star ratings for taiko/catch/mania via strain models, and per-mode pp (lazer formulas for mania & catch, ppv2 structure for taiko)"
+    },
     {
       "version": "7.89.0",
       "date": "2026-12-18",
@@ -12,12 +18,6 @@
       "date": "2026-12-18",
       "note": "谱面背景视频：支持 [Events] Video，静音跟随音乐，DT/HT 同步变速，设置里可关",
       "noteEn": "Beatmap background video: [Events] Video support, muted and synced, follows DT/HT rate, toggle in settings"
-    },
-    {
-      "version": "7.87.1",
-      "date": "2026-12-18",
-      "note": "retry/reset 真正不再数倒计时（补传 skipCountdown 并清掉残留数字）",
-      "noteEn": "Retry/reset really skips the countdown now (pass skipCountdown, clear leftovers)"
     }
   ]
 }

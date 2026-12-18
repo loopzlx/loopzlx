@@ -770,3 +770,26 @@ osu!stable 的 `[Events]` 里 `Video,offset,"file.mp4"` 是「有视频就放视
 **顺带修的**：`osu-mode-standard.js` 的 `M.draw` 在布局还没量出来（`l.w/l.h = 0` → `SCALE = 0`）时会用 `rad - 2` 得到负半径，canvas `arc` 抛 `radius provided (-2) is negative`；现在开头 `if (!(l && l.w > 8 && l.h > 8) || !(SCALE > 0)) return;` 跳过该帧。
 
 **验证**：`/tmp/t130.py`~`/tmp/t135.py` 用带 `Sprite(Background)+Foreground+Animation+Video` 的合成 osz 走完整导入，肉眼可见 Cyan 方块从 (200,400) 移到 (406,240) 并放大到 1.6×、黄色 Foreground 跟着 MX 右移、动画帧循环；`/tmp/t136.py` 校验 Loop 展开（period 500ms，实例 1000/1500/2000）与 Trigger 的 `cond='fail'`；`/tmp/t137.py` 导入后 `#osu-loading` 正确关闭；`/tmp/t138.py` 刷新页面后故事板仍能从 IndexedDB 恢复（`sbBlobs` 6 张、`chart.sb` 3 个 sprite）并正常绘制；`/tmp/t140.py` 复算 demo std 仍 1.58★、结算页 skin 按钮 203×46 / 190×46、卡片无溢出。
+
+## §67 · 7.90.0 taiko / catch / mania 真星级 + 分模式 pp
+7.87.0 之后只有 std 用 aim/speed 双 strain，taiko/catch/mania 的 `starRating` 还是「音符密度 ÷ 时长」的经验式，结算里三种模式永远 1–3★、pp 一律走一条 `2.4 * stars^2.2` 的假公式。这一版把三模式都换成 strain 模型 + 各自的口径 pp。
+
+**通用 strain 机**（`osu-core.js`）：新增 `strainSections(items, decay, rate, weightFn)` —— 按 400ms 切段，段内每 50ms 采样一次、每拍按 `decay` 衰减后累加权重，取段峰值；把所有峰值降序排列，按 `*0.9` 递减系数加权求和，再乘 `1 + 0.05 * min(peaks-1, 4)`（和 std 的 `strainCurve` 同一套逻辑，只是把它抽出来给三种模式共用）。
+
+**三模式的物件与权重**：
+- taiko `taikoItems/taikoWeight`：把 `hit` 与 `roll` 拉平，`dt` 分七档（≥600ms 0.55 / 400 0.8 / 300 0.95 / 200 1.15 / 150 1.45 / 100 1.7 / 更快 2.0，`dt` 越大权重越低）；同色连打 `+0.3`，换色 `+0.4`，大音符 `+0.5`，drumroll `×0.6`；`decay 0.9`。
+- catch `catchItems/catchWeight`：`weight = 1 + min(3.2, dx/dt * 2.4) + (dx > 160 ? 0.5 : 0)`（水平位移速度即难度，横向大跳再补一点），`decay 0.88`。
+- mania `maniaItems/maniaWeight`：8ms 内视作同一和弦先归并；每列 `1 + min(3, 220 / max(20, 列内 dt))` 累加，和弦再补 `0.35 * (size - 1) * 2`（多键同时按是线性叠加的负担）；`decay 0.86`。
+
+**星级公式**：`stars = 0.75 + MODE_K[mode] * (sum / dur) ^ MODE_P[mode]`。先除以时长再取幂是关键——直接把 `sum` 拿去取幂，长谱面会全部顶到 9.9 上限。`MODE_K = {taiko 0.46, catch 0.42, mania 3.03}`、`MODE_P = {taiko 0.62, catch 0.62, mania 0.664}`，跑标定测量调出来的：taiko 8nps 单色 4.68★ / 4nps 2.52★ / 8nps 换色 4.84★ / 6nps 换色 3.24★；catch 6nps 384px 5.05★ / 4nps 4.11★；mania 4K 8nps 4.06★ / 4K 4nps 2.67★ / 7K 12nps 6.42★；std demo 仍 1.58★（没被带坏）。`starRating` 现在按模式分流（std 走 `strainOf`，其余走 `modeStars`），`hasRealStar` 仍只对 std 返回 true，所以三模式结算里的 pp 后缀还是 `EST`——这是诚实的标注，不是 bug。
+
+**分模式 pp**（`OSU.ppFor(mode, chart)`，`OSU.pp` 只在 std 时读 ppv2，其余转调它）：
+- mania 照 lazer：`8 * (SR-0.15)^2.2 * max(0, 5*acc-4) * (1 + 0.1*min(1, total/1500))`，NF `×0.75`、EZ `×0.5`。
+- catch 照 lazer：`((5*max(1, SR/0.0049) - 4)^2)/100000` × 长度加成（`0.95 + 0.3*min(1, comboHits/2500)` + `log10` 项）× `0.97^miss` × `min(combo^0.35 / maxCombo^0.35, 1)` × AR 因子 × HD/FL 加成 × `acc^5.5` × NF `max(0.9, 1-0.02*miss)`。
+- taiko 用 ppv2 的结构：难度块 `（5*max(1, SR/0.0075)-4)^2 / 100000` × 长度 × `0.985^miss` × 连击比 × acc，准度块 `70 * acc^10 * min(1.15, (total/1500)^0.3)`，两块各取 1.1 次幂相加再开 1.1 次幂、`×1.1`，HD `×1.075`、NF `×0.9`。
+
+**踩过的坑（重要）**：第一版准度块照记忆写成了「`pow(150/acc, 1.1) * pow(acc, 15) * 22`」——acc=1 时 `150^1.1 ≈ 250`、再乘 22 直接 5500，一张 1.51★ 的稀疏 taiko 谱算出 **675pp**。凭记忆抄老公式是错的；现在换成 `70 * acc^10 * 长度系数` 这种量级自洽的写法：4.68★/97.08% → 107pp、1.51★ 稀疏谱 → 17pp、catch 5.05★/97.67% → 230pp、mania 4.06★/93.75% → 110pp、mania 和弦谱 6.53★ → 324pp，都在常识区间。
+
+**仍然要说清楚的**：lazer 主线的 taiko pp 已经换成「UR 估计 + 节奏惩罚 + 单色体力」，依赖 `RhythmDifficulty` / `MonoStaminaFactor` / `ConsistencyFactor` 这几个本地算不出来的属性，所以 taiko 只能沿用 ppv2 结构近似；mania/catch 是照 lazer 公式搬的，但 SR 本身是本地标定模型，和官网同一张图差 0.1–0.5★、几十 pp 都正常。完整移植 lazer 难度计算器（单 Aim 就依赖十几个类、数千行 C#）仍然判定为不划算，不做。
+
+**验证**：`/tmp/t151.py` 标定测量、`/tmp/t152.py` 三模式 pp 场景、`/tmp/t153.py` 带 Firstus 皮肤跑 taiko/catch/mania 结算（`showView('result') + showResult(false)`，卡片无溢出、pp 与 `EST` 正常显示、无 pageerror）。
