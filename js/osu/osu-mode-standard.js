@@ -359,12 +359,11 @@ var OSU = window.Osu = window.Osu || {};
       var rad = M.radius();
       var ex = M.mx(n.ex), ey = M.my(n.ey);
       /* Auto：滑条尾判直接满档，不按光标距离降级 */
-      if (S.mods.AT) { OSU.addHit('PERFECT', ex, ey); M.ring(ex, ey); return; }
+      if (S.mods.AT) { OSU.addSliderPart('tail'); M.ring(ex, ey); return; }
       var db = Math.hypot(S.cursor.x - ex, S.cursor.y - ey);
-      if (db < rad * 1.0) { OSU.addHit('PERFECT', ex, ey); M.ring(ex, ey); }
-      else if (db < rad * 2.2) OSU.addHit('GREAT', ex, ey);
-      else if (db < rad * 3.4) OSU.addHit('GOOD', ex, ey);
-      else OSU.addMiss(ex, ey);
+      /* 原版滑条尾只判「接住 / 断连」，不会再多出一次 GREAT/GOOD 判定 */
+      if (db < rad * 2.2) { OSU.addSliderPart('tail'); M.ring(ex, ey); }
+      else OSU.addMiss(ex, ey, true);
     },
 
     autoPlay: function (t) {
@@ -418,10 +417,10 @@ var OSU = window.Osu = window.Osu || {};
               var tracked=!!S.mods.AT||(held&&dd<rad*1.25);
               if(ev.type==='tail'){
                 n.tailJudged=true; n.holding=false; n.judged=true;
-                if(tracked){OSU.addHit(S.mods.AT?'PERFECT':'GREAT',cx,cy);M.ring(cx,cy);}
+                if(tracked){OSU.addSliderPart('tail');M.ring(cx,cy);}
                 else OSU.addMiss(cx,cy,true);
               }else{
-                if(tracked){OSU.addHit(S.mods.AT?'PERFECT':'GREAT',cx,cy);OSU.audio.sliderTick();if(ev.type==='tick')n.ticksDone=(n.ticksDone||0)+1;else n.repeatsDone=(n.repeatsDone||0)+1;}
+                if(tracked){OSU.addSliderPart(ev.type);OSU.audio.sliderTick();if(ev.type==='tick')n.ticksDone=(n.ticksDone||0)+1;else n.repeatsDone=(n.repeatsDone||0)+1;}
                 else{OSU.addMiss(cx,cy,true);n.breaks=(n.breaks||0)+1;}
               }
             }

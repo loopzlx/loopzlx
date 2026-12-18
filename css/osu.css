@@ -541,27 +541,42 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
 /* ---------------- 结算 ---------------- */
 /* v7.49：结算内容比视口高时必须能滚，否则 rank / 底部按钮会被裁掉 */
 #osu-result {
-  align-items: center; justify-content: flex-start; gap: 6px; text-align: center;
+  align-items: center; justify-content: center; gap: 6px; text-align: center;
   overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
   padding: 14px 14px calc(16px + env(safe-area-inset-bottom, 0px));
 }
 #osu-result > * { flex: 0 0 auto; }
-/* 内容装得下就上下居中；装不下时 auto 边距自动归零，从顶部开始滚 */
-#osu-result > .osu-result-head { margin-top: auto; }
-#osu-result > .osu-result-actions { margin-bottom: auto; }
+#osu-result > .osu-result-actions { margin-top: 18px; margin-bottom: 0; }
 .osu-result-head { display: flex; align-items: center; gap: 18px; }
+/* 结算卡片：皮肤的 ranking-panel 当卡片底，内容在卡片内排版，不再浮在面板外被裁掉 */
+.osu-res-card {
+  position: relative; box-sizing: border-box; width: min(900px, 100%); margin: 0 auto;
+  display: grid; grid-template-columns: minmax(120px, 190px) minmax(0, 1fr);
+  gap: 6px 30px; align-items: center; text-align: left;
+  padding: 26px 30px; border: 1px solid rgba(255,255,255,.10); border-radius: 6px;
+  background: rgba(10,6,16,.55);
+}
+#osu-result.has-skin-panel .osu-res-card {
+  border-color: transparent; border-radius: 0;
+  /* 皮肤 ranking-panel 当底，但盖一层暗幕：面板内部的分隔线被拉伸后会横穿分数，必须先压掉 */
+  background:
+    linear-gradient(rgba(8,5,14,.90), rgba(8,5,14,.92)),
+    var(--skin-panel) center / 100% 100% no-repeat;
+}
+.osu-res-card > .osu-result-head { flex-direction: column; align-items: center; gap: 4px; }
 #osu-result-rank {
   font-size: clamp(72px, 12vw, 128px); font-weight: 900; line-height: .9;
   letter-spacing: -.04em; text-shadow: 0 0 60px currentColor;
 }
 .osu-result-title { font-size: 13px; letter-spacing: .4em; color: var(--text-muted, #a78bcc); }
 .osu-result-stats { width: min(620px, 100%); }
-.osu-res-score { font-size: 34px; font-weight: 800; letter-spacing: .02em; }
+.osu-res-score { font-size: 40px; font-weight: 800; letter-spacing: .04em; font-variant-numeric: tabular-nums; line-height: 1.05; }
 .osu-res-acc { font-size: 16px; color: var(--osu-accent2); margin-bottom: 14px; }
 .osu-res-acc small { font-size: 10px; letter-spacing: .2em; color: var(--text-muted, #a78bcc); }
 .osu-res-grid {
-  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-bottom: 12px;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(52px, 1fr)); gap: 6px; margin-bottom: 12px;
 }
+.osu-res-grid.is-std { grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); }
 .osu-res-grid > div {
   display: flex; flex-direction: column; gap: 2px; padding: 6px 4px;
   border-radius: 0; background: none;
@@ -578,29 +593,12 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
   width: 100%; max-width: 100%;
   border-radius: 0; border: 0; background: none; backdrop-filter: none; box-shadow: none;
 }
-/* 宽屏结算：跟 osu 一样左边一大块评级、右边分数 + 判定列 */
-@media (min-width: 900px) and (min-height: 560px) {
-  /* 必须带上 .is-on：否则这条 display:grid 会把藏在 `.osu-view{display:none}` 后面的结算页顶出来，
-     桌面端游玩时画布下面直接露出半个结算页 */
-  #osu-result.is-on {
-    display: grid; grid-template-columns: minmax(200px, 260px) minmax(0, 460px);
-    column-gap: 34px; align-content: center; align-items: start;
-    justify-content: center; justify-items: stretch; text-align: left;
-  }
-  #osu-result > .osu-result-head {
-    grid-column: 1; grid-row: 1; margin: 0; flex-direction: column;
-    align-items: flex-start; gap: 6px;
-  }
-  #osu-result > #osu-result-stats { grid-column: 2; grid-row: 1; width: auto; }
-  #osu-result > #osu-result-extra { grid-column: 1 / -1; width: min(720px, 100%); margin: 14px auto 0; }
-  #osu-result > .osu-result-actions { grid-column: 1 / -1; justify-self: center; margin: 14px 0 0; }
-  #osu-result > .osu-result-head { align-self: center; }
-  #osu-result-rank { font-size: clamp(96px, 9vw, 150px); }
-  .osu-result-title { font-size: 12px; letter-spacing: .46em; }
-  .osu-res-score { font-size: 38px; line-height: 1.1; letter-spacing: .04em; }
-  .osu-res-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin: 14px 0 10px; }
-  .osu-res-grid b { font-size: 19px; }
-  .osu-res-grid span { font-size: 9px; }
+/* 窄屏结算：卡片单列、评级横过来放，别让评级列吃掉一半宽 */
+@media (max-width: 760px) {
+  .osu-res-card { grid-template-columns: minmax(0, 1fr); padding: 18px 16px; gap: 6px; }
+  .osu-res-card > .osu-result-head { flex-direction: row; justify-content: center; gap: 12px; }
+  #osu-result-rank { font-size: clamp(56px, 12vw, 88px); }
+  .osu-result-stats { width: 100%; }
 }
 
 @media (max-height: 780px) {
@@ -1072,7 +1070,15 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
   color: rgba(255,255,255,.78);
   text-shadow: 0 1px 3px rgba(0,0,0,.6);
 }
-.osu-countdown.beat .cd-num { animation: osuCountDown 1s cubic-bezier(.2,.75,.25,1) both; }
+.osu-countdown.is-start { background: none; }
+.osu-countdown .cd-img {
+  max-height: min(38vh, 280px); width: auto; display: block;
+  filter: drop-shadow(0 4px 18px rgba(0,0,0,.55));
+}
+.osu-countdown.beat .cd-num, .osu-countdown.beat .cd-img { animation: osuCountDown 1s cubic-bezier(.2,.75,.25,1) both; }
+/* GO 是「起手信号」，不跟数字一起淡到几乎看不见 */
+.osu-countdown.is-go .cd-img { max-height: min(18vh, 120px); }
+.osu-countdown.is-go.beat .cd-img { animation: osuCountDown .7s cubic-bezier(.2,.75,.25,1) both; }
 @keyframes osuCountDown {
   0%   { transform: scale(2.1); opacity: 0; }
   18%  { transform: scale(1.18); opacity: 1; }
@@ -2351,20 +2357,23 @@ html.theme-paper .osu-classics .cl-box, html.theme-paper .cl-tier { border-radiu
 
 /* 皮肤结果页：ranking-panel 只做淡底纹，别糊住内容 */
 #osu-result { position: relative; }
-#osu-result.has-skin-panel::before {
-  content: '';
-  position: absolute;
-  top: 22px; bottom: 22px; left: 50%;
-  width: min(820px, 100%);
-  transform: translateX(-50%);
-  background: var(--skin-panel) center / 100% 100% no-repeat;
-  opacity: .9;
-  pointer-events: none;
-  z-index: 0;
-  border-radius: 4px;
-}
-#osu-result.has-skin-panel > * { position: relative; z-index: 1; }
 #osu-result.has-skin-panel { background-image: linear-gradient(rgba(6,4,10,.55), rgba(6,4,10,.72)); }
+/* 皮肤 ranking-accuracy / ranking-maxcombo：原版这两个标签是贴图 */
+#osu-result.has-skin-acc .osu-res-acc .acc-lbl {
+  display: inline-block; width: 62px; height: 16px; margin-left: 6px;
+  vertical-align: -2px; color: transparent;
+  background: var(--skin-acclbl) center / contain no-repeat;
+}
+#osu-result.has-skin-combo .osu-res-sub .combo-lbl.is-on {
+  display: inline-block; width: 70px; height: 15px; margin-right: 4px;
+  vertical-align: -3px; color: transparent; font-style: normal;
+  background: var(--skin-combolbl) center / contain no-repeat;
+}
+/* 皮肤 ranking-title.png：原版结算页那个 “Result” 标题是贴图，不是字体 */
+.osu-result-title.has-skin-title {
+  width: 132px; height: 36px; font-size: 0; color: transparent;
+  background: var(--skin-title) center / contain no-repeat;
+}
 /* 判定数字按 osu 的颜色走：300 蓝 / 100 绿 / 50 黄 / miss 红 */
 .osu-res-grid > div:nth-child(1) b { color: #6ec7ff; }
 .osu-res-grid > div:nth-child(2) b { color: #8fd14f; }
@@ -2494,6 +2503,8 @@ body[data-osu-mode="catch"] .osu-hud .hud-hits { bottom: calc(78px + env(safe-ar
 .osu-hud .hud-tl { left: auto; right: 18px; align-items: flex-end; top: calc(66px + env(safe-area-inset-top, 0px)); }
 .osu-hud .hud-pp b { font-size: clamp(14px, 1.9vw, 19px); }
 .osu-hud .hud-score b { font-size: clamp(34px, 5.4vw, 54px); letter-spacing: -.01em; }
+/* ScoreV1 = 00012345，8 位定宽，字号压一档 */
+.osu-hud .hud-score b.is-v1 { font-size: clamp(24px, 3.9vw, 40px); letter-spacing: -.02em; }
 .osu-hud .hud-acc-row { margin: 1px 0 0; gap: 4px; }
 .osu-hud .hud-acc-row .hud-label { display: none; }
 .osu-hud .hud-acc-row b { font-size: clamp(16px, 2.4vw, 22px); }
@@ -2526,6 +2537,7 @@ body[data-osu-mode="catch"] .osu-hud .hud-hits { bottom: calc(78px + env(safe-ar
 }
 @media (max-width: 720px) {
   .osu-hud .hud-score b { font-size: clamp(24px, 7vw, 34px); }
+  .osu-hud .hud-score b.is-v1 { font-size: clamp(17px, 5vw, 26px); }
   .osu-hud .hud-combo b { font-size: clamp(22px, 6vw, 30px); }
   .osu-hud .hud-hp { width: min(56vw, 300px); height: 10px; bottom: calc(54px + env(safe-area-inset-bottom, 0px)); }
   .osu-hud .hud-combo-wrap { bottom: calc(74px + env(safe-area-inset-bottom, 0px)); }

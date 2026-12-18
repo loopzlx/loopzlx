@@ -1,7 +1,13 @@
 {
-  "version": "7.85.1",
+  "version": "7.86.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.86.0",
+      "date": "2026-12-18",
+      "note": "结算页重排：面板当卡片底、评级/分数分栏、手机单列；补齐 V1 滑条 tick 分、开局 3-2-1-GO、taiko 吉祥物 pippidon、HUD 分数 8 位补零",
+      "noteEn": "Result screen rebuilt (skin panel as card, two-column, mobile single column); V1 slider tick scoring, start 3-2-1-GO countdown, taiko pippidon mascot, 8-digit padded score"
+    },
     {
       "version": "7.85.1",
       "date": "2026-12-18",

@@ -178,6 +178,36 @@ var OSU = window.Osu = window.Osu || {};
       return { x: l.w * 0.17, y: l.h * 0.52 };
     },
 
+    /* 左下角吉祥物 pippidon：原版 taiko 的皮肤件，idle / kiai / clear / fail 四套帧 */
+    drawPippi: function (ctx, t, l) {
+      var P = OSU.skinpack;
+      if (!P || !P.img) return;
+      var key = '', fps = 8;
+      var done = S.lastEnd != null && (S.songTime || 0) > S.lastEnd;
+      if (S.failed) { key = 'pippidonFail'; fps = 6; }
+      else if (done) { key = 'pippidonClear'; fps = 10; }
+      else {
+        var kiai = false, ks = S.kiai || [];
+        for (var i = 0; i < ks.length; i++) { if (ks[i].time <= (S.songTime || 0)) kiai = !!ks[i].kiai; else break; }
+        key = kiai ? 'pippidonKiai' : 'pippidonIdle';
+        fps = kiai ? 10 : 8;
+      }
+      if (!P.img(key)) return;
+      var n = P.frameCount(key) || 1;
+      var idx = Math.floor((t || 0) * fps) % n;
+      var im = P.frame(key, idx) || P.img(key);
+      if (!im) return;
+      var hh = Math.max(54, Math.min(l.h * 0.15, 132));
+      var ww = hh * (im.width / Math.max(1, im.height));
+      /* 左下角是 combo + 血条，原版那个角本站已经占满，吉祥物挪到血条右边那段空位 */
+      var x = Math.round(l.w * 0.245), y = Math.round(l.h - hh - Math.max(6, l.h * 0.012));
+      /* fail 帧原版是压扁在地上、带一点抖动 */
+      if (key === 'pippidonFail') { hh *= 0.82; ww *= 0.82; y = Math.round(l.h - hh - 4); }
+      ctx.globalAlpha = .9;
+      ctx.drawImage(im, x, y, ww, hh);
+      ctx.globalAlpha = 1;
+    },
+
     draw: function (ctx, t, l) {
       M.lastLayout = l;
       var pal = OSU.pal();
@@ -217,6 +247,9 @@ var OSU = window.Osu = window.Osu || {};
         var blW = blH * (blIm.width / Math.max(1, blIm.height));
         TKP.draw(ctx, 'taikoBarLeft', jx - blW / 2, yLine - blH / 2, blW, blH, 1);
       }
+
+      /* 吉祥物跟在轨道带后面画，音符压在上面 */
+      M.drawPippi(ctx, t, l);
 
       var now = performance.now();
       /* 判定圈：单圈，最近一次命中是 don 就红、kat 就蓝 */

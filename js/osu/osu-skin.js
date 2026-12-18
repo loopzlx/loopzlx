@@ -84,6 +84,8 @@
     'taiko-drum-outer': 'taikoDrumOuter', 'taiko-glow': 'taikoGlow',
     'taiko-slider': 'taikoSlider', 'taiko-slider-fail': 'taikoSliderFail',
     'taiko-flower-group': 'taikoFlower',
+    'pippidonidle': 'pippidonIdle', 'pippidonkiai': 'pippidonKiai',
+    'pippidonclear': 'pippidonClear', 'pippidonfail': 'pippidonFail',
     'count1': 'count1', 'count2': 'count2', 'count3': 'count3', 'go': 'go', 'ready': 'ready',
     'ranking-accuracy': 'rankingAccuracy', 'ranking-title': 'rankingTitle',
     'ranking-maxcombo': 'rankingMaxcombo', 'ranking-back': 'rankingBack',
@@ -141,6 +143,13 @@
     return im._url;
   };
   pack.img = function (k) { var im = pack.imgs[k]; return blankIm(im) ? null : im; };
+  /* 动画帧：pippidonidle0..5 这类按帧号取，缺帧回退主图 */
+  pack.frame = function (k, i) { var im = pack.imgs[k + '#' + i]; return blankIm(im) ? pack.img(k) : im; };
+  pack.frameCount = function (k) {
+    var n = 0;
+    while (pack.imgs[k + '#' + n]) n++;
+    return n || (pack.img(k) ? 1 : 0);
+  };
   /* 原版 hitcircle 是灰白图，靠 combo 色染上去；这里用离屏 source-in 染色并缓存 */
   var tintCache = {};
   pack.tinted = function (k, color, w, h) {
@@ -283,6 +292,9 @@
          lighting-0..13 这类），归到同一个键上，取第 0 帧当主图 */
       var mf = /^(.+)-([0-9]+)$/.exec(n);
       if (mf && MAP[mf[1]]) return { key: MAP[mf[1]], hd: hd, raw: b, frame: +mf[2] };
+      /* pippidon 的帧名没有连字符：pippidonidle0..5 / kiai0..3 / clear0..6 / fail0..1 */
+      var mp = /^(pippidon(idle|kiai|clear|fail))([0-9]+)$/.exec(n);
+      if (mp) return { key: MAP[mp[1]], hd: hd, raw: b, frame: +mp[3] };
       /* 任意 <前缀>-<数字>.png 都当一套数字图（HitCirclePrefix / 自定义字体都靠这个） */
       var m = /^([a-z0-9_]+)-([0-9])$/.exec(n);
       if (m) k = 'num:' + m[1] + ':' + m[2];
@@ -302,7 +314,11 @@
       var cur = best[b.key];
       /* 没编号的原图优先，其次第 0 帧，再按帧号（动画帧只是没有原图时的替代） */
       var score = (b.hd ? 10 : 0) - (k.split('/').length - 1) * 3 - (b.frame != null ? b.frame + 1 : 0);
-      if (!cur || score > cur.score) best[b.key] = { path: k, score: score, hd: b.hd };
+      if (!cur || score > cur.score) best[b.key] = { path: k, score: score, hd: b.hd, frames: cur && cur.frames };
+      if (b.frame != null) {
+        var fm = best[b.key].frames || (best[b.key].frames = {});
+        if (!fm[b.frame] || score > fm[b.frame].score) fm[b.frame] = { path: k, score: score };
+      }
     });
     return best;
   }
@@ -451,6 +467,13 @@
     return im._url;
   };
   pack.img = function (k) { var im = pack.imgs[k]; return blankIm(im) ? null : im; };
+  /* 动画帧：pippidonidle0..5 这类按帧号取，缺帧回退主图 */
+  pack.frame = function (k, i) { var im = pack.imgs[k + '#' + i]; return blankIm(im) ? pack.img(k) : im; };
+  pack.frameCount = function (k) {
+    var n = 0;
+    while (pack.imgs[k + '#' + n]) n++;
+    return n || (pack.img(k) ? 1 : 0);
+  };
   /* 原版 hitcircle 是灰白图，靠 combo 色染上去；这里用离屏 source-in 染色并缓存 */
   var tintCache = {};
   pack.tinted = function (k, color, w, h) {
@@ -591,6 +614,9 @@
          lighting-0..13 这类），归到同一个键上，取第 0 帧当主图 */
       var mf = /^(.+)-([0-9]+)$/.exec(n);
       if (mf && MAP[mf[1]]) return { key: MAP[mf[1]], hd: hd, raw: b, frame: +mf[2] };
+      /* pippidon 的帧名没有连字符：pippidonidle0..5 / kiai0..3 / clear0..6 / fail0..1 */
+      var mp = /^(pippidon(idle|kiai|clear|fail))([0-9]+)$/.exec(n);
+      if (mp) return { key: MAP[mp[1]], hd: hd, raw: b, frame: +mp[3] };
       /* 任意 <前缀>-<数字>.png 都当一套数字图（HitCirclePrefix / 自定义字体都靠这个） */
       var m = /^([a-z0-9_]+)-([0-9])$/.exec(n);
       if (m) k = 'num:' + m[1] + ':' + m[2];
@@ -610,7 +636,11 @@
       var cur = best[b.key];
       /* 没编号的原图优先，其次第 0 帧，再按帧号（动画帧只是没有原图时的替代） */
       var score = (b.hd ? 10 : 0) - (k.split('/').length - 1) * 3 - (b.frame != null ? b.frame + 1 : 0);
-      if (!cur || score > cur.score) best[b.key] = { path: k, score: score, hd: b.hd };
+      if (!cur || score > cur.score) best[b.key] = { path: k, score: score, hd: b.hd, frames: cur && cur.frames };
+      if (b.frame != null) {
+        var fm = best[b.key].frames || (best[b.key].frames = {});
+        if (!fm[b.frame] || score > fm[b.frame].score) fm[b.frame] = { path: k, score: score };
+      }
     });
     return best;
   }
@@ -810,6 +840,16 @@
       box.classList.remove('has-skin-panel');
       box.style.removeProperty('--skin-panel');
     }
+    var title = P.img('rankingTitle');
+    if (title) box.style.setProperty('--skin-title', 'url(' + P.url('rankingTitle') + ')');
+    else box.style.removeProperty('--skin-title');
+    var titleEl = box.querySelector('.osu-result-title');
+    if (titleEl) titleEl.classList[title ? 'add' : 'remove']('has-skin-title');
+    var accLb = P.img('rankingAccuracy'), comboLb = P.img('rankingMaxcombo');
+    box.classList[accLb ? 'add' : 'remove']('has-skin-acc');
+    box.classList[comboLb ? 'add' : 'remove']('has-skin-combo');
+    if (accLb) box.style.setProperty('--skin-acclbl', 'url(' + P.url('rankingAccuracy') + ')');
+    if (comboLb) box.style.setProperty('--skin-combolbl', 'url(' + P.url('rankingMaxcombo') + ')');
     var graph = P.img('rankingGraph');
     box.style.setProperty('--skin-graph', graph ? 'url(' + P.url('rankingGraph') + ')' : 'none');
     var star = P.img('star2');
@@ -867,11 +907,18 @@
           var lay = k.split('/').length - 1;
           if (!sndPicks[sk] || lay < sndPicks[sk].layers) sndPicks[sk] = { path: k, layers: lay };
         });
-        return Promise.all(keys.map(function (k) {
-          var p = picks[k];
+        /* 主图 + 该元素的动画帧（key#帧号）一起解出来 */
+        var jobs = [];
+        keys.forEach(function (k) {
+          jobs.push({ store: k, path: picks[k].path });
+          var fr = picks[k].frames;
+          if (fr) Object.keys(fr).forEach(function (f) { jobs.push({ store: k + '#' + f, path: fr[f].path }); });
+        });
+        return Promise.all(jobs.map(function (job) {
+          var p = job;
           return z.files[p.path].async('blob').then(function (blob) {
             if (blob && blob.size && blob.size < 2.5 * 1024 * 1024) {
-              rows.push({ key: k, blob: blob, name: meta.name });
+              rows.push({ key: p.store, blob: blob, name: meta.name });
             }
             done++; if (onProgress) onProgress(done, total);
           }).catch(function () { done++; });

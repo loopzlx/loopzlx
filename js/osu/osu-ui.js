@@ -1126,7 +1126,7 @@ var OSU = window.Osu = window.Osu || {};
       '<div class="osu-res-score" data-to="' + S.score + '">' + U.fmt(S.score) + '</div>' +
       '<div class="osu-res-ppline"><b class="osu-res-pp">' + pp + '</b> pp <small>EST</small>' +
         '<span class="osu-res-stars"><i class="osu-res-starico"></i>' + stars.toFixed(1) + '</span></div>' +
-      '<div class="osu-res-acc">' + acc.toFixed(2) + '% <small>ACC</small></div>' +
+      '<div class="osu-res-acc">' + acc.toFixed(2) + '% <small class="acc-lbl">ACC</small></div>' +
       '<div class="osu-res-grid' + (stdJudge ? ' is-std' : '') + '">' +
       (stdJudge
         ? '<div><b>' + (cnt.GREAT || 0) + '</b><span>GREAT</span></div>' +
@@ -1170,7 +1170,8 @@ var OSU = window.Osu = window.Osu || {};
         '</div>';
       })() +
       accCurveHtml() +
-      '<div class="osu-res-sub">max combo ' + S.maxCombo + ' · ' + (modIds().join('') || 'NM') + ' · SCORE V2</div>';
+      '<div class="osu-res-sub"><i class="combo-lbl">max combo</i> ' + S.maxCombo + ' · ' +
+      (modIds().join('') || 'NM') + ' · SCORE ' + (OSU.scoreMode() === 'v1' ? 'V1' : 'V2') + '</div>';
     rollScore(box.querySelector('.osu-res-score'), S.score);
     /* 准确率曲线：每次判定后的累计 acc，横轴是歌曲时间 */
     function accCurveHtml() {
@@ -1349,13 +1350,22 @@ var OSU = window.Osu = window.Osu || {};
     } catch (e) { OSU.log('CARD // 导出失败'); }
   };
 
-  UI.showCountdown = function (n) {
+  UI.showCountdown = function (n, label) {
     var el = $('osu-countdown');
     if (!el) return;
-    if (!n) { el.classList.remove('is-on', 'beat'); el.textContent = ''; return; }
-    /* 学 osu! 的 resume 倒计时：大数字 + 下方一行小字，数字本身做"放大→收缩→淡出" */
-    el.innerHTML = '<span class="cd-num">' + n + '</span><span class="cd-label">' +
-      t('pause.countdown', 'resume') + '</span>';
+    if (!n) { el.classList.remove('is-on', 'beat', 'is-go'); el.textContent = ''; return; }
+    /* 学 osu! 的 resume 倒计时：大数字 + 下方一行小字，数字本身做"放大→收缩→淡出"。
+       皮肤有 count1..3 / go 贴图时直接贴图（原版就是这样），没有才用文字 */
+    var isGo = n === 'GO';
+    var sp = OSU.skinpack;
+    var im = sp && sp.img ? (isGo ? sp.img('go') : (n === 3 ? sp.img('count3') : n === 2 ? sp.img('count2') : sp.img('count1'))) : null;
+    var numHtml = im
+      ? '<img class="cd-img" src="' + sp.url(isGo ? 'go' : (n === 3 ? 'count3' : n === 2 ? 'count2' : 'count1')) + '" alt="' + n + '">'
+      : '<span class="cd-num">' + n + '</span>';
+    var lbl = label === undefined ? t('pause.countdown', 'resume') : label;
+    el.innerHTML = numHtml + (isGo || !lbl ? '' : '<span class="cd-label">' + lbl + '</span>');
+    el.classList.toggle('is-go', isGo);
+    el.classList.toggle('is-start', label === '');
     el.classList.add('is-on');
     el.classList.remove('beat');
     void el.offsetWidth;

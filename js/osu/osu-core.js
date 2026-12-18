@@ -519,6 +519,19 @@ var OSU = window.Osu = window.Osu || {};
     }
   };
 
+  /* 滑条 tick / 折返 / 尾：原版里这些只加 combo 和一点点分，
+     不进判定统计、不进 accuracy、不回血（之前每个 tick 都当 GREAT 记一次，
+     滑条一多就凭空刷出一堆 GREAT，acc 和判定表全歪）。 */
+  OSU.addSliderPart = function (kind) {
+    S.combo = (S.combo || 0) + 1;
+    if (S.combo > (S.maxCombo || 0)) S.maxCombo = S.combo;
+    var diffMult = Math.max(0.1, (S.cs || 4) + (S.hp || 5) + (S.od || 5));
+    var base = kind === 'tick' ? 10 : 10;         /* 原版 tick / 折返 / 尾都是 10 分底 */
+    S.scoreV1 = (S.scoreV1 || 0) + Math.round(base * (1 + Math.max(0, S.combo - 1) * diffMult / 100) * OSU.modMult());
+    S.score = OSU.scoreNow();
+    return S.score;
+  };
+
   /* 当前时刻的采样集与 addition 位：timing point 定 set，最近的物件定 whistle/finish/clap 与音量。
      判定时刻和物件时间是同一帧对齐的，所以 ±60ms 内取最近一个物件足够。 */
   OSU.sampleAt = function (ms) {

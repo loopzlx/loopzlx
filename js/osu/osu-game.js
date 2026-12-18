@@ -182,6 +182,9 @@ var OSU = window.Osu = window.Osu || {};
     S.drainFrom = S.notes.length ? S.notes[0].time : 0;
     S.songEnd = last + 2.2;
     S.lastEnd = last;
+    /* 开局 3-2-1：原版从第一个物件前 3 秒开始数，到物件那一刻出 GO */
+    S.cdFirst = S.notes.length ? S.notes[0].time : 0;
+    S.cdShown = 0;
 
     var lead = chart.demo ? 1.0 : 1.6;   /* 演示谱前导缩短，进游戏 2 秒内就能看见第一批音符 */
     OSU.audio.init();
@@ -812,15 +815,37 @@ var OSU = window.Osu = window.Osu || {};
     var m = Math.floor(t / 60), ss = t % 60;
     return m + ':' + (ss < 10 ? '0' : '') + ss;
   }
+  /* 开局 3-2-1-GO（原版进谱面就数，不是只有暂停回来才数）。
+     数字/GO 都走皮肤 count1..3 / go 贴图，没有贴图回退文字。 */
+  function tickCountdown() {
+    if (!S.running || S.paused || S.countdown) return;   /* 暂停那段 3-2-1 由 G.resume 自己管 */
+    if (!S.cdFirst) return;
+    var d = S.cdFirst - (S.songTime || 0);
+    var show = 0;
+    if (d > 0 && d <= 3.05) show = Math.min(3, Math.ceil(d));
+    else if (d <= 0 && d > -0.75) show = 'GO';
+    if (show === S.cdShown) return;
+    S.cdShown = show;
+    /* 开局倒计时没有 RESUME 那行小字，也不压暗画面 */
+    OSU.ui.showCountdown(show, '');
+  }
+
   G.updateHud = function () {
     if (OSU.skinpack && OSU.skinpack.updateInput) OSU.skinpack.updateInput(S.held);
+    tickCountdown();
     if (!hudEl) return;
     var acc = OSU.acc();
     if (hud.score && hudCache.score !== S.score) {
-      /* 原版分数是皮肤数字拼的（skin.ini 的 ScorePrefix），没数字图才退回文本 */
-      var sHtml = skinDigits(U.fmt(S.score));
+      /* 原版分数是皮肤数字拼的（skin.ini 的 ScorePrefix），没数字图才退回文本。
+         ScoreV1（stable 默认）是 8 位定宽补零：00012345；V2 才用千分位 */
+      /* V1 是 8 位，比 V2 的千分位长得多，字号要压一档才不撞边 */
+      hud.score.classList.toggle('is-v1', OSU.scoreMode() === 'v1');
+      var sTxt = OSU.scoreMode() === 'v1'
+        ? String(Math.max(0, Math.round(S.score))).padStart(8, '0')
+        : U.fmt(S.score);
+      var sHtml = skinDigits(sTxt);
       if (sHtml) { if (hudCache.sHtml !== sHtml) { hud.score.innerHTML = sHtml; hudCache.sHtml = sHtml; } }
-      else hud.score.textContent = U.fmt(S.score);
+      else hud.score.textContent = sTxt;
       hudCache.score = S.score;
     }
     if (hud.combo && hudCache.combo !== S.combo) {

@@ -694,3 +694,32 @@ npm run release -- --patch --note "中文" --noteEn "English" [--push]
 4. **额外分统一入口**：`S.scoreBonus`，与 `S.scoreCatchBonus` 分开存（香蕉雨那种是 catch 专属）。`addBonusScore` 内部乘 `modMult()`，和原版 V1/V2 的加成顺序一致。
 
 **比对结论（写进给用户的表）**：判定窗口 `U.win()` 走官方 `difficultyRange(od, min, mid, max)` + `floor(-0.5)`，std 80/50/20、taiko 50/35/20 与 120/80/50、mania 64/49/34 · 97/82/67 · 127/112/97 · 151/136/121 + 320 固定 16ms，与 lazer `difficultyRanges.ts` 一致；acc 权重 std/catch/taiko 用 300 基准、mania 用 320 基准；血量走官方 `ComputeDrainRate` 二分拟合。**仍不一致的**：成绩系统默认 ScoreV2（stable 是 V1）、星级与 pp 是估算（界面标 EST）、V1 的滑条 tick/尾部奖励分没建模、没有开局 3-2-1 倒计时（只有暂停恢复时才有）、taiko 吉祥物、storyboard/背景视频、结算页的 title/accuracy/maxcombo 图。
+
+## §63 7.86.0 结算页重排 + 原版补齐（V1 滑条分 / 开局 3-2-1 / pippidon / 分数补零）
+
+用户回「全部」，即把 §62 末尾列的六项差异补齐，并加一条「结算界面 ui / hud 很奇怪，适配一下」。
+
+### 1. 结算页（"很奇怪"的根因是面板被当整屏背景）
+7.82 起 `ranking-panel.png` 是用 `#osu-result.has-skin-panel::before` 摊在整页当底板的，内容按 flex 流自己排，结果：分数条压到像素顶被裁、`A` 与 `RESULT` 挤在左栏中部、`93.65% ACC` 被夹在分数和判定格之间、面板内部那条白色分隔线被拉伸后正好横穿分数。改法：
+- HTML 加一层 `.osu-res-card` 包住 `head + stats`，皮肤的 `ranking-panel` 挂这张卡片（`background: var(--skin-panel) center/100% 100%`），卡片 `display:grid`：`minmax(120px,190px) | 1fr`，左评级右数据，内边距 26/30。
+- 面板内部有白线，压一层 `linear-gradient(rgba(8,5,14,.90), .92)` 暗幕（.8 还看得见那道线）。
+- 删掉 `#osu-result.is-on` 的宽屏 grid 与 `margin-top:auto` 居中 hack，改 `justify-content:center`；`<=760px` 卡片单列、评级横放。
+- 判定格 `repeat(auto-fit, minmax(52px,1fr))`（`is-std` 用 64px），手机端 6 项不再折成两行。
+- 用上皮肤件：`ranking-title.png` 顶替 "RESULT" 文字（`.osu-result-title.has-skin-title` + `--skin-title`）、`ranking-accuracy.png` 顶替 "ACC" 小字。**`ranking-maxcombo.png` 不铺**：Tom94 这张是深色字，压在我们的深底上等于消失（试了，直接看不见）。
+- 「max combo」那行的 `SCORE V2` 现在读 `OSU.scoreMode()`，切到 V1 会显示 `SCORE V1`。
+
+### 2. 滑条 tick / 折返 / 尾：不再当 GREAT
+原来是 `OSU.addHit('GREAT', ...)`——每个 tick 都记一次 GREAT、进 acc、回血。滑条一多就凭空刷出一堆 GREAT，判定表和 accuracy 全歪（demo 谱 4 条滑条就能多出十几条 GREAT）。改成新的 `OSU.addSliderPart(kind)`：`combo+1`、按原版 10 分底 × combo 加成 × `modMult()` 记进 `scoreV1`，**不进判定统计 / 不进 acc / 不回血 / 不弹判定字**。`endSlider` 也改成二值：尾判接住 → `addSliderPart('tail')`，接不住 → `addMiss(...,true)`（原来还会多给一次 GREAT/GOOD）。
+
+### 3. 开局 3-2-1-GO
+`G.start` 记 `S.cdFirst = notes[0].time`，新增 `tickCountdown()`（在 `updateHud` 里跑）：`firstT-songTime` 落在 (0,3.05] 显示 `ceil(d)`，跨过 0 后 0.75s 内显示 GO。`UI.showCountdown(n, label)` 加第二个参数：传 `''` 表示开局（不显示 RESUME 小字、不压暗画面），`count1..3`/`go` 有皮肤图就 `<img class="cd-img">`，没有回退文字。GO 单独 `max-height: min(18vh,120px)`，别比数字还大。
+
+### 4. taiko 吉祥物 pippidon
+皮肤加载器原来**每张图只留一份**，动画帧被丢掉。`realZipName` 现在把同 key 的各 `frame` 一起收集进 `frames`，`load` 时额外存成 `key#帧号`；新增 `pack.frame(key,i)` / `pack.frameCount(key)`。`baseName` 补 `^(pippidon(idle|kiai|clear|fail))(\d+)$`（这套皮肤的帧名没有连字符）。`OSU.modes.taiko.drawPippi()` 按状态选帧：failed→fail(0-1)、打完→clear(0-6)、kiai→kiai(0-3)、否则 idle(0-5)，8/10fps 轮播，高 `min(h*0.15,132)`，位置 `x=w*0.245`（左下角被 combo + 血条占满，原版那个角本站没空位）。
+> 注意：旧存档里的皮肤没有 `key#帧号` 行，pippidon 只会停在 frame 0，重新导入 .osk 才有动画。
+
+### 5. HUD 分数定宽补零
+ScoreV1 是 `00012345`（8 位补零、无千分位），V2 才用 `1,234,567`。`updateHud` 按 `OSU.scoreMode()` 选文本，并给 `[data-hud=score] b` 挂 `.is-v1`（字号 clamp(24,3.9vw,40)，手机 5vw/26），否则 8 位数会顶出右边界。
+
+### 仍不一致（说清楚，不装）
+星级 / pp 还是 `OSU.starRating` 的密度近似、`OSU.pp` 的经验式（界面标 EST），没上真 strain；storyboard / 背景视频没做；`ranking-retry / replay` 按钮图没用（我们的结算按钮是站点自己的四颗）。
