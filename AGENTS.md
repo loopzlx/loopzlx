@@ -557,3 +557,11 @@ npm run release -- --patch --note "中文" --noteEn "English" [--push]
 - **`[Fonts] HitCirclePrefix / HitCircleOverlap`**：`baseName()` 现在把任何 `MAP` 没命中的 `<前缀>-<数字>.png` 收成 `num:<前缀>:<数字>`（两份 `baseName` 都改了——这文件里 historical 留了两份同名函数，后一份会覆盖前一份，只改一处会静默失效，7.72 的 `parseIni` 就是栽在这上面）。`pack.numFor/hasNumSet` 读这套图，`comboNumber()` 先看 `HitCirclePrefix` 指定的那套、再退 `default-0..9`、再退等宽字体；间距按 `HitCircleOverlap`（128px 基准）算 `gap = -(overlap/128) * rad*1.02`。
 - 验收：自造皮肤（Combo1-4 四色 + `hitcircle-0..9` + `HitCircleOverlap: -14`）导入后 `comboColor` 返回 `#ff5a5a/#5ac8ff/#ffdc5a/#a0ff96`、`hasNumSet('hitcircle')=true`、圆圈按 combo 染色且数字走 hitcircle 那套图；触屏与 .osz 导入测试 PASS。
 - 备注：demo 谱没有任何 New Combo 标记，所以整张图都是 combo 1 的颜色——这和 osu 一致，不是 bug。
+
+## §50.2 7.76.1 修桌面结算页漏出 + 结算页收干净
+
+- **严重 bug**：7.75.0 那条 `@media (min-width:900px)` 里写的是 `#osu-result { display:grid }`，直接把藏在 `.osu-view{display:none}` 后面的结算页顶了出来——桌面端一进游戏，画布下面露出半个结算页（评级 S + RETRY 按钮），画布也被压到半屏。改成 `#osu-result.is-on` 后正常。**教训：给 `#osu-xxx` 视图写 display 一定要带 `.is-on`。**
+- 结算页视觉收干净：`ranking-panel` 底图不再铺满整屏，改成上下各留 22px、宽 `min(820px,100%)` 的一块居中板子（unko 的 panel 就是一张 640×680、alpha 204 的纯黑板，铺满整屏只会变成一根黑柱）。
+- 判定数字按 osu 上色：300 蓝 `#6ec7ff`、100 绿 `#8fd14f`、50 黄 `#ffd24d`、OK 橙、MEH 浅橙、MISS 红 `#ff4d6d`（`.osu-res-grid > div:nth-child(n) b`）。
+- `BEST` 去掉紫色药丸底，只留一条 1px 上边线；`RECENT PLAYS` 去掉虚线框；底部按钮条去掉浮起的药丸外壳，就是一排朴素按钮。
+- 验收：1440×900 游玩画布 900px 满高、无结算页残留；结算页是一块居中黑板 + 彩色判定列；844×390 紧凑布局不受影响；触屏测试 PASS。

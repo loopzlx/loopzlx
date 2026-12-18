@@ -571,19 +571,18 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
 .osu-res-sub { font-size: 11px; color: var(--text-muted, #a78bcc); }
 /* 按钮常驻底部：列表再长也点得到 RETRY */
 .osu-result-actions {
-  display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; justify-content: center;
+  /* osu 的结果页就是底部一排朴素按钮，没有浮起来的药丸壳 */
+  display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; justify-content: center;
   position: sticky; bottom: 0; z-index: 2;
-  padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
-  width: max-content; max-width: 100%;
-  border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--text-main, #fff) 12%, transparent);
-  background: color-mix(in srgb, var(--bg-base, #0b0612) 88%, transparent);
-  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-  box-shadow: 0 6px 24px rgba(0,0,0,.35);
+  padding: 8px 0 calc(8px + env(safe-area-inset-bottom, 0px));
+  width: 100%; max-width: 100%;
+  border-radius: 0; border: 0; background: none; backdrop-filter: none; box-shadow: none;
 }
 /* 宽屏结算：跟 osu 一样左边一大块评级、右边分数 + 判定列 */
 @media (min-width: 900px) and (min-height: 560px) {
-  #osu-result {
+  /* 必须带上 .is-on：否则这条 display:grid 会把藏在 `.osu-view{display:none}` 后面的结算页顶出来，
+     桌面端游玩时画布下面直接露出半个结算页 */
+  #osu-result.is-on {
     display: grid; grid-template-columns: minmax(200px, 260px) minmax(0, 460px);
     column-gap: 34px; align-content: center; align-items: start;
     justify-content: center; justify-items: stretch; text-align: left;
@@ -595,9 +594,10 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
   #osu-result > #osu-result-stats { grid-column: 2; grid-row: 1; width: auto; }
   #osu-result > #osu-result-extra { grid-column: 1 / -1; width: min(720px, 100%); margin: 14px auto 0; }
   #osu-result > .osu-result-actions { grid-column: 1 / -1; justify-self: center; margin: 14px 0 0; }
+  #osu-result > .osu-result-head { align-self: center; }
   #osu-result-rank { font-size: clamp(96px, 9vw, 150px); }
   .osu-result-title { font-size: 12px; letter-spacing: .46em; }
-  .osu-res-score { font-size: 44px; line-height: 1.05; }
+  .osu-res-score { font-size: 38px; line-height: 1.1; letter-spacing: .04em; }
   .osu-res-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin: 14px 0 10px; }
   .osu-res-grid b { font-size: 19px; }
   .osu-res-grid span { font-size: 9px; }
@@ -1447,17 +1447,18 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
 /* ============ v4.9：结算面板的 PB / 本地榜 ============ */
 .osu-result-extra { margin: 10px auto 0; width: min(520px, 88%); font-family: 'JetBrains Mono', ui-monospace, monospace; }
 .osu-res-pb {
+  /* osu 的 BEST 就是一行字，没有卡片 */
   display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
-  padding: 10px 14px; border-radius: 8px;
-  border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
-  background: color-mix(in srgb, var(--primary) 8%, transparent);
+  padding: 8px 2px 6px; border-radius: 0;
+  border: 0; border-top: 1px solid rgba(255,255,255,.10);
+  background: none;
 }
-.osu-res-pb.new { border-color: var(--secondary); background: color-mix(in srgb, var(--secondary) 12%, transparent); }
+.osu-res-pb.new { border-color: var(--secondary); }
 .osu-res-pb span { font-size: 10px; letter-spacing: .2em; color: var(--text-muted); }
 .osu-res-pb b { font-size: 20px; color: var(--text-main); }
 .osu-res-pb em { font-style: normal; font-size: 12px; color: var(--text-muted); }
 .osu-res-pb i { font-style: normal; font-size: 10px; letter-spacing: .14em; color: var(--secondary); margin-left: auto; }
-.osu-res-board { margin-top: 10px; padding: 8px 12px; border-radius: 8px; border: 1px dashed color-mix(in srgb, var(--text-muted) 30%, transparent); }
+.osu-res-board { margin-top: 10px; padding: 8px 2px; border-radius: 0; border: 0; border-top: 1px solid rgba(255,255,255,.08); }
 .osu-res-board > span { font-size: 10px; letter-spacing: .2em; color: var(--text-muted); }
 .osu-res-row { display: flex; gap: 10px; align-items: baseline; padding: 4px 0; font-size: 12px; }
 .osu-res-row b { color: var(--primary); min-width: 28px; }
@@ -2315,14 +2316,24 @@ html.theme-paper .osu-classics .cl-box, html.theme-paper .cl-tier { border-radiu
 #osu-result.has-skin-panel::before {
   content: '';
   position: absolute;
-  inset: 0;
+  top: 22px; bottom: 22px; left: 50%;
+  width: min(820px, 100%);
+  transform: translateX(-50%);
   background: var(--skin-panel) center / 100% 100% no-repeat;
-  opacity: .5;
+  opacity: .9;
   pointer-events: none;
   z-index: 0;
+  border-radius: 4px;
 }
 #osu-result.has-skin-panel > * { position: relative; z-index: 1; }
 #osu-result.has-skin-panel { background-image: linear-gradient(rgba(6,4,10,.55), rgba(6,4,10,.72)); }
+/* 判定数字按 osu 的颜色走：300 蓝 / 100 绿 / 50 黄 / miss 红 */
+.osu-res-grid > div:nth-child(1) b { color: #6ec7ff; }
+.osu-res-grid > div:nth-child(2) b { color: #8fd14f; }
+.osu-res-grid > div:nth-child(3) b { color: #ffd24d; }
+.osu-res-grid > div:nth-child(4) b { color: #ffb347; }
+.osu-res-grid > div:nth-child(5) b { color: #ff8a5c; }
+.osu-res-grid > div:nth-child(6) b { color: #ff4d6d; }
 #osu-result .skin-perfect { display: block; height: 34px; width: auto; margin: 4px 0 2px; }
 
 /* 判定行按模式避让底部按键区，别压在按键上 */

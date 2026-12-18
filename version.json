@@ -1,7 +1,13 @@
 {
-  "version": "7.76.0",
+  "version": "7.76.1",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.76.1",
+      "date": "2026-12-18",
+      "note": "修桌面端结算页漏到画布下方；结算页收干净（彩色判定/去药丸壳）",
+      "noteEn": "Fix result view leaking under desktop playfield; cleaner result page"
+    },
     {
       "version": "7.76.0",
       "date": "2026-12-18",
