@@ -612,3 +612,12 @@ npm run release -- --patch --note "中文" --noteEn "English" [--push]
 - **CursorCentre**：**缺省必须当 1（居中）**，`parseIni` 原来写 `=== '1'`，没写这个字段的皮肤会被当成左上角锚点、光标整体偏半个身位。改成 `!== '0'`，并把解析结果透传到 `pack.cursorCentre`，绘制时 `false` 才把 `-cs/2` 去掉。
 - **spinnerbonus**：转盘结束 `bonusRotations >= 1` 时播 `snd:spinnerbonus`（无采样用 1480Hz blip 兜底）。
 - 断言：测试皮肤 `/tmp/skin-pause.osk` 里六档 mania 判定图 `P.has` 全 true；unko 光标居中（`pack.cursorCentre === true`）、`CursorExpand` 默认 false。截图 `/tmp/a11y/t98-maniajudge.png`（mania-hit0 的 MISS 图）、`t100-cursor.png`（unko 皮肤光标居中）。
+
+## §56 7.82.0 HUD 按 osu!stable 重排 + scorebar-marker
+
+- **版式**：分数/准度从左上挪到**右上**（`hud-tl` 改成 `right:18px; align-items:flex-end`，`hud-tr` 放 pp 压在最上面），连击 + 血条在左下，判定统计搬右下，评级从右上小字挪到右下（HTML 里把 `.hud-rank` 从 `.hud-tr` 移到 `#osu-hud` 直接子级，否则绝对定位会以角标盒为参照）。
+- **标签**：`ACCURACY` / `COMBO` 两个小标签 `display:none`——原版 HUD 只有数字和 `x`。准度条 `.hud-accbar` 也整根隐藏（stable 只有百分比，没有条）。
+- **血条高度不再写死 9px**：`scorebar-bg` 的宽高比就是原版那根条的比例（unko 695×44），改成 `aspect-ratio + height:auto`，宽度由 CSS 给 `min(42vw,380px)`；无皮肤时仍 12px 纯色条。
+- **scorebar-marker**：入 MAP，血条里追加 `<img class="hud-mark">`，`left = 血量%`，`height:150%` 居中压在填充右边缘。
+- 手机断点单独收过：分数 7vw、连击 6vw、血条 `min(56vw,300px)`。
+- 截图：`/tmp/a11y/t100-cursor.png`（桌面 900×560）、`t101-phone.png`（844×390 手机）、`t101-maniahud.png`。

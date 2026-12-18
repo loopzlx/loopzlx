@@ -1,7 +1,13 @@
 {
-  "version": "7.81.0",
+  "version": "7.82.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.82.0",
+      "date": "2026-12-18",
+      "note": "HUD 按 osu!stable 重排（分数/准度右上、连击+血条左下、判定右下）+ scorebar-marker",
+      "noteEn": "HUD relaid out like osu!stable (score/acc top-right, combo+scorebar bottom-left, counts bottom-right) + scorebar-marker"
+    },
     {
       "version": "7.81.0",
       "date": "2026-12-18",

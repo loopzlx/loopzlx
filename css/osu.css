@@ -2484,3 +2484,49 @@ body[data-osu-mode="catch"] .osu-hud .hud-hits { bottom: calc(78px + env(safe-ar
 /* 结算页：判定统计已经用裸数字列出来了，彩色那行只留条、不留重复数字 */
 .osu-res-dist-legend { display: none; }
 .osu-res-dist { height: 3px; border-radius: 2px; overflow: hidden; margin: 8px 0 10px; }
+
+/* ===== v7.82 HUD 按 osu!stable 重排 =====
+   右上：pp（小）→ 分数（大）→ 准度 → 准度条，一律右对齐
+   左下：连击（12x）→ 血条（scorebar）
+   右下：判定统计 + 一个小评级
+   原版没有 "ACCURACY" / "COMBO" 这类标签，全部去掉只留数字 */
+.osu-hud .hud-tr { right: 18px; top: calc(46px + env(safe-area-inset-top, 0px)); gap: 0; }
+.osu-hud .hud-tl { left: auto; right: 18px; align-items: flex-end; top: calc(66px + env(safe-area-inset-top, 0px)); }
+.osu-hud .hud-pp b { font-size: clamp(14px, 1.9vw, 19px); }
+.osu-hud .hud-score b { font-size: clamp(34px, 5.4vw, 54px); letter-spacing: -.01em; }
+.osu-hud .hud-acc-row { margin: 1px 0 0; gap: 4px; }
+.osu-hud .hud-acc-row .hud-label { display: none; }
+.osu-hud .hud-acc-row b { font-size: clamp(16px, 2.4vw, 22px); }
+.osu-hud .hud-accbar { display: none; }   /* 原版 HUD 只有百分比，没有这根条 */
+
+.osu-hud .hud-combo-wrap { left: 20px; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); gap: 0; }
+.osu-hud .hud-combo-wrap .hud-label { display: none; }
+.osu-hud .hud-combo b { font-size: clamp(30px, 4.6vw, 44px); }
+.osu-hud .hud-combo i { font-size: 14px; }
+
+/* 血条：位置压低、长度拉长到接近原版 scorebar 的比例，高度交给 scorebar-bg 的宽高比 */
+.osu-hud .hud-hp {
+  left: 20px; width: min(42vw, 380px); height: 12px; border-radius: 0; opacity: 1;
+  bottom: calc(62px + env(safe-area-inset-bottom, 0px));
+}
+.osu-hud .hud-hp i { border-radius: 0; }
+.osu-hud .hud-hp .hud-mark {
+  position: absolute; left: 0; top: 50%; transform: translate(-50%, -50%);
+  height: 150%; width: auto; pointer-events: none; z-index: 2;
+}
+
+/* 判定统计挪到右下，评级缩成小字压在它下面 */
+.osu-hud .hud-hits {
+  left: auto; right: 18px; transform: none;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+}
+.osu-hud .hud-rank {
+  position: absolute; right: 18px; bottom: calc(44px + env(safe-area-inset-bottom, 0px));
+  font-size: clamp(15px, 1.9vw, 20px); opacity: .5; letter-spacing: 0;
+}
+@media (max-width: 720px) {
+  .osu-hud .hud-score b { font-size: clamp(24px, 7vw, 34px); }
+  .osu-hud .hud-combo b { font-size: clamp(22px, 6vw, 30px); }
+  .osu-hud .hud-hp { width: min(56vw, 300px); height: 10px; bottom: calc(54px + env(safe-area-inset-bottom, 0px)); }
+  .osu-hud .hud-combo-wrap { bottom: calc(74px + env(safe-area-inset-bottom, 0px)); }
+}

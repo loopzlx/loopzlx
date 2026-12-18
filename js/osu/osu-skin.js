@@ -29,6 +29,7 @@
     'followpoint-0': 'follow0', 'followpoint-1': 'follow1',
     'followpoint-2': 'follow2', 'followpoint-3': 'follow3',
     'scorebar-bg': 'scorebarBg', 'scorebar-colour': 'scorebarColour',
+    'scorebar-marker': 'scorebarMarker',
     'scorebar-ki': 'scorebarKi', 'scorebar-kidanger': 'scorebarKiDanger',
     'scorebar-kidanger2': 'scorebarKiDanger2',
     'pause-continue': 'pauseContinue', 'pause-retry': 'pauseRetry',

@@ -715,7 +715,17 @@ var OSU = window.Osu = window.Osu || {};
     bar.style.backgroundImage = 'url(' + P.url('scorebarBg') + ')';
     bar.style.backgroundSize = '100% 100%';
     bar.style.backgroundRepeat = 'no-repeat';
-    bar.style.height = '9px';
+    /* 高度别写死：scorebar-bg 的宽高比就是原版那根条的比例（unko 是 695×44），
+       宽度由 CSS 给 min(42vw,380px)，高度靠 aspect-ratio 跟着走 */
+    var bgIm = P.img('scorebarBg');
+    if (bgIm && bgIm.width) { bar.style.aspectRatio = bgIm.width + ' / ' + bgIm.height; bar.style.height = 'auto'; }
+    else bar.style.height = '9px';
+    /* scorebar-marker：血条上的滑块（原版是那个小方块），跟着填充右边缘走 */
+    if (P.img('scorebarMarker')) {
+      var mk = bar.querySelector('.hud-mark');
+      if (!mk) { mk = document.createElement('img'); mk.className = 'hud-mark'; bar.appendChild(mk); }
+      if (mk.getAttribute('src') !== P.url('scorebarMarker')) mk.src = P.url('scorebarMarker');
+    }
     if (P.img('scorebarColour')) {
       hud.hp.style.backgroundImage = 'url(' + P.url('scorebarColour') + ')';
       hud.hp.style.backgroundSize = 'auto 100%';
@@ -817,6 +827,8 @@ var OSU = window.Osu = window.Osu || {};
     }
     if (hud.hp && Math.abs(hudCache.hp - hpf) > 0.6) {
       hud.hp.style.width = hpf.toFixed(1) + '%';
+      var mkEl = hud.hp.parentNode && hud.hp.parentNode.querySelector('.hud-mark');
+      if (mkEl) mkEl.style.left = hpf.toFixed(1) + '%';
       /* 有皮肤血条就用图；没有才走"越低越红"的渐变 */
       if (hudCache.skinBar === 2) {
         var PP = OSU.skinpack;
