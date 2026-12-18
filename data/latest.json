@@ -1,6 +1,12 @@
 {
-  "version": "7.65.0",
+  "version": "7.66.0",
   "items": [
+    {
+      "version": "7.66.0",
+      "date": "2026-12-18",
+      "note": "皮肤第五轮：combo 数字图、spinner 皮肤，修复转盘转半秒消失",
+      "noteEn": "Skin round 5: combo number sprites, spinner skin, fix spinner vanishing after 0.5s"
+    },
     {
       "version": "7.65.0",
       "date": "2026-12-18",
@@ -12,12 +18,6 @@
       "date": "2026-12-18",
       "note": "皮肤第三轮：mania 舞台/光柱、判定图、命中光斑",
       "noteEn": "Skin round 3: mania stage & key lights, judgement sprites, hitlighting"
-    },
-    {
-      "version": "7.63.0",
-      "date": "2026-12-18",
-      "note": "皮肤贴图覆盖滑条/太鼓/接水果，修画布残影",
-      "noteEn": "skin textures for sliders, taiko and catch; fix frame ghosting"
     }
   ]
 }

@@ -1,7 +1,13 @@
 {
-  "version": "7.65.0",
+  "version": "7.66.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.66.0",
+      "date": "2026-12-18",
+      "note": "皮肤第五轮：combo 数字图、spinner 皮肤，修复转盘转半秒消失",
+      "noteEn": "Skin round 5: combo number sprites, spinner skin, fix spinner vanishing after 0.5s"
+    },
     {
       "version": "7.65.0",
       "date": "2026-12-18",

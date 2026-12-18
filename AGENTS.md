@@ -469,3 +469,11 @@ npm run release -- --patch --note "中文" --noteEn "English" [--push]
 - **滑条球动画**：`MAP` 里 `sliderb0..9` 不再折叠成一张 `sliderb`，改为各自的 key；`osu-mode-standard.js` 新增 `ballKey(t)`，有 `sliderb0` 时按 8fps 轮播现有帧，否则回退单张 `sliderb`；滑条体铺图仍只用 `sliderb`。
 - **状态行**：设置里皮肤状态追加 `+ N 个音效`（EN `+ N sounds`），源数据 `Object.keys(pack.snd).length`。
 - 回归：`tests/57-osu-touch.py`、`tests/81-osz-import.py` 全 PASS（音频导入测试断言的是谱面音频，不受皮肤音效影响）。
+
+### §42 皮肤第五轮：combo 数字图 + spinner 皮肤 + 转盘绘制窗口修复（7.66.0）
+
+- **修了一个映射错误**：`osu-skin.js` 之前把 `default-0..3` 映射成 `hit300/hit100/hit50/hit0`——其实 `default-N` 是 combo 数字（几乎每个皮肤都有），判定图是独立的 `hit300.png/hit100.png/...`。旧映射会让"有 default 图、没 hit300 图"的皮肤把数字当成判定图弹出来。现改为 `default-0..9 → combo0..combo9`，判定图只认 `hit300/hit100/hit50/hit0`。
+- **combo 数字走图**：`osu-mode-standard.js` 的 `comboNumber()` 先找 `combo0..9`，有就按数字逐位排（高 `rad*1.02`、字距 `-rad*0.04`），没有才回退原有等宽字体。
+- **spinner 皮肤**：新 key `spinnerBg / spinnerCircle / spinnerMetre / spinnerApproach / spinnerSpin`；`draw` 的 spinner 分支先铺 `spinnerBg`（`min(w,h)*1.02`）、再铺 `spinnerCircle`（68% 大小），`spinnerSpin` 随 `n.rotation` 旋转；有 spinnerCircle 时不再画原来的虚线外圈。
+- **真 bug 修复**：`from = bisect(notes, t-0.45)` 会把"已经开始超过 0.45s 的转盘"排除在绘制窗口外——表现为转盘转半秒就整块消失。现加 `while (from > 0 && notes[from-1].type === 'spinner' && t <= notes[from-1].endTime) from--;`。
+- 验收：测试皮肤（default-0..9 + hit300 + spinner 三件套）下，圆圈上显示皮肤数字、命中弹的是 hit300 图而不是数字；注入 spinner 后背景/圈/旋转图正常显示，SPIN 计数照常。

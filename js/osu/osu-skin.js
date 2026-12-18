@@ -25,10 +25,10 @@
     'sliderb8': 'sliderb8', 'sliderb9': 'sliderb9',
     'sliderfollowcircle': 'sliderfollowcircle',
     'followpoint': 'followpoint',
-    'default-0': 'hit300', 'hit300': 'hit300',
-    'default-1': 'hit100', 'hit100': 'hit100',
-    'default-2': 'hit50', 'hit50': 'hit50',
-    'default-3': 'hit0', 'hit0': 'hit0',
+    'hit300': 'hit300', 'hit100': 'hit100', 'hit50': 'hit50', 'hit0': 'hit0',
+    'default-0': 'combo0', 'default-1': 'combo1', 'default-2': 'combo2', 'default-3': 'combo3',
+    'default-4': 'combo4', 'default-5': 'combo5', 'default-6': 'combo6', 'default-7': 'combo7',
+    'default-8': 'combo8', 'default-9': 'combo9',
     'mania-stage-left': 'stageLeft', 'mania-stage-right': 'stageRight',
     'mania-stage-bottom': 'stageBottom', 'mania-stage-light': 'stageLight',
     'mania-stage-hint': 'stageHint',
@@ -51,7 +51,10 @@
     'fruit-grapes': 'fruit-grapes', 'fruit-pear': 'fruit-pear',
     'fruit-drop': 'fruit-drop', 'fruit-banana': 'fruit-banana',
     'fruit-catcher-idle': 'catcher', 'fruit-catcher-kiai': 'catcherKiai',
-    'fruit-ryuuta': 'fruit-apple', 'sliderslide': '', 'sliderwhistle': ''
+    'fruit-ryuuta': 'fruit-apple', 'sliderslide': '', 'sliderwhistle': '',
+    'spinner-background': 'spinnerBg', 'spinner-circle': 'spinnerCircle',
+    'spinner-metre': 'spinnerMetre', 'spinner-approachcircle': 'spinnerApproach',
+    'spinner-spin': 'spinnerSpin'
   };
 
   var pack = OSU.skinpack = {

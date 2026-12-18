@@ -86,6 +86,30 @@ var OSU = window.Osu = window.Osu || {};
   }
   function comboNumber(ctx, x, y, rad, idx, pal) {
     if (!idx) return;
+    /* 原版皮肤的数字是 default-0..9 图片：有图就用图排，没图才回退等宽字体 */
+    var P0 = sp();
+    if (P0 && P0.img('combo0')) {
+      var str = String(idx), digs = [], i0, total = 0, gap = -rad * 0.04;
+      for (i0 = 0; i0 < str.length; i0++) {
+        var im0 = P0.img('combo' + str.charAt(i0));
+        if (!im0 || !im0.width) { digs = []; break; }
+        var dh = rad * 1.02, dw = dh * (im0.width / im0.height);
+        digs.push({ k: 'combo' + str.charAt(i0), w: dw, h: dh });
+        total += dw + gap;
+      }
+      if (digs.length) {
+        total -= gap;
+        var cx0 = x - total / 2, cy0 = y + rad * 0.02;
+        var a00 = ctx.globalAlpha;
+        ctx.globalAlpha = a00;
+        for (i0 = 0; i0 < digs.length; i0++) {
+          P0.draw(ctx, digs[i0].k, cx0, cy0 - digs[i0].h / 2, digs[i0].w, digs[i0].h, 1);
+          cx0 += digs[i0].w + gap;
+        }
+        ctx.globalAlpha = a00;
+        return;
+      }
+    }
     ctx.save();
     ctx.font = '700 ' + Math.round(rad * 0.82) + 'px "Share Tech Mono", monospace';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -435,6 +459,8 @@ var OSU = window.Osu = window.Osu || {};
 
       /* 只画时间窗内的音符（import 大谱面时避免每帧遍历几千个） */
       var from = OSU.util.bisect(S.notes, t - 0.45);
+      /* 转盘要一直画到 endTime：只按 t-0.45 取窗口的话，转盘转半秒就"消失"了 */
+      while (from > 0 && S.notes[from - 1].type === 'spinner' && t <= S.notes[from - 1].endTime) from--;
       var end = from;
       /* 本帧是否有滑条正在被跟随（用来开关皮肤 sliderslide 循环音） */
       var slideLive = false;
@@ -572,15 +598,32 @@ var OSU = window.Osu = window.Osu || {};
           /* spinner */
           if (n.judged || dt > ar || t > n.endTime) continue;
           var cx = l.w / 2, cy = l.h / 2;
+          /* 原版 spinner：background 打底、circle 圈住判定区、spin 随转动角旋转、metre 提示进度 */
+          var PS = sp();
+          if (PS && (PS.img('spinnerBg') || PS.img('spinnerCircle') || PS.img('spinnerSpin'))) {
+            var ssz = Math.min(l.w, l.h) * 1.02;
+            if (PS.img('spinnerBg')) PS.draw(ctx, 'spinnerBg', cx - ssz / 2, cy - ssz / 2, ssz, ssz, .95);
+            if (PS.img('spinnerCircle')) PS.draw(ctx, 'spinnerCircle', cx - ssz * .34, cy - ssz * .34, ssz * .68, ssz * .68, 1);
+            if (PS.img('spinnerSpin')) {
+              ctx.save();
+              ctx.translate(cx, cy);
+              ctx.rotate((n.rotation || 0) * (n.requiredSpins ? -1 : 1) * 0.6 + t * 1.5);
+              var ps2 = ssz * .5;
+              PS.draw(ctx, 'spinnerSpin', -ps2 / 2, -ps2 / 2, ps2, ps2, .9);
+              ctx.restore();
+            }
+          }
             ctx.save();
             ctx.strokeStyle = U.rgba(pal.secondary, .8);
             ctx.lineWidth = 6;
             ctx.beginPath(); ctx.arc(cx, cy, rad * 2.1, 0, 6.283); ctx.stroke();
-            ctx.setLineDash([12, 10]);
-            ctx.lineDashOffset = -t * 90;
-            ctx.strokeStyle = U.rgba(pal.text, .5);
-            ctx.lineWidth = 3;
-            ctx.beginPath(); ctx.arc(cx, cy, rad * 2.4, 0, 6.283); ctx.stroke();
+            if (!(PS && PS.img('spinnerCircle'))) {
+              ctx.setLineDash([12, 10]);
+              ctx.lineDashOffset = -t * 90;
+              ctx.strokeStyle = U.rgba(pal.text, .5);
+              ctx.lineWidth = 3;
+              ctx.beginPath(); ctx.arc(cx, cy, rad * 2.4, 0, 6.283); ctx.stroke();
+            }
             ctx.restore();
             ctx.fillStyle = pal.text;
             ctx.font = '700 15px "Share Tech Mono", monospace';
