@@ -1,6 +1,12 @@
 {
-  "version": "7.88.0",
+  "version": "7.89.0",
   "items": [
+    {
+      "version": "7.89.0",
+      "date": "2026-12-18",
+      "note": "故事板：支持 .osb 与谱面内联 Sprite/Animation（F/M/S/V/R/C/P、Loop、Trigger、33 种缓动），结算 RETRY/REPLAY/BACK 改用皮肤贴图",
+      "noteEn": "Storyboard: .osb and inline Sprite/Animation (F/M/S/V/R/C/P, loops, triggers, 33 easings); result buttons use skin art"
+    },
     {
       "version": "7.88.0",
       "date": "2026-12-18",
@@ -12,12 +18,6 @@
       "date": "2026-12-18",
       "note": "retry/reset 真正不再数倒计时（补传 skipCountdown 并清掉残留数字）",
       "noteEn": "Retry/reset really skips the countdown now (pass skipCountdown, clear leftovers)"
-    },
-    {
-      "version": "7.87.0",
-      "date": "2026-12-18",
-      "note": "星级换成 aim/speed 双 strain（距离+时间敏感，DT 会涨星）、pp 换 ppv2；reset/retry 不再数 3-2-1",
-      "noteEn": "Real aim/speed strain star rating and ppv2 for osu!std; retry/reset no longer plays the start countdown"
     }
   ]
 }

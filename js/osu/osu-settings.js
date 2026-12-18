@@ -14,6 +14,7 @@ var OSUS = window.Osu = window.Osu || {};
     sfx: 85,         // 音效 %
     bgDim: 50,       // 背景暗度 %
     bgVideo: 1,      // 背景视频（谱面自带 Video 时播放）
+    storyboard: 1,   // 故事板（.osb / [Events] 的 Sprite、Animation）
     bgBlur: 0,       // 背景模糊
     scroll: 100,     // 滚动速度 %（100 = 默认）
     showFps: 0,      // 显示帧率
@@ -616,6 +617,7 @@ var OSUS = window.Osu = window.Osu || {};
     if (tab === 'graphics') {
       addSlider(page, 'bgDim', '背景暗度', '0% 原图 · 100% 全黑', 0, 100);
       addToggle(page, 'bgVideo', '背景视频', '谱面自带 Video 时播放（静音，跟随音乐进度）');
+      addToggle(page, 'storyboard', '故事板', '播放谱面自带的故事板动画（Sprite / Animation）');
       addToggle(page, 'bgBlur', '背景模糊', '模糊游玩背景，让音符更清楚');
       addSlider(page, 'cursorSize', '光标大小', 'std / catch 的指针尺寸', 60, 160);
       addToggle(page, 'colorblind', '色盲友好配色', '判定色换成蓝 / 绿 / 黄 / 紫，红绿色弱也能分清');
@@ -753,6 +755,7 @@ var OSUS = window.Osu = window.Osu || {};
     '强制横屏 + 全屏': 'Force landscape + fullscreen', '进 osu 时自动全屏并锁横屏（安卓 Chrome 生效；iOS 会提示把手机横过来）': 'go fullscreen and lock landscape when osu opens (Android Chrome; iOS shows the rotate hint)',
     '背景模糊': 'Background blur', '模糊游玩背景，让音符更清楚': 'blur the playfield so notes stand out',
     '背景视频': 'Background video', '谱面自带 Video 时播放（静音，跟随音乐进度）': 'play the beatmap’s own video, muted and synced to the song',
+    '故事板': 'Storyboard', '播放谱面自带的故事板动画（Sprite / Animation）': 'play the beatmap’s storyboard animations (Sprite / Animation)',
     '打击误差条': 'Hit error meter', '游玩时显示最近判定的偏差（左早右晚）': 'recent timing offsets (early left, late right)',
     '连击数字跟随光标': 'Combo counter follows cursor', 'std / catch 的 combo 显示在指针旁': 'combo shown next to the pointer in std / catch',
     '主音量': 'Master volume', '总输出增益': 'overall output gain',

@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:loaders v7.88.0 — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:loaders v7.89.0 — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/loaders/osu.js、js/loaders/gamehub.js、js/loaders/celeste.js、js/loaders/tools.js、js/loaders/blog.js */
 /* ==== js/loaders/osu.js ==== */
 /* js/loaders/osu.js —— 把 html/osu/osu.html 片段以覆盖层方式注入主页，不跳转页面
@@ -10,7 +10,7 @@
     var CSS_PATH = 'css/osu.css';
     var JS_PATH = 'js/osu/';
     var SCRIPTS = [
-        'osu-core.js', 'osu-audio.js', 'osu-beatmap.js', 'osu-settings.js', 'osu-i18n.js',
+        'osu-core.js', 'osu-audio.js', 'osu-storyboard.js', 'osu-beatmap.js', 'osu-settings.js', 'osu-i18n.js',
         'osu-mode-mania.js', 'osu-mode-taiko.js', 'osu-mode-catch.js', 'osu-mode-standard.js',
         'osu-touch.js', 'osu-replay.js', 'osu-game.js', 'osu-ui.js', 'osu-skin.js', 'osu-editor.js', 'osu-classics.js', 'osu-boot.js'
     ];

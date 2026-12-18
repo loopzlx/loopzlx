@@ -457,6 +457,7 @@ var OSU = window.Osu = window.Osu || {};
     for (var i = 0; i < library.length; i++) {
       if (library[i].bgUrl) { try { URL.revokeObjectURL(library[i].bgUrl); } catch (e) {} }
       if (library[i].videoUrl) { try { URL.revokeObjectURL(library[i].videoUrl); } catch (e) {} }
+      if (library[i].sbUrls) { for (var sbn in library[i].sbUrls) { try { URL.revokeObjectURL(library[i].sbUrls[sbn]); } catch (e) {} } }
     }
     library.length = 0;
     selected = null;
@@ -473,11 +474,20 @@ var OSU = window.Osu = window.Osu || {};
       rows.forEach(function (r) {
         var bgUrl = r.bgBlob ? URL.createObjectURL(r.bgBlob) : null;
         var videoUrl = r.videoBlob ? URL.createObjectURL(r.videoBlob) : null;
+        var sbUrls = null;
+        if (r.sbBlobs) {
+          sbUrls = {};
+          for (var sbn in r.sbBlobs) {
+            if (!Object.prototype.hasOwnProperty.call(r.sbBlobs, sbn)) continue;
+            try { sbUrls[sbn] = URL.createObjectURL(r.sbBlobs[sbn]); } catch (e) {}
+          }
+        }
         library.push({
           id: r.id, demo: false, mode: r.mode, title: r.title, artist: r.artist,
           charts: r.charts || [], dl: r.dl || 0,
           audioBlob: r.audioBlob || null, bgBlob: r.bgBlob || null, bgUrl: bgUrl,
           videoBlob: r.videoBlob || null, videoUrl: videoUrl,
+          sbBlobs: r.sbBlobs || null, sbUrls: sbUrls, osbText: r.osbText || '',
           zipName: r.zipName || '', setId: r.setId || ''
         });
       });
@@ -1392,7 +1402,7 @@ var OSU = window.Osu = window.Osu || {};
   };
 
   /* ---------------- 曲库 / 导入 ---------------- */
-  UI.addChart = function (charts, audioBlob, bgBlob, bgUrl, zipName, setId, videoBlob, videoUrl) {
+  UI.addChart = function (charts, audioBlob, bgBlob, bgUrl, zipName, setId, videoBlob, videoUrl, sb) {
     var head = charts[0];
     var item = {
       id: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
@@ -1400,6 +1410,7 @@ var OSU = window.Osu = window.Osu || {};
       creator: head.creator, charts: charts, dl: 0,
       audioBlob: audioBlob || null, bgBlob: bgBlob || null, bgUrl: bgUrl || null,
       videoBlob: videoBlob || null, videoUrl: videoUrl || null,
+      sbBlobs: (sb && sb.blobs) || null, sbUrls: (sb && sb.urls) || null, osbText: (sb && sb.osbText) || '',
       zipName: zipName || '', setId: setId || ''
     };
     library.push(item);
@@ -1408,14 +1419,18 @@ var OSU = window.Osu = window.Osu || {};
     return item;
   };
 
-  /* 谱面 → 所属谱面集里的背景视频 URL（库里的 item 才有） */
-  UI.videoUrlFor = function (chart) {
+  /* 谱面 → 所属谱面集（库里的 item 才有）：背景视频、故事板都要从这里取 */
+  UI.itemFor = function (chart) {
     if (!chart) return null;
     for (var i = 0; i < library.length; i++) {
       var cs = library[i].charts || [];
-      for (var k = 0; k < cs.length; k++) if (cs[k] === chart) return library[i].videoUrl || null;
+      for (var k = 0; k < cs.length; k++) if (cs[k] === chart) return library[i];
     }
     return null;
+  };
+  UI.videoUrlFor = function (chart) {
+    var it = UI.itemFor(chart);
+    return it ? (it.videoUrl || null) : null;
   };
 
   UI.openImport = function () {
@@ -1436,7 +1451,7 @@ var OSU = window.Osu = window.Osu || {};
     var tasks = packages.map(function (file) {
       var read = OSU.bm.readOsz(file);
       return Promise.race([read, new Promise(function (_, reject) { setTimeout(function(){ reject(new Error('导入超时')); }, 30000); })])
-        .then(function (r) { return finish(r.osuTexts || [r.osuText], r.audioBlob, r.bgBlob, file.name, r.osuNames, r.videoBlob); })
+        .then(function (r) { return finish(r.osuTexts || [r.osuText], r.audioBlob, r.bgBlob, file.name, r.osuNames, r.videoBlob, r.sbBlobs, r.osbText); })
         .catch(function (e) { errors.push(file.name + ': ' + (e.message || 'failed')); });
     });
     singles.forEach(function (file) {
@@ -1463,7 +1478,7 @@ var OSU = window.Osu = window.Osu || {};
       if (errors.length) OSU.log('IMPORT WARN // ' + errors.join(' | '));
     }).catch(function(e){ UI.loading(false); UI.toast('导入异常：'+(e.message||e)); });
 
-    function finish(texts, audioBlob, bgBlob, name, names, videoBlob) {
+    function finish(texts, audioBlob, bgBlob, name, names, videoBlob, sbBlobs, osbText) {
       return Promise.resolve().then(function () {
         var parsed = [];
         (texts || []).forEach(function (t, idx) {
@@ -1491,7 +1506,16 @@ var OSU = window.Osu = window.Osu || {};
         }
         var bgUrl = bgBlob ? URL.createObjectURL(bgBlob) : null;
         var videoUrl = videoBlob ? URL.createObjectURL(videoBlob) : null;
-        var item = UI.addChart(charts, audioBlob, bgBlob, bgUrl, name, srcId, videoBlob, videoUrl);
+        var sbUrls = null;
+        if (sbBlobs) {
+          sbUrls = {};
+          for (var sbn in sbBlobs) {
+            if (!Object.prototype.hasOwnProperty.call(sbBlobs, sbn)) continue;
+            try { sbUrls[sbn] = URL.createObjectURL(sbBlobs[sbn]); } catch (e) {}
+          }
+        }
+        var item = UI.addChart(charts, audioBlob, bgBlob, bgUrl, name, srcId, videoBlob, videoUrl,
+          { blobs: sbBlobs || null, urls: sbUrls, osbText: osbText || '' });
         imported++;
         if (window.LZXAch) window.LZXAch.unlock('osu-import');
         UI.setBrowsedMode(mode); selected = item; if (pendingSelectVersion) { var pv = pendingSelectVersion; pendingSelectVersion = null; var pi = charts.findIndex(function (cc) { return cc.version === pv; }); if (pi >= 0) selected.dl = pi; } UI.showView('select');

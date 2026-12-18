@@ -482,6 +482,8 @@ var OSU = window.Osu = window.Osu || {};
 
     draw: function (ctx, t, l) {
       M.layout(l);
+      /* 布局还没量出来（l.w/l.h = 0）时 SCALE 会算成 0，圈半径变负数 → canvas arc 抛错，直接跳过这一帧 */
+      if (!(l && l.w > 8 && l.h > 8) || !(SCALE > 0)) return;
       var pal = OSU.pal();
       var rad = M.radius();
       var ar = M.preempt();

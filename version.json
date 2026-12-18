@@ -1,7 +1,13 @@
 {
-  "version": "7.88.0",
+  "version": "7.89.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.89.0",
+      "date": "2026-12-18",
+      "note": "故事板：支持 .osb 与谱面内联 Sprite/Animation（F/M/S/V/R/C/P、Loop、Trigger、33 种缓动），结算 RETRY/REPLAY/BACK 改用皮肤贴图",
+      "noteEn": "Storyboard: .osb and inline Sprite/Animation (F/M/S/V/R/C/P, loops, triggers, 33 easings); result buttons use skin art"
+    },
     {
       "version": "7.88.0",
       "date": "2026-12-18",

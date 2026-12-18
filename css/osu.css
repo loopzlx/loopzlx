@@ -2559,3 +2559,18 @@ body[data-osu-mode="catch"] .osu-hud .hud-hits { bottom: calc(78px + env(safe-ar
   top: 50%; transform: translateY(-50%); height: 100%;
   background-position: left center;
 }
+
+/* 结算按钮贴图（皮肤 ranking-retry / ranking-replay / ranking-back）：图里自带文字，正文藏掉 */
+.osu-btn.has-skin-btn {
+  background: var(--btn-img) center / contain no-repeat;
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: transparent !important;
+  text-shadow: none;
+  min-width: var(--btn-w, 150px);
+  height: 46px;
+  padding: 0 6px;
+}
+.osu-btn.has-skin-btn:hover { filter: brightness(1.14); }
+.osu-btn.has-skin-btn:active { transform: translateY(1px); }

@@ -197,6 +197,7 @@ var OSU = window.Osu = window.Osu || {};
       bgName: bgName,
       videoName: videoName,
       videoOffset: videoOffset,
+      sb: OSU.sb ? OSU.sb.parse(text) : null,
       objects: objects,
       length: objects.length ? objects[objects.length - 1].time + 2 : 0
     };
@@ -227,24 +228,30 @@ var OSU = window.Osu = window.Osu || {};
         return;
       }
       JSZip.loadAsync(file).then(function (zip) {
-        var osuEntries = [], byName = Object.create(null), firstAudio = null, firstBg = null;
+        var osuEntries = [], osbEntries = [], byName = Object.create(null), firstAudio = null, firstBg = null;
         var names = Object.keys(zip.files);
         for (var i = 0; i < names.length; i++) {
           var n = names[i], ent = zip.files[n];
           if (ent.dir) continue;
           byName[n.replace(/\\/g, '/').toLowerCase()] = ent;
           if (/\.osu$/i.test(n)) osuEntries.push(ent);
+          else if (/\.osb$/i.test(n)) osbEntries.push(ent);
           else if (/\.(mp3|ogg|wav)$/i.test(n)) firstAudio = firstAudio || ent;
           else if (/\.(jpg|jpeg|png)$/i.test(n)) firstBg = firstBg || ent;
         }
         if (!osuEntries.length) { reject(new Error('.osz 内没有 .osu 文件')); return; }
-        var total = osuEntries.length + 3, done = 0;
+        var total = osuEntries.length + osbEntries.length + 3, done = 0;
         function tick() { if (onProgress) try { onProgress(++done / total); } catch (e) {} }
         /* 先读出所有难度文本（很小），再按谱面里声明的 AudioFilename / 背景图名精确取一个文件：
            以前是“包里第一个 mp3/wav / 第一张图”，既慢（可能把大图、hitsound 都解出来）也可能取错 */
         return Promise.all(osuEntries.map(function (e) {
           return e.async('text').then(function (txt) { tick(); return { text: txt, name: e.name }; });
         })).then(function (maps) {
+          /* .osb 是整套谱面共用的故事板（可能在难度之外），一起读出来 */
+          return Promise.all(osbEntries.map(function (e) {
+            return e.async('text').then(function (txt) { tick(); return txt; }).catch(function () { tick(); return ''; });
+          })).then(function (osbTexts) {
+          var osbText = osbTexts.join('\n');
           var head = maps[0].text, am = head.match(/^\s*AudioFilename\s*:\s*(.+?)\s*$/mi);
           var bm = head.match(/^\s*0\s*,\s*0\s*,\s*"([^"]+)"/m);
           function pick(name, fallback) {
@@ -260,13 +267,31 @@ var OSU = window.Osu = window.Osu || {};
             /* 视频动辄几十兆，超过 60MB 就不进库，免得把 IndexedDB 塞爆 */
             videoEntry ? videoEntry.async('blob').then(function (b) { tick(); return (b && b.size && b.size < 60 * 1024 * 1024) ? b : null; }).catch(function () { tick(); return null; }) : (tick(), null)
           ]).then(function (ab) {
-            resolve({
-              osuText: maps[0].text,
-              osuTexts: maps.map(function (x) { return x.text; }),
-              osuNames: maps.map(function (x) { return x.name; }),
-              audioBlob: ab[0], bgBlob: ab[1], videoBlob: ab[2] || null, zipName: file.name
+            /* 故事板：把各难度内联的 [Events] 和 .osb 合起来，找出真正引用到的图片，逐个精确取 blob */
+            var sb = OSU.sb ? OSU.sb.merge(maps.map(function (x) { return x.text; }).concat(osbText ? [osbText] : [])) : { sprites: [] };
+            var want = OSU.sb ? OSU.sb.files(sb) : [];
+            var sbBlobs = {}, picked = 0;
+            var jobs = want.map(function (fn) {
+              var ent = byName[fn] || byName[fn.replace(/^[^\/]*\//, '')];
+              if (!ent) return Promise.resolve();
+              return ent.async('blob').then(function (bl) {
+                if (!bl || !bl.size || bl.size > 8 * 1024 * 1024) return;
+                if (picked >= 200) return;
+                picked++;
+                sbBlobs[fn] = bl;
+              }).catch(function () {});
+            });
+            return Promise.all(jobs).then(function () {
+              resolve({
+                osuText: maps[0].text,
+                osuTexts: maps.map(function (x) { return x.text; }),
+                osuNames: maps.map(function (x) { return x.name; }),
+                audioBlob: ab[0], bgBlob: ab[1], videoBlob: ab[2] || null,
+                sbBlobs: picked ? sbBlobs : null, osbText: osbText || '', zipName: file.name
+              });
             });
           });
+        });
         });
       }).catch(reject);
     });
@@ -308,7 +333,9 @@ var OSU = window.Osu = window.Osu || {};
       id: item.id, mode: item.mode, title: item.title, artist: item.artist,
       creator: item.creator, charts: item.charts, dl: item.dl || 0,
       audioBlob: item.audioBlob || null, bgBlob: item.bgBlob || null,
-      videoBlob: item.videoBlob || null, zipName: item.zipName || '',
+      videoBlob: item.videoBlob || null,
+      sbBlobs: item.sbBlobs || null, osbText: item.osbText || '',
+      zipName: item.zipName || '',
       setId: item.setId || '', savedAt: Date.now()
     };
     return tx('readwrite', function (s) { return s.put(rec); }).catch(function () { return null; });

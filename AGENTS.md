@@ -753,3 +753,20 @@ osu!stable 的 `[Events]` 里 `Video,offset,"file.mp4"` 是「有视频就放视
 - 绘制插在「背景缓存 `drawImage(bgCanvas)`」之后、「背景暗度」之前，`cover` 铺满、`bgDim` 照常压暗；视频关掉时（设置项 `bgVideo`）退回静图 + 渐变；
 - 设置面板 graphics 页新增「背景视频 / Background video」开关（默认开），中英词条都补了。
 **验证**：`/tmp/t120.py` 注入 blob 播 6s 测试片，`video.currentTime` 与 `songTime` 差 ≈0.2s（阈值内不 seek）；`/tmp/t121.py` 造带 `Video,0,"clip.mp4"` 的 osz，`readOsz` 取回 129733 字节 `videoBlob`；`/tmp/t122.py` 走完整 `handleFiles` 导入，库里 `videoUrl` 有值、IndexedDB 落盘、从库直接起谱能播；`/tmp/t124.py` 长测 + 暂停/恢复对表。
+
+## §66 · 7.89.0 故事板 + 结算按钮贴图
+**故事板（新文件 `js/osu/osu-storyboard.js`，注册在 `osu-beatmap.js` 之前）**：
+- 解析：`SB.parse(text)` 扫 `[Events]`，认 `Sprite,Layer,Origin,"file",x,y` 与 `Animation,…,frameCount,frameDelay,LoopType`；`Layer` 兼容名字写法（Background 0 / Fail 1 / Pass 2 / Foreground 3 / Overlay 4）与数字；指令 `F/M/MX/MY/S/V/R/C/P`，容器 `L,start,count`、`T,cond,start,end`。行首缩进不可靠，改用首 token 匹配（`CMD_RE`），`Sample`、`0,0,"bg"`、`2,start,end` 一律跳过。
+- 实例化：`instances(sp)` 把 Loop 按 `period = maxEnd - minStart` 展平成绝对时间（`count=0` 视为无限，按 10 分钟 / 最多 400 条截断），多段值按 2 个一组（`C` 按 3 个）拆成连续指令，结果按 `t0` 排序后缓存到 `sp._inst`。
+- 求值：顺序扫到 `t0 > t` 为止，逐条覆盖状态（x/y/sx/sy/rot/alpha/rgb/add/flip），进度用 33 种缓动（0 linear … 32 bounceInOut）。
+- 绘制：坐标是 640×480 的 osu! 像素空间，`s = l.h/480`、`ox = (l.w - 640*s)/2`；原点 0–8 走 `AX/AY` 锚点表；`P` 的 `H` 走水平翻转（`scale(-1,1)`）、`A` 走 `lighter`；`C` 染色用离屏 canvas 走 `multiply` + `destination-in`，按 (图片, 颜色) 缓存到 WeakMap。
+- 时序：**游戏里 `S.songTime` 是秒，故事板时间轴是毫秒**，`SB.draw` 内部统一 `t *= 1000`（第一版忘了乘，结果 M/S 完全不生效，只有 F 生效，肉眼像「贴图不动」）。
+- 取图：`SB.files()` 把 Animation 的每一帧 `foo0.png…` 都列出来（只取 `foo.png` 会一张都找不到）；`readOsz` 读全部 `.osb` 文本，`SB.merge([各难度文本, osb])` 后按名字精确取 blob（单张 >8MB 或超过 200 张就放弃），落库 `sbBlobs` / `osbText`，恢复库时重建 `sbUrls`，删谱 revoke。
+- 层级：Background/Pass/Fail 画在「背景缓存之后、暗度之前」（会被 background dim 一起压暗）；Foreground/Overlay 画在物件之后，用 `globalAlpha *= 1-dim` 近似同样的压暗。
+- 设置：`storyboard`（默认开）+ 图形页开关 + 中英词条。
+
+**结算按钮贴图**：`pack.applyResult` 把 `ranking-retry / ranking-replay / ranking-back` 挂到 `#osu-btn-retry / #osu-btn-replay / #osu-btn-tomenu`（`--btn-img` + 按贴图比例算宽度、高 46），CSS `.osu-btn.has-skin-btn` 用 `background: contain` 并 `color: transparent` 藏掉文字。`SCORE CARD / COPY` 是站点自有功能，保持自己的按钮。
+
+**顺带修的**：`osu-mode-standard.js` 的 `M.draw` 在布局还没量出来（`l.w/l.h = 0` → `SCALE = 0`）时会用 `rad - 2` 得到负半径，canvas `arc` 抛 `radius provided (-2) is negative`；现在开头 `if (!(l && l.w > 8 && l.h > 8) || !(SCALE > 0)) return;` 跳过该帧。
+
+**验证**：`/tmp/t130.py`~`/tmp/t135.py` 用带 `Sprite(Background)+Foreground+Animation+Video` 的合成 osz 走完整导入，肉眼可见 Cyan 方块从 (200,400) 移到 (406,240) 并放大到 1.6×、黄色 Foreground 跟着 MX 右移、动画帧循环；`/tmp/t136.py` 校验 Loop 展开（period 500ms，实例 1000/1500/2000）与 Trigger 的 `cond='fail'`；`/tmp/t137.py` 导入后 `#osu-loading` 正确关闭；`/tmp/t138.py` 刷新页面后故事板仍能从 IndexedDB 恢复（`sbBlobs` 6 张、`chart.sb` 3 个 sprite）并正常绘制；`/tmp/t140.py` 复算 demo std 仍 1.58★、结算页 skin 按钮 203×46 / 190×46、卡片无溢出。

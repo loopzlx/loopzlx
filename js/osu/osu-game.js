@@ -174,9 +174,18 @@ var OSU = window.Osu = window.Osu || {};
     S.demo = !!chart.demo;
     /* 游戏背景：谱面自带 bg → 否则模式底图（和选曲页封面用的是同一套图） */
     G.setPlayBg(chart.bgUrl || ('img/osu/mode-' + modeKey + '.jpg'));
-    /* 谱面自带的背景视频（同一次导入里才有 URL；库里恢复的谱面靠 UI.videoUrlFor 查） */
-    var vUrl = chart.videoUrl || (OSU.ui && OSU.ui.videoUrlFor ? OSU.ui.videoUrlFor(chart) : null);
+    /* 谱面自带的背景视频 / 故事板（同一次导入里才有 URL；库里恢复的谱面靠 UI.itemFor 查） */
+    var it = OSU.ui && OSU.ui.itemFor ? OSU.ui.itemFor(chart) : null;
+    var vUrl = chart.videoUrl || (it && it.videoUrl) || null;
     G.setPlayVideo(vUrl, chart.videoOffset || 0);
+    if (OSU.sb) {
+      var sbSprites = (chart.sb && chart.sb.sprites) ? chart.sb.sprites.slice() : [];
+      if (it && it.osbText && OSU.sb.parse) {
+        var extra = OSU.sb.parse(it.osbText);
+        sbSprites = sbSprites.concat(extra.sprites || []);
+      }
+      OSU.sb.load({ sprites: sbSprites }, (it && it.sbUrls) || null);
+    }
     S.view = 'play';
     OSU.ui.showView('play');
     OSU.game.resize();
@@ -557,6 +566,9 @@ var OSU = window.Osu = window.Osu || {};
       tickVideo(!S.paused && S.running && !S.finishedOnce);
     }
 
+    /* 故事板：Background / Pass / Fail 层在音符之下、暗度之上（暗度也会压故事板，所以放它前面） */
+    if (OSU.sb) { OSU.sb.setFailed(!!S.failed); OSU.sb.draw(ctx, l, S.songTime || 0, 'below'); }
+
     /* 背景暗度（lazer 的 background dim） */
     var dim = OSU.settings ? OSU.settings.num('bgDim', 50) / 100 : 0.5;
     if (dim > 0.01) {
@@ -578,6 +590,8 @@ var OSU = window.Osu = window.Osu || {};
 
     impl.draw(ctx, S.songTime, l);
     OSU.drawSparks(ctx);
+    /* Foreground / Overlay 层压在所有音符之上；按暗度比例压一下亮度，跟原版一样受 background dim 影响 */
+    if (OSU.sb) OSU.sb.draw(ctx, l, S.songTime || 0, 'above', Math.max(0.05, 1 - dim));
 
     /* Flashlight：原版只留光标周围一圈能看见，其余压到几乎全黑 */
     if (S.mods.FL && l.w > 0) {

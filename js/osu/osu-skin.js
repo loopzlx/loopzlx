@@ -850,6 +850,23 @@
     box.classList[comboLb ? 'add' : 'remove']('has-skin-combo');
     if (accLb) box.style.setProperty('--skin-acclbl', 'url(' + P.url('rankingAccuracy') + ')');
     if (comboLb) box.style.setProperty('--skin-combolbl', 'url(' + P.url('rankingMaxcombo') + ')');
+    /* 结算按钮：原版三颗 RETRY / REPLAY / BACK，皮肤给了贴图就用贴图（文字藏起来） */
+    var btnMap = [['rankingRetry', 'osu-btn-retry'], ['rankingReplay', 'osu-btn-replay'], ['rankingBack', 'osu-btn-tomenu']];
+    for (var bi = 0; bi < btnMap.length; bi++) {
+      var bel = document.getElementById(btnMap[bi][1]);
+      if (!bel) continue;
+      var bim = P.img(btnMap[bi][0]);
+      if (bim && bim.width && bim.height) {
+        var bh = 46, bw = Math.max(96, Math.min(240, Math.round(bim.width * bh / bim.height)));
+        bel.classList.add('has-skin-btn');
+        bel.style.setProperty('--btn-img', 'url(' + P.url(btnMap[bi][0]) + ')');
+        bel.style.setProperty('--btn-w', bw + 'px');
+      } else {
+        bel.classList.remove('has-skin-btn');
+        bel.style.removeProperty('--btn-img');
+        bel.style.removeProperty('--btn-w');
+      }
+    }
     var graph = P.img('rankingGraph');
     box.style.setProperty('--skin-graph', graph ? 'url(' + P.url('rankingGraph') + ')' : 'none');
     var star = P.img('star2');
