@@ -238,7 +238,7 @@ var OSUS = window.Osu = window.Osu || {};
     var row = rowBox('帧率上限', '和 osu!lazer 的 Frame limiter 一样：限制渲染帧率可以省电 / 稳定帧时间');
     var box = el('div', 'osu-chips');
     FPS_LIMITS.forEach(function (o) {
-      var labTxt = (OSUS.i18n && OSUS.i18n.lang() !== 'zh') ? o.en : o.label;
+      var labTxt = (OSUS.i18n && OSUS.i18n.lang() === 'en') ? o.en : o.label;
       var b = el('button', 'osu-chip' + (SET.num('fpsLimit', 0) === o.v ? ' is-on' : ''), labTxt);
       b.type = 'button';
       b.setAttribute('title', o.en);
@@ -259,7 +259,7 @@ var OSUS = window.Osu = window.Osu || {};
     var row = rowBox('HUD 尺寸', '左上分数、右上 pp、底部判定统计的大小；横屏小屏选紧凑，平板选大号');
     var box = el('div', 'osu-chips');
     opts.forEach(function (o) {
-      var label = (OSUS.i18n && OSUS.i18n.lang() !== 'zh') ? o.en : o.zh;
+      var label = (OSUS.i18n && OSUS.i18n.lang() === 'en') ? o.en : o.zh;
       var b = el('button', 'osu-chip' + (SET.num('hudScale', 1) === o.v ? ' is-on' : ''), label);
       b.type = 'button';
       b.addEventListener('click', function () {
@@ -339,12 +339,31 @@ var OSUS = window.Osu = window.Osu || {};
 
   /* .osk 导入：读 skin.ini 的 Combo 配色与 CursorSize，生成 CUSTOM 皮肤 */
   function addOsk(page) {
-    var row = rowBox('导入 .osk 皮肤', '读取皮肤包里的 Combo1–4 配色与 CursorSize，生成一套 CUSTOM 皮肤；谱面元素仍用本站样式');
+    var row = rowBox('导入 .osk 皮肤', '读原版皮肤包：hitcircle / approachcircle / 光标 / mania 音符等贴图 + Combo 配色 + 光标大小，读一次就存在本地');
     var btn = el('button', 'osu-btn ghost small');
     btn.type = 'button';
     btn.textContent = '选择 .osk';
+    var clr = el('button', 'osu-btn ghost small');
+    clr.type = 'button';
+    clr.textContent = '清除';
     var inp = el('input');
     inp.type = 'file'; inp.accept = '.osk,.zip'; inp.style.display = 'none';
+    var st = el('div', 'osu-hint');
+    st.style.marginTop = '6px';
+    st.style.fontSize = '11.5px';
+    st.style.opacity = '.75';
+
+    function en() { return OSUS.i18n && OSUS.i18n.lang() === 'en'; }
+    function toast(m) { if (OSUS.ui && OSUS.ui.toast) OSUS.ui.toast(m); }
+    function paint() {
+      var pk = OSUS.skinpack;
+      var has = pk && pk.ready && pk.name;
+      st.textContent = has
+        ? (en() ? 'Loaded: ' : '已加载：') + pk.name + ' · ' + Object.keys(pk.imgs).length + (en() ? ' textures' : ' 张贴图')
+        : (en() ? 'No skin loaded (site style)' : '当前未加载皮肤（用本站样式）');
+      clr.style.display = has ? '' : 'none';
+    }
+
     function hex(v) {
       v = String(v || '').trim();
       var m = /^(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})$/.exec(v);
@@ -371,38 +390,53 @@ var OSUS = window.Osu = window.Osu || {};
       });
       return { cols: cols.filter(Boolean), name: gen.name || 'CUSTOM', cursor: parseFloat(gen.cursorsize || '') };
     }
+
     function load(file) {
-      function go() {
-        window.JSZip.loadAsync(file).then(function (zip) {
-          var names = Object.keys(zip.files), ini = null;
-          for (var i = 0; i < names.length; i++) if (/(^|\/)skin\.ini$/i.test(names[i])) { ini = zip.files[names[i]]; break; }
-          if (!ini) throw new Error('no skin.ini');
-          return ini.async('string');
-        }).then(function (txt) {
-          var d = parse(txt);
-          if (!d.cols.length) throw new Error('no colours');
-          var sk = OSUS.setOskSkin && OSUS.setOskSkin(d.name, d.cols);
-          if (d.cursor > 0) {
-            var pct = Math.round(Math.max(60, Math.min(160, (d.cursor <= 2 ? d.cursor * 100 : d.cursor))));
-            OSUS.settings.set('cursorSize', pct);
-          }
-          var en = OSUS.i18n && OSUS.i18n.lang() !== 'zh';
-          if (OSUS.ui && OSUS.ui.toast) OSUS.ui.toast(en
-            ? 'Imported ' + ((sk && sk.name) || d.name) + ' · ' + d.cols.length + ' colours'
-            : '已导入皮肤 ' + ((sk && sk.name) || d.name) + ' · ' + d.cols.length + ' 色');
-          render();
-        }).catch(function () {
-          var en2 = OSUS.i18n && OSUS.i18n.lang() !== 'zh';
-          if (OSUS.ui && OSUS.ui.toast) OSUS.ui.toast(en2
-            ? 'Import failed: no Combo colours in that skin.ini'
-            : '导入失败：这个包里没有 skin.ini 的 Combo 配色');
+      var pk = OSUS.skinpack;
+      toast(en() ? 'Reading ' + file.name + ' …' : '正在读取 ' + file.name + ' …');
+      /* 贴图包优先：走 skinpack（解图 + 存 IndexedDB），配色它自己会带 */
+      if (pk && pk.load) {
+        pk.load(file).then(function (r) {
+          toast(en() ? 'Skin ' + r.name + ' · ' + r.count + ' textures'
+                     : '皮肤 ' + r.name + ' · ' + r.count + ' 张贴图');
+          paint(); render();
+        }).catch(function (e) {
+          toast(en() ? 'No usable textures in that .osk' : '这个 .osk 里没有可用贴图');
         });
+        return;
       }
-      if (!window.JSZip) { if (window.OsuLoadZip) window.OsuLoadZip().then(go); } else go();
+      if (!window.JSZip) { if (window.OsuLoadZip) window.OsuLoadZip().then(function () { load(file); }); return; }
+      window.JSZip.loadAsync(file).then(function (zip) {
+        var names = Object.keys(zip.files), ini = null;
+        for (var i = 0; i < names.length; i++) if (/(^|\/)skin\.ini$/i.test(names[i])) { ini = zip.files[names[i]]; break; }
+        if (!ini) throw new Error('no skin.ini');
+        return ini.async('string');
+      }).then(function (txt) {
+        var d = parse(txt);
+        if (!d.cols.length) throw new Error('no colours');
+        if (OSUS.setOskSkin) OSUS.setOskSkin(d.name, d.cols);
+        if (d.cursor > 0) {
+          var pct = Math.round(Math.max(60, Math.min(160, (d.cursor <= 2 ? d.cursor * 100 : d.cursor))));
+          OSUS.settings.set('cursorSize', pct);
+        }
+        paint(); render();
+      }).catch(function () {
+        toast(en() ? 'Import failed: no skin.ini colours' : '导入失败：这个包里没有 skin.ini 的 Combo 配色');
+      });
     }
+
     inp.addEventListener('change', function () { if (inp.files && inp.files[0]) load(inp.files[0]); inp.value = ''; });
     btn.addEventListener('click', function () { inp.click(); });
-    row.appendChild(btn); row.appendChild(inp);
+    clr.addEventListener('click', function () {
+      if (OSUS.skinpack && OSUS.skinpack.clear) OSUS.skinpack.clear().then(function () {
+        toast(en() ? 'Skin cleared' : '已清除皮肤贴图'); paint(); render();
+      });
+    });
+    row.appendChild(btn); row.appendChild(clr); row.appendChild(inp);
+    /* 状态行放进说明列，窄屏不至于和按钮挤在同一行 */
+    var info = row.querySelector('.osu-set-info');
+    if (info) info.appendChild(st); else row.appendChild(st);
+    paint();
     page.appendChild(row);
   }
 
@@ -497,7 +531,7 @@ var OSUS = window.Osu = window.Osu || {};
 
   /* ---------------- 数据备份：设置 / 键位 / 歌单 / 收藏 / 成绩全在 localStorage ---------------- */
   var BK_RE = /^(osu[._]|lzx\.osu)/;
-  function msg(zh, en) { return (OSUS.i18n && OSUS.i18n.lang && OSUS.i18n.lang() !== 'zh') ? en : zh; }
+  function msg(zh, en) { return (OSUS.i18n && OSUS.i18n.lang && OSUS.i18n.lang() === 'en') ? en : zh; }
   function backupCollect() {
     var out = {};
     try {
@@ -584,7 +618,7 @@ var OSUS = window.Osu = window.Osu || {};
       addToggle(page, 'colorblind', '色盲友好配色', '判定色换成蓝 / 绿 / 黄 / 紫，红绿色弱也能分清');
       addToggle(page, 'reduceMotion', '减少动效', '关掉界面过渡与粒子动画，低端机更稳');
       addSlider(page, 'scroll', '滚动速度', '影响 std 打圈收缩与 mania 下落速度', 80, 160);
-      addSlider(page, 'odOverride', '判定难度 OD', '决定判定窗口宽度；-1 表示跟随每张谱面自己的 OD', -1, 10, function (v) { var en = OSUS.i18n && OSUS.i18n.lang && OSUS.i18n.lang() !== 'zh'; return v < 0 ? (en ? 'Beatmap OD' : '谱面默认') : 'OD ' + v; });
+      addSlider(page, 'odOverride', '判定难度 OD', '决定判定窗口宽度；-1 表示跟随每张谱面自己的 OD', -1, 10, function (v) { var en = OSUS.i18n && OSUS.i18n.lang && OSUS.i18n.lang() === 'en'; return v < 0 ? (en ? 'Beatmap OD' : '谱面默认') : 'OD ' + v; });
       var note = el('p', 'osu-set-tip', '滚动速度 100% 对应 osu! 标准 AR 表现；调高会让前奏更短、判断更紧。');
       page.appendChild(note);
       addFpsLimit(page);
@@ -756,6 +790,10 @@ var OSUS = window.Osu = window.Osu || {};
     '已清除全部导入歌曲': 'all imported songs cleared',
     '确认清除？点第二次执行': 'SURE? click again',
     '帧率上限': 'Frame limit', '和 osu!lazer 的 Frame limiter 一样：限制渲染帧率可以省电 / 稳定帧时间': 'same idea as lazer\'s frame limiter: cap the render rate to save power / steady frame time',
+    '导入 .osk 皮肤': 'Import .osk skin',
+    '读原版皮肤包：hitcircle / approachcircle / 光标 / mania 音符等贴图 + Combo 配色 + 光标大小，读一次就存在本地':
+      'read a real osu! skin: hitcircle / approachcircle / cursor / mania note textures plus combo colours and cursor size — stored locally once',
+    '选择 .osk': 'Choose .osk', '清除': 'Clear',
     'osu!mania 键数': 'osu!mania key count', '1K – 10K，切换后立即生效（导入谱面时以谱面 CircleSize 为准）': '1K – 10K, applied immediately (imported maps still use their own CircleSize)',
     '左右键（也可用鼠标）': 'left / right (mouse works too)',
     '开始校准': 'Start calibration',
@@ -767,7 +805,7 @@ var OSUS = window.Osu = window.Osu || {};
   };
 
   function applyLang(cats, body) {
-    var en = OSUS.i18n && OSUS.i18n.lang() !== 'zh';
+    var en = OSUS.i18n && OSUS.i18n.lang() === 'en';
     if (cats) {
       Array.prototype.forEach.call(cats.querySelectorAll('.tab-cn'), function (n) {
         n.style.display = en ? 'none' : '';

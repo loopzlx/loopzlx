@@ -488,11 +488,22 @@ var OSU = window.Osu = window.Osu || {};
       }
     }
     if (S.mode === 'std' || S.mode === 'catch') {
-      ctx.beginPath();
-      ctx.arc(S.cursor.x, S.cursor.y, 7 * ((OSU.settings ? OSU.settings.num('cursorSize', 100) : 100) / 100), 0, 6.283);
-      ctx.strokeStyle = U.rgba(pal.secondary, .8);
-      ctx.lineWidth = 2;
-      ctx.stroke();
+      var csz = (OSU.settings ? OSU.settings.num('cursorSize', 100) : 100) / 100;
+      var ci = OSU.skinpack && OSU.skinpack.img('cursor');
+      if (ci && ci.width) {
+        /* 原版皮肤光标：按屏幕高度等比缩放，跟 cursorSize 联动 */
+        var cs = Math.max(18, l.h * 0.14) * csz;
+        ctx.drawImage(ci, S.cursor.x - cs / 2, S.cursor.y - cs / 2, cs, cs);
+        ctx.beginPath();
+        ctx.arc(S.cursor.x, S.cursor.y, 3 * csz, 0, 6.283);
+        ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.arc(S.cursor.x, S.cursor.y, 7 * csz, 0, 6.283);
+        ctx.strokeStyle = U.rgba(pal.secondary, .8);
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
     }
 
     /* 打击误差条（lazer 的 hit error meter） */

@@ -436,3 +436,12 @@ npm run release -- --patch --note "中文" --noteEn "English" [--push]
 - 旧草稿兼容：v7.60 的 `notes` 字段读入 `S.mania`；新结构 `{mania:{},std:[]}`。
 - 日语：`D.ja` + `t()` 回退链 ja→en→zh；语言按钮三档 EN/ZH/JA；设置面板在 ja 下走英文 `EN` 词表（`lang()!=='zh'`）。
 - 坑：`data-o-ph` 节点没有 `data-o`，i18n.apply 取键要 `getAttribute('data-o')||getAttribute('data-o-ph')`，否则 placeholder 会被写成字符串 "null"。
+
+## §38 v7.62.0 删日语 / 歌单串场修复 / 真·.osk 皮肤贴图
+- 删日语：`D.ja` 整块、`t()` 的 ja 分支、`set/load/toggle` 的三语判断、顶栏 `#osu-lang-ja` 与分隔符、编辑器 `ja()` 与 `T(zh,en,ja)` 第三参全部回退；语言只剩 EN/ZH，设置面板判断回到 `lang()==='en'`。
+- 歌单串场：`showView()` 离开 `play|result` 就 `plStop()`；`pl` 增加 `runKey = mode|title|version`，`plOnResult()` 只有 `runKey === chartKeyOf(S.chart,S.mode)` 才给 NEXT，否则清 run；NEXT 点击先判 `pl.run`。踩过的坑：`plStart` 里 `S.mode` 还是上一首的，runKey 必须用 `c.mode`。
+- .osk 贴图：新增 `js/osu/osu-skin.js`（`OSU.skinpack`），JSZip 解包取 cursor / cursortrail / hitcircle / hitcircleoverlay / approachcircle / sliderb / followpoint / default-0..3 / mania-note1/2 / mania-hit300 / taikohitcircle / fruit-*，`@2x` 优先、根目录优先，跳过 >2.5MB 的图。
+- 存储：**独立库** `loopzlx-osu-skin`（v1，store `skin`，keyPath `key`）。不能升 `loopzlx-osu` 的版本号——谱面库的 v1 连接会把 upgrade 事务卡到 `onblocked`，表现是整个 load 永不 resolve。
+- 染色：`skinpack.tinted(key,color,w,h)` 用离屏 canvas `source-in` 上 combo 色并缓存，hitcircle 先染色再叠 overlay；`clear()` 会清 tint 缓存。
+- 渲染接入：std 的 circle / approachcircle 有贴图就 `drawImage`，没贴图回落原来的 arc；mania 音符有 `mania-note1` 就按轨道宽铺图；`osu-game.js` 光标有 `cursor.png` 就画图并按 `l.h*0.14*cursorSize` 缩放。
+- 设置行：`.osk` 行改双语（EN 词表补「导入 .osk 皮肤 / 选择 .osk / 清除」），加「清除」按钮与状态行；状态行放进 `.osu-set-info` 里，窄屏才不会被按钮挤成一行。

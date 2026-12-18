@@ -405,21 +405,32 @@ var OSU = window.Osu = window.Osu || {};
           /* 外圈：原版 approach circle 从 4 倍半径收到圆边缘 */
           var cr = rad * (1 + 3 * U.clamp(dt / ar, 0, 1));
 
+          var SP = OSU.skinpack, skinned = !!(SP && SP.img('hitcircle'));
           ctx.globalAlpha = bodyA;
-          ctx.beginPath(); ctx.arc(x, y, rad, 0, 6.283);
-          ctx.fillStyle = U.rgba(body, .58); ctx.fill();
-          /* osu 的 hitcircle 是"白圈 + 一点暗底"，两个主题下都能看清 */
-          ctx.strokeStyle = ringDark; ctx.lineWidth = 5; ctx.stroke();
-          ctx.strokeStyle = ring; ctx.lineWidth = 3; ctx.stroke();
+          if (skinned) {
+            /* 原版皮肤：hitcircle 先上一层色相（combo 色），再叠 overlay */
+            var base = SP.tinted('hitcircle', U.rgba(body, 1), rad * 2, rad * 2);
+            if (base) ctx.drawImage(base, x - rad, y - rad, rad * 2, rad * 2);
+            else SP.draw(ctx, 'hitcircle', x - rad, y - rad, rad * 2, rad * 2, 1);
+            SP.draw(ctx, 'hitcircleoverlay', x - rad, y - rad, rad * 2, rad * 2, 1);
+          } else {
+            ctx.beginPath(); ctx.arc(x, y, rad, 0, 6.283);
+            ctx.fillStyle = U.rgba(body, .58); ctx.fill();
+            /* osu 的 hitcircle 是"白圈 + 一点暗底"，两个主题下都能看清 */
+            ctx.strokeStyle = ringDark; ctx.lineWidth = 5; ctx.stroke();
+            ctx.strokeStyle = ring; ctx.lineWidth = 3; ctx.stroke();
 
-          ctx.beginPath(); ctx.arc(x, y, rad * .62, 0, 6.283);
-          ctx.strokeStyle = U.rgba(pal.secondary, .55); ctx.lineWidth = 1.5; ctx.stroke();
+            ctx.beginPath(); ctx.arc(x, y, rad * .62, 0, 6.283);
+            ctx.strokeStyle = U.rgba(pal.secondary, .55); ctx.lineWidth = 1.5; ctx.stroke();
+          }
           comboNumber(ctx, x, y, rad, n.idx, pal);
 
           if (!S.mods.HD) {
             ctx.globalAlpha = a;
-            ctx.beginPath(); ctx.arc(x, y, cr, 0, 6.283);
-            ctx.strokeStyle = pal.text; ctx.lineWidth = 2.5; ctx.stroke();
+            if (!(skinned && SP.draw(ctx, 'approachcircle', x - cr, y - cr, cr * 2, cr * 2, 1))) {
+              ctx.beginPath(); ctx.arc(x, y, cr, 0, 6.283);
+              ctx.strokeStyle = pal.text; ctx.lineWidth = 2.5; ctx.stroke();
+            }
           }
           ctx.globalAlpha = 1;
         } else if (n.type === 'slider') {

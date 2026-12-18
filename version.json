@@ -1,7 +1,13 @@
 {
-  "version": "7.61.0",
+  "version": "7.62.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.62.0",
+      "date": "2026-12-18",
+      "note": "删日语；修歌单退出后仍出 NEXT；.osk 加载原版皮肤贴图",
+      "noteEn": "drop Japanese; fix playlist NEXT leaking into normal play; real .osk skin textures"
+    },
     {
       "version": "7.61.0",
       "date": "2026-12-13",

@@ -259,18 +259,27 @@ var OSU = window.Osu = window.Osu || {};
             ng.addColorStop(0, '#ffffff');
             ng.addColorStop(1, pal.secondary);
           }
-          ctx.fillStyle = ng;
-          /* 之前每个音符都带 shadowBlur=12 + 判定线拖尾，一堆音符同时掉落时会互相叠成"重影"；
-             这里改成只用一条高光边，不加阴影、不画拖尾 */
-          M.roundRect(ctx, x0, yHead - nh, w0, nh, 5);
-          ctx.fill();
-          ctx.strokeStyle = pal.light ? U.rgba(pal.text, .5) : 'rgba(255,255,255,.55)';
-          ctx.lineWidth = 1.4;
-          ctx.stroke();
-          ctx.globalAlpha = .9;
-          ctx.fillStyle = pal.light ? U.rgba('#ffffff', .35) : 'rgba(255,255,255,.5)';
-          ctx.fillRect(x0 + 1, yHead - nh + 1, w0 - 2, 2);
-          ctx.globalAlpha = 1;
+          var SP = OSU.skinpack;
+          if (SP && SP.has('mania-note1')) {
+            /* 原版 mania 皮：整条按轨道宽铺图 */
+            var ni = M.cols > 4 && SP.has('mania-note2') ? 'mania-note2' : 'mania-note1';
+            var im = SP.img(ni);
+            var hh = Math.max(nh, w0 * (im.height / Math.max(1, im.width)));
+            SP.draw(ctx, ni, x0, yHead - hh, w0, hh, 1);
+          } else {
+            ctx.fillStyle = ng;
+            /* 之前每个音符都带 shadowBlur=12 + 判定线拖尾，一堆音符同时掉落时会互相叠成"重影"；
+               这里改成只用一条高光边，不加阴影、不画拖尾 */
+            M.roundRect(ctx, x0, yHead - nh, w0, nh, 5);
+            ctx.fill();
+            ctx.strokeStyle = pal.light ? U.rgba(pal.text, .5) : 'rgba(255,255,255,.55)';
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+            ctx.globalAlpha = .9;
+            ctx.fillStyle = pal.light ? U.rgba('#ffffff', .35) : 'rgba(255,255,255,.5)';
+            ctx.fillRect(x0 + 1, yHead - nh + 1, w0 - 2, 2);
+            ctx.globalAlpha = 1;
+          }
         }
       }
 

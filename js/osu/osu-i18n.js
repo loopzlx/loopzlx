@@ -298,63 +298,6 @@ var OSUN = window.Osu = window.Osu || {};
   };
 
 
-  /* 日本語：覆盖主界面与常用操作；缺词条时回退英文（t() 的 ja→en→zh 链） */
-  D.ja = {
-    'menu.play': 'プレイ',
-    'menu.import': '.OSZ を読み込む',
-    'menu.download': '譜面をダウンロード',
-    'menu.settings': '設定',
-    'menu.editor': 'エディタ',
-    'ed.test': '▶ テスト', 'ed.export': '⤓ .OSU', 'ed.back': '戻る',
-    'ed.hint': 'マスをタップでノーツ配置 / 削除 · 1 行 = 1/4 拍 · 16 小節',
-    'ed.title': 'タイトル', 'ed.artist': 'アーティスト',
-    'ed.stdHint': '判定エリアをタップでサークル配置 · 同じ時刻でもう一度タップで削除',
-    'mode.std.tag': 'AIM', 'mode.std.desc': '精密エイム · サークルを的確に',
-    'mode.taiko.tag': 'DRUM', 'mode.taiko.desc': '二色連打 · 太鼓の嵐',
-    'mode.catch.tag': 'CATCH', 'mode.catch.desc': '瞬発横移動 · フルーツ全回収',
-    'mode.mania.tag': 'KEYS', 'mode.mania.desc': '多レーン同時 · 十指の暴風',
-    'menu.hint': 'モードを選んで選曲 · デモ譜面はそのまま遊べます',
-    'select.tip': '譜面を選んで → スタート',
-    'select.start': 'スタート ▶',
-    'select.share': '譜面を共有',
-    'share.title': '譜面を共有',
-    'share.copy': 'リンクをコピー',
-    'share.save': '画像を保存',
-    'share.native': '共有',
-    'share.saved': 'カードを保存しました',
-    'share.wait': 'カードを生成中…',
-    'share.fetching': '譜面をダウンロード中',
-    'share.failed': '譜面の取得に失敗',
-    'share.local': 'この譜面はローカル取り込みです：リンクはこの端末でのみ有効、共有は画像で',
-    'select.practice': '練習',
-    'select.search': '譜面を検索…',
-    'sort.all': 'すべて', 'sort.fav': '★ お気に入り', 'sort.recentOnly': '最近', 'sort.rec': '★ おすすめ',
-    'chal.copied': 'チャレンジリンクをコピーしました', 'chal.pick': '先に譜面を選んでください', 'chal.missing': 'この譜面がローカルにありません。先に .osz を読み込んでください',
-    'sort.recent': '追加順', 'sort.played': '最近プレイ', 'sort.title': 'タイトル A–Z',
-    'sort.stars': '難易度', 'sort.bpm': 'BPM', 'sort.length': '長さ',
-    'practice.title': '練習モード',
-    'practice.sub': '記録なし：速度変更・無限 HP・A-B ループで苦手部分を練習',
-    'practice.speed': '速度', 'practice.nofail': '無限 HP',
-    'practice.start': '練習開始',
-    'practice.setA': 'A を設定', 'practice.setB': 'B を設定', 'practice.clearAB': 'クリア',
-    'practice.noAB': 'A / B が未設定', 'practice.bBeforeA': 'B は A より後にしてください',
-    'practice.badge': '練習', 'practice.nfOn': '無限 HP', 'practice.looped': 'A に戻りました',
-    'pl.title': 'プレイリスト',
-    'pl.shuffle': 'シャッフル', 'pl.repeat': 'リスト繰り返し', 'pl.repeatOne': '1 曲繰り返し', 'pl.repeatOff': '繰り返しなし',
-    'pl.add': '＋ プレイリストに追加', 'pl.inList': '✓ 追加済み',
-    'pl.playAll': '▶ すべて再生', 'pl.clear': 'クリア', 'pl.next': '次の曲',
-    'pl.empty': 'プレイリストは空です。選曲画面で「プレイリストに追加」を押してください。',
-    'pl.added': '追加しました', 'pl.removed': '削除しました', 'pl.cleared': 'プレイリストを空にしました', 'pl.end': 'プレイリスト終了',
-    'select.copied': 'リンクをコピーしました',
-    'play.quit': '✕', 'play.pause': '❚❚',
-    'pause.title': '一時停止', 'pause.resume': '再開', 'pause.retry': 'リトライ', 'pause.quit': '終了',
-    'result.retry': 'リトライ', 'result.menu': 'メニュー',
-    'common.back': '← メニュー', 'common.home': '← ホーム',
-    'dl.search': '譜面を検索', 'dl.all': 'すべて', 'dl.latest': '最新', 'dl.ranked': 'Ranked',
-    'select.empty': 'このモードの譜面はまだありません。右上の IMPORT から .osz を読み込んでください',
-    'select.diffs': '難易度', 'select.objects': 'オブジェクト', 'select.mappedby': 'mapper'
-  };
-
   var cur = 'zh';
   var I = OSUN.i18n = {};
 
@@ -370,22 +313,20 @@ var OSUN = window.Osu = window.Osu || {};
   I.lang = function () { return cur; };
   I.t = function (k) {
     var d = D[cur] || D.zh;
-    if (d[k] != null) return d[k];
-    if (cur === 'ja' && D.en[k] != null) return D.en[k];
-    return D.zh[k] != null ? D.zh[k] : k;
+    return d[k] != null ? d[k] : (D.en[k] != null ? D.en[k] : (D.zh[k] != null ? D.zh[k] : k));
   };
 
   I.load = function () {
     var s = null;
     try { s = window.localStorage.getItem(KEY); } catch (e) {}
-    cur = (s === 'en' || s === 'zh' || s === 'ja') ? s : siteLang();
+    cur = (s === 'en' || s === 'zh') ? s : siteLang();
     I.apply();
     setTimeout(function () { I.apply(); }, 0);
     return cur;
   };
 
   I.set = function (lang) {
-    cur = (lang === 'en' || lang === 'ja') ? lang : 'zh';
+    cur = lang === 'en' ? 'en' : 'zh';
     try { window.localStorage.setItem(KEY, cur); } catch (e) {}
     /* 先重绘（重绘会覆盖静态文案），再统一套一遍字典 */
     if (OSUN.ui && OSUN.ui.renderMenu) OSUN.ui.renderMenu();
@@ -394,7 +335,7 @@ var OSUN = window.Osu = window.Osu || {};
     setTimeout(function () { I.apply(); }, 0);
   };
 
-  I.toggle = function () { I.set(cur === 'zh' ? 'en' : (cur === 'en' ? 'ja' : 'zh')); };
+  I.toggle = function () { I.set(cur === 'zh' ? 'en' : 'zh'); };
 
   I.apply = function () {
     Array.prototype.forEach.call(document.querySelectorAll('#osu-layer [data-o], #osu-layer [data-o-ph]'), function (n) {

@@ -1,6 +1,12 @@
 {
-  "version": "7.61.0",
+  "version": "7.62.0",
   "items": [
+    {
+      "version": "7.62.0",
+      "date": "2026-12-18",
+      "note": "删日语；修歌单退出后仍出 NEXT；.osk 加载原版皮肤贴图",
+      "noteEn": "drop Japanese; fix playlist NEXT leaking into normal play; real .osk skin textures"
+    },
     {
       "version": "7.61.0",
       "date": "2026-12-13",
@@ -12,12 +18,6 @@
       "date": "2026-12-13",
       "note": "编辑器小屏底部说明换行修复",
       "noteEn": "Editor: fix footer text wrapping on narrow screens"
-    },
-    {
-      "version": "7.60.0",
-      "date": "2026-12-13",
-      "note": "简化谱面编辑器 MVP：mania 4K/5K/7K 步进网格做谱、合成节拍试玩、导出标准 .osu",
-      "noteEn": "Beatmap editor MVP: build mania 4K/5K/7K charts on a step grid, test-play with synthesized beats, export standard .osu"
     }
   ]
 }

@@ -59,6 +59,8 @@ var OSU = window.Osu = window.Osu || {};
       var list = $('osu-search-results');
       if (list && !list.children.length) UI.search($('osu-search-input') ? $('osu-search-input').value.trim() : '');
     }
+    /* 离开游戏与结算就算离开歌单：否则 NEXT / 倒计时会跟到下一局 */
+    if (name !== 'play' && name !== 'result' && pl && pl.run && UI.plStop) UI.plStop();
     var back = $('osu-top-back');
     if (back) back.style.display = name === 'menu' ? 'none' : 'inline-flex';
     var home = $('osu-top-home');
@@ -1996,7 +1998,7 @@ var OSU = window.Osu = window.Osu || {};
   /* ---------------- 歌单 / playlist ---------------- */
   var PL_KEY = 'osu_playlist_v1';
   var PL_MODE_KEY = 'osu_pl_mode';
-  var pl = { ids: [], run: false, idx: -1, timer: 0, shuffle: 0, repeat: 0 };
+  var pl = { ids: [], run: false, idx: -1, timer: 0, shuffle: 0, repeat: 0, runKey: '' };
 
   function plSave() { try { localStorage.setItem(PL_KEY, JSON.stringify(pl.ids)); } catch (e) {} }
   function plLoad() {
@@ -2014,6 +2016,8 @@ var OSU = window.Osu = window.Osu || {};
       rp.title = pl.repeat >= 2 ? t('pl.repeatOne', '单曲循环') : (pl.repeat ? t('pl.repeat', '列表循环') : t('pl.repeatOff', '不循环'));
     }
   };
+  function chartKeyOf(c, m) { return [(m || S.mode || 'std'), (c && c.title) || '', (c && c.version) || ''].join('|'); }
+
   function plNextIndex(from) {
     var n = pl.ids.length;
     if (pl.shuffle && n > 1) {
@@ -2101,7 +2105,7 @@ var OSU = window.Osu = window.Osu || {};
   UI.plClear = function () { pl.ids = []; pl.run = false; pl.idx = -1; UI.plRender(); UI.plBadge(); UI.toast(t('pl.cleared', '歌单已清空')); };
 
   UI.plStop = function () {
-    pl.run = false; pl.idx = -1; clearTimeout(pl.timer); pl.timer = 0;
+    pl.run = false; pl.idx = -1; pl.runKey = ''; clearTimeout(pl.timer); pl.timer = 0;
     UI.plBadge();
     var b = $('osu-btn-next'); if (b) b.hidden = true;
   };
@@ -2115,6 +2119,7 @@ var OSU = window.Osu = window.Osu || {};
       var c = it.charts[it.dl || 0];
       if (!c) continue;
       pl.run = true; pl.idx = j;
+      pl.runKey = chartKeyOf(c, c.mode);
       if (c.mode) viewMode = c.mode;
       selected = it;
       UI.plClose();
@@ -2147,7 +2152,10 @@ var OSU = window.Osu = window.Osu || {};
     var btn = $('osu-btn-next');
     if (!btn) return;
     clearTimeout(pl.timer); pl.timer = 0;
-    var next = pl.run ? plNextIndex(pl.idx) : -1;
+    /* 只有"这局是歌单放的同一张谱"才续播，切歌/手动开局一律不给 NEXT */
+    var same = pl.run && pl.runKey && pl.runKey === chartKeyOf(S.chart, S.mode);
+    if (!same && pl.run) UI.plStop();
+    var next = same ? plNextIndex(pl.idx) : -1;
     if (next < 0 && pl.repeat >= 2 && pl.run) next = pl.idx;
     if (next < 0) {
       btn.hidden = true;
@@ -2281,7 +2289,13 @@ var OSU = window.Osu = window.Osu || {};
     on($('osu-detail-pl'), 'click', function () { UI.plToggle(selected); });
     on($('osu-pl-play'), 'click', UI.plPlayAll);
     on($('osu-pl-clear'), 'click', UI.plClear);
-    on($('osu-btn-next'), 'click', function () { clearTimeout(pl.timer); UI.plStart(pl.idx + 1); });
+    on($('osu-btn-next'), 'click', function () {
+    clearTimeout(pl.timer); pl.timer = 0;
+    if (!pl.run) { var nb = $('osu-btn-next'); if (nb) nb.hidden = true; return; }
+    var nx = plNextIndex(pl.idx);
+    if (nx < 0) { var nb2 = $('osu-btn-next'); if (nb2) nb2.hidden = true; UI.plStop(); return; }
+    UI.plStart(nx);
+  });
     on($('osu-btn-practice'), 'click', UI.openPractice);
     on($('osu-practice-close'), 'click', UI.closePractice);
     on($('osu-practice'), 'click', function (e) { if (e.target === $('osu-practice')) UI.closePractice(); });

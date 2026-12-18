@@ -1,0 +1,273 @@
+/*!
+ * osu-skin.js — 原版 .osk 皮肤贴图加载器
+ * 解析 osu!stable 皮肤 zip 里的 hitcircle / approachcircle / cursor / mania 音符等图，
+ * 存进 IndexedDB（loopzlx-osu / skin），下次进站自动恢复。
+ * 对外：OSU.skinpack.has(key) / .img(key) / .draw(ctx,key,x,y,w,h,alpha) / .load(file) / .clear()
+ */
+(function () {
+  var OSU = window.OSU = window.OSU || {};
+  if (OSU.skinpack) return;
+
+  /* 独立库：不与谱面库 loopzlx-osu 抢版本号，避免升级被旧的 v1 连接卡住 */
+  var DB_NAME = 'loopzlx-osu-skin', DB_VER = 1, STORE = 'skin';
+
+  /* zip 里认得的文件名（去扩展、去 @2x，小写比较）→ 本站 key */
+  var MAP = {
+    'cursor': 'cursor',
+    'cursortrail': 'cursortrail',
+    'cursormiddle': 'cursormiddle',
+    'hitcircle': 'hitcircle',
+    'hitcircleoverlay': 'hitcircleoverlay',
+    'approachcircle': 'approachcircle',
+    'sliderb': 'sliderb',
+    'sliderb0': 'sliderb',
+    'sliderfollowcircle': 'sliderfollowcircle',
+    'followpoint': 'followpoint',
+    'default-0': 'hit300', 'hit300': 'hit300',
+    'default-1': 'hit100', 'hit100': 'hit100',
+    'default-2': 'hit50', 'hit50': 'hit50',
+    'default-3': 'hit0', 'hit0': 'hit0',
+    'mania-note1': 'mania-note1',
+    'mania-note2': 'mania-note2',
+    'mania-note1h': 'mania-note1h',
+    'mania-note2h': 'mania-note2h',
+    'mania-hit300': 'mania-hit300',
+    'maniakey1': 'maniakey',
+    'maniakey2': 'maniakey',
+    'taikohitcircle': 'taikohitcircle',
+    'taikohitcircleoverlay': 'taikohitcircleoverlay',
+    'fruit-apple': 'fruit-apple', 'fruit-orange': 'fruit-orange',
+    'fruit-grapes': 'fruit-grapes', 'fruit-pear': 'fruit-pear'
+  };
+
+  var pack = OSU.skinpack = {
+    name: '',
+    combo: null,
+    imgs: {},
+    ready: false
+  };
+
+  pack.has = function (k) { return !!pack.imgs[k]; };
+  pack.img = function (k) { return pack.imgs[k] || null; };
+  /* 原版 hitcircle 是灰白图，靠 combo 色染上去；这里用离屏 source-in 染色并缓存 */
+  var tintCache = {};
+  pack.tinted = function (k, color, w, h) {
+    var im = pack.imgs[k];
+    if (!im) return null;
+    w = Math.max(8, Math.round(w)); h = Math.max(8, Math.round(h));
+    var key = k + '|' + color + '|' + w + 'x' + h;
+    if (tintCache[key]) return tintCache[key];
+    var cv = document.createElement('canvas');
+    cv.width = w; cv.height = h;
+    var c2 = cv.getContext('2d');
+    c2.drawImage(im, 0, 0, w, h);
+    c2.globalCompositeOperation = 'source-in';
+    c2.fillStyle = color;
+    c2.fillRect(0, 0, w, h);
+    tintCache[key] = cv;
+    return cv;
+  };
+  pack.clearTint = function () { tintCache = {}; };
+
+  pack.draw = function (ctx, k, x, y, w, h, alpha) {
+    var im = pack.imgs[k];
+    if (!im) return false;
+    var a0 = ctx.globalAlpha;
+    if (alpha != null) ctx.globalAlpha = a0 * alpha;
+    ctx.drawImage(im, x, y, w, h);
+    ctx.globalAlpha = a0;
+    return true;
+  };
+
+  /* ---------- IndexedDB ---------- */
+  var dbP = null;
+  function db() {
+    if (dbP) return dbP;
+    dbP = new Promise(function (res, rej) {
+      if (!('indexedDB' in window)) { rej(new Error('no idb')); return; }
+      var req = indexedDB.open(DB_NAME, DB_VER);
+      req.onupgradeneeded = function () {
+        var d = req.result;
+        if (!d.objectStoreNames.contains(STORE)) d.createObjectStore(STORE, { keyPath: 'key' });
+      };
+      req.onsuccess = function () { res(req.result); };
+      req.onerror = function () { rej(req.error || new Error('idb fail')); };
+      req.onblocked = function () { rej(new Error('idb blocked')); };
+    });
+    return dbP;
+  }
+
+  function tx(mode, fn) {
+    return db().then(function (d) {
+      return new Promise(function (res, rej) {
+        var t = d.transaction(STORE, mode), st = t.objectStore(STORE), out = null;
+        out = fn(st);
+        t.oncomplete = function () { res(out && out.result !== undefined ? out.result : out); };
+        t.onerror = function () { rej(t.error || new Error('tx fail')); };
+        t.onabort = function () { rej(t.error || new Error('tx abort')); };
+      });
+    });
+  }
+
+  function bytesToImg(blob) {
+    return new Promise(function (res, rej) {
+      var url = URL.createObjectURL(blob), im = new Image();
+      im.onload = function () { res(im); };
+      im.onerror = function () { URL.revokeObjectURL(url); rej(new Error('decode fail')); };
+      im.src = url;
+    });
+  }
+
+  /* ---------- 读取 / 恢复 ---------- */
+  pack.restore = function () {
+    return db().then(function (d) {
+      return new Promise(function (res) {
+        var t = d.transaction(STORE, 'readonly'), st = t.objectStore(STORE), rows = [];
+        var rq = st.openCursor();
+        rq.onsuccess = function () {
+          var c = rq.result;
+          if (c) { rows.push(c.value); c.continue(); return; }
+          t.oncomplete = function () {
+            var jobs = [];
+            pack.imgs = {}; pack.name = ''; pack.combo = null;
+            rows.forEach(function (r) {
+              if (r.key === '__meta') {
+                pack.name = r.name || ''; pack.combo = r.combo || null; return;
+              }
+              if (!r.blob) return;
+              jobs.push(bytesToImg(r.blob).then(function (im) {
+                im._key = r.key; pack.imgs[r.key] = im;
+              }).catch(function () {}));
+            });
+            Promise.all(jobs).then(function () {
+              pack.ready = Object.keys(pack.imgs).length > 0;
+              if (OSU.settings && pack.combo && OSU.setOskSkin) OSU.setOskSkin(pack.name, pack.combo);
+              res(pack);
+            });
+          };
+        };
+        rq.onerror = function () { res(pack); };
+      });
+    }).catch(function () { return pack; });
+  };
+
+  /* ---------- 解析 .osk ---------- */
+  function baseName(p) {
+    var b = String(p).split('/').pop().split('\\').pop();
+    var hd = /@2x/i.test(b);
+    var n = b.replace(/\.[^.]+$/, '').replace(/@2x/i, '').trim().toLowerCase();
+    return { key: MAP[n] || '', hd: hd, raw: b };
+  }
+
+  function realZipName(z) {
+    /* 有些皮肤把文件放在子目录里，挑名字最短的那份（根目录优先） */
+    var keys = Object.keys(z.files);
+    var best = {};
+    keys.forEach(function (k) {
+      var f = z.files[k];
+      if (!f || f.dir) return;
+      var b = baseName(k);
+      if (!b.key) return;
+      var cur = best[b.key];
+      var score = (b.hd ? 10 : 0) - (k.split('/').length - 1) * 3;
+      if (!cur || score > cur.score) best[b.key] = { path: k, score: score, hd: b.hd };
+    });
+    return best;
+  }
+
+  function parseIni(text) {
+    var combo = [], size = null;
+    var sec = '';
+    String(text || '').split(/\r?\n/).forEach(function (ln) {
+      ln = ln.trim();
+      if (!ln || ln[0] === ';') return;
+      var m = /^\[(.+)\]$/.exec(ln);
+      if (m) { sec = m[1].toLowerCase(); return; }
+      var kv = /^([^:]+):\s*(.+)$/.exec(ln);
+      if (!kv) return;
+      var k = kv[1].trim(), v = kv[2].trim();
+      if (sec === 'colours' && /^combo[1-4]$/i.test(k)) {
+        var rgb = v.split(',').map(function (x) { return parseInt(x, 10); });
+        if (rgb.length >= 3 && !isNaN(rgb[0])) {
+          var hx = '#' + rgb.slice(0, 3).map(function (x) {
+            var v = Math.max(0, Math.min(255, x | 0)).toString(16);
+            return v.length < 2 ? '0' + v : v;
+          }).join('');
+          combo.push(hx);
+        }
+      }
+      if (sec === 'general' && /^cursorsize$/i.test(k)) size = parseFloat(v);
+    });
+    return { combo: combo, cursorSize: size };
+  }
+
+  pack.unzip = function () {
+    return window.JSZip;
+  };
+
+  pack.load = function (file, onProgress) {
+    var Zip = pack.unzip();
+    if (!Zip) {
+      if (window.OsuLoadZip) return window.OsuLoadZip().then(function () { return pack.load(file, onProgress); });
+      return Promise.reject(new Error('no jszip'));
+    }
+    return file.arrayBuffer().then(function (buf) {
+      return Zip.loadAsync(buf);
+    }).then(function (z) {
+      var picks = realZipName(z);
+      var iniEntry = null;
+      Object.keys(z.files).forEach(function (k) {
+        if (!iniEntry && /(^|\/)skin\.ini$/i.test(k)) iniEntry = z.files[k];
+      });
+      var meta = { combo: [], cursorSize: null, name: '' };
+      var iniP = iniEntry ? iniEntry.async('string').then(function (txt) {
+        var r = parseIni(txt);
+        meta.combo = r.combo; meta.cursorSize = r.cursorSize;
+        var nm = /^\s*Name\s*:\s*(.+)$/im.exec(txt);
+        if (nm) meta.name = nm[1].trim();
+        return txt;
+      }).catch(function () {}) : Promise.resolve();
+
+      return iniP.then(function () {
+        var keys = Object.keys(picks);
+        var total = keys.length, done = 0;
+        var rows = [];
+        return Promise.all(keys.map(function (k) {
+          var p = picks[k];
+          return z.files[p.path].async('blob').then(function (blob) {
+            if (blob && blob.size && blob.size < 2.5 * 1024 * 1024) {
+              rows.push({ key: k, blob: blob, name: meta.name });
+            }
+            done++; if (onProgress) onProgress(done, total);
+          }).catch(function () { done++; });
+        })).then(function () {
+          if (!rows.length) throw new Error('no usable images');
+          rows.push({ key: '__meta', name: meta.name || file.name.replace(/\.osk$/i, ''), combo: meta.combo });
+          return tx('readwrite', function (st) {
+            st.clear();
+            rows.forEach(function (r) { st.put(r); });
+          }).then(function () {
+            pack.name = rows[rows.length - 1].name;
+            pack.combo = meta.combo;
+            if (OSU.setOskSkin) OSU.setOskSkin(pack.name, meta.combo);
+            return pack.restore();
+          }).then(function () {
+            return { name: pack.name, count: Object.keys(pack.imgs).length };
+          });
+        });
+      });
+    });
+  };
+
+  pack.clear = function () {
+    pack.imgs = {}; tintCache = {}; pack.name = ''; pack.combo = null; pack.ready = false;
+    return tx('readwrite', function (st) { st.clear(); }).catch(function () {});
+  };
+
+  /* 启动时静默恢复 */
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { setTimeout(function () { pack.restore(); }, 200); });
+  } else {
+    setTimeout(function () { pack.restore(); }, 200);
+  }
+})();

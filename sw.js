@@ -4,7 +4,7 @@
  *   lzx-assets    图片、字体、图标      —— 跨版本保留
  *   lzx-media     音频、WASM、大体积资源 —— 跨版本保留，按条数封顶，先进先出
  */
-var CACHE = 'lzx-v7.61.0';
+var CACHE = 'lzx-v7.62.0';
 var CORE = [
   "./",
   "./admin.html",
@@ -172,6 +172,7 @@ var CORE = [
   "./js/osu/osu-mode-taiko.js",
   "./js/osu/osu-replay.js",
   "./js/osu/osu-settings.js",
+  "./js/osu/osu-skin.js",
   "./js/osu/osu-touch.js",
   "./js/tools/ascii.js",
   "./js/tools/desk.js",

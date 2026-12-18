@@ -18,8 +18,7 @@ var OSUE = window.Osu = window.Osu || {};
 
   function $(id) { return document.getElementById(id); }
   function en() { return !!(window.OSU && OSU.i18n && OSU.i18n.lang() === 'en'); }
-  function ja() { return !!(window.OSU && OSU.i18n && OSU.i18n.lang() === 'ja'); }
-  function T(zh, e, j) { return en() ? e : (ja() ? (j || e) : zh); }
+  function T(zh, e) { return en() ? e : zh; }
   function toast(m) { if (window.OSU && OSU.ui && OSU.ui.toast) OSU.ui.toast(m); }
   function key(r, l) { return r + ':' + l; }
 
@@ -164,7 +163,7 @@ var OSUE = window.Osu = window.Osu || {};
 
   /* ---------------- 公共 UI ---------------- */
   function paintCount() {
-    if (els.count) els.count.textContent = noteCount() + T(' 个音符', ' notes', ' ノーツ');
+    if (els.count) els.count.textContent = noteCount() + T(' 个音符', ' notes');
   }
 
   function buildCols() {
@@ -288,10 +287,10 @@ var OSUE = window.Osu = window.Osu || {};
 
   function test() {
     var objs = objects();
-    if (!objs.length) { toast(T('先放一个音符再试玩', 'Place at least one note first', 'まずノーツを置いてください')); return; }
+    if (!objs.length) { toast(T('先放一个音符再试玩', 'Place at least one note first')); return; }
     var chart = {
       mode: S.mode,
-      title: S.title || T('未命名', 'Untitled', '無題'),
+      title: S.title || T('未命名', 'Untitled'),
       artist: S.artist || 'YOU',
       version: 'EDITOR', creator: 'YOU',
       cs: S.mode === 'mania' ? S.cols : 4,
@@ -302,13 +301,13 @@ var OSUE = window.Osu = window.Osu || {};
     };
     if (window.OSU && OSU.game && OSU.game.start) {
       OSU.game.start(chart, S.mode);
-      toast(T('试玩中 · 合成节拍', 'Test play · synthesized beat', 'テスト再生 · 合成ビート'));
+      toast(T('试玩中 · 合成节拍', 'Test play · synthesized beat'));
     }
   }
 
   function exportOsu() {
     var objs = objects();
-    if (!objs.length) { toast(T('还没有音符可以导出', 'Nothing to export yet', '書き出せるノーツがありません')); return; }
+    if (!objs.length) { toast(T('还没有音符可以导出', 'Nothing to export yet')); return; }
     var beat = 60000 / S.bpm;
     var title = (S.title || 'Untitled').replace(/[\r\n]+/g, ' ');
     var artist = (S.artist || 'YOU').replace(/[\r\n]+/g, ' ');
@@ -350,7 +349,7 @@ var OSUE = window.Osu = window.Osu || {};
     a.download = name;
     document.body.appendChild(a); a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 800);
-    toast(T('已导出 ', 'Exported ', '書き出しました ') + name);
+    toast(T('已导出 ', 'Exported ') + name);
   }
 
   var ED = OSUE.editor = {};
