@@ -729,13 +729,30 @@ var OSU = window.Osu = window.Osu || {};
     /* osu 的 ScoreBar 是把 scorebar-colour / scorebar-ki 都按 scorebar-bg 的缩放比铺满整条高度，
        再沿横向裁切。unko 的 colour 是 645×10 的白色渐变、ki 是 2500×44 的青色渐变、
        bg 是全透明（所以看不到底框），拉伸到整条高才是这个皮肤本来的样子。 */
-    hudCache.fillSize = 'auto 100%';
-    var cIm = P.img('scorebarColour');
+    /* 原版 ScoreBar 的真实几何：colour / ki 都按 scorebar-bg 的缩放比画，
+       所以填充条高度 = colour高 ÷ bg高、宽度 = colour宽 ÷ bg宽，垂直居中，横向再按血量裁切。
+       unko：645×10 / 695×44 → 高 23%、宽 93%；firstus：650×30 / 757×72 → 高 42%、宽 86%。
+       之前写 auto 100% 是把渐变拉满整条高度，条会变粗，这才是"不像原版"的地方。 */
+    var bgI = P.img('scorebarBg'), c0 = P.img('scorebarColour');
+    var fw = 1, fh = 1;
+    if (c0 && bgI && bgI.width && bgI.height && c0.width && c0.height) {
+      fw = c0.width / bgI.width; fh = c0.height / bgI.height;
+      if (!(fh > 0.05)) fh = 1;
+      if (!(fw > 0.1)) fw = 1;
+      fw = Math.min(fw, 1.6);
+      fh = Math.min(fh, 1);
+    }
+    hudCache.fillW = fw; hudCache.fillH = fh;
+    bar._fillW = fw; bar._fillH = fh;      /* 缓一份在 DOM 上：hudCache 会被 G.start 整个重建 */
+    var cIm = c0;
     if (cIm) {
       hud.hp.style.backgroundImage = 'url(' + P.url(cIm) + ')';
-      hud.hp.style.backgroundSize = hudCache.fillSize;
+      hud.hp.style.backgroundSize = '100% 100%';
       hud.hp.style.backgroundPosition = 'left center';
-      hud.hp.style.backgroundRepeat = 'repeat-x';
+      hud.hp.style.backgroundRepeat = 'no-repeat';
+      hud.hp.style.top = '50%';
+      hud.hp.style.transform = 'translateY(-50%)';
+      hud.hp.style.height = (fh * 100).toFixed(2) + '%';
     }
     /* scorebar-ki：掉血时残留的那截"刚掉掉的血"，osu 里是一道红边慢慢退回去 */
     var kiKey = P.img('scorebarKi') ? 'scorebarKi' : (P.img('scorebarKiDanger') ? 'scorebarKiDanger' : '');
@@ -743,8 +760,12 @@ var OSU = window.Osu = window.Osu || {};
       var ki = bar.querySelector('.hud-ki');
       if (!ki) { ki = document.createElement('i'); ki.className = 'hud-ki'; bar.insertBefore(ki, hud.hp); }
       ki.style.backgroundImage = 'url(' + P.url(kiKey) + ')';
-      ki.style.backgroundSize = hudCache.fillSize || 'auto 100%';
+      ki.style.backgroundSize = '100% 100%';
+      ki.style.backgroundRepeat = 'no-repeat';
       ki.style.backgroundPosition = 'left center';
+      ki.style.top = '50%';
+      ki.style.transform = 'translateY(-50%)';
+      ki.style.height = (fh * 100).toFixed(2) + '%';
       hudCache.kiW = hudCache.kiW || 0;
     }
     bar._skinBar = P.name;
@@ -829,12 +850,14 @@ var OSU = window.Osu = window.Osu || {};
     var hpf = U.clamp(S.displayHealth, 0, 100);
     /* 换皮后重算一次：2 = 用皮肤血条，1 = 原渐变 */
     var skName = OSU.skinpack ? (OSU.skinpack.name || '') : '';
+    if (hud.hp && hud.hp.parentNode && !hudCache.fillW && hud.hp.parentNode._fillW) hudCache.fillW = hud.hp.parentNode._fillW;
     if (hud.hp && hudCache.skinBarName !== skName) {
       hudCache.skinBarName = skName;
       hudCache.skinBar = skinHpBar() ? 2 : 1;
     }
     if (hud.hp && Math.abs(hudCache.hp - hpf) > 0.6) {
-      hud.hp.style.width = hpf.toFixed(1) + '%';
+      var fW = hudCache.fillW || (hud.hp.parentNode && hud.hp.parentNode._fillW) || 1;
+      hud.hp.style.width = (hpf * fW).toFixed(1) + '%';
       var mkEl = hud.hp.parentNode && hud.hp.parentNode.querySelector('.hud-mark');
       if (mkEl) mkEl.style.left = hpf.toFixed(1) + '%';
       /* 有皮肤血条就用图；没有才走"越低越红"的渐变 */
@@ -846,9 +869,9 @@ var OSU = window.Osu = window.Osu || {};
           if (hudCache.hpFillKey !== fillKey) {
             hud.hp.style.backgroundColor = 'transparent';
             hud.hp.style.backgroundImage = 'url(' + PP.url(fillKey) + ')';
-            hud.hp.style.backgroundSize = hudCache.fillSize || 'auto 100%';
+            hud.hp.style.backgroundSize = '100% 100%';
             hud.hp.style.backgroundPosition = 'left center';
-            hud.hp.style.backgroundRepeat = 'repeat-x';
+            hud.hp.style.backgroundRepeat = 'no-repeat';
             hudCache.hpFillKey = fillKey;
           }
           /* 危险血量：原版是发红 + 闪 */
@@ -861,7 +884,7 @@ var OSU = window.Osu = window.Osu || {};
       if (kiEl) {
         if (hudCache.kiW == null || hpf > hudCache.kiW) hudCache.kiW = hpf;
         else hudCache.kiW = Math.max(hpf, hudCache.kiW - 0.9);
-        kiEl.style.width = hudCache.kiW.toFixed(1) + '%';
+        kiEl.style.width = (hudCache.kiW * fW).toFixed(1) + '%';
         kiEl.style.opacity = (hudCache.kiW - hpf > 0.3) ? '.85' : '0';
       }
       hudCache.hp = hpf;

@@ -222,10 +222,28 @@ var OSU = window.Osu = window.Osu || {};
       var ap = APPROACH * (100 / Math.max(60, (OSU.settings ? OSU.settings.num('scroll', 100) : 100)));
       var pps = (jy - 0) / ap;
 
-      /* 轨道 */
+      /* 轨道（皮肤自带键盘列图时不铺自家底色，否则两层叠一起会发灰） */
+      var skKeys = OSU.skinpack && (OSU.skinpack.has('maniakey1') || OSU.skinpack.has('maniakey2') || OSU.skinpack.has('maniakeyS'));
       for (var c = 0; c < M.cols; c++) {
+        if (skKeys) break;
         ctx.fillStyle = c % 2 ? U.rgba(pal.primary, .07) : (pal.light ? U.rgba(pal.text, .03) : 'rgba(255,255,255,.02)');
         var lb0 = M.laneBox(l, c); ctx.fillRect(lb0.x, 0, lb0.w, l.h);
+      }
+      /* 皮肤键盘列：mania-key1 / key2 交替铺满整列（8 列两侧是 keyS），按下换 keyxD 态。
+         原版就是这么叠的：轨道底色 → 键图 → 按下高亮 → 音符 */
+      var SPk = OSU.skinpack;
+      if (SPk && (SPk.has('maniakey1') || SPk.has('maniakey2') || SPk.has('maniakeyS'))) {
+        var special = M.cols >= 8 ? [0, M.cols - 1] : [];
+        for (var ck = 0; ck < M.cols; ck++) {
+          var isSp = special.indexOf(ck) >= 0;
+          var base = isSp ? 'maniakeyS' : ((M.cols > 4 && ck % 2 === 1) ? 'maniakey2' : 'maniakey1');
+          if (!SPk.has(base)) base = SPk.has('maniakey1') ? 'maniakey1' : 'maniakey2';
+          var held = !!(S.held && S.held[ck]);
+          var dKey = base + 'D';
+          var drawKey = (held && SPk.has(dKey)) ? dKey : base;
+          var lbq = M.laneBox(l, ck);
+          if (SPk.has(drawKey)) SPk.draw(ctx, drawKey, lbq.x, 0, lbq.w, l.h, 1);
+        }
       }
       /* 按下高亮 */
       for (var c2 = 0; c2 < M.cols; c2++) {
@@ -340,10 +358,19 @@ var OSU = window.Osu = window.Osu || {};
           var top = Math.min(yHead, yEnd), bot = Math.max(yHead, yEnd);
           if (bot < -60 || top > l.h + 60) continue;
           var SPH = OSU.skinpack;
-          var hKey = M.cols > 4 && SPH && SPH.has('mania-note2h') ? 'mania-note2h' : 'mania-note1h';
-          if (SPH && SPH.has(hKey)) {
-            /* 原版长条：note1h/2h 直接纵向拉伸 */
-            SPH.draw(ctx, hKey, x0, top, w0, Math.max(4, bot - top), n.broken ? .5 : 1);
+          /* 8K 两侧是特殊列（mania-noteS 一套），4–7K 交替 note1/note2 */
+          var isSp = M.cols >= 8 && (n.lane === 0 || n.lane === M.cols - 1);
+          var hKey = isSp ? 'mania-noteSH' : (M.cols > 4 && SPH && SPH.has('mania-note2h') ? 'mania-note2h' : 'mania-note1h');
+          var bKey = isSp ? 'mania-noteSL' : (M.cols > 4 ? 'mania-note2L' : 'mania-note1L');
+          var hA = n.broken ? .5 : 1;
+          if (SPH && SPH.has(bKey)) {
+            /* 长条本体：note1L/2L 是按自身比例纵向平铺（原版就是平铺，不是拉扁） */
+            var bim = SPH.img(bKey), th = Math.max(4, w0 * (bim.height / Math.max(1, bim.width)));
+            for (var ty = top; ty < bot; ty += th) SPH.draw(ctx, bKey, x0, ty, w0, Math.min(th, bot - ty), hA);
+            if (SPH.has(hKey)) SPH.draw(ctx, hKey, x0, yHead - nh, w0, nh, hA);
+          } else if (SPH && SPH.has(hKey)) {
+            /* 没有本体图就退回老办法：note1h/2h 直接纵向拉伸 */
+            SPH.draw(ctx, hKey, x0, top, w0, Math.max(4, bot - top), hA);
           } else {
             var hg = ctx.createLinearGradient(0, top, 0, bot);
             hg.addColorStop(0, U.rgba(pal.secondary, .85));
@@ -373,7 +400,8 @@ var OSU = window.Osu = window.Osu || {};
           var SP = OSU.skinpack;
           if (SP && SP.has('mania-note1')) {
             /* 原版 mania 皮：整条按轨道宽铺图 */
-            var ni = M.cols > 4 && SP.has('mania-note2') ? 'mania-note2' : 'mania-note1';
+            var spNote = (M.cols >= 8 && (n.lane === 0 || n.lane === M.cols - 1)) && SP.has('mania-noteS');
+            var ni = spNote ? 'mania-noteS' : (M.cols > 4 && SP.has('mania-note2') ? 'mania-note2' : 'mania-note1');
             var im = SP.img(ni);
             var hh = Math.max(nh, w0 * (im.height / Math.max(1, im.width)));
             SP.draw(ctx, ni, x0, yHead - hh, w0, hh, 1);

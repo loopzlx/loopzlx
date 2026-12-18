@@ -70,13 +70,32 @@
     'mania-hit300': 'mania-hit300', 'mania-hit300g': 'mania-hit300g',
     'mania-hit200': 'mania-hit200', 'mania-hit100': 'mania-hit100',
     'mania-hit50': 'mania-hit50', 'mania-hit0': 'mania-hit0',
-    'maniakey1': 'maniakey',
+    /* mania 键盘列：原版 4 列用 key1/key2 交替，8 列还有 keyS（特殊键），D 后缀是按下态 */
+    'mania-key1': 'maniakey1', 'mania-key1d': 'maniakey1D',
+    'mania-key2': 'maniakey2', 'mania-key2d': 'maniakey2D',
+    'mania-keys': 'maniakeyS', 'mania-keysd': 'maniakeySD',
+    'mania-note1l': 'mania-note1L', 'mania-note2l': 'mania-note2L', 'mania-notesl': 'mania-noteSL',
+    'mania-notes': 'mania-noteS', 'mania-notesh': 'mania-noteSH',
+    'menu-back': 'menuBack',
+    'reversearrow': 'reverseArrow',
+    'sliderstartcircle': 'sliderStart',
+    'taikobigcircle': 'taikobigcircle', 'taikobigcircleoverlay': 'taikobigcircleoverlay',
+    'taiko-barline': 'taikoBarline', 'taiko-drum-inner': 'taikoDrumInner',
+    'taiko-drum-outer': 'taikoDrumOuter', 'taiko-glow': 'taikoGlow',
+    'taiko-slider': 'taikoSlider', 'taiko-slider-fail': 'taikoSliderFail',
+    'taiko-flower-group': 'taikoFlower',
+    'count1': 'count1', 'count2': 'count2', 'count3': 'count3', 'go': 'go', 'ready': 'ready',
+    'ranking-accuracy': 'rankingAccuracy', 'ranking-title': 'rankingTitle',
+    'ranking-maxcombo': 'rankingMaxcombo', 'ranking-back': 'rankingBack',
+    'ranking-retry': 'rankingRetry', 'ranking-replay': 'rankingReplay',
+    'fruit-plate': 'fruitPlate',
+    'maniakey1': 'maniakey1',
     'mania-stage-light0': 'stageLight0', 'mania-stage-light1': 'stageLight1',
     'mania-stage-light2': 'stageLight2', 'mania-stage-light3': 'stageLight3',
     'mania-stage-light4': 'stageLight4', 'mania-stage-light5': 'stageLight5',
     'mania-stage-light6': 'stageLight6', 'mania-stage-light7': 'stageLight7',
     'mania-stage-light8': 'stageLight8', 'mania-stage-light9': 'stageLight9',
-    'maniakey2': 'maniakey',
+    'maniakey2': 'maniakey2',
     'taikohitcircle': 'taikohitcircle',
     'taikohitcircleoverlay': 'taikohitcircleoverlay',
     'taiko-bar-left': 'taikoBarLeft', 'taiko-bar-right': 'taikoBarRight',
@@ -260,6 +279,10 @@
     var n = b.replace(/\.[^.]+$/, '').replace(/@2x/i, '').trim().toLowerCase();
     var k = MAP[n];
     if (!k) {
+      /* 已知键带 -数字 后缀 = 该元素的动画帧（scorebar-colour-0、hitcircleoverlay-0/1/2、
+         lighting-0..13 这类），归到同一个键上，取第 0 帧当主图 */
+      var mf = /^(.+)-([0-9]+)$/.exec(n);
+      if (mf && MAP[mf[1]]) return { key: MAP[mf[1]], hd: hd, raw: b, frame: +mf[2] };
       /* 任意 <前缀>-<数字>.png 都当一套数字图（HitCirclePrefix / 自定义字体都靠这个） */
       var m = /^([a-z0-9_]+)-([0-9])$/.exec(n);
       if (m) k = 'num:' + m[1] + ':' + m[2];
@@ -277,7 +300,8 @@
       var b = baseName(k);
       if (!b.key) return;
       var cur = best[b.key];
-      var score = (b.hd ? 10 : 0) - (k.split('/').length - 1) * 3;
+      /* 没编号的原图优先，其次第 0 帧，再按帧号（动画帧只是没有原图时的替代） */
+      var score = (b.hd ? 10 : 0) - (k.split('/').length - 1) * 3 - (b.frame != null ? b.frame + 1 : 0);
       if (!cur || score > cur.score) best[b.key] = { path: k, score: score, hd: b.hd };
     });
     return best;
@@ -562,6 +586,10 @@
     var n = b.replace(/\.[^.]+$/, '').replace(/@2x/i, '').trim().toLowerCase();
     var k = MAP[n];
     if (!k) {
+      /* 已知键带 -数字 后缀 = 该元素的动画帧（scorebar-colour-0、hitcircleoverlay-0/1/2、
+         lighting-0..13 这类），归到同一个键上，取第 0 帧当主图 */
+      var mf = /^(.+)-([0-9]+)$/.exec(n);
+      if (mf && MAP[mf[1]]) return { key: MAP[mf[1]], hd: hd, raw: b, frame: +mf[2] };
       /* 任意 <前缀>-<数字>.png 都当一套数字图（HitCirclePrefix / 自定义字体都靠这个） */
       var m = /^([a-z0-9_]+)-([0-9])$/.exec(n);
       if (m) k = 'num:' + m[1] + ':' + m[2];
@@ -579,7 +607,8 @@
       var b = baseName(k);
       if (!b.key) return;
       var cur = best[b.key];
-      var score = (b.hd ? 10 : 0) - (k.split('/').length - 1) * 3;
+      /* 没编号的原图优先，其次第 0 帧，再按帧号（动画帧只是没有原图时的替代） */
+      var score = (b.hd ? 10 : 0) - (k.split('/').length - 1) * 3 - (b.frame != null ? b.frame + 1 : 0);
       if (!cur || score > cur.score) best[b.key] = { path: k, score: score, hd: b.hd };
     });
     return best;

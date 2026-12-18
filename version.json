@@ -1,7 +1,13 @@
 {
-  "version": "7.83.1",
+  "version": "7.84.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.84.0",
+      "date": "2026-12-18",
+      "note": "兼容动画帧命名与 mania-key 皮肤；血条按 scorebar-bg 缩放比重算",
+      "noteEn": "Support numbered skin frames & mania-key columns; HP bar uses original ScoreBar scaling"
+    },
     {
       "version": "7.83.1",
       "date": "2026-12-18",

@@ -639,3 +639,25 @@ npm run release -- --patch --note "中文" --noteEn "English" [--push]
 **皮肤事实（复测）**：unko 的 `scorebar-bg.png` 695×44 **alpha 全为 0**（完全空图，皮肤作者没给底框）；`scorebar-colour.png` 645×10 白色渐变；`scorebar-ki.png` 2500×44 青色渐变（45,185,204）。所以这个皮肤在 osu 里的血条本来就是"白色一条 + 青色掉血残影、没有外框"，不是粗色块。
 
 **渲染规则**：osu 的 ScoreBar 把 colour / ki 都按 bg 的缩放比铺满整条高度再横向裁切 → `background-size: auto 100%`、`background-position: left center`、`repeat-x`；ki 在 DOM 里先插、`z-index:0`，填充 `z-index:1`，重叠部分被盖住，只在掉血时露出。
+
+## §59 7.84.0 兼容第二套皮肤（Tom94 / Firstus）+ 血条几何改成原版算法
+
+用户给了第二套 .osk（`Firstus 10-08-17.osk`，skin.ini 里 Name 是 "Tom94's skin"），一导入就暴露出三个通用问题，全部是**加载器的命名规则太窄**，不是皮肤的问题：
+
+1. **动画帧命名 `xxx-0/-1/-2` 不认识**：osu 的皮肤大量用 `<键>-<帧号>.png` 表示动画或分帧（`scorebar-colour-0`、`hitcircleoverlay-0..2`、`taikohitcircleoverlay-0..1`、`lighting-0..13`）。之前 `baseName` 只认 MAP 里的精确名，这些文件全被丢掉 → 这套皮肤的 `scorebarColour` 直接缺失，血条又退回绿色渐变（跟 §58 的绿砖长得一样，但原因完全不同）。
+   修法：`baseName` 里在"数字字体"分支**之前**加一条 `^(.+)-(\d+)$` → 若前缀是已知键就归到该键并记 `frame`；`realZipName` 的打分改成"无编号原图 > 帧 0 > 帧 n"（`- (frame+1)`，hd 仍 +10）。
+2. **mania 键列的文件名带连字符**：`mania-key1.png` / `mania-key1D.png` / `mania-keyS.png`，MAP 里只有 `maniakey1`，于是整个键列贴图全丢。补 `mania-key1..2/S` 与 `D` 态（按下态），并把 `maniakey1/2` 拆成不同的键（原来两个都指向 `maniakey`，没法做奇偶列交替）。
+3. **顺带补齐一批原版有、我们没认的键**：`menu-back`、`reversearrow`、`sliderstartcircle`、`taikobigcircle(overlay)`、`taiko-barline/drum-inner/drum-outer/glow/slider(-fail)/flower-group`、`count1..3/go/ready`、`ranking-accuracy/title/maxcombo/back/retry/replay`、`fruit-plate`、`mania-note1L/2L/SL`、`mania-noteS(SH/SL)`。
+
+**血条几何按 osu 的 ScoreBar 原算法重写**（上一版 `auto 100%` 是把图拉满整条高度，条会偏粗）：
+- 填充高度 = `scorebar-colour高 ÷ scorebar-bg高`，宽度 = `colour宽 ÷ bg宽`，垂直居中，横向按血量裁切；
+- ki 同一套几何，垫在填充下面；
+- 实测两套皮肤算出来：unko 645×10 / 695×44 → 高 23%、宽 93%；firstus 650×30 / 757×72 → 高 42%、宽 86%。这解释了为什么 unko 那条看起来"只有一根细白线"——它本来就长这样（bg 还是全透明的）。
+- 比例缓存在 `bar._fillW/_fillH` 上，因为 `G.start` 会把整个 `hudCache` 重新赋值（老坑，见 §56）。
+
+**mania 皮肤化**：
+- 键列：`mania-key1/key2` 奇偶交替铺满整列，8K 两侧用 `mania-keyS`，按住换 `xxxD`；**铺了皮肤键图就不再铺自家底色**（两层叠一起会发灰）。
+- 长条：优先用 `mania-note1L/2L/SL` 按自身比例**纵向平铺**（原版就是平铺，不是拉伸），没有本体图才退回 `note1h` 拉伸；8K 特殊列整列走 `noteS` 一套。
+- 判定/音效：这套皮肤没有 `mania-hit0`，MISS 走默认样式，正常。
+
+**仍未接的**（都有图、键已加载但界面没有对应元素，等用户点名再做）：`count1..3/go`（开局 3-2-1 倒计时）、`pippidon*`（taiko 那只吉祥物，连键都没认）、`section-pass/fail`（需要"段落判定"概念）、`menu-back`（站内返回按钮是自家 UI）、`ranking-title/accuracy/maxcombo/replay/retry`（结算页目前只用 panel + 评级字母）。
