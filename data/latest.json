@@ -1,6 +1,12 @@
 {
-  "version": "7.64.0",
+  "version": "7.65.0",
   "items": [
+    {
+      "version": "7.65.0",
+      "date": "2026-12-18",
+      "note": "皮肤第四轮：采样音效（打击/滑动）+ 滑条球动画帧",
+      "noteEn": "Skin round 4: sampled hitsounds & slider sounds, animated slider ball"
+    },
     {
       "version": "7.64.0",
       "date": "2026-12-18",
@@ -12,12 +18,6 @@
       "date": "2026-12-18",
       "note": "皮肤贴图覆盖滑条/太鼓/接水果，修画布残影",
       "noteEn": "skin textures for sliders, taiko and catch; fix frame ghosting"
-    },
-    {
-      "version": "7.62.1",
-      "date": "2026-12-18",
-      "note": "歌单 NEXT 判定改成谱面对象恒等，修复歌单里不出现 NEXT",
-      "noteEn": "playlist NEXT now keyed by chart identity, fixing missing NEXT inside playlists"
     }
   ]
 }

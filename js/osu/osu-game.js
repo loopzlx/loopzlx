@@ -762,6 +762,7 @@ var OSU = window.Osu = window.Osu || {};
     OSU.ui.showCountdown(0);
     S.running = false;
     S.paused = false;
+    if (OSU.audio && OSU.audio.slideOn) OSU.audio.slideOn(false);
     if (OSU.dropTouches) OSU.dropTouches();
     S.loopId++;
     wakeOff();

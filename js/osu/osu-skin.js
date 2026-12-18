@@ -20,9 +20,9 @@
     'hitcircleoverlay': 'hitcircleoverlay',
     'approachcircle': 'approachcircle',
     'sliderb': 'sliderb',
-    'sliderb0': 'sliderb', 'sliderb1': 'sliderb', 'sliderb2': 'sliderb', 'sliderb3': 'sliderb',
-    'sliderb4': 'sliderb', 'sliderb5': 'sliderb', 'sliderb6': 'sliderb', 'sliderb7': 'sliderb',
-    'sliderb8': 'sliderb', 'sliderb9': 'sliderb',
+    'sliderb0': 'sliderb0', 'sliderb1': 'sliderb1', 'sliderb2': 'sliderb2', 'sliderb3': 'sliderb3',
+    'sliderb4': 'sliderb4', 'sliderb5': 'sliderb5', 'sliderb6': 'sliderb6', 'sliderb7': 'sliderb7',
+    'sliderb8': 'sliderb8', 'sliderb9': 'sliderb9',
     'sliderfollowcircle': 'sliderfollowcircle',
     'followpoint': 'followpoint',
     'default-0': 'hit300', 'hit300': 'hit300',
@@ -55,6 +55,7 @@
   };
 
   var pack = OSU.skinpack = {
+    snd: {},
     name: '',
     combo: null,
     imgs: {},
@@ -91,6 +92,16 @@
     ctx.drawImage(im, x, y, w, h);
     ctx.globalAlpha = a0;
     return true;
+  };
+
+  /* zip 里的音效文件名（去扩展名小写）→ 本站 key。只收常用的几类，避免把整包 bgm 塞进库 */
+  var AUDIO_MAP = {
+    'hitnormal': 'snd:hitnormal', 'normal-hitnormal': 'snd:hitnormal', 'soft-hitnormal': 'snd:hitnormal',
+    'hitclap': 'snd:hitclap', 'normal-hitclap': 'snd:hitclap', 'soft-hitclap': 'snd:hitclap',
+    'hitfinish': 'snd:hitfinish', 'hitwhistle': 'snd:hitwhistle',
+    'drum-hitnormal': 'snd:drumHit', 'normal-hitnormal-drum': 'snd:drumHit',
+    'taiko-normal-hitnormal': 'snd:drumHit', 'taiko-normal-hitclap': 'snd:taikoClap',
+    'sliderslide': 'snd:sliderslide', 'sliderwhistle': 'snd:sliderwhistle'
   };
 
   /* ---------- IndexedDB ---------- */
@@ -143,12 +154,18 @@
           if (c) { rows.push(c.value); c.continue(); return; }
           t.oncomplete = function () {
             var jobs = [];
-            pack.imgs = {}; pack.name = ''; pack.combo = null;
+            pack.imgs = {}; pack.name = ''; pack.combo = null; pack.snd = {};
             rows.forEach(function (r) {
               if (r.key === '__meta') {
                 pack.name = r.name || ''; pack.combo = r.combo || null; return;
               }
               if (!r.blob) return;
+              if (String(r.key).indexOf('snd:') === 0) {
+                if (OSU.audio && OSU.audio.decode) {
+                  jobs.push(OSU.audio.decode(r.blob).then(function (buf) { pack.snd[r.key] = buf; }).catch(function () {}));
+                }
+                return;
+              }
               jobs.push(bytesToImg(r.blob).then(function (im) {
                 im._key = r.key; pack.imgs[r.key] = im;
               }).catch(function () {}));
@@ -246,6 +263,18 @@
         var keys = Object.keys(picks);
         var total = keys.length, done = 0;
         var rows = [];
+        /* 音效：按 AUDIO_MAP 归一，目录层数少的优先（同 key 只留一份） */
+        var sndPicks = {};
+        Object.keys(z.files).forEach(function (k) {
+          var f = z.files[k]; if (!f || f.dir) return;
+          var b = String(k).split('/').pop().toLowerCase();
+          if (!/\.(wav|ogg|mp3)$/.test(b)) return;
+          var nm = b.replace(/\.[^.]+$/, '');
+          var sk = AUDIO_MAP[nm];
+          if (!sk) return;
+          var lay = k.split('/').length - 1;
+          if (!sndPicks[sk] || lay < sndPicks[sk].layers) sndPicks[sk] = { path: k, layers: lay };
+        });
         return Promise.all(keys.map(function (k) {
           var p = picks[k];
           return z.files[p.path].async('blob').then(function (blob) {
@@ -255,6 +284,13 @@
             done++; if (onProgress) onProgress(done, total);
           }).catch(function () { done++; });
         })).then(function () {
+          if (!rows.length) throw new Error('no usable images');
+          return Promise.all(Object.keys(sndPicks).map(function (sk) {
+            return z.files[sndPicks[sk].path].async('blob').then(function (blob) {
+              if (blob && blob.size && blob.size < 6 * 1024 * 1024) rows.push({ key: sk, blob: blob, name: meta.name });
+            }).catch(function () {});
+          }));
+        }).then(function () {
           if (!rows.length) throw new Error('no usable images');
           rows.push({ key: '__meta', name: meta.name || file.name.replace(/\.osk$/i, ''), combo: meta.combo });
           return tx('readwrite', function (st) {
@@ -273,8 +309,11 @@
     });
   };
 
+  pack.hasSnd = function (k) { return !!(pack.snd && pack.snd[k]); };
+  pack.sndBuf = function (k) { return (pack.snd && pack.snd[k]) || null; };
+
   pack.clear = function () {
-    pack.imgs = {}; tintCache = {}; pack.name = ''; pack.combo = null; pack.ready = false;
+    pack.imgs = {}; pack.snd = {}; tintCache = {}; pack.name = ''; pack.combo = null; pack.ready = false;
     return tx('readwrite', function (st) { st.clear(); }).catch(function () {});
   };
 

@@ -460,3 +460,12 @@ npm run release -- --patch --note "中文" --noteEn "English" [--push]
 - **判定图**：`osu-game.js` 判定弹窗块里 `GREAT/PERFECT→hit300`、`OK/GOOD→hit100`、`MEH→hit50`、`MISS/BREAK→hit0`，mania 优先 `mania-hit*`；有图就画图（高度 `l.h*0.12`、随 age 上浮淡出），没图才回退原文字。`judgeText` 开关同时管两者。
 - **hitlighting**：`osu-core.js` 新增 `flashes` 队列 + `OSU.flash/fxFlashes`，`addHit` 里入队（受 `hitLight` 开关约束，无坐标不入队）；`G.render` 在弹窗前画，尺寸 `min(l.w,l.h)*(0.34+0.22*age)`、520ms 淡出。设置项说明同步改成"粒子、扩散环与皮肤光斑 hitlighting"（中英都改了，`applyLang` 是精确文本查表，别只改中文）。
 - **调试经验**：headless 截图（dpr2 全屏）耗时 300–700ms，620ms 生命周期的弹窗/光斑经常被拍到尾巴只剩 5% alpha，看起来像"没画出来"。要验证外观就 monckey-patch `OSU.fxPopups/fxFlashes` 返回 `t: performance.now()` 的假数据再截图；`ctx.getImageData` 读数能直接确认是否画上。
+
+### §41 皮肤第四轮：采样音效 + 滑条球动画帧（7.65.0）
+
+- **音效入库**：`osu-skin.js` 新增 `AUDIO_MAP`（`hitnormal`/`normal-hitnormal`/`soft-hitnormal` → `snd:hitnormal`，`drum-hitnormal`/`taiko-normal-*` → `snd:drumHit`、`snd:taikoClap`，`hitclap/hitfinish/hitwhistle`、`sliderslide`、`sliderwhistle`），`load()` 里按"目录层数最少优先"取一份，上限 6MB，行 key 带 `snd:` 前缀与图片同库；`restore()` 遇到 `snd:` 行直接 `OSU.audio.decode(blob)` 解成 AudioBuffer 塞进 `pack.snd`（图片解码那条路径要跳过，否则 `bytesToImg` 会吃掉音频 blob）。
+- **播放入口**：`osu-audio.js` 新增 `A.playSnd(key, vol, rate)`（缓存 buffer → BufferSource → gain × `mix.sfx` → master）；`A.hitSfx` 开头 `if (A.playSnd('snd:hitnormal', .75)) return;`——有采样就不叠合成音；`A.don/kat` 同理走 `snd:drumHit`/`snd:taikoClap`。
+- **滑条滑动音**：`A.slideOn(on)` 用 `loop=true` 的 BufferSource + 30ms `setTargetAtTime` 淡出 + 120ms 后 stop/disconnect；`osu-mode-standard.js` 的 `draw` 里维护 `slideLive`（`n.holding && t 在 [n.time, n.endTime]` 之间），帧末 `A.slideOn(slideLive)`；`G.quit` 里强制 `slideOn(false)`，防止退出后还在响。
+- **滑条球动画**：`MAP` 里 `sliderb0..9` 不再折叠成一张 `sliderb`，改为各自的 key；`osu-mode-standard.js` 新增 `ballKey(t)`，有 `sliderb0` 时按 8fps 轮播现有帧，否则回退单张 `sliderb`；滑条体铺图仍只用 `sliderb`。
+- **状态行**：设置里皮肤状态追加 `+ N 个音效`（EN `+ N sounds`），源数据 `Object.keys(pack.snd).length`。
+- 回归：`tests/57-osu-touch.py`、`tests/81-osz-import.py` 全 PASS（音频导入测试断言的是谱面音频，不受皮肤音效影响）。

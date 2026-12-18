@@ -98,6 +98,15 @@ var OSU = window.Osu = window.Osu || {};
      有 .osk 贴图就画图，没有就回到原来的 arc 画法，不装皮时观感不变 */
   function sp() { return OSU.skinpack; }
   function hasSkin(k) { var P = sp(); return !!(P && P.img(k)); }
+  /* 原版 sliderb0..9 是滑条球动画帧：有帧就按 8fps 轮播，只有一张就返回它 */
+  function ballKey(t) {
+    if (!hasSkin('sliderb0')) return 'sliderb';
+    var n = 0;
+    for (var i = 0; i < 10; i++) if (hasSkin('sliderb' + i)) n = i + 1;
+    if (!n) return 'sliderb';
+    var f = Math.floor((t || 0) * 8) % n;
+    return hasSkin('sliderb' + f) ? 'sliderb' + f : 'sliderb';
+  }
   function skinnedDisc(ctx, x, y, r, color, alpha) {
     var P = sp();
     if (!P || !P.img('hitcircle')) return false;
@@ -427,6 +436,8 @@ var OSU = window.Osu = window.Osu || {};
       /* 只画时间窗内的音符（import 大谱面时避免每帧遍历几千个） */
       var from = OSU.util.bisect(S.notes, t - 0.45);
       var end = from;
+      /* 本帧是否有滑条正在被跟随（用来开关皮肤 sliderslide 循环音） */
+      var slideLive = false;
       while (end < S.notes.length && S.notes[end].time - t <= ar) end++;
       /* 倒序绘制：越早的物件越靠上（原版的叠放顺序，堆叠时 1 号压在 2 号上面） */
       for (var i = end - 1; i >= from; i--) {
@@ -483,6 +494,7 @@ var OSU = window.Osu = window.Osu || {};
           var ang = Math.atan2(y2 - y1, x2 - x1);
           var tr = rad * 0.8;     /* 原版滑条轨道宽度 = 圆直径 */
           var sa = n.holding ? 1 : bodyAlpha(dt, ar), sbody = n.color || pal.primary;
+          if (n.holding && t >= n.time && t <= n.endTime) slideLive = true;
           ctx.globalAlpha = sa;
           var sSkin = hasSkin('sliderb');
           function strokePath(){ctx.beginPath();var pts=n.path&&n.path.points;if(pts&&pts.length){ctx.moveTo(M.mx(pts[0].x),M.my(pts[0].y));for(var pi=1;pi<pts.length;pi++)ctx.lineTo(M.mx(pts[pi].x),M.my(pts[pi].y));}else{ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);}ctx.stroke();}
@@ -539,12 +551,13 @@ var OSU = window.Osu = window.Osu || {};
           if (n.holding) {
             var f=M.sliderProgress(n,t),bp=M.pathPoint(n,f),bx=M.mx(bp.x),by=M.my(bp.y);
             var P2 = sp();
-            if (P2 && P2.img('sliderb')) {
+            if (P2 && (P2.img('sliderb') || P2.img('sliderb0'))) {
               /* 原版：滑条球就是 sliderb 本身，外面再套一层跟圈 */
               var bSize = rad * 1.6;
-              var tb2 = P2.tinted('sliderb', U.rgba('#ffffff', 1), Math.round(bSize), Math.round(bSize));
+              var bk = ballKey(t);
+              var tb2 = P2.tinted(bk, U.rgba('#ffffff', 1), Math.round(bSize), Math.round(bSize));
               if (tb2) ctx.drawImage(tb2, bx - bSize / 2, by - bSize / 2, bSize, bSize);
-              else P2.draw(ctx, 'sliderb', bx - bSize / 2, by - bSize / 2, bSize, bSize, 1);
+              else P2.draw(ctx, bk, bx - bSize / 2, by - bSize / 2, bSize, bSize, 1);
               if (P2.img('sliderfollowcircle')) {
                 var fs = rad * 2.6;
                 P2.draw(ctx, 'sliderfollowcircle', bx - fs / 2, by - fs / 2, fs, fs, .85);
@@ -593,6 +606,8 @@ var OSU = window.Osu = window.Osu || {};
             ctx.fillText('SPIN  ' + (n.spins || 0).toFixed(1) + ' / ' + (n.requiredSpins || 0).toFixed(1), cx, cy - rad * 2.7);
         }
       }
+
+      if (OSU.audio && OSU.audio.slideOn) OSU.audio.slideOn(slideLive);
 
       /* 命中涟漪（淡出后清除） */
       var now = performance.now();

@@ -86,10 +86,45 @@ var OSU = window.Osu = window.Osu || {};
     s.start(t); s.stop(t + (dur || .04) + .02);
   };
 
+  /* 皮肤采样音效：.osk 里的 hitnormal / drum-hitnormal 等，有采样就用采样，没有回退合成音 */
+  A.playSnd = function (key, vol, rate) {
+    if (!ctx) return false;
+    var P = OSU.skinpack;
+    var buf = P && P.sndBuf ? P.sndBuf(key) : null;
+    if (!buf) return false;
+    var t = ctx.currentTime;
+    var s = ctx.createBufferSource(); s.buffer = buf;
+    if (rate) s.playbackRate.value = rate;
+    var g = ctx.createGain(); g.gain.value = (vol == null ? .8 : vol) * mix.sfx;
+    s.connect(g); g.connect(master);
+    try { s.start(t); } catch (e) { return false; }
+    return true;
+  };
+
+  /* 滑条滑动音：原版是循环播放 sliderslide.wav，这里跟着"是否正在跟滑条"开关 */
+  var slideSrc = null, slideGain = null;
+  A.slideOn = function (on) {
+    if (!ctx) return;
+    var buf = OSU.skinpack && OSU.skinpack.sndBuf ? OSU.skinpack.sndBuf('snd:sliderslide') : null;
+    if (!buf) { if (slideSrc) A.slideOn(false); return; }
+    if (on) {
+      if (slideSrc) return;
+      slideSrc = ctx.createBufferSource(); slideSrc.buffer = buf; slideSrc.loop = true;
+      slideGain = ctx.createGain(); slideGain.gain.value = .45 * mix.sfx;
+      slideSrc.connect(slideGain); slideGain.connect(master);
+      try { slideSrc.start(); } catch (e) { slideSrc = null; }
+    } else if (slideSrc) {
+      var s = slideSrc, g = slideGain; slideSrc = null; slideGain = null;
+      try { g.gain.setTargetAtTime(0, ctx.currentTime, .03); } catch (e) {}
+      setTimeout(function () { try { s.stop(); } catch (e) {} try { s.disconnect(); } catch (e) {} try { g.disconnect(); } catch (e) {} }, 120);
+    }
+  };
+
   /* 命中音效：跟判定等级走 */
   A.hitSfx = function (res) {
     if (!ctx) return;
     if (S.mods.AT) return;
+    if (A.playSnd('snd:hitnormal', .75)) return;
     var map = { PERFECT: [520, .16], GREAT: [420, .13], GOOD: [330, .1], OK: [260, .07], MEH: [180, .05] };
     var m = map[res];
     A.blip(m ? m[0] : 260, m ? m[1] : .05, .07);
@@ -99,6 +134,7 @@ var OSU = window.Osu = window.Osu || {};
   /* 模式专属打击音 */
   A.don = function () {
     if (!ctx) return;
+    if (A.playSnd('snd:drumHit', .85)) return;
     var t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
     o.frequency.setValueAtTime(210, t);
     o.frequency.exponentialRampToValueAtTime(70, t + .09);
@@ -107,6 +143,7 @@ var OSU = window.Osu = window.Osu || {};
     o.connect(g); g.connect(master); o.start(t); o.stop(t + .2);
   };
   A.kat = function () {
+    if (A.playSnd('snd:taikoClap', .7)) return;
     A.noiseHit(.22, 5200, .05);
     A.blip(880, .06, .05, 'square');
   };

@@ -1,7 +1,13 @@
 {
-  "version": "7.64.0",
+  "version": "7.65.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.65.0",
+      "date": "2026-12-18",
+      "note": "皮肤第四轮：采样音效（打击/滑动）+ 滑条球动画帧",
+      "noteEn": "Skin round 4: sampled hitsounds & slider sounds, animated slider ball"
+    },
     {
       "version": "7.64.0",
       "date": "2026-12-18",
