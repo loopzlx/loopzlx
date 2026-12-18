@@ -1,7 +1,13 @@
 {
-  "version": "7.70.0",
+  "version": "7.71.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.71.0",
+      "date": "2026-12-18",
+      "note": "HUD 精度走皮肤数字、暂停菜单与结算页 osu 化",
+      "noteEn": "Skin-digit accuracy, osu-style pause menu and result layout"
+    },
     {
       "version": "7.70.0",
       "date": "2026-12-18",

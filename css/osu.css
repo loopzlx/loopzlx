@@ -2307,3 +2307,44 @@ html.theme-paper .osu-classics .cl-box, html.theme-paper .cl-tier { border-radiu
 body[data-osu-mode="mania"] .osu-hud .hud-hits { bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
 body[data-osu-mode="taiko"] .osu-hud .hud-hits { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
 body[data-osu-mode="catch"] .osu-hud .hud-hits { bottom: calc(78px + env(safe-area-inset-bottom, 0px)); }
+
+/* 精度也走皮肤数字图 */
+.osu-hud .hud-acc-row b img { display: inline-block; height: .96em; width: auto; margin: 0 -.01em; vertical-align: -.08em; }
+.osu-hud .hud-acc-row b { white-space: nowrap; }
+
+/* 暂停菜单：去掉本站卡片外壳，做成 osu 那种居中的半透明按钮条 */
+#osu-pause { background: rgba(8,6,10,.82); backdrop-filter: blur(3px); }
+#osu-pause .osu-pause-card {
+  background: transparent; border: 0; box-shadow: none; padding: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+#osu-pause .osu-pause-title {
+  font-size: 13px; letter-spacing: .42em; color: rgba(255,255,255,.55);
+  margin-bottom: 18px; font-weight: 700;
+}
+#osu-pause .osu-pause-btns { flex-direction: column; width: min(340px, 74vw); gap: 9px; }
+#osu-pause .osu-pause-btns .osu-btn {
+  height: 44px; border-radius: 6px; background: rgba(0,0,0,.42);
+  border: 1px solid rgba(255,255,255,.16); color: #fff;
+  letter-spacing: .16em; font-size: 13px; justify-content: center;
+  transition: background .15s ease, border-color .15s ease, transform .15s ease;
+}
+#osu-pause .osu-pause-btns .osu-btn:hover { background: rgba(255,102,170,.22); border-color: rgba(255,102,170,.7); }
+#osu-pause .osu-pause-btns .osu-btn.primary { background: rgba(255,102,170,.16); border-color: rgba(255,102,170,.55); }
+#osu-pause .osu-pause-btns .osu-btn.danger { color: #ff6f86; border-color: rgba(255,111,134,.42); background: rgba(0,0,0,.38); }
+
+/* 结算页：去掉本站"药丸卡片"，学 osu 的裸数字排版 */
+.osu-res-grid { gap: 20px; }
+.osu-res-grid > div {
+  background: transparent; border-radius: 0; padding: 0; gap: 1px;
+  align-items: flex-start;
+}
+.osu-res-grid b { font-size: 21px; font-weight: 700; color: #fff; line-height: 1.05; }
+.osu-res-grid span { font-size: 8.5px; letter-spacing: .18em; color: rgba(255,255,255,.5); }
+.osu-res-score img, .osu-res-best img { height: .92em; width: auto; display: inline-block; vertical-align: -.06em; }
+.osu-res-score { white-space: nowrap; }
+.osu-result-actions { border-radius: 8px; }
+
+/* 结算页：判定统计已经用裸数字列出来了，彩色那行只留条、不留重复数字 */
+.osu-res-dist-legend { display: none; }
+.osu-res-dist { height: 3px; border-radius: 2px; overflow: hidden; margin: 8px 0 10px; }

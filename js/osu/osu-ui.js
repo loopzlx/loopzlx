@@ -1061,16 +1061,23 @@ var OSU = window.Osu = window.Osu || {};
     return location.origin + location.pathname + '?c=' + code;
   };
 
+  function setNumText(el, v) {
+    var txt = U.fmt(v);
+    var html = OSU.skinDigits ? OSU.skinDigits(txt) : '';
+    if (html) el.innerHTML = html;
+    else el.textContent = txt;
+  }
+
   function rollScore(el, to) {
     if (!el) return;
     var reduce = document.documentElement.classList.contains('lzx-reduce') ||
       (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    if (reduce) { el.textContent = U.fmt(to); return; }
+    if (reduce) { setNumText(el, to); return; }
     var t0 = performance.now(), dur = 700;
     function step(t) {
       var k = Math.min(1, (t - t0) / dur);
       var e = 1 - Math.pow(1 - k, 3);
-      el.textContent = U.fmt(Math.round(to * e));
+      setNumText(el, Math.round(to * e));
       if (k < 1) requestAnimationFrame(step);
     }
     requestAnimationFrame(step);

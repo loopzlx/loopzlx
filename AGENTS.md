@@ -506,3 +506,10 @@ npm run release -- --patch --note "中文" --noteEn "English" [--push]
 - **mania-stage-light**：每列一根 `lighter` 混合光柱，按住 `.55`、未按 `.16`。
 - **排版避让**：`G.start` 给 `body[data-osu-mode]` 打模式标记，CSS 按模式把 `.hud-hits` 抬起来（mania 104px、taiko 96px、catch 78px），不再压在底部按键/接盘上。
 - catch 接盘 `chh` 提到 `min(l.h*0.18, 62)`。
+
+## §46 7.71.0 HUD/暂停/结算的 osu 化
+
+- **精度走皮肤数字**：`updateHud` 里精度从 `textContent` 改成 `skinDigits('xx.xx%')`（score-N + dot + percent），缺图逐字回退；CSS `.hud-acc-row b img{height:.96em}`。
+- **暂停菜单**：去掉本站卡片外壳（`background/border/box-shadow` 全透明），整屏 `rgba(8,6,10,.82) + blur(3px)`，按钮变 340px 宽的半透明横条、字距 .16em，RESUME 粉边、QUIT 红字；`PAUSED` 只留 .42em 字距的小标题。**注意**：暂停按钮不铺皮肤 `pause-retry` 贴图（深底白字会吃掉按钮）。
+- **结算页裸数字排版**：`.osu-res-grid > div` 去掉药丸底，数字 21px、标签 8.5px/字距 .18em；分数与 BEST 都走 `OSU.skinDigits`（`rollScore` 改成 `setNumText` 每帧重拼 img）；`.osu-res-dist-legend` 隐藏（数字已在上面列过，留彩条即可）。
+- 新增 `OSU.skinDigits` 导出给 UI 层复用。

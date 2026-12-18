@@ -652,7 +652,7 @@ var OSU = window.Osu = window.Osu || {};
     ctx.globalAlpha = 1;
   };
 
-  var hudCache = { score: -1, combo: -1, acc: -1, prog: -1, hp: -1, tsec: -1, tkey: '', pp: -1, sHtml: '', cHtml: '', skinBar: 0, skinBarName: null };
+  var hudCache = { score: -1, combo: -1, acc: -1, prog: -1, hp: -1, tsec: -1, tkey: '', pp: -1, sHtml: '', cHtml: '', aHtml: '', skinBar: 0, skinBarName: null };
   /* 皮肤自带的数字图（score-N / default-N）→ DOM <img> 片段；缺图返回空串走文字回退 */
   function skinDigits(txt, prefer) {
     var P = OSU.skinpack;
@@ -673,6 +673,8 @@ var OSU = window.Osu = window.Osu || {};
     }
     return out;
   }
+  /* 给 UI 层复用（结算页分数也走皮肤数字） */
+  OSU.skinDigits = skinDigits;
   /* 皮肤 scorebar-bg / scorebar-colour：把 HTML 血条换成皮肤图（只在换皮后做一次） */
   function skinHpBar() {
     var P = OSU.skinpack;
@@ -724,7 +726,11 @@ var OSU = window.Osu = window.Osu || {};
       hudCache.combo = S.combo;
     }
     if (hud.acc && Math.abs(hudCache.acc - acc) > 0.005) {
-      hud.acc.textContent = acc.toFixed(2) + '%';
+      /* 原版精度也是皮肤数字拼的：xx.xx% 全走 score-N / percent 图，缺图回退文本 */
+      var accStr = acc.toFixed(2) + '%';
+      var aHtml = skinDigits(accStr);
+      if (aHtml) { if (hudCache.aHtml !== aHtml) { hud.acc.innerHTML = aHtml; hudCache.aHtml = aHtml; } }
+      else hud.acc.textContent = accStr;
       /* 准度条：120ms 内 acc>97 绿、90–97 青、<90 转黄；宽度就是准度 */
       if (hud.accbar) {
         hud.accbar.style.width = acc.toFixed(2) + '%';
