@@ -439,7 +439,7 @@ npm run release -- --patch --note "中文" --noteEn "English" [--push]
 
 ## §38 v7.62.0 删日语 / 歌单串场修复 / 真·.osk 皮肤贴图
 - 删日语：`D.ja` 整块、`t()` 的 ja 分支、`set/load/toggle` 的三语判断、顶栏 `#osu-lang-ja` 与分隔符、编辑器 `ja()` 与 `T(zh,en,ja)` 第三参全部回退；语言只剩 EN/ZH，设置面板判断回到 `lang()==='en'`。
-- 歌单串场：`showView()` 离开 `play|result` 就 `plStop()`；`pl` 增加 `runKey = mode|title|version`，`plOnResult()` 只有 `runKey === chartKeyOf(S.chart,S.mode)` 才给 NEXT，否则清 run；NEXT 点击先判 `pl.run`。踩过的坑：`plStart` 里 `S.mode` 还是上一首的，runKey 必须用 `c.mode`。
+- 歌单串场：`showView()` 离开 `play|result` 就 `plStop()`；`pl` 记 `runChart`（`plStart` 传入的谱面对象），`plOnResult()` 只有 `S.chart === pl.runChart` 才给 NEXT，划到别的歌就清 run；NEXT 点击先判 `pl.run`。踩过的坑：先试过用 `mode|title|version` 字符串比对，但库里的 chart 有时没有 `mode` 字段，`plStart` 里 `S.mode` 还是上一首的，结果歌单自己的 NEXT 反而不出现；改成对象恒等最稳。
 - .osk 贴图：新增 `js/osu/osu-skin.js`（`OSU.skinpack`），JSZip 解包取 cursor / cursortrail / hitcircle / hitcircleoverlay / approachcircle / sliderb / followpoint / default-0..3 / mania-note1/2 / mania-hit300 / taikohitcircle / fruit-*，`@2x` 优先、根目录优先，跳过 >2.5MB 的图。
 - 存储：**独立库** `loopzlx-osu-skin`（v1，store `skin`，keyPath `key`）。不能升 `loopzlx-osu` 的版本号——谱面库的 v1 连接会把 upgrade 事务卡到 `onblocked`，表现是整个 load 永不 resolve。
 - 染色：`skinpack.tinted(key,color,w,h)` 用离屏 canvas `source-in` 上 combo 色并缓存，hitcircle 先染色再叠 overlay；`clear()` 会清 tint 缓存。

@@ -1998,7 +1998,7 @@ var OSU = window.Osu = window.Osu || {};
   /* ---------------- 歌单 / playlist ---------------- */
   var PL_KEY = 'osu_playlist_v1';
   var PL_MODE_KEY = 'osu_pl_mode';
-  var pl = { ids: [], run: false, idx: -1, timer: 0, shuffle: 0, repeat: 0, runKey: '' };
+  var pl = { ids: [], run: false, idx: -1, timer: 0, shuffle: 0, repeat: 0, runChart: null };
 
   function plSave() { try { localStorage.setItem(PL_KEY, JSON.stringify(pl.ids)); } catch (e) {} }
   function plLoad() {
@@ -2016,8 +2016,6 @@ var OSU = window.Osu = window.Osu || {};
       rp.title = pl.repeat >= 2 ? t('pl.repeatOne', '单曲循环') : (pl.repeat ? t('pl.repeat', '列表循环') : t('pl.repeatOff', '不循环'));
     }
   };
-  function chartKeyOf(c, m) { return [(m || S.mode || 'std'), (c && c.title) || '', (c && c.version) || ''].join('|'); }
-
   function plNextIndex(from) {
     var n = pl.ids.length;
     if (pl.shuffle && n > 1) {
@@ -2105,7 +2103,7 @@ var OSU = window.Osu = window.Osu || {};
   UI.plClear = function () { pl.ids = []; pl.run = false; pl.idx = -1; UI.plRender(); UI.plBadge(); UI.toast(t('pl.cleared', '歌单已清空')); };
 
   UI.plStop = function () {
-    pl.run = false; pl.idx = -1; pl.runKey = ''; clearTimeout(pl.timer); pl.timer = 0;
+    pl.run = false; pl.idx = -1; pl.runChart = null; clearTimeout(pl.timer); pl.timer = 0;
     UI.plBadge();
     var b = $('osu-btn-next'); if (b) b.hidden = true;
   };
@@ -2119,7 +2117,7 @@ var OSU = window.Osu = window.Osu || {};
       var c = it.charts[it.dl || 0];
       if (!c) continue;
       pl.run = true; pl.idx = j;
-      pl.runKey = chartKeyOf(c, c.mode);
+      pl.runChart = c;
       if (c.mode) viewMode = c.mode;
       selected = it;
       UI.plClose();
@@ -2153,7 +2151,7 @@ var OSU = window.Osu = window.Osu || {};
     if (!btn) return;
     clearTimeout(pl.timer); pl.timer = 0;
     /* 只有"这局是歌单放的同一张谱"才续播，切歌/手动开局一律不给 NEXT */
-    var same = pl.run && pl.runKey && pl.runKey === chartKeyOf(S.chart, S.mode);
+    var same = pl.run && pl.runChart && S.chart === pl.runChart;
     if (!same && pl.run) UI.plStop();
     var next = same ? plNextIndex(pl.idx) : -1;
     if (next < 0 && pl.repeat >= 2 && pl.run) next = pl.idx;

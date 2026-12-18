@@ -1,7 +1,13 @@
 {
-  "version": "7.62.0",
+  "version": "7.62.1",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.62.1",
+      "date": "2026-12-18",
+      "note": "歌单 NEXT 判定改成谱面对象恒等，修复歌单里不出现 NEXT",
+      "noteEn": "playlist NEXT now keyed by chart identity, fixing missing NEXT inside playlists"
+    },
     {
       "version": "7.62.0",
       "date": "2026-12-18",

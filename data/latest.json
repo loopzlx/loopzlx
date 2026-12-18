@@ -1,6 +1,12 @@
 {
-  "version": "7.62.0",
+  "version": "7.62.1",
   "items": [
+    {
+      "version": "7.62.1",
+      "date": "2026-12-18",
+      "note": "歌单 NEXT 判定改成谱面对象恒等，修复歌单里不出现 NEXT",
+      "noteEn": "playlist NEXT now keyed by chart identity, fixing missing NEXT inside playlists"
+    },
     {
       "version": "7.62.0",
       "date": "2026-12-18",
@@ -12,12 +18,6 @@
       "date": "2026-12-13",
       "note": "编辑器补 std 模式（判定区放圈 + 时间游标）与撤销/重做；界面新增日语（主界面覆盖，设置面板回落英文）",
       "noteEn": "Editor gains a std mode (place circles on the playfield with a time cursor) plus undo/redo; UI now speaks Japanese (main screens; settings fall back to English)"
-    },
-    {
-      "version": "7.60.1",
-      "date": "2026-12-13",
-      "note": "编辑器小屏底部说明换行修复",
-      "noteEn": "Editor: fix footer text wrapping on narrow screens"
     }
   ]
 }
