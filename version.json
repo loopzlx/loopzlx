@@ -1,7 +1,13 @@
 {
-  "version": "7.74.0",
+  "version": "7.75.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.75.0",
+      "date": "2026-12-18",
+      "note": "结算页 osu 版式（左评级右分数）+ 判定裸数字 + spinner 警告",
+      "noteEn": "osu-style result layout, bare judgement columns, spinner warning"
+    },
     {
       "version": "7.74.0",
       "date": "2026-12-18",

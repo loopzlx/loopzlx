@@ -76,6 +76,7 @@
     'fruit-ryuuta': 'fruit-apple', 'sliderslide': '', 'sliderwhistle': '',
     'spinner-background': 'spinnerBg', 'spinner-circle': 'spinnerCircle',
     'spinner-metre': 'spinnerMetre', 'spinner-approachcircle': 'spinnerApproach',
+    'spinner-warning': 'spinnerWarn', 'spinner-osu': 'spinnerOsu',
     'spinner-spin': 'spinnerSpin'
   };
 

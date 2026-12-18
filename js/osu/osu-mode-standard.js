@@ -704,6 +704,24 @@ var OSU = window.Osu = window.Osu || {};
                 ctx.restore();
               }
             }
+            /* 快结束了还没转够：原版 spinner-warning 那种红字警告 */
+            var leftS = n.endTime - t;
+            if (leftS < 1.2 && spinProg < 0.995) {
+              var wa = Math.min(1, (1.2 - leftS) * 2.2);
+              if (PS && PS.img('spinnerWarn')) {
+                var whi = PS.img('spinnerWarn');
+                var wh = Math.min(l.h * 0.18, 56), ww = wh * (whi.width / Math.max(1, whi.height));
+                PS.draw(ctx, 'spinnerWarn', cx - ww / 2, cy + rad * 2.1 + 8, ww, wh, wa);
+              } else {
+                ctx.save();
+                ctx.globalAlpha = wa;
+                ctx.fillStyle = '#ff5566';
+                ctx.font = '700 14px "Share Tech Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('SPIN!', cx, cy + rad * 2.1 + 22);
+                ctx.restore();
+              }
+            }
             if (spinProg > 0.02) {
               ctx.save();
               ctx.beginPath();

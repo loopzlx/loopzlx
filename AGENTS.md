@@ -543,3 +543,10 @@ npm run release -- --patch --note "中文" --noteEn "English" [--push]
 - **结算**：`ranking-panel` 底纹从 `contain / opacity .14` 改成 `100% 100% / .5`，再压一层 `linear-gradient(rgba(6,4,10,.55)→.72)` 保证文字可读（以前纯 0.14 几乎看不见，直接当背景又是"黑板"）。
 - 坑：`OSU.ui.showPause()` 不会真的进暂停（截图仍是游戏画面），要用 `OSU.game.pause()`；结算页上若刚解锁成就会弹出 `.lzx-ach-stack` 卡片盖住判定列，那是成就提示不是布局 bug。
 - 验收：自造皮肤（taiko 条 / drumroll / hitlighting / catcher-fail）导入后 6 个 key 全 true，taiko 轨道与鼓滚、catch 拖尾与红叉接盘、mania 判定光均可见；触屏测试与 .osz 导入测试 PASS。
+
+## §50 7.75.0 结算页 osu 版式 + spinner 警告
+
+- **宽屏结算**（`@media (min-width:900px) and (min-height:560px)`）：`#osu-result` 改两列 grid——左列 `.osu-result-head`（评级 96–150px + FAILED/CLEARED 小字），右列 `#osu-result-stats`（分数 44px、ACC、六列判定），`#osu-result-extra` 与按钮跨两列居中。手机横屏继续走 `#osu-result.is-on` 那套紧凑 grid，不受影响。
+- **判定列去药丸底**：`.osu-res-grid > div` 的 `background`/`border-radius` 删掉，数字 19px、标签 9px，跟 osu 结算一样是裸数字排开。
+- **spinner 警告**：新增 `spinner-warning → spinnerWarn` 映射；剩余 <1.2s 且圈数没转满时，在 spinner 圈下方画 `spinner-warn`（无贴图则红色 `SPIN!`），透明度按剩余时间渐入。变量名用 `leftS`，避免和滑条段的 `left` 撞名。
+- 验收：1440×900 结算页左评级右分数、六列裸判定、BEST 与 RECENT PLAYS 跨列；844×390 仍走紧凑网格；触屏测试 PASS，无 JS 报错。
