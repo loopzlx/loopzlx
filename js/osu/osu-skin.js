@@ -310,6 +310,7 @@
       combo: combo,
       cursorSize: parseFloat(first('general', 'cursorsize')) || null,
       cursorExpand: first('general', 'cursorexpand') === '1',
+      overlayAboveNumber: first('general', 'hitcircleoverlayabovenumber') !== '0',
       cursorCentre: first('general', 'cursorcentre') === '1',
       name: first('general', 'name') || '',
       colors: {
@@ -331,6 +332,7 @@
     pack.fonts = ini.fonts || {};
     pack.cursorSize = ini.cursorSize || null;
     pack.cursorExpand = !!ini.cursorExpand;
+    pack.overlayAboveNumber = ini.overlayAboveNumber !== false;
     pack.cursorCentre = !!ini.cursorCentre;
     pack.maniaSections = ini.mania || [];
     if (ini.combo && ini.combo.length) pack.combo = ini.combo;
@@ -646,6 +648,7 @@
               iniJson = JSON.stringify({
                 colors: meta.ini.colors, fonts: meta.ini.fonts, mania: meta.ini.mania,
                 cursorSize: meta.ini.cursorSize, cursorExpand: meta.ini.cursorExpand,
+                overlayAboveNumber: meta.ini.overlayAboveNumber,
                 cursorCentre: meta.ini.cursorCentre, combo: meta.ini.combo
               });
             } catch (e) {}

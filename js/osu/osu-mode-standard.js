@@ -131,7 +131,7 @@ var OSU = window.Osu = window.Osu || {};
     var f = Math.floor((t || 0) * 8) % n;
     return hasSkin('sliderb' + f) ? 'sliderb' + f : 'sliderb';
   }
-  function skinnedDisc(ctx, x, y, r, color, alpha) {
+  function skinnedDisc(ctx, x, y, r, color, alpha, noOverlay) {
     var P = sp();
     if (!P || !P.img('hitcircle')) return false;
     var a0 = ctx.globalAlpha;
@@ -139,9 +139,20 @@ var OSU = window.Osu = window.Osu || {};
     var base = P.tinted('hitcircle', U.rgba(color, 1), r * 2, r * 2);
     if (base) ctx.drawImage(base, x - r, y - r, r * 2, r * 2);
     else P.draw(ctx, 'hitcircle', x - r, y - r, r * 2, r * 2, 1);
-    P.draw(ctx, 'hitcircleoverlay', x - r, y - r, r * 2, r * 2, 1);
+    if (!noOverlay) P.draw(ctx, 'hitcircleoverlay', x - r, y - r, r * 2, r * 2, 1);
     ctx.globalAlpha = a0;
     return true;
+  }
+  /* 环单独一层：skin.ini 的 HitCircleOverlayAboveNumber 决定它在数字上还是下 */
+  function skinnedOverlay(ctx, x, y, r) {
+    var P = sp();
+    if (!P || !P.img('hitcircleoverlay')) return false;
+    P.draw(ctx, 'hitcircleoverlay', x - r, y - r, r * 2, r * 2, 1);
+    return true;
+  }
+  function overlayAboveNumber() {
+    var P = sp();
+    return !!(P && P.overlayAboveNumber);
   }
   function approachRing(ctx, x, y, cr, alpha) {
     var P = sp();
@@ -493,8 +504,10 @@ var OSU = window.Osu = window.Osu || {};
           var SP = OSU.skinpack, skinned = !!(SP && SP.img('hitcircle'));
           ctx.globalAlpha = bodyA;
           if (skinned) {
-            /* 原版皮肤：hitcircle 先上一层色相（combo 色），再叠 overlay */
-            skinnedDisc(ctx, x, y, rad, body, bodyA);
+            /* 原版皮肤：hitcircle 先上一层色相（combo 色）；overlay 的层级由 skin.ini 定 */
+            var above = overlayAboveNumber();
+            skinnedDisc(ctx, x, y, rad, body, bodyA, above);
+            if (!above) skinnedOverlay(ctx, x, y, rad);
           } else {
             /* 原版 default 皮肤：浅色圆盘 + combo 色粗描边 + 一圈极细暗边 */
             ctx.beginPath(); ctx.arc(x, y, rad - 2, 0, 6.283);
@@ -509,6 +522,8 @@ var OSU = window.Osu = window.Osu || {};
             ctx.stroke();
           }
           comboNumber(ctx, x, y, rad, n.idx, pal);
+
+          if (skinned && overlayAboveNumber()) { ctx.globalAlpha = bodyA; skinnedOverlay(ctx, x, y, rad); ctx.globalAlpha = 1; }
 
           if (!S.mods.HD) {
             ctx.globalAlpha = a;

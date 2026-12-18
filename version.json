@@ -1,7 +1,13 @@
 {
-  "version": "7.72.0",
+  "version": "7.73.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.73.0",
+      "date": "2026-12-18",
+      "note": "skin.ini 全字段落地：圆圈数字层级、mania 列宽排布、HUD 去底板",
+      "noteEn": "skin.ini fields honored: overlay ordering, mania column layout, HUD plate removed"
+    },
     {
       "version": "7.72.0",
       "date": "2026-12-18",

@@ -166,10 +166,38 @@ var OSU = window.Osu = window.Osu || {};
       }
     },
 
+    /* 列布局：skin.ini 的 [Mania] 段给了 ColumnWidth / ColumnStart / ColumnSpacing 就照它排，
+       没给（或数量对不上键数）就走等分。坐标以 512 宽为基准换算。 */
+    layout: function (l) {
+      var cols = M.cols, i, out = { x0: 0, w: [], gap: 0 };
+      var P = OSU.skinpack, cfg = P && P.maniaFor ? P.maniaFor(cols) : null;
+      var total = l.w;
+      if (cfg && cfg.columnWidth && cfg.columnWidth.length === cols) {
+        var scale = total / 512;
+        var ws = cfg.columnWidth.map(function (v) { return Math.max(4, v * scale); });
+        var start = (isFinite(cfg.columnStart) ? cfg.columnStart : 0) * scale;
+        var gap = (cfg.columnSpacing && cfg.columnSpacing.length) ? Math.max(0, cfg.columnSpacing[0] * scale * 0.5) : 0;
+        var sum = ws.reduce(function (a, b) { return a + b; }, 0) + gap * (cols - 1);
+        if (sum > total) { var k = total / sum; ws = ws.map(function (v) { return v * k; }); gap *= k; sum = total; }
+        out.x0 = Math.max(0, Math.min(start, total - sum));
+        out.w = ws; out.gap = gap;
+      } else {
+        for (i = 0; i < cols; i++) out.w.push(total / cols);
+      }
+      return out;
+    },
+
+    laneBox: function (l, c) {
+      var L = M._layout && M._layoutFor === l ? M._layout : (M._layout = M.layout(l), M._layoutFor = l, M._layout);
+      var x = L.x0;
+      for (var i = 0; i < c; i++) x += L.w[i] + L.gap;
+      return { x: x, w: L.w[c] };
+    },
+
     hitPoint: function (n) {
       var l = M.lastLayout || { w: M.canvas.w, h: M.canvas.h };
-      var lw = l.w / M.cols;
-      return { x: n.lane * lw + lw / 2, y: l.h * JUDGE_Y_RATE };
+      var b = M.laneBox(l, n.lane);
+      return { x: b.x + b.w / 2, y: l.h * JUDGE_Y_RATE };
     },
 
     /* ---- 绘制 ---- */
@@ -187,7 +215,9 @@ var OSU = window.Osu = window.Osu || {};
 
     draw: function (ctx, t, l) {
       M.lastLayout = l;
-      var lw = l.w / M.cols, jy = l.h * JUDGE_Y_RATE;
+      var jy = l.h * JUDGE_Y_RATE;
+      var lw = l.w / M.cols;   /* 名义列宽：只用于跟尺寸相关的比例（hint 宽度等） */
+      M._layout = null;
       var pal = OSU.pal();
       var ap = APPROACH * (100 / Math.max(60, (OSU.settings ? OSU.settings.num('scroll', 100) : 100)));
       var pps = (jy - 0) / ap;
@@ -195,7 +225,7 @@ var OSU = window.Osu = window.Osu || {};
       /* 轨道 */
       for (var c = 0; c < M.cols; c++) {
         ctx.fillStyle = c % 2 ? U.rgba(pal.primary, .07) : (pal.light ? U.rgba(pal.text, .03) : 'rgba(255,255,255,.02)');
-        ctx.fillRect(c * lw, 0, lw, l.h);
+        var lb0 = M.laneBox(l, c); ctx.fillRect(lb0.x, 0, lb0.w, l.h);
       }
       /* 按下高亮 */
       for (var c2 = 0; c2 < M.cols; c2++) {
@@ -204,13 +234,13 @@ var OSU = window.Osu = window.Osu || {};
         g.addColorStop(0, U.rgba(pal.secondary, 0));
         g.addColorStop(1, U.rgba(pal.secondary, .28));
         ctx.fillStyle = g;
-        ctx.fillRect(c2 * lw, 0, lw, jy);
+        var lb1 = M.laneBox(l, c2); ctx.fillRect(lb1.x, 0, lb1.w, jy);
       }
       /* 分隔线 */
       ctx.strokeStyle = U.rgba(pal.primary, .25);
       ctx.lineWidth = 1;
       for (var c3 = 1; c3 < M.cols; c3++) {
-        ctx.beginPath(); ctx.moveTo(c3 * lw, 0); ctx.lineTo(c3 * lw, l.h); ctx.stroke();
+        var lbr = M.laneBox(l, c3); ctx.beginPath(); ctx.moveTo(lbr.x, 0); ctx.lineTo(lbr.x, l.h); ctx.stroke();
       }
 
       /* ---- 原版 mania 舞台（stage-left / right / bottom / light） ---- */
@@ -226,7 +256,7 @@ var OSU = window.Osu = window.Osu || {};
           var lightKey = 'stageLight' + lc;
           if (!SPm.has(lightKey)) lightKey = 'stageLight';
           if (!SPm.has(lightKey)) continue;
-          SPm.draw(ctx, lightKey, lc * lw, 0, lw, jy, litA * 0.95);
+          var lbk = M.laneBox(l, lc); SPm.draw(ctx, lightKey, lbk.x, 0, lbk.w, jy, litA * 0.95);
         }
         /* 两侧立柱：等比缩到轨道边缘 */
         ['stageLeft', 'stageRight'].forEach(function (k) {
@@ -249,9 +279,9 @@ var OSU = window.Osu = window.Osu || {};
           ctx.globalCompositeOperation = 'lighter';
           for (var lc = 0; lc < M.cols; lc++) {
             var hheld = !!(S.held && S.held[lc]);
-            var lx0 = lc * lw;
+            var lxs = M.laneBox(l, lc), lx0 = lxs.x;
             var al = hheld ? .55 : .16;
-            SPm.draw(ctx, 'stageLight', lx0, 0, lw, jy, al);
+            SPm.draw(ctx, 'stageLight', lx0, 0, lxs.w, jy, al);
           }
           ctx.restore();
         }
@@ -282,7 +312,7 @@ var OSU = window.Osu = window.Osu || {};
         if (n.time - t > ap + 0.6) break;
         if (n.judged && n.fadeOut == null && n.broken == null) continue;
         var yHead = jy - (n.time - t) * pps;
-        var x0 = n.lane * lw + 2, w0 = lw - 4;
+        var lbn = M.laneBox(l, n.lane), x0 = lbn.x + 2, w0 = lbn.w - 4;
 
         if (n.type === 'hold') {
           var yEnd = jy - (n.endTime - t) * pps;

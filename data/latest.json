@@ -1,6 +1,12 @@
 {
-  "version": "7.72.0",
+  "version": "7.73.0",
   "items": [
+    {
+      "version": "7.73.0",
+      "date": "2026-12-18",
+      "note": "skin.ini 全字段落地：圆圈数字层级、mania 列宽排布、HUD 去底板",
+      "noteEn": "skin.ini fields honored: overlay ordering, mania column layout, HUD plate removed"
+    },
     {
       "version": "7.72.0",
       "date": "2026-12-18",
@@ -12,12 +18,6 @@
       "date": "2026-12-18",
       "note": "HUD 精度走皮肤数字、暂停菜单与结算页 osu 化",
       "noteEn": "Skin-digit accuracy, osu-style pause menu and result layout"
-    },
-    {
-      "version": "7.70.0",
-      "date": "2026-12-18",
-      "note": "皮肤 UI：掉血残留条、结果页印章、mania 光柱；四模式判定行避让按键区",
-      "noteEn": "Skin UI: scorebar-ki damage trail, result stamp, mania stage light; per-mode HUD spacing"
     }
   ]
 }

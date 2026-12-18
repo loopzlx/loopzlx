@@ -368,14 +368,13 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
 
 /* 分数面板：左下切角 + 左侧强调条，照着原版皮肤的斜切框 */
 .osu-hud .hud-scorewrap {
-  position: relative; padding: 7px 30px 7px 12px;
-  background: linear-gradient(100deg, rgba(6,4,12,.78) 0%, rgba(6,4,12,.4) 58%, transparent 100%);
-  border-left: 3px solid var(--osu-accent2, #ff66aa);
-  clip-path: polygon(0 0, 100% 0, calc(100% - 18px) 100%, 0 100%);
+  /* 原版分数没有任何底板/斜切，就一串数字压在画面左上 */
+  position: relative; padding: 4px 0 2px;
+  background: none; border-left: 0; clip-path: none;
 }
 .osu-hud .hud-score b { font-size: clamp(26px, 4.4vw, 38px); letter-spacing: .02em; color: #fff; font-variant-numeric: tabular-nums; }
 
-.osu-hud .hud-acc-row { display: flex; align-items: baseline; gap: 7px; margin: 9px 0 0 2px; }
+.osu-hud .hud-acc-row { display: flex; align-items: baseline; gap: 7px; margin: 2px 0 0; }
 .osu-hud .hud-label {
   font-size: 9px; letter-spacing: .24em; color: rgba(255,255,255,.55);
   text-shadow: 0 1px 8px rgba(0,0,0,.7); text-transform: uppercase;
