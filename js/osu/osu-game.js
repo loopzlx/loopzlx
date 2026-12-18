@@ -521,11 +521,19 @@ var OSU = window.Osu = window.Osu || {};
         ctx.arc(S.cursor.x, S.cursor.y, 3 * csz, 0, 6.283);
         ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.fill();
       } else {
-        ctx.beginPath();
-        ctx.arc(S.cursor.x, S.cursor.y, 7 * csz, 0, 6.283);
-        ctx.strokeStyle = U.rgba(pal.secondary, .8);
-        ctx.lineWidth = 2;
-        ctx.stroke();
+        /* 无皮肤：原版 default 光标是一个带柔光的白色圆环 + 中心小点 */
+        var rr = 9 * csz;
+        ctx.save();
+        ctx.shadowColor = 'rgba(255,255,255,.85)';
+        ctx.shadowBlur = 10;
+        ctx.beginPath(); ctx.arc(S.cursor.x, S.cursor.y, rr, 0, 6.283);
+        ctx.strokeStyle = 'rgba(255,255,255,.95)';
+        ctx.lineWidth = 2.6 * Math.max(.7, csz); ctx.stroke();
+        ctx.restore();
+        ctx.beginPath(); ctx.arc(S.cursor.x, S.cursor.y, rr * .78, 0, 6.283);
+        ctx.strokeStyle = 'rgba(30,26,40,.55)'; ctx.lineWidth = 1.2; ctx.stroke();
+        ctx.beginPath(); ctx.arc(S.cursor.x, S.cursor.y, 1.8 * csz, 0, 6.283);
+        ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.fill();
       }
     }
 

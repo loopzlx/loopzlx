@@ -113,7 +113,7 @@ var OSU = window.Osu = window.Osu || {};
     ctx.save();
     ctx.font = '700 ' + Math.round(rad * 0.82) + 'px "Share Tech Mono", monospace';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.lineWidth = Math.max(2, rad * 0.09); ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.fillStyle = '#fff';
+    ctx.lineWidth = Math.max(2, rad * 0.10); ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.fillStyle = '#3a3546';
     ctx.strokeText(String(idx), x, y + rad * 0.04); ctx.fillText(String(idx), x, y + rad * 0.04);
     ctx.restore();
   }
@@ -495,14 +495,17 @@ var OSU = window.Osu = window.Osu || {};
             /* 原版皮肤：hitcircle 先上一层色相（combo 色），再叠 overlay */
             skinnedDisc(ctx, x, y, rad, body, bodyA);
           } else {
-            ctx.beginPath(); ctx.arc(x, y, rad, 0, 6.283);
-            ctx.fillStyle = U.rgba(body, .58); ctx.fill();
-            /* osu 的 hitcircle 是"白圈 + 一点暗底"，两个主题下都能看清 */
-            ctx.strokeStyle = ringDark; ctx.lineWidth = 5; ctx.stroke();
-            ctx.strokeStyle = ring; ctx.lineWidth = 3; ctx.stroke();
-
-            ctx.beginPath(); ctx.arc(x, y, rad * .62, 0, 6.283);
-            ctx.strokeStyle = U.rgba(pal.secondary, .55); ctx.lineWidth = 1.5; ctx.stroke();
+            /* 原版 default 皮肤：浅色圆盘 + combo 色粗描边 + 一圈极细暗边 */
+            ctx.beginPath(); ctx.arc(x, y, rad - 2, 0, 6.283);
+            ctx.fillStyle = pal.light ? 'rgba(255,255,255,.94)' : 'rgba(248,248,250,.92)';
+            ctx.fill();
+            ctx.strokeStyle = U.rgba(body, 1);
+            ctx.lineWidth = Math.max(3, rad * 0.17);
+            ctx.stroke();
+            ctx.beginPath(); ctx.arc(x, y, rad - 1, 0, 6.283);
+            ctx.strokeStyle = 'rgba(20,16,28,.28)';
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
           }
           comboNumber(ctx, x, y, rad, n.idx, pal);
 
@@ -535,9 +538,8 @@ var OSU = window.Osu = window.Osu || {};
             ctx.strokeStyle = ringDark; ctx.lineWidth = tr * 2.5;
             ctx.lineCap = 'round';
             strokePath();
-            ctx.strokeStyle=ring;ctx.lineWidth=tr*2.2;strokePath();
-            ctx.strokeStyle=U.rgba(pal.secondary,.9);ctx.lineWidth=tr*1.9;strokePath();
-            ctx.strokeStyle=U.rgba(sbody,n.holding?.8:.6);ctx.lineWidth=tr*1.4;strokePath();
+            ctx.strokeStyle='rgba(255,255,255,.96)';ctx.lineWidth=tr*2.2;strokePath();
+            ctx.strokeStyle=U.rgba(sbody,n.holding?.95:.82);ctx.lineWidth=tr*1.5;strokePath();
           }
           /* 已跟随的进度用亮色盖一层，滑条走到哪儿一眼能看出来 */
           if (n.holding) {
@@ -548,17 +550,18 @@ var OSU = window.Osu = window.Osu || {};
 
           /* 头 */
           if (!(sSkin && skinnedDisc(ctx, x1, y1, rad, sbody, null))) {
-            ctx.beginPath(); ctx.arc(x1, y1, rad, 0, 6.283);
-            ctx.fillStyle = U.rgba(sbody, .62); ctx.fill();
-            ctx.strokeStyle = ringDark; ctx.lineWidth = 5; ctx.stroke();
-            ctx.strokeStyle = ring; ctx.lineWidth = 3; ctx.stroke();
+            /* 原版 default：与圆圈同款浅盘 + combo 色粗环 */
+            ctx.beginPath(); ctx.arc(x1, y1, rad - 2, 0, 6.283);
+            ctx.fillStyle = 'rgba(248,248,250,.92)'; ctx.fill();
+            ctx.strokeStyle = U.rgba(sbody, 1); ctx.lineWidth = Math.max(3, rad * 0.17); ctx.stroke();
+            ctx.beginPath(); ctx.arc(x1, y1, rad - 1, 0, 6.283);
+            ctx.strokeStyle = 'rgba(20,16,28,.28)'; ctx.lineWidth = 1.4; ctx.stroke();
           }
           if (!n.holding) comboNumber(ctx, x1, y1, rad, n.idx, pal);
           /* 尾：同色描边，收成一个圆头 */
           ctx.beginPath(); ctx.arc(x2, y2, rad * .62, 0, 6.283);
-          ctx.fillStyle = U.rgba(pal.secondary, .55); ctx.fill();
-          ctx.strokeStyle = ringDark; ctx.lineWidth = 4; ctx.stroke();
-          ctx.strokeStyle = ring; ctx.lineWidth = 2.4; ctx.stroke();
+          ctx.fillStyle = U.rgba(sbody, .9); ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = Math.max(2, rad * .09); ctx.stroke();
 
           ctx.globalAlpha = 1;
           /* 接近环也画在滑条头 */
