@@ -477,3 +477,12 @@ npm run release -- --patch --note "中文" --noteEn "English" [--push]
 - **spinner 皮肤**：新 key `spinnerBg / spinnerCircle / spinnerMetre / spinnerApproach / spinnerSpin`；`draw` 的 spinner 分支先铺 `spinnerBg`（`min(w,h)*1.02`）、再铺 `spinnerCircle`（68% 大小），`spinnerSpin` 随 `n.rotation` 旋转；有 spinnerCircle 时不再画原来的虚线外圈。
 - **真 bug 修复**：`from = bisect(notes, t-0.45)` 会把"已经开始超过 0.45s 的转盘"排除在绘制窗口外——表现为转盘转半秒就整块消失。现加 `while (from > 0 && notes[from-1].type === 'spinner' && t <= notes[from-1].endTime) from--;`。
 - 验收：测试皮肤（default-0..9 + hit300 + spinner 三件套）下，圆圈上显示皮肤数字、命中弹的是 hit300 图而不是数字；注入 spinner 后背景/圈/旋转图正常显示，SPIN 计数照常。
+
+### §43 皮肤收尾：kiai lighting / spinner-metre / mania hint / taiko 高光（7.67.0）
+
+- **kiai 解析**：`osu-beatmap.js` 原来把 timing point 的 `p[7]` 当成 uninherited，其实它是 effects 位（bit0 = kiai）；现在 uninherited 改按 `beatLength > 0` 判定（这是官方规则，也顺带修正了继承点的 sv 判定），并给 chart 增加 `kiai: [{time, kiai}]`。`osu-game.js` 在 `G.start` 里存 `S.kiai`，`kiaiAt(t)` 扫一遍取当前状态。
+- **lighting**：`G.render` 在背景 dim 之后、`impl.draw` 之前，若当前在 kiai 段且皮肤有 `lighting`，用 `globalCompositeOperation='lighter'`、alpha `.26+.08*sin(t*7.5)` 满屏叠一层脉动（加色混合才有原版那种"发亮"的观感，source-over 会变脏灰）。
+- **spinner-metre**：std spinner 分支按进度画右侧竖条——底轨 alpha .20，进度用 `ctx.rect` 裁剪后 alpha .95，从下往上填（`spinProg = spins / requiredSpins`）。
+- **mania stage-hint**：判定线中央细条，宽度 `min(l.w*0.42, lw*2.2)`；**必须画在 stageBottom 之后**，否则被不透明的底部舞台图盖掉。
+- **taiko 高光**：音符 `judged && fadeOut != null` 且 0.12s 内，把 `taikohitcircleoverlay` 放大到 `1+1.5*age` 并淡出，模拟原版打击爆开。
+- 验收：测试皮肤（24 张图）下 spinner 竖条按 6/15 填充、kiai 满屏暖光、mania 判定线中央出现白色 hint 条、taiko 命中后 overlay 环放大淡出。

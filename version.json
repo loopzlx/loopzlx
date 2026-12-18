@@ -1,7 +1,13 @@
 {
-  "version": "7.66.0",
+  "version": "7.67.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.67.0",
+      "date": "2026-12-18",
+      "note": "皮肤收尾：kiai 背景光、spinner 进度条、mania 判定提示、taiko 高光",
+      "noteEn": "Skin wrap-up: kiai lighting, spinner metre, mania stage hint, taiko hit glow"
+    },
     {
       "version": "7.66.0",
       "date": "2026-12-18",

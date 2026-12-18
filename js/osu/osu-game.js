@@ -104,9 +104,20 @@ var OSU = window.Osu = window.Osu || {};
     wakeLock = null;
   }
 
+  /* 当前是否在 kiai 段（timing point 的 effects bit0） */
+  function kiaiAt(t) {
+    var ks = S.kiai || [];
+    var on = false;
+    for (var i = 0; i < ks.length; i++) {
+      if (ks[i].time <= t) on = !!ks[i].kiai; else break;
+    }
+    return on;
+  }
+
   G.start = function (chart, modeKey, opts) {
     S.mode = modeKey;
     S.chart = chart;
+    S.kiai = chart.kiai || [];
     S.demo = !!chart.demo;
     S.view = 'play';
     OSU.ui.showView('play');
@@ -467,6 +478,16 @@ var OSU = window.Osu = window.Osu || {};
         ? 'rgba(255,255,255,' + Math.min(1, dim * 0.35) + ')'
         : 'rgba(0,0,0,' + Math.min(1, dim) + ')';
       ctx.fillRect(0, 0, l.w, l.h);
+    }
+
+        /* kiai 段的 background lighting（皮肤 lighting.png），在物件下方叠一层脉动 */
+    if (S.kiai && S.kiai.length && OSU.skinpack && OSU.skinpack.has('lighting') && kiaiAt(S.songTime || 0)) {
+      var ka = .26 + .08 * Math.sin((S.songTime || 0) * 7.5);
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = Math.max(0, ka);
+      OSU.skinpack.draw(ctx, 'lighting', 0, 0, l.w, l.h, 1);
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'source-over';
     }
 
     impl.draw(ctx, S.songTime, l);

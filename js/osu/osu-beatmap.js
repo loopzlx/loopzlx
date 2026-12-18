@@ -82,7 +82,7 @@ var OSU = window.Osu = window.Osu || {};
     /* TimingPoints：保留红线 BPM 与绿线 Slider Velocity；动态按物件时间取值 */
     var timingPoints=[], bpm=0, sliderMultiplier=num('SliderMultiplier',1.4), tickRate=num('SliderTickRate',1);
     var tp=text.split('[TimingPoints]')[1];
-    if(tp){tp=tp.split('[')[0];tp.split('\n').forEach(function(line){var p=line.trim().split(',');if(p.length<2)return;var t=parseFloat(p[0]),beat=parseFloat(p[1]),sv=1;if(p.length>7){var uninherited=parseInt(p[7],10);if(uninherited===0 && beat<0)sv=Math.max(.1,Math.min(10,100/Math.abs(beat)));}if(isFinite(t)&&isFinite(beat)&&beat!==0){timingPoints.push({time:t,beatLength:beat,sv:sv,uninherited:parseInt(p[7]||'1',10)!==0});if(!bpm&&beat>0)bpm=Math.round(60000/beat);}});}
+    if(tp){tp=tp.split('[')[0];tp.split('\n').forEach(function(line){var p=line.trim().split(',');if(p.length<2)return;var t=parseFloat(p[0]),beat=parseFloat(p[1]),sv=1,eff=0;if(p.length>7){eff=parseInt(p[7],10)||0;if(beat<0)sv=Math.max(.1,Math.min(10,100/Math.abs(beat)));}if(isFinite(t)&&isFinite(beat)&&beat!==0){/* uninherited 按 beatLength 正负判定（官方就是这条规则），p[7] 是 effects 位，bit0 = kiai */timingPoints.push({time:t,beatLength:beat,sv:sv,uninherited:beat>0,kiai:(eff&1)===1});if(!bpm&&beat>0)bpm=Math.round(60000/beat);}});}
     timingPoints.sort(function(a,b){return a.time-b.time;});
     function timingAt(ms){var active={beatLength:60000/(bpm||120),sv:1};for(var ti=0;ti<timingPoints.length&&timingPoints[ti].time<=ms;ti++){var tp0=timingPoints[ti];if(tp0.uninherited)active.beatLength=tp0.beatLength;else active.sv=tp0.sv;}return active;}
 
@@ -155,6 +155,7 @@ var OSU = window.Osu = window.Osu || {};
 
     return {
       mode: mode, cs: cs, bpm: bpm, sliderMultiplier: sliderMultiplier, sliderTickRate: tickRate, timingPoints: timingPoints,
+      kiai: timingPoints.map(function (p) { return { time: p.time, kiai: !!p.kiai }; }),
       od: num('OverallDifficulty', 5),
       ar: num('ApproachRate', num('OverallDifficulty', 5)),     /* 老格式没有 AR 行时 AR = OD */
       stackLeniency: num('StackLeniency', 0.7),

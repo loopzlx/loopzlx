@@ -243,6 +243,13 @@ var OSU = window.Osu = window.Osu || {};
           var bw2 = bh2 * (bim.width / bim.height);
           SPm.draw(ctx, 'stageBottom', (l.w - bw2) / 2, jy, bw2, bh2, 1);
         }
+        /* stage-hint：判定线中央的一条细条（原版用来提示判定线位置） */
+        var him = SPm.img('stageHint');
+        if (him && him.width) {
+          var hW = Math.min(l.w * 0.42, lw * 2.2);
+          var hH = hW * (him.height / him.width);
+          SPm.draw(ctx, 'stageHint', (l.w - hW) / 2, jy - hH / 2, hW, hH, .9);
+        }
       }
       /* 判定线 */
       ctx.save();

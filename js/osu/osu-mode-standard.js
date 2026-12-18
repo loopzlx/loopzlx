@@ -630,6 +630,22 @@ var OSU = window.Osu = window.Osu || {};
             ctx.textAlign = 'center';
             /* 旋转进度：按需要圈数（4 圈算满）画一段填充弧，跟上手了会有反馈 */
             var spinProg = U.clamp((n.spins || 0) / Math.max(1, n.requiredSpins || 1), 0, 1);
+            /* spinner-metre：右侧竖条，从下往上按进度填充（原版就是这条仪表） */
+            if (PS && PS.img('spinnerMetre')) {
+              var mhi = PS.img('spinnerMetre');
+              var mH = Math.min(l.w, l.h) * 0.62;
+              var mW = mH * (mhi.width / Math.max(1, mhi.height));
+              var mX = cx + Math.min(l.w, l.h) * 0.30, mY = cy - mH / 2;
+              PS.draw(ctx, 'spinnerMetre', mX, mY, mW, mH, .20);
+              if (spinProg > 0.005) {
+                ctx.save();
+                ctx.beginPath();
+                ctx.rect(mX, mY + mH * (1 - spinProg), mW, mH * spinProg);
+                ctx.clip();
+                PS.draw(ctx, 'spinnerMetre', mX, mY, mW, mH, .95);
+                ctx.restore();
+              }
+            }
             if (spinProg > 0.02) {
               ctx.save();
               ctx.beginPath();

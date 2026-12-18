@@ -294,6 +294,14 @@ var OSU = window.Osu = window.Osu || {};
           if (timg) ctx.drawImage(timg, x - rad, yy - rad, rad * 2, rad * 2);
           else SKP.draw(ctx, 'taikohitcircle', x - rad, yy - rad, rad * 2, rad * 2, 1);
           SKP.draw(ctx, 'taikohitcircleoverlay', x - rad, yy - rad, rad * 2, rad * 2, 1);
+          /* 命中瞬间把 overlay 放大淡出一下（原版打击的高光爆开） */
+          if (n.judged && n.fadeOut != null) {
+            var pa = (t - n.fadeOut) / 0.12;
+            if (pa >= 0 && pa < 1 && SKP.img('taikohitcircleoverlay')) {
+              var pr0 = rad * (1 + 1.5 * pa);
+              SKP.draw(ctx, 'taikohitcircleoverlay', x - pr0, yy - pr0, pr0 * 2, pr0 * 2, 1 - pa);
+            }
+          }
         } else {
           ctx.beginPath();
           ctx.arc(x, yy, rad, 0, 6.283);
