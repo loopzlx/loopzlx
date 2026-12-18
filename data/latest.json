@@ -1,6 +1,12 @@
 {
-  "version": "7.82.0",
+  "version": "7.83.0",
   "items": [
+    {
+      "version": "7.83.0",
+      "date": "2026-12-18",
+      "note": "彻底原版化：移除局内评级与 pp；血条填充按 scorebar-bg 等比缩放并垂直居中",
+      "noteEn": "Full vanilla HUD: drop in-game rank & pp, scorebar fill scaled proportionally and centred"
+    },
     {
       "version": "7.82.0",
       "date": "2026-12-18",
@@ -12,12 +18,6 @@
       "date": "2026-12-18",
       "note": "mania 判定图六档（300g/300/200/100/50/0）、光标 CursorExpand/CursorCentre、spinnerbonus",
       "noteEn": "Mania 6-tier judgement art, cursor expand/centre, spinner bonus sound"
-    },
-    {
-      "version": "7.80.0",
-      "date": "2026-12-18",
-      "note": "音效按 sample set 分套 + addition 叠层、combobreak、spinnertick、三片式菜单按钮、评级贴图尺寸收口",
-      "noteEn": "Sample-set aware hitsounds with additions, combobreak, spinnertick, 3-slice menu buttons, grade art sizing"
     }
   ]
 }

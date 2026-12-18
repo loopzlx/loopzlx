@@ -726,9 +726,16 @@ var OSU = window.Osu = window.Osu || {};
       if (!mk) { mk = document.createElement('img'); mk.className = 'hud-mark'; bar.appendChild(mk); }
       if (mk.getAttribute('src') !== P.url('scorebarMarker')) mk.src = P.url('scorebarMarker');
     }
-    if (P.img('scorebarColour')) {
-      hud.hp.style.backgroundImage = 'url(' + P.url('scorebarColour') + ')';
-      hud.hp.style.backgroundSize = 'auto 100%';
+    /* scorebar-colour 只是一条细带（unko 645×10），原版是按 scorebar-bg 的缩放比等比放，
+       再在血条里垂直居中——直接拉成 100% 高会变成一条又粗又实的绿砖 */
+    var cIm = P.img('scorebarColour'), bIm2 = P.img('scorebarBg');
+    var fillH = 100;
+    if (cIm && bIm2 && bIm2.height) fillH = Math.max(10, Math.round(cIm.height / bIm2.height * 100));
+    hudCache.fillSize = 'auto ' + fillH + '%';
+    if (cIm) {
+      hud.hp.style.backgroundImage = 'url(' + P.url(cIm) + ')';
+      hud.hp.style.backgroundSize = hudCache.fillSize;
+      hud.hp.style.backgroundPosition = 'left center';
       hud.hp.style.backgroundRepeat = 'repeat-x';
     }
     /* scorebar-ki：掉血时残留的那截"刚掉掉的血"，osu 里是一道红边慢慢退回去 */
@@ -737,6 +744,8 @@ var OSU = window.Osu = window.Osu || {};
       var ki = bar.querySelector('.hud-ki');
       if (!ki) { ki = document.createElement('i'); ki.className = 'hud-ki'; bar.insertBefore(ki, hud.hp); }
       ki.style.backgroundImage = 'url(' + P.url(kiKey) + ')';
+      ki.style.backgroundSize = hudCache.fillSize || 'auto 100%';
+      ki.style.backgroundPosition = 'left center';
       hudCache.kiW = hudCache.kiW || 0;
     }
     bar._skinBar = P.name;
@@ -838,7 +847,8 @@ var OSU = window.Osu = window.Osu || {};
           if (hudCache.hpFillKey !== fillKey) {
             hud.hp.style.backgroundColor = 'transparent';
             hud.hp.style.backgroundImage = 'url(' + PP.url(fillKey) + ')';
-            hud.hp.style.backgroundSize = 'auto 100%';
+            hud.hp.style.backgroundSize = hudCache.fillSize || 'auto 100%';
+            hud.hp.style.backgroundPosition = 'left center';
             hud.hp.style.backgroundRepeat = 'repeat-x';
             hudCache.hpFillKey = fillKey;
           }

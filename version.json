@@ -1,7 +1,13 @@
 {
-  "version": "7.82.0",
+  "version": "7.83.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.83.0",
+      "date": "2026-12-18",
+      "note": "彻底原版化：移除局内评级与 pp；血条填充按 scorebar-bg 等比缩放并垂直居中",
+      "noteEn": "Full vanilla HUD: drop in-game rank & pp, scorebar fill scaled proportionally and centred"
+    },
     {
       "version": "7.82.0",
       "date": "2026-12-18",

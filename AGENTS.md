@@ -621,3 +621,10 @@ npm run release -- --patch --note "中文" --noteEn "English" [--push]
 - **scorebar-marker**：入 MAP，血条里追加 `<img class="hud-mark">`，`left = 血量%`，`height:150%` 居中压在填充右边缘。
 - 手机断点单独收过：分数 7vw、连击 6vw、血条 `min(56vw,300px)`。
 - 截图：`/tmp/a11y/t100-cursor.png`（桌面 900×560）、`t101-phone.png`（844×390 手机）、`t101-maniahud.png`。
+
+## §57 7.83.0 彻底原版化 + 血条等比
+
+- **藏掉非 stable 元素**：`.osu-hud .hud-rank` 与 `.osu-hud .hud-pp` 均 `display:none`。结算页评级用的是 `#osu-result-rank`，另一个节点，不受影响；`hud.pp` 的更新逻辑留着无害。
+- **血条为什么之前像一块砖**：`scorebar-colour` 是**细带**（unko 645×10），却按 `background-size:auto 100%` 拉成整条高度，于是 10px 的绿条被拉成 24px 实心砖。原版是按 `scorebar-bg` 的缩放比等比放、再垂直居中。现在 `fillH = colour.height / bg.height * 100`，`background-size: auto <fillH>%; background-position: left center`；`scorebar-ki` 同样尺寸、`top:50% translateY(-50%)` 居中。
+- **ki 的层级**：`ki` 在 DOM 里插在填充 `<i>` 之前，填充 `z-index:1`，所以重叠部分被填充盖住，只在掉血时露出"刚掉掉的那一截"——这才是原版行为。血条底色里那条浅灰横线是 `scorebar-bg` 自带的轨道（填充没覆盖到的部分），不是 bug。
+- 截图：`/tmp/a11y/t100-cursor.png`（900×560）、`t101-phone.png`（844×390）。

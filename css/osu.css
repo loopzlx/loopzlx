@@ -2530,3 +2530,14 @@ body[data-osu-mode="catch"] .osu-hud .hud-hits { bottom: calc(78px + env(safe-ar
   .osu-hud .hud-hp { width: min(56vw, 300px); height: 10px; bottom: calc(54px + env(safe-area-inset-bottom, 0px)); }
   .osu-hud .hud-combo-wrap { bottom: calc(74px + env(safe-area-inset-bottom, 0px)); }
 }
+
+/* ===== v7.83 彻底原版化 =====
+   1) 局内评级字母、pp 计数都不是 stable 的 HUD 元素，藏掉（结算页的评级是另一个节点，不受影响）
+   2) 血条：填充条按 scorebar-bg 的缩放比等比放 + 垂直居中；ki 也居中 */
+.osu-hud .hud-rank,
+.osu-hud .hud-pp { display: none !important; }
+.osu-hud .hud-tl { top: calc(48px + env(safe-area-inset-top, 0px)); }
+.osu-hud .hud-ki {
+  top: 50%; transform: translateY(-50%); height: 100%;
+  background-position: left center;
+}
