@@ -591,6 +591,8 @@ var OSU = window.Osu = window.Osu || {};
           var cand = jm[String(it.name || '').toUpperCase()];
           if (cand) {
             if (S.mode === 'mania' && P.has('mania-' + cand)) cand = 'mania-' + cand;
+            /* kiai 段用带 k 的版本（hit300k / hit100k），这是原版皮肤的惯例 */
+            if (S.kiai && P.has(cand + 'k')) cand = cand + 'k';
             if (P.has(cand)) jk = cand;
           }
         }
@@ -792,8 +794,24 @@ var OSU = window.Osu = window.Osu || {};
     if (hud.hp && Math.abs(hudCache.hp - hpf) > 0.6) {
       hud.hp.style.width = hpf.toFixed(1) + '%';
       /* 有皮肤血条就用图；没有才走"越低越红"的渐变 */
-      if (hudCache.skinBar === 2) hud.hp.style.background = 'transparent';
-      else hud.hp.style.background = 'hsl(' + Math.round(2 + hpf * 1.18) + ', 62%, 56%)';
+      if (hudCache.skinBar === 2) {
+        var PP = OSU.skinpack;
+        var dk = hpf < 10 ? 'scorebarKiDanger2' : (hpf < 30 ? 'scorebarKiDanger' : '');
+        var fillKey = (dk && PP.img(dk)) ? dk : 'scorebarColour';
+        if (PP.img(fillKey)) {
+          if (hudCache.hpFillKey !== fillKey) {
+            hud.hp.style.backgroundColor = 'transparent';
+            hud.hp.style.backgroundImage = 'url(' + PP.url(fillKey) + ')';
+            hud.hp.style.backgroundSize = 'auto 100%';
+            hud.hp.style.backgroundRepeat = 'repeat-x';
+            hudCache.hpFillKey = fillKey;
+          }
+          /* 危险血量：原版是发红 + 闪 */
+          hud.hp.style.opacity = fillKey === 'scorebarKiDanger2'
+            ? String(0.45 + 0.55 * Math.abs(Math.sin(S.songTime * 3.2)))
+            : '1';
+        }
+      } else hud.hp.style.background = 'hsl(' + Math.round(2 + hpf * 1.18) + ', 62%, 56%)';
       var kiEl = hud.hp.parentNode && hud.hp.parentNode.querySelector('.hud-ki');
       if (kiEl) {
         if (hudCache.kiW == null || hpf > hudCache.kiW) hudCache.kiW = hpf;

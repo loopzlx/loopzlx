@@ -77,6 +77,8 @@
     'spinner-background': 'spinnerBg', 'spinner-circle': 'spinnerCircle',
     'spinner-metre': 'spinnerMetre', 'spinner-approachcircle': 'spinnerApproach',
     'spinner-warning': 'spinnerWarn', 'spinner-osu': 'spinnerOsu',
+    'spinner-glow': 'spinnerGlow', 'spinner-clear': 'spinnerClear',
+    'spinner-top': 'spinnerTop', 'spinner-bottom': 'spinnerBottom', 'spinner-middle': 'spinnerMiddle',
     'spinner-spin': 'spinnerSpin'
   };
 

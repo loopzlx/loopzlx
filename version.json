@@ -1,7 +1,13 @@
 {
-  "version": "7.76.1",
+  "version": "7.77.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.77.0",
+      "date": "2026-12-18",
+      "note": "HUD 皮肤补齐：血条填充/危险闪烁、kiai 判定图、spinner 光晕与 logo",
+      "noteEn": "Skin HUD: hp fill & danger blink, kiai hit images, spinner glow & logo"
+    },
     {
       "version": "7.76.1",
       "date": "2026-12-18",

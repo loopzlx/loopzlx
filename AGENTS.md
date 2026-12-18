@@ -565,3 +565,14 @@ npm run release -- --patch --note "中文" --noteEn "English" [--push]
 - 判定数字按 osu 上色：300 蓝 `#6ec7ff`、100 绿 `#8fd14f`、50 黄 `#ffd24d`、OK 橙、MEH 浅橙、MISS 红 `#ff4d6d`（`.osu-res-grid > div:nth-child(n) b`）。
 - `BEST` 去掉紫色药丸底，只留一条 1px 上边线；`RECENT PLAYS` 去掉虚线框；底部按钮条去掉浮起的药丸外壳，就是一排朴素按钮。
 - 验收：1440×900 游玩画布 900px 满高、无结算页残留；结算页是一块居中黑板 + 彩色判定列；844×390 紧凑布局不受影响；触屏测试 PASS。
+
+## §51 7.77.0 皮肤里的 HUD 全家桶补齐
+
+回答"皮肤里有没有对 HUD 的改动"：有，而且这个包给了不少——`default-*` / `score-*` 两套数字、`scorebar-bg/colour/ki/kidanger/kidanger2`、`hit300/100/50/0` + `k`/`g` 变体与 `-0..` 动画帧、`spinner-*` 十张、`ranking-panel/perfect/graph`、`menu-background`。本轮把还没吃上的补掉：
+
+- **血条填充图之前其实没生效**：`updateHud` 里 `hud.hp.style.background='transparent'` 一句话把 `skinHpBar()` 刚设好的 `scorebar-colour` 图刷掉了，等于皮肤血条只剩底板。改成只清 `backgroundColor`、保留 `backgroundImage`，并在换皮时清 `hudCache.hpFillKey`。
+- **危险血量**：HP<30% 换 `scorebar-kidanger`、<10% 换 `scorebar-kidanger2` 并按 `sin(songTime*3.2)` 闪烁（0.45–1.0），回到安全区间恢复 `scorebar-colour`。
+- **kiai 判定图**：kiai 段优先用 `hit300k` / `hit100k`（原版惯例），没有才退回普通版。
+- **spinner 增补**：`spinner-glow` 呼吸光晕、`spinner-top` / `spinner-bottom`（0.85 不透明叠图）、`spinner-osu` 中心 logo 随转盘慢转（`t*0.8`）。新增 MAP：`spinner-glow/clear/top/bottom/middle`。
+- 验收：unko 导入后血条 `backgroundImage` 是 `scorebar-colour` 的 dataURL；注入一个 spinner 后画面出现白弧 + 旋转圆 + 光晕 + `SPIN 1.5 / 7.0`；触屏与 .osz 导入测试 PASS。
+- 仍没做的皮肤 HUD 件：`hit300-0..` 这类命中动画帧（现在只用单帧）、`ranking-graph`、`menu-button-background` / `menu-background`（站点菜单是自己的一套，不打算让皮肤接管）、`star2.png`。

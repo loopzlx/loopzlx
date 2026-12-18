@@ -676,6 +676,20 @@ var OSU = window.Osu = window.Osu || {};
             var ssz = Math.min(l.w, l.h) * 1.02;
             if (PS.img('spinnerBg')) PS.draw(ctx, 'spinnerBg', cx - ssz / 2, cy - ssz / 2, ssz, ssz, .95);
             if (PS.img('spinnerCircle')) PS.draw(ctx, 'spinnerCircle', cx - ssz * .34, cy - ssz * .34, ssz * .68, ssz * .68, 1);
+            if (PS.img('spinnerGlow')) {
+              PS.draw(ctx, 'spinnerGlow', cx - ssz * .5, cy - ssz * .5, ssz, ssz, .30 * (0.7 + 0.3 * Math.sin(t * 4)));
+            }
+            if (PS.img('spinnerTop')) PS.draw(ctx, 'spinnerTop', cx - ssz * .45, cy - ssz * .45, ssz * .9, ssz * .9, .85);
+            if (PS.img('spinnerBottom')) PS.draw(ctx, 'spinnerBottom', cx - ssz * .45, cy - ssz * .45, ssz * .9, ssz * .9, .85);
+            if (PS.img('spinnerOsu')) {
+              /* 中心那个 osu! logo，跟转盘一起慢慢转 */
+              ctx.save();
+              ctx.translate(cx, cy);
+              ctx.rotate(t * 0.8);
+              var osz = ssz * .30;
+              PS.draw(ctx, 'spinnerOsu', -osz / 2, -osz / 2, osz, osz, .92);
+              ctx.restore();
+            }
             if (PS.img('spinnerSpin')) {
               ctx.save();
               ctx.translate(cx, cy);
