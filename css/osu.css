@@ -2401,6 +2401,54 @@ body[data-osu-mode="catch"] .osu-hud .hud-hits { bottom: calc(78px + env(safe-ar
 #osu-pause .osu-pause-btns .osu-btn.primary::before { border-color: rgba(255,102,170,.8); }
 #osu-pause .osu-pause-btns .osu-btn.danger::before { border-color: rgba(255,111,134,.5); }
 
+/* 暂停三键吃皮肤贴图：pause-continue / pause-retry / pause-back
+   原版贴图自带文字，所以按钮文字要藏掉；只替换皮肤里真有的那几颗 */
+#osu-pause.skin-p-resume #osu-pause-resume::before,
+#osu-pause.skin-p-retry #osu-pause-retry::before,
+#osu-pause.skin-p-quit #osu-pause-menu::before {
+  content: ''; width: 108px; height: 56px; border-radius: 0;
+  border-color: transparent; background-color: transparent;
+  background-position: center; background-repeat: no-repeat; background-size: contain;
+}
+#osu-pause.skin-p-resume #osu-pause-resume::before { background-image: var(--skin-pbtn-resume); }
+#osu-pause.skin-p-retry #osu-pause-retry::before { background-image: var(--skin-pbtn-retry); }
+#osu-pause.skin-p-quit #osu-pause-menu::before { background-image: var(--skin-pbtn-quit); }
+#osu-pause.skin-p-resume #osu-pause-resume,
+#osu-pause.skin-p-retry #osu-pause-retry,
+#osu-pause.skin-p-quit #osu-pause-menu { font-size: 0; }
+#osu-pause.skin-p-resume #osu-pause-resume:hover::before,
+#osu-pause.skin-p-retry #osu-pause-retry:hover::before,
+#osu-pause.skin-p-quit #osu-pause-menu:hover::before {
+  background-color: transparent; border-color: transparent; filter: brightness(1.22);
+}
+
+/* 结算评级字母贴图 */
+#osu-result-rank.has-skin-rank {
+  background-position: center; background-repeat: no-repeat; background-size: contain;
+  color: transparent !important; -webkit-text-fill-color: transparent;
+}
+
+/* 左下角键位提示（只有皮肤带 inputoverlay-key 时才挂） */
+/* 贴底居中、压在触屏键条上方：两边是 HUD（左分数 / 右 pp），中间这块才是空的 */
+#osu-inputov {
+  position: absolute; left: 50%; transform: translateX(-50%); bottom: 12px; z-index: 6; pointer-events: none;
+  display: none; gap: 4px; padding: 6px;
+  background-position: center; background-repeat: no-repeat; background-size: 100% 100%;
+}
+#osu-inputov.is-on { display: flex; }
+#osu-inputov .osu-inkey {
+  width: 34px; height: 34px; display: grid; place-items: center;
+  font-style: normal; font-size: 13px; font-weight: 700; color: rgba(255,255,255,.85);
+  background-image: var(--skin-inkey); background-position: center; background-repeat: no-repeat;
+  background-size: 100% 100%; opacity: .5;
+  transition: opacity .05s linear, transform .05s linear;
+}
+#osu-inputov .osu-inkey.is-down { opacity: 1; transform: translateY(1px); filter: brightness(1.35); }
+@media (max-width: 720px) {
+  #osu-inputov { bottom: 8px; padding: 4px; gap: 3px; }
+  #osu-inputov .osu-inkey { width: 26px; height: 26px; font-size: 11px; }
+}
+
 /* 结算页：去掉本站"药丸卡片"，学 osu 的裸数字排版 */
 .osu-res-grid { gap: 20px; }
 .osu-res-grid > div {

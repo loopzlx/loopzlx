@@ -1091,6 +1091,7 @@ var OSU = window.Osu = window.Osu || {};
     if (!box) return;
     box.querySelector('#osu-result-rank').textContent = rank;
     box.querySelector('#osu-result-rank').style.color = OSU.rankColor(rank);
+    if (OSU.skinpack && OSU.skinpack.applyRank) OSU.skinpack.applyRank(rank);
     /* 皮肤结果页：ranking-panel 当底板，全 300 换 ranking-perfect 印章 */
     if (OSU.skinpack && OSU.skinpack.applyResult) {
       var cc = S.counts || {};

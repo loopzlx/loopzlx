@@ -38,6 +38,12 @@
     'menu-button-background': 'menuBtnBg', 'welcome_text': 'welcomeText', 'star2': 'star2',
     'ranking-panel': 'rankingPanel', 'ranking-perfect': 'rankingPerfect',
     'ranking-graph': 'rankingGraph',
+    /* 评级字母贴图（原版结算中间那张大字母） */
+    'ranking-a': 'rankingA', 'ranking-b': 'rankingB', 'ranking-c': 'rankingC',
+    'ranking-d': 'rankingD', 'ranking-s': 'rankingS', 'ranking-ss': 'rankingSS',
+    'ranking-sh': 'rankingSH', 'ranking-xh': 'rankingXH', 'ranking-f': 'rankingF',
+    /* inputoverlay：左下角按键提示框 */
+    'inputoverlay-background': 'inputBg', 'inputoverlay-key': 'inputKey',
     'mania-stage-light': 'stageLight', 'lightingn': 'lightN', 'lightingl': 'lightL',
     'fruit-catcher-fail': 'catcherFail',
     'hit300': 'hit300', 'hit100': 'hit100', 'hit50': 'hit50', 'hit0': 'hit0',
@@ -614,6 +620,21 @@
         } else if (wel && wel.parentNode) wel.parentNode.removeChild(wel);
       }
     }
+    /* 暂停三键：原版是整块贴图（pause-continue / pause-retry / pause-back），
+       哪张有就只替换哪一颗，缺的仍用站点圆形图标兜底 */
+    var pz = document.getElementById('osu-pause');
+    if (pz) {
+      var pbtn = { resume: 'pauseContinue', retry: 'pauseRetry', quit: 'pauseBack' };
+      /* 三颗要么全换、要么全不换：只换一颗会出现"一个圆图标 + 一个裸字图"的错位（unko 就只带 retry） */
+      var allP = Object.keys(pbtn).every(function (n) { return !!P.img(pbtn[n]); });
+      Object.keys(pbtn).forEach(function (n) {
+        var k = pbtn[n], use = allP && !!P.img(k);
+        pz.classList.toggle('skin-p-' + n, use);
+        if (use) pz.style.setProperty('--skin-pbtn-' + n, 'url(' + P.url(k) + ')');
+        else pz.style.removeProperty('--skin-pbtn-' + n);
+      });
+    }
+    pack.layoutInput();
     var ov = P.img('pauseOverlay');
     var pz = document.getElementById('osu-pause');
     if (pz) {
@@ -629,6 +650,81 @@
   };
 
   /* 结果页：ranking-panel 只做很淡的底纹（直接铺图会变成一块黑板），全 300 盖 ranking-perfect 印章 */
+  /* 结算评级字母：皮肤有 ranking-S / ranking-A… 就贴图，没有就留文字 */
+  pack.applyRank = function (rank) {
+    var el = document.getElementById('osu-result-rank');
+    if (!el) return;
+    var map = {
+      'SS': 'rankingSS', 'XH': 'rankingXH', 'S': 'rankingS', 'SH': 'rankingSH',
+      'A': 'rankingA', 'B': 'rankingB', 'C': 'rankingC', 'D': 'rankingD', 'F': 'rankingF'
+    };
+    var k = map[String(rank || '').toUpperCase()] || '';
+    if (k && pack.img(k)) {
+      el.classList.add('has-skin-rank');
+      el.style.backgroundImage = 'url(' + pack.url(k) + ')';
+    } else {
+      el.classList.remove('has-skin-rank');
+      el.style.backgroundImage = '';
+    }
+  };
+
+  /* 左下角按键提示：皮肤有 inputoverlay-key 才出现（原版也是皮肤件） */
+  var inputCells = null, inputSig = '';
+  function keyLabel(code) {
+    if (!code) return '';
+    if (code.indexOf('Key') === 0) return code.slice(3);
+    if (code.indexOf('Digit') === 0) return code.slice(5);
+    if (code === 'ArrowLeft') return '\u2190';
+    if (code === 'ArrowRight') return '\u2192';
+    if (code === 'Space') return 'SP';
+    return code;
+  }
+  pack.layoutInput = function () {
+    var play = document.getElementById('osu-play');
+    if (!play) return;
+    var el = document.getElementById('osu-inputov');
+    if (!el) { el = document.createElement('div'); el.id = 'osu-inputov'; play.appendChild(el); }
+    var hasKey = !!pack.img('inputKey');
+    el.classList.toggle('is-on', hasKey);
+    if (!hasKey) { inputCells = null; return; }
+    var bg = pack.img('inputBg');
+    el.style.backgroundImage = bg ? 'url(' + pack.url('inputBg') + ')' : 'none';
+    var S = OSU.S || {};
+    var keys = S.keys || [], mode = S.mode || 'std';
+    var spec;
+    if (mode === 'mania') spec = keys.map(function (c, i) { return [keyLabel(c), i]; });
+    else if (mode === 'taiko') spec = [['Z', 0], ['X', 1], ['C', 2], ['V', 3]];
+    else if (mode === 'catch') spec = [['\u2190', 0], ['\u2192', 1]];
+    else spec = [['Z', 0], ['X', 0]];
+    var sig = mode + ':' + spec.map(function (x) { return x[0]; }).join(',');
+    el.style.setProperty('--skin-inkey', 'url(' + pack.url('inputKey') + ')');
+    el.style.setProperty('--inkeys', spec.length);
+    if (sig !== inputSig) {
+      inputSig = sig;
+      el.innerHTML = '';
+      inputCells = [];
+      spec.forEach(function (sp) {
+        var d = document.createElement('i');
+        d.className = 'osu-inkey';
+        d.textContent = sp[0];
+        el.appendChild(d);
+        inputCells.push({ el: d, lane: sp[1] });
+      });
+    }
+  };
+  pack.updateInput = function (held) {
+    if (!inputCells || !inputCells.length) return;
+    /* 躲开底部触屏键条：#osu-pads 的高度随模式/屏宽变，进来再量一次 */
+    var ovl = document.getElementById('osu-inputov'), pads = document.getElementById('osu-pads');
+    var ph = pads ? pads.offsetHeight : 0;
+    if (ovl && ph && ovl._pb !== ph) { ovl._pb = ph; ovl.style.bottom = (ph + 10) + 'px'; }
+    var list = held || [];
+    for (var i = 0; i < inputCells.length; i++) {
+      var c = inputCells[i], down = !!list[c.lane];
+      if (c.el._down !== down) { c.el._down = down; c.el.classList.toggle('is-down', down); }
+    }
+  };
+
   pack.applyResult = function (perfect) {
     var P = pack;
     var box = document.getElementById('osu-result');

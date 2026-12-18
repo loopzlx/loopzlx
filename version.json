@@ -1,7 +1,13 @@
 {
-  "version": "7.78.0",
+  "version": "7.79.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.79.0",
+      "date": "2026-12-18",
+      "note": "皮肤：结算评级字母贴图、暂停三键贴图、左下键位提示 overlay",
+      "noteEn": "Skin: grade letter art, pause button images, input overlay"
+    },
     {
       "version": "7.78.0",
       "date": "2026-12-18",

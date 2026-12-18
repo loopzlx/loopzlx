@@ -1,6 +1,12 @@
 {
-  "version": "7.78.0",
+  "version": "7.79.0",
   "items": [
+    {
+      "version": "7.79.0",
+      "date": "2026-12-18",
+      "note": "皮肤：结算评级字母贴图、暂停三键贴图、左下键位提示 overlay",
+      "noteEn": "Skin: grade letter art, pause button images, input overlay"
+    },
     {
       "version": "7.78.0",
       "date": "2026-12-18",
@@ -12,12 +18,6 @@
       "date": "2026-12-18",
       "note": "HUD 皮肤补齐：血条填充/危险闪烁、kiai 判定图、spinner 光晕与 logo",
       "noteEn": "Skin HUD: hp fill & danger blink, kiai hit images, spinner glow & logo"
-    },
-    {
-      "version": "7.76.1",
-      "date": "2026-12-18",
-      "note": "修桌面端结算页漏到画布下方；结算页收干净（彩色判定/去药丸壳）",
-      "noteEn": "Fix result view leaking under desktop playfield; cleaner result page"
     }
   ]
 }

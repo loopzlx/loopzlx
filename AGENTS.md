@@ -585,3 +585,11 @@ npm run release -- --patch --note "中文" --noteEn "English" [--push]
 - **结算**：`ranking-graph` 铺在判定分布条（`.osu-res-dist`）当底板；`star2` 走 `--skin-star` 当星级图标——unko 的 `star2.png` 是 1×1 占位，`blankIm` 判定为"隐藏"，所以看不到图标，符合皮肤作者意图。
 - **不接的**：`selection-random` / `selection-random-over`（站点选曲页没有 RANDOM 按钮）、`menu-background-old`、`noapproach.png`（非 osu 标准键）。
 - 验收：unko 导入后菜单出现底图 + 红色 welcome 字 + 按钮灰底；`num:hit300:0` 等帧全部入库；触屏与 .osz 导入测试 PASS。
+
+## §53 7.79.0 评级字母 / 暂停按钮贴图 / inputoverlay
+
+- **评级字母**：`ranking-S`、`ranking-SS`、`ranking-A..D`、`ranking-F`（外加 `SH`/`XH`）入 MAP → `rankingS` 等；`pack.applyRank(rank)` 贴到 `#osu-result-rank`，`.has-skin-rank` 把文字转透明、`background-size:contain`。`UI.showResult` 设完文字/颜色后立刻调它。皮肤没有就退回文字评级。
+- **暂停三键贴图**：`pause-continue / pause-retry / pause-back` 分别铺到 `#osu-pause-resume/retry/menu` 的 `::before`（`--skin-pbtn-*` 变量 + `#osu-pause.skin-p-*` 类）。**必须三颗齐全才启用**——只换一颗会出现"圆图标 + 裸字图"错位（unko 只带 `pause-retry.png`，所以它仍走圆图标）。启用时按钮 `font-size:0` 藏文字，贴图自带字。
+- **inputoverlay**：`inputoverlay-key` 存在才出现 `#osu-inputov`（原版也是皮肤件）；`inputoverlay-background` 当外框。格子按模式生成——mania 用 `S.keys`、taiko 固定 Z/X/C/V、catch ←/→、std Z/X。`pack.layoutInput()` 在 `applyUi` 与 `G.start` 的 `impl.reset()` **之后**各调一次（reset 才定下 `S.keys/S.held`，早调会按上一个模式的键位排）；`pack.updateInput(S.held)` 挂在 `G.updateHud` 开头，只翻 `is-down` 类。
+  - 位置：贴底居中（`left:50%`），并在 `updateInput` 里量 `#osu-pads` 高度往上抬 10px 躲开触屏键条（放左下会和分数/COMBO/HP 打架）。
+- 测试皮肤 `/tmp/skin-pause.osk`（自造：三颗暂停图 + ranking 字母 + inputoverlay），生成脚本 `/tmp/mkskin3.py`；截图 `/tmp/a11y/t92-pause.png`（三颗贴图暂停）、`t93-input.png`（mania 4K 键位浮层，D 亮）、`t93-result.png`（金色 SS 贴图）。

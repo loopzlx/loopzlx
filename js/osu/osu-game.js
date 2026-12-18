@@ -129,6 +129,8 @@ var OSU = window.Osu = window.Osu || {};
     if (OSU.applySkin) OSU.applySkin();
     var impl = OSU.modes[modeKey];
     impl.reset();
+    /* reset 后才定下 S.keys / S.held，键位提示要在这之后再排一次 */
+    if (OSU.skinpack && OSU.skinpack.layoutInput) OSU.skinpack.layoutInput();
     S.notes = OSU.bm.buildNotes(chart, modeKey);
     S.od = chart.od || 5;
     S.cs = chart.cs || 4;
@@ -727,6 +729,7 @@ var OSU = window.Osu = window.Osu || {};
     return m + ':' + (ss < 10 ? '0' : '') + ss;
   }
   G.updateHud = function () {
+    if (OSU.skinpack && OSU.skinpack.updateInput) OSU.skinpack.updateInput(S.held);
     if (!hudEl) return;
     var acc = OSU.acc();
     if (hud.score && hudCache.score !== S.score) {
