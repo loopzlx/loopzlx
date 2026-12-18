@@ -523,3 +523,11 @@ npm run release -- --patch --note "中文" --noteEn "English" [--push]
 - **光标**：`CursorSize` 现在乘进 `csz`（以前只认站点设置里的光标大小）。
 - `pack.maniaFor(keys)` 已能按谱面键数取到对应 `[Mania]` 段（ColumnWidth/ColumnStart/ColumnSpacing/UpsideDown 都解析好了），**还没接到 mania 的列布局**，留作下一步。
 - 验收：导入 unko 后 `colors={sliderTrack:#000000, sliderBorder:#ffffff}`、`fonts={scorePrefix:default, scoreOverlap:5}`、`mania=[4,1,2,7,8,5]`；std 滑条变黑轨白边、HUD/结算数字走 default 字体。
+
+## §48 7.73.0 skin.ini 剩下的三个字段落地
+
+- **圆圈数字层级**：`[General] HitCircleOverlayAboveNumber`（默认 true）现在真的决定绘制顺序——`skinnedDisc(ctx,x,y,r,color,alpha,noOverlay)` 不再固定叠 overlay，新增 `skinnedOverlay()` 与 `overlayAboveNumber()`，std 圆圈和滑条头都按值决定"数字在 overlay 上/下"。1×1 占位图依旧什么都不画。
+- **mania 列布局**：`M.layout(l)` 读 `[Mania]` 的 `ColumnWidth / ColumnStart / ColumnSpacing`（512 宽基准换算成 CSS px），超宽自动等比压缩；`M.laneBox(l,c)` 带 `M._layout/_layoutFor` 缓存，`hitPoint`、draw 里 9 处 `c*lw` 全换成 laneBox，`lw` 只留作 hint 宽度等比例用途。`[Mania]` 段数量对不上键数时整个回退等分，所以无 ini 的皮肤行为不变。
+- **HUD 去底板**：`.hud-scorewrap` 删掉斜切渐变底 + `border-left` 强调条 + `clip-path`，只留 padding；`.hud-acc-row` margin 9px→2px，精度数字紧贴分数正下方。现在分数就是一串皮肤数字压左上，跟原版一致。
+- 坑：`tests/57-osu-touch.py` 的 std 两指断言偶发 `n=0`（CDP touch 时序），重跑即过，不是代码回归。
+- 验收：导入 unko 后 `overlayAboveNumber=true`、mania `laneBox(0)={x:0,w:66.83}`（267 宽等分 4 列）；线上 `version.json=7.73.0`，三个改动文件线上可 grep 到。
