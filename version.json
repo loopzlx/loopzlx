@@ -1,7 +1,13 @@
 {
-  "version": "7.83.0",
+  "version": "7.83.1",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.83.1",
+      "date": "2026-12-18",
+      "note": "修血条：cIm 未定义导致皮肤血条整段失效、ki 继承绿底",
+      "noteEn": "Fix scorebar: undefined cIm broke skin HP bar; ki inherited green fill"
+    },
     {
       "version": "7.83.0",
       "date": "2026-12-18",

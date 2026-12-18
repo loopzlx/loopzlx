@@ -628,3 +628,14 @@ npm run release -- --patch --note "中文" --noteEn "English" [--push]
 - **血条为什么之前像一块砖**：`scorebar-colour` 是**细带**（unko 645×10），却按 `background-size:auto 100%` 拉成整条高度，于是 10px 的绿条被拉成 24px 实心砖。原版是按 `scorebar-bg` 的缩放比等比放、再垂直居中。现在 `fillH = colour.height / bg.height * 100`，`background-size: auto <fillH>%; background-position: left center`；`scorebar-ki` 同样尺寸、`top:50% translateY(-50%)` 居中。
 - **ki 的层级**：`ki` 在 DOM 里插在填充 `<i>` 之前，填充 `z-index:1`，所以重叠部分被填充盖住，只在掉血时露出"刚掉掉的那一截"——这才是原版行为。血条底色里那条浅灰横线是 `scorebar-bg` 自带的轨道（填充没覆盖到的部分），不是 bug。
 - 截图：`/tmp/a11y/t100-cursor.png`（900×560）、`t101-phone.png`（844×390）。
+
+## §58 7.84.0 修血条两处 bug（7.83.0 线上是坏的）
+
+7.83.0 上线后血条"还是老样子"，根因是**两个 bug 叠在一起**，不是皮肤的问题：
+
+1. **`cIm` 未定义（ReferenceError）**：改"按比例缩放"那段时把 `var cIm = P.img('scorebarColour')` 的声明删掉、却保留了 `if (cIm)` 的使用。`skinHpBar()` 一进去就在这抛错 → 皮肤血条整段不执行 → 退回 `.hud-hp i` 的 `hsl()` 纯色渐变，也就是那条"绿砖"。而且异常发生在 `bar._skinBar = P.name` 之前，所以每次 updateHud 都重抛（`_skinBar` 永远是 null），血条永远绿。**教训：改这种长函数时用 `grep -n "var cIm"` 自检一遍变量声明还在不在。**
+2. **`ki` 继承了填充的绿底**：`ki` 和填充都是 `.hud-hp i`，命中了 `.osu-hud .hud-hp i { background: hsl(...) ; width:0 }`，于是 ki 带着一块不透明绿、高度 100%，看起来就是"绿砖右半截"。补 `.osu-hud .hud-hp i.hud-ki { background-color: transparent }`。
+
+**皮肤事实（复测）**：unko 的 `scorebar-bg.png` 695×44 **alpha 全为 0**（完全空图，皮肤作者没给底框）；`scorebar-colour.png` 645×10 白色渐变；`scorebar-ki.png` 2500×44 青色渐变（45,185,204）。所以这个皮肤在 osu 里的血条本来就是"白色一条 + 青色掉血残影、没有外框"，不是粗色块。
+
+**渲染规则**：osu 的 ScoreBar 把 colour / ki 都按 bg 的缩放比铺满整条高度再横向裁切 → `background-size: auto 100%`、`background-position: left center`、`repeat-x`；ki 在 DOM 里先插、`z-index:0`，填充 `z-index:1`，重叠部分被盖住，只在掉血时露出。

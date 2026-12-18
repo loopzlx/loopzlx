@@ -726,12 +726,11 @@ var OSU = window.Osu = window.Osu || {};
       if (!mk) { mk = document.createElement('img'); mk.className = 'hud-mark'; bar.appendChild(mk); }
       if (mk.getAttribute('src') !== P.url('scorebarMarker')) mk.src = P.url('scorebarMarker');
     }
-    /* scorebar-colour 只是一条细带（unko 645×10），原版是按 scorebar-bg 的缩放比等比放，
-       再在血条里垂直居中——直接拉成 100% 高会变成一条又粗又实的绿砖 */
-    var cIm = P.img('scorebarColour'), bIm2 = P.img('scorebarBg');
-    var fillH = 100;
-    if (cIm && bIm2 && bIm2.height) fillH = Math.max(10, Math.round(cIm.height / bIm2.height * 100));
-    hudCache.fillSize = 'auto ' + fillH + '%';
+    /* osu 的 ScoreBar 是把 scorebar-colour / scorebar-ki 都按 scorebar-bg 的缩放比铺满整条高度，
+       再沿横向裁切。unko 的 colour 是 645×10 的白色渐变、ki 是 2500×44 的青色渐变、
+       bg 是全透明（所以看不到底框），拉伸到整条高才是这个皮肤本来的样子。 */
+    hudCache.fillSize = 'auto 100%';
+    var cIm = P.img('scorebarColour');
     if (cIm) {
       hud.hp.style.backgroundImage = 'url(' + P.url(cIm) + ')';
       hud.hp.style.backgroundSize = hudCache.fillSize;

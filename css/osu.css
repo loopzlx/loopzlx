@@ -2531,6 +2531,12 @@ body[data-osu-mode="catch"] .osu-hud .hud-hits { bottom: calc(78px + env(safe-ar
   .osu-hud .hud-combo-wrap { bottom: calc(74px + env(safe-area-inset-bottom, 0px)); }
 }
 
+/* ki 是"刚掉掉的那截血"，必须是贴图 + 透明底；
+   它同时匹配 `.hud-hp i` 那条规则（会拿到 hsl 绿色底和 width:0），要显式清掉 */
+.osu-hud .hud-hp i.hud-ki {
+  background-color: transparent; background-repeat: repeat-x;
+  border-radius: 0; width: 0; transition: none;
+}
 /* ===== v7.83 彻底原版化 =====
    1) 局内评级字母、pp 计数都不是 stable 的 HUD 元素，藏掉（结算页的评级是另一个节点，不受影响）
    2) 血条：填充条按 scorebar-bg 的缩放比等比放 + 垂直居中；ki 也居中 */
