@@ -550,3 +550,10 @@ npm run release -- --patch --note "中文" --noteEn "English" [--push]
 - **判定列去药丸底**：`.osu-res-grid > div` 的 `background`/`border-radius` 删掉，数字 19px、标签 9px，跟 osu 结算一样是裸数字排开。
 - **spinner 警告**：新增 `spinner-warning → spinnerWarn` 映射；剩余 <1.2s 且圈数没转满时，在 spinner 圈下方画 `spinner-warn`（无贴图则红色 `SPIN!`），透明度按剩余时间渐入。变量名用 `leftS`，避免和滑条段的 `left` 撞名。
 - 验收：1440×900 结算页左评级右分数、六列裸判定、BEST 与 RECENT PLAYS 跨列；844×390 仍走紧凑网格；触屏测试 PASS，无 JS 报错。
+
+## §50.1 7.76.0 skin.ini 的连击色与圆圈数字字体
+
+- **`[Colours] Combo1..8` 真正生效**：谱面自己有 combo 色就用谱面的，没有才退回 `pack.comboColor(i)`（皮肤色按 `colorIdx` 轮换）。std 圆圈/滑条体都走 `n.color`，所以一处改动四类物件同时变。
+- **`[Fonts] HitCirclePrefix / HitCircleOverlap`**：`baseName()` 现在把任何 `MAP` 没命中的 `<前缀>-<数字>.png` 收成 `num:<前缀>:<数字>`（两份 `baseName` 都改了——这文件里 historical 留了两份同名函数，后一份会覆盖前一份，只改一处会静默失效，7.72 的 `parseIni` 就是栽在这上面）。`pack.numFor/hasNumSet` 读这套图，`comboNumber()` 先看 `HitCirclePrefix` 指定的那套、再退 `default-0..9`、再退等宽字体；间距按 `HitCircleOverlap`（128px 基准）算 `gap = -(overlap/128) * rad*1.02`。
+- 验收：自造皮肤（Combo1-4 四色 + `hitcircle-0..9` + `HitCircleOverlap: -14`）导入后 `comboColor` 返回 `#ff5a5a/#5ac8ff/#ffdc5a/#a0ff96`、`hasNumSet('hitcircle')=true`、圆圈按 combo 染色且数字走 hitcircle 那套图；触屏与 .osz 导入测试 PASS。
+- 备注：demo 谱没有任何 New Combo 标记，所以整张图都是 combo 1 的颜色——这和 osu 一致，不是 bug。

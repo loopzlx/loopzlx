@@ -1,7 +1,13 @@
 {
-  "version": "7.75.0",
+  "version": "7.76.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.76.0",
+      "date": "2026-12-18",
+      "note": "skin.ini 连击色生效 + HitCirclePrefix 圆圈数字字体 + HitCircleOverlap",
+      "noteEn": "Skin combo colours, HitCirclePrefix digit images, HitCircleOverlap spacing"
+    },
     {
       "version": "7.75.0",
       "date": "2026-12-18",

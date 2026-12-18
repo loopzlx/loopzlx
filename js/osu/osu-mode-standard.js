@@ -86,24 +86,36 @@ var OSU = window.Osu = window.Osu || {};
   }
   function comboNumber(ctx, x, y, rad, idx, pal) {
     if (!idx) return;
-    /* 原版皮肤的数字是 default-0..9 图片：有图就用图排，没图才回退等宽字体 */
+    /* 原版皮肤的数字是图片：优先 [Fonts] HitCirclePrefix 指定那套（如 hitcircle-1.png），
+       没有就退回 default-0..9，再没有才用等宽字体 */
     var P0 = sp();
-    if (P0 && P0.img('combo0')) {
-      var str = String(idx), digs = [], i0, total = 0, gap = -rad * 0.04;
+    var pref = (P0 && P0.fonts && P0.fonts.hitCirclePrefix) ? String(P0.fonts.hitCirclePrefix).toLowerCase() : '';
+    var useSet = !!(P0 && P0.hasNumSet && P0.hasNumSet(pref));
+    var overlap = (P0 && P0.fonts && P0.fonts.hitCircleOverlap) || 0;
+    function imgOf(ch) {
+      if (useSet) { var a = P0.numFor(pref, ch); if (a && a.width) return { im: a, k: null }; }
+      var b = P0 && P0.img('combo' + ch);
+      return (b && b.width) ? { im: b, k: 'combo' + ch } : null;
+    }
+    if (P0 && (useSet || P0.img('combo0'))) {
+      var str = String(idx), digs = [], i0, total = 0;
       for (i0 = 0; i0 < str.length; i0++) {
-        var im0 = P0.img('combo' + str.charAt(i0));
-        if (!im0 || !im0.width) { digs = []; break; }
-        var dh = rad * 1.02, dw = dh * (im0.width / im0.height);
-        digs.push({ k: 'combo' + str.charAt(i0), w: dw, h: dh });
-        total += dw + gap;
+        var hit = imgOf(str.charAt(i0));
+        if (!hit) { digs = []; break; }
+        var dh = rad * 1.02, dw = dh * (hit.im.width / Math.max(1, hit.im.height));
+        digs.push({ k: hit.k, im: hit.im, w: dw, h: dh });
+        total += dw;
       }
       if (digs.length) {
-        total -= gap;
+        /* HitCircleOverlap 是 128px 基准下的像素重叠值，负值=字距更紧 */
+        var gap = -(overlap / 128) * (rad * 1.02);
+        total += gap * (digs.length - 1);
         var cx0 = x - total / 2, cy0 = y + rad * 0.02;
         var a00 = ctx.globalAlpha;
-        ctx.globalAlpha = a00;
         for (i0 = 0; i0 < digs.length; i0++) {
-          P0.draw(ctx, digs[i0].k, cx0, cy0 - digs[i0].h / 2, digs[i0].w, digs[i0].h, 1);
+          ctx.globalAlpha = a00;
+          if (digs[i0].k) P0.draw(ctx, digs[i0].k, cx0, cy0 - digs[i0].h / 2, digs[i0].w, digs[i0].h, 1);
+          else ctx.drawImage(digs[i0].im, cx0, cy0 - digs[i0].h / 2, digs[i0].w, digs[i0].h);
           cx0 += digs[i0].w + gap;
         }
         ctx.globalAlpha = a00;
@@ -204,7 +216,9 @@ var OSU = window.Osu = window.Osu || {};
           if (o.newCombo || first) { seq = 1; colorIdx += 1 + (o.comboSkip || 0); } else seq++;
           first = false;
         } else { seq = 0; first = false; colorIdx += 1 + (o.comboSkip || 0); }
-        var cc = chart.colours && chart.colours.length ? chart.colours[((colorIdx % chart.colours.length) + chart.colours.length) % chart.colours.length] : null;
+        var cc = null;
+        if (chart.colours && chart.colours.length) cc = chart.colours[((colorIdx % chart.colours.length) + chart.colours.length) % chart.colours.length];
+        else if (OSU.skinpack && OSU.skinpack.comboColor) cc = OSU.skinpack.comboColor(colorIdx);
         if (o.type === 'circle') {
           out.push({ time: o.time, x: o.x, y: o.y, type: 'circle', weight: 1, idx: seq, color: cc });
         } else if (o.type === 'spinner') {

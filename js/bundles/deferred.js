@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:deferred v7.75.0 — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:deferred v7.76.0 — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/effects.js、js/app/savecode.js */
 /* ==== js/app/effects.js ==== */
 /* v5.0 站点级增强：频谱可视化 / 主题选择器 / 成就墙 / 动效开关 / PWA 注册 */

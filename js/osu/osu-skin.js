@@ -233,7 +233,13 @@
     var b = String(p).split('/').pop().split('\\').pop();
     var hd = /@2x/i.test(b);
     var n = b.replace(/\.[^.]+$/, '').replace(/@2x/i, '').trim().toLowerCase();
-    return { key: MAP[n] || '', hd: hd, raw: b };
+    var k = MAP[n];
+    if (!k) {
+      /* 任意 <前缀>-<数字>.png 都当一套数字图（HitCirclePrefix / 自定义字体都靠这个） */
+      var m = /^([a-z0-9_]+)-([0-9])$/.exec(n);
+      if (m) k = 'num:' + m[1] + ':' + m[2];
+    }
+    return { key: k || '', hd: hd, raw: b };
   }
 
   function realZipName(z) {
@@ -306,7 +312,8 @@
       scorePrefix: (first('fonts', 'scoreprefix') || '').trim(),
       scoreOverlap: parseFloat(first('fonts', 'scoreoverlap')) || 0,
       comboPrefix: (first('fonts', 'comboprefix') || '').trim(),
-      hitCirclePrefix: (first('fonts', 'hitcircleprefix') || '').trim()
+      hitCirclePrefix: (first('fonts', 'hitcircleprefix') || '').trim(),
+      hitCircleOverlap: parseFloat(first('fonts', 'hitcircleoverlap')) || 0
     };
     return {
       sections: secs,
@@ -348,6 +355,21 @@
   };
 
   /* 皮肤指定的数字字体前缀 → 我们内部的 key 前缀（default-N 收到 comboN，score-N 收到 scoreN） */
+  /* 某个前缀的数字图是否存在（skin.ini [Fonts] HitCirclePrefix 之类） */
+  pack.numFor = function (prefix, d) {
+    if (!prefix) return null;
+    return pack.img('num:' + String(prefix).toLowerCase().replace(/\\/g, '/').split('/').pop() + ':' + d);
+  };
+  pack.hasNumSet = function (prefix) {
+    return !!(prefix && pack.img('num:' + prefix + ':0') && pack.img('num:' + prefix + ':1'));
+  };
+  /* 皮肤 [Colours] Combo1-4…：谱面自己没写 combo 色时才用 */
+  pack.comboColor = function (i) {
+    var arr = (pack.colors && pack.colors.combo) || [];
+    if (!arr.length) return null;
+    return arr[((i % arr.length) + arr.length) % arr.length];
+  };
+
   pack.digitBase = function (kind) {
     var f = pack.fonts || {};
     var pref = String((kind === 'score' ? f.scorePrefix : f.comboPrefix) || '').toLowerCase().replace(/\\/g, '/').trim();
@@ -501,7 +523,13 @@
     var b = String(p).split('/').pop().split('\\').pop();
     var hd = /@2x/i.test(b);
     var n = b.replace(/\.[^.]+$/, '').replace(/@2x/i, '').trim().toLowerCase();
-    return { key: MAP[n] || '', hd: hd, raw: b };
+    var k = MAP[n];
+    if (!k) {
+      /* 任意 <前缀>-<数字>.png 都当一套数字图（HitCirclePrefix / 自定义字体都靠这个） */
+      var m = /^([a-z0-9_]+)-([0-9])$/.exec(n);
+      if (m) k = 'num:' + m[1] + ':' + m[2];
+    }
+    return { key: k || '', hd: hd, raw: b };
   }
 
   function realZipName(z) {
