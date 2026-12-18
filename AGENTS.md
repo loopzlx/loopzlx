@@ -445,3 +445,10 @@ npm run release -- --patch --note "中文" --noteEn "English" [--push]
 - 染色：`skinpack.tinted(key,color,w,h)` 用离屏 canvas `source-in` 上 combo 色并缓存，hitcircle 先染色再叠 overlay；`clear()` 会清 tint 缓存。
 - 渲染接入：std 的 circle / approachcircle 有贴图就 `drawImage`，没贴图回落原来的 arc；mania 音符有 `mania-note1` 就按轨道宽铺图；`osu-game.js` 光标有 `cursor.png` 就画图并按 `l.h*0.14*cursorSize` 缩放。
 - 设置行：`.osk` 行改双语（EN 词表补「导入 .osk 皮肤 / 选择 .osk / 清除」），加「清除」按钮与状态行；状态行放进 `.osu-set-info` 里，窄屏才不会被按钮挤成一行。
+
+## §39 v7.63.0 皮肤贴图全覆盖（滑条 / 太鼓 / 接水果）+ 清屏修残影
+- 滑条：有 `sliderb` 就用 `tileAlong()` 沿 `n.path.points` 按弧长铺图（步长 0.45×直径，覆盖首尾接缝），轨道宽 = 圆直径；`sliderfollowcircle` 套在球外，球本身用 sliderb；头圈走 `skinnedDisc()`，接近环走 `approachRing()`——三者都是"有图用图、无图回原 arc"的双路，不装皮观感不变。
+- 太鼓：`taikohitcircle` 按 don 红 / kat 蓝染色后叠 `taikohitcircleoverlay`，大音符 scale 1.18；没有贴图仍走原来的圆 + 内圈。
+- 接水果：水果按类型取 `fruit-apple/orange/grapes/pear`（`n.ci % 4`）、水滴 `fruit-drop`、香蕉 `fruit-banana`，尺寸 3.4×判定半径；接盘用 `fruit-catcher-idle`（hyperdash 时 `fruit-catcher-kiai`），高度按 `l.h*0.15` 封顶、底边贴判定带，缺图回落原来的碗形 `platePath`。
+- 残影根因：`bgCanvas` 是**半透明**渐变，每帧 `drawImage` 叠加在旧帧上，不清画布就会留一串旧帧（皮肤贴图下最明显：接近环像回声、水果拖尾巴）。`G.render()` 开头补 `ctx.clearRect(0,0,l.w,l.h)`，无皮模式同样受益。
+- `skinpack.MAP` 新增：`sliderb0–9`→sliderb、`fruit-drop`、`fruit-banana`、`fruit-catcher-idle/kiai`（catcher/catcherKiai）、`fruit-ryuuta`→apple。

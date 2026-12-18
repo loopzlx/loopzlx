@@ -1,7 +1,13 @@
 {
-  "version": "7.62.1",
+  "version": "7.63.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.63.0",
+      "date": "2026-12-18",
+      "note": "皮肤贴图覆盖滑条/太鼓/接水果，修画布残影",
+      "noteEn": "skin textures for sliders, taiko and catch; fix frame ghosting"
+    },
     {
       "version": "7.62.1",
       "date": "2026-12-18",

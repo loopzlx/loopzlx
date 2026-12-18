@@ -20,7 +20,9 @@
     'hitcircleoverlay': 'hitcircleoverlay',
     'approachcircle': 'approachcircle',
     'sliderb': 'sliderb',
-    'sliderb0': 'sliderb',
+    'sliderb0': 'sliderb', 'sliderb1': 'sliderb', 'sliderb2': 'sliderb', 'sliderb3': 'sliderb',
+    'sliderb4': 'sliderb', 'sliderb5': 'sliderb', 'sliderb6': 'sliderb', 'sliderb7': 'sliderb',
+    'sliderb8': 'sliderb', 'sliderb9': 'sliderb',
     'sliderfollowcircle': 'sliderfollowcircle',
     'followpoint': 'followpoint',
     'default-0': 'hit300', 'hit300': 'hit300',
@@ -37,7 +39,10 @@
     'taikohitcircle': 'taikohitcircle',
     'taikohitcircleoverlay': 'taikohitcircleoverlay',
     'fruit-apple': 'fruit-apple', 'fruit-orange': 'fruit-orange',
-    'fruit-grapes': 'fruit-grapes', 'fruit-pear': 'fruit-pear'
+    'fruit-grapes': 'fruit-grapes', 'fruit-pear': 'fruit-pear',
+    'fruit-drop': 'fruit-drop', 'fruit-banana': 'fruit-banana',
+    'fruit-catcher-idle': 'catcher', 'fruit-catcher-kiai': 'catcherKiai',
+    'fruit-ryuuta': 'fruit-apple', 'lighting': ''
   };
 
   var pack = OSU.skinpack = {

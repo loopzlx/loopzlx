@@ -285,20 +285,30 @@ var OSU = window.Osu = window.Osu || {};
           continue;
         }
         if (x < -r || x > l.w + r) continue;
-        var rad = r * 0.92;
-        ctx.beginPath();
-        ctx.arc(x, yy, rad, 0, 6.283);
-        ctx.fillStyle = n.kat ? '#3fb6f2' : '#f25361';
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(255,255,255,.9)';
-        ctx.lineWidth = 2.6;
-        ctx.stroke();
-        if (n.kat) {  /* kat：内侧白圈 */
-          ctx.beginPath(); ctx.arc(x, yy, rad * 0.5, 0, 6.283);
-          ctx.strokeStyle = 'rgba(255,255,255,.62)'; ctx.lineWidth = 2; ctx.stroke();
-        } else {      /* don：内侧小实心圆（osu 原版 hitcircle 的同心圆感） */
-          ctx.beginPath(); ctx.arc(x, yy, rad * 0.42, 0, 6.283);
-          ctx.fillStyle = 'rgba(255,240,200,.95)'; ctx.fill();
+        var rad = r * 0.92 * (n.big ? 1.18 : 1);
+        var SKP = OSU.skinpack;
+        if (SKP && SKP.img('taikohitcircle')) {
+          /* 原版 taiko 皮：don 红 / kat 蓝染在 taikohitcircle 上，再叠 overlay */
+          var tcol = n.kat ? U.rgba('#3fb6f2', 1) : U.rgba('#f25361', 1);
+          var timg = SKP.tinted('taikohitcircle', tcol, Math.round(rad * 2), Math.round(rad * 2));
+          if (timg) ctx.drawImage(timg, x - rad, yy - rad, rad * 2, rad * 2);
+          else SKP.draw(ctx, 'taikohitcircle', x - rad, yy - rad, rad * 2, rad * 2, 1);
+          SKP.draw(ctx, 'taikohitcircleoverlay', x - rad, yy - rad, rad * 2, rad * 2, 1);
+        } else {
+          ctx.beginPath();
+          ctx.arc(x, yy, rad, 0, 6.283);
+          ctx.fillStyle = n.kat ? '#3fb6f2' : '#f25361';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,255,.9)';
+          ctx.lineWidth = 2.6;
+          ctx.stroke();
+          if (n.kat) {  /* kat：内侧白圈 */
+            ctx.beginPath(); ctx.arc(x, yy, rad * 0.5, 0, 6.283);
+            ctx.strokeStyle = 'rgba(255,255,255,.62)'; ctx.lineWidth = 2; ctx.stroke();
+          } else {      /* don：内侧小实心圆（osu 原版 hitcircle 的同心圆感） */
+            ctx.beginPath(); ctx.arc(x, yy, rad * 0.42, 0, 6.283);
+            ctx.fillStyle = 'rgba(255,240,200,.95)'; ctx.fill();
+          }
         }
       }
 

@@ -196,16 +196,29 @@ var OSU = window.Osu = window.Osu || {};
         var rad = n.banana ? 9 : (n.type === 'tiny' ? 4 : (n.type === 'drop' ? 10 : 17));
         var CI = ['#ff4d6d', '#ff9f43', '#ffe14d', '#5ddc7b', '#4db8ff', '#c266ff'];
         var hue = n.banana ? '#ffd24d' : (n.type === 'tiny' ? '#e5fbff' : (n.type === 'drop' ? '#9ce8ff' : CI[(n.ci || 0) % CI.length]));
-        ctx.save();
-        ctx.shadowColor = hue; ctx.shadowBlur = 14;
-        ctx.beginPath(); ctx.arc(x, y, rad, 0, 6.283);
-        ctx.fillStyle = hue; ctx.fill();
-        ctx.shadowBlur = 0;
-        ctx.strokeStyle = pal.light ? 'rgba(0,0,0,.28)' : 'rgba(255,255,255,.75)';
-        ctx.lineWidth = 1.8; ctx.stroke();
-        ctx.beginPath(); ctx.arc(x - rad * .3, y - rad * .32, rad * .28, 0, 6.283);
-        ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.fill();
-        ctx.restore();
+        var CP = OSU.skinpack;
+        var fruitKey = n.banana ? 'fruit-banana'
+          : (n.type === 'tiny' ? 'fruit-drop'
+            : ['fruit-apple', 'fruit-orange', 'fruit-grapes', 'fruit-pear'][(n.ci || 0) % 4]);
+        if (CP && CP.img(fruitKey)) {
+          /* 原版水果：贴图按判定半径放大，保留一点发光让暗背景能看清 */
+          var fsz = rad * 3.4;
+          ctx.save();
+          ctx.shadowColor = hue; ctx.shadowBlur = pal.light ? 0 : 10;
+          ctx.drawImage(CP.img(fruitKey), x - fsz / 2, y - fsz / 2, fsz, fsz);
+          ctx.restore();
+        } else {
+          ctx.save();
+          ctx.shadowColor = hue; ctx.shadowBlur = 14;
+          ctx.beginPath(); ctx.arc(x, y, rad, 0, 6.283);
+          ctx.fillStyle = hue; ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.strokeStyle = pal.light ? 'rgba(0,0,0,.28)' : 'rgba(255,255,255,.75)';
+          ctx.lineWidth = 1.8; ctx.stroke();
+          ctx.beginPath(); ctx.arc(x - rad * .3, y - rad * .32, rad * .28, 0, 6.283);
+          ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.fill();
+          ctx.restore();
+        }
       }
 
       /* 接盘 */
@@ -221,17 +234,27 @@ var OSU = window.Osu = window.Osu || {};
         ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(px - dashDir * pw * .65, py - 8); ctx.lineTo(px - dashDir * pw * 1.25, py - 8); ctx.stroke();
       }
-      var pg = ctx.createLinearGradient(0, py - 14, 0, py + 8);
-      pg.addColorStop(0, hot ? 'rgba(255,90,110,.95)' : U.rgba(pal.secondary, .95));
-      pg.addColorStop(1, hot ? 'rgba(240,40,70,.95)' : U.rgba(pal.primary, .95));
-      ctx.fillStyle = pg;
-      ctx.beginPath();
-      M.platePath(ctx, px, py, pw);
-      ctx.fill();
-      ctx.restore();
-      ctx.strokeStyle = 'rgba(255,255,255,.5)';
-      ctx.lineWidth = 2;
-      ctx.beginPath(); M.platePath(ctx, px, py, pw); ctx.stroke();
+      var CAP = OSU.skinpack, cimg = CAP && (dashActive && CAP.img('catcherKiai') ? CAP.img('catcherKiai') : CAP.img('catcher'));
+      if (cimg && cimg.width) {
+        ctx.restore();
+        /* 原版接盘：按碗宽等比放大，底边贴着判定带 */
+        var ratio = cimg.width / Math.max(1, cimg.height);
+        var chh = Math.min(l.h * 0.15, 54);
+        var cw = Math.min(pw * 1.8, chh * ratio);
+        ctx.drawImage(cimg, px - cw / 2, py + 18 - chh, cw, chh);
+      } else {
+        var pg = ctx.createLinearGradient(0, py - 14, 0, py + 8);
+        pg.addColorStop(0, hot ? 'rgba(255,90,110,.95)' : U.rgba(pal.secondary, .95));
+        pg.addColorStop(1, hot ? 'rgba(240,40,70,.95)' : U.rgba(pal.primary, .95));
+        ctx.fillStyle = pg;
+        ctx.beginPath();
+        M.platePath(ctx, px, py, pw);
+        ctx.fill();
+        ctx.restore();
+        ctx.strokeStyle = 'rgba(255,255,255,.5)';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); M.platePath(ctx, px, py, pw); ctx.stroke();
+      }
 
       /* combo 数字（设置里的「连击数字跟随光标」对 catch 也生效） */
       if (S.combo >= 2 && (!OSU.settings || OSU.settings.on('comboNum'))) {

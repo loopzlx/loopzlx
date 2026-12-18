@@ -94,6 +94,53 @@ var OSU = window.Osu = window.Osu || {};
     ctx.restore();
   }
 
+  /* ---------------- 皮肤贴图辅助 ----------------
+     有 .osk 贴图就画图，没有就回到原来的 arc 画法，不装皮时观感不变 */
+  function sp() { return OSU.skinpack; }
+  function hasSkin(k) { var P = sp(); return !!(P && P.img(k)); }
+  function skinnedDisc(ctx, x, y, r, color, alpha) {
+    var P = sp();
+    if (!P || !P.img('hitcircle')) return false;
+    var a0 = ctx.globalAlpha;
+    if (alpha != null) ctx.globalAlpha = alpha;
+    var base = P.tinted('hitcircle', U.rgba(color, 1), r * 2, r * 2);
+    if (base) ctx.drawImage(base, x - r, y - r, r * 2, r * 2);
+    else P.draw(ctx, 'hitcircle', x - r, y - r, r * 2, r * 2, 1);
+    P.draw(ctx, 'hitcircleoverlay', x - r, y - r, r * 2, r * 2, 1);
+    ctx.globalAlpha = a0;
+    return true;
+  }
+  function approachRing(ctx, x, y, cr, alpha) {
+    var P = sp();
+    var a0 = ctx.globalAlpha;
+    ctx.globalAlpha = a0 * (alpha == null ? 1 : alpha);
+    if (P && P.draw(ctx, 'approachcircle', x - cr, y - cr, cr * 2, cr * 2, 1)) { ctx.globalAlpha = a0; return true; }
+    ctx.globalAlpha = a0;
+    return false;
+  }
+  /* 沿滑条路径按步长铺贴图（原版 sliderbody = 同一张 sliderb 首尾相接） */
+  function tileAlong(ctx, pts, step, size, color, alpha) {
+    var P = sp();
+    if (!P || !pts || pts.length < 2) return;
+    var img = P.tinted('sliderb', U.rgba(color, 1), size, size) || P.img('sliderb');
+    if (!img) return;
+    var a0 = ctx.globalAlpha;
+    ctx.globalAlpha = a0 * (alpha == null ? 1 : alpha);
+    var acc = 0, next = 0;
+    for (var i = 0; i < pts.length - 1; i++) {
+      var ax = M.mx(pts[i].x), ay = M.my(pts[i].y), bx = M.mx(pts[i + 1].x), by = M.my(pts[i + 1].y);
+      var seg = Math.hypot(bx - ax, by - ay);
+      if (seg <= 0.001) continue;
+      while (next <= acc + seg) {
+        var f = (next - acc) / seg;
+        ctx.drawImage(img, ax + (bx - ax) * f - size / 2, ay + (by - ay) * f - size / 2, size, size);
+        next += step;
+      }
+      acc += seg;
+    }
+    ctx.globalAlpha = a0;
+  }
+
   var M = OSU.modes.std = {
     id: 'std',
     canvas: { w: 860, h: 520 },
@@ -409,10 +456,7 @@ var OSU = window.Osu = window.Osu || {};
           ctx.globalAlpha = bodyA;
           if (skinned) {
             /* 原版皮肤：hitcircle 先上一层色相（combo 色），再叠 overlay */
-            var base = SP.tinted('hitcircle', U.rgba(body, 1), rad * 2, rad * 2);
-            if (base) ctx.drawImage(base, x - rad, y - rad, rad * 2, rad * 2);
-            else SP.draw(ctx, 'hitcircle', x - rad, y - rad, rad * 2, rad * 2, 1);
-            SP.draw(ctx, 'hitcircleoverlay', x - rad, y - rad, rad * 2, rad * 2, 1);
+            skinnedDisc(ctx, x, y, rad, body, bodyA);
           } else {
             ctx.beginPath(); ctx.arc(x, y, rad, 0, 6.283);
             ctx.fillStyle = U.rgba(body, .58); ctx.fill();
@@ -427,7 +471,7 @@ var OSU = window.Osu = window.Osu || {};
 
           if (!S.mods.HD) {
             ctx.globalAlpha = a;
-            if (!(skinned && SP.draw(ctx, 'approachcircle', x - cr, y - cr, cr * 2, cr * 2, 1))) {
+            if (!(skinned && approachRing(ctx, x, y, cr, a))) {
               ctx.beginPath(); ctx.arc(x, y, cr, 0, 6.283);
               ctx.strokeStyle = pal.text; ctx.lineWidth = 2.5; ctx.stroke();
             }
@@ -440,14 +484,23 @@ var OSU = window.Osu = window.Osu || {};
           var tr = rad * 0.8;     /* 原版滑条轨道宽度 = 圆直径 */
           var sa = n.holding ? 1 : bodyAlpha(dt, ar), sbody = n.color || pal.primary;
           ctx.globalAlpha = sa;
-          /* 轨道：外描边 + 内层，接近 osu 的细长滑条 */
-          ctx.strokeStyle = ringDark; ctx.lineWidth = tr * 2.5;
-          ctx.lineCap = 'round';
+          var sSkin = hasSkin('sliderb');
           function strokePath(){ctx.beginPath();var pts=n.path&&n.path.points;if(pts&&pts.length){ctx.moveTo(M.mx(pts[0].x),M.my(pts[0].y));for(var pi=1;pi<pts.length;pi++)ctx.lineTo(M.mx(pts[pi].x),M.my(pts[pi].y));}else{ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);}ctx.stroke();}
-          strokePath();
-          ctx.strokeStyle=ring;ctx.lineWidth=tr*2.2;strokePath();
-          ctx.strokeStyle=U.rgba(pal.secondary,.9);ctx.lineWidth=tr*1.9;strokePath();
-          ctx.strokeStyle=U.rgba(sbody,n.holding?.8:.6);ctx.lineWidth=tr*1.4;strokePath();
+          if (sSkin) {
+            /* 原版滑条体：sliderb 沿路径首尾相接铺过去，宽度 = 圆直径 */
+            var pts0 = n.path && n.path.points;
+            var bodyPts = pts0 && pts0.length ? pts0 : [{ x: n.x, y: n.y }, { x: n.ex, y: n.ey }];
+            var bsize = rad * 2;
+            tileAlong(ctx, bodyPts, bsize * 0.45, bsize, sbody, n.holding ? 1 : .92);
+          } else {
+            /* 轨道：外描边 + 内层，接近 osu 的细长滑条 */
+            ctx.strokeStyle = ringDark; ctx.lineWidth = tr * 2.5;
+            ctx.lineCap = 'round';
+            strokePath();
+            ctx.strokeStyle=ring;ctx.lineWidth=tr*2.2;strokePath();
+            ctx.strokeStyle=U.rgba(pal.secondary,.9);ctx.lineWidth=tr*1.9;strokePath();
+            ctx.strokeStyle=U.rgba(sbody,n.holding?.8:.6);ctx.lineWidth=tr*1.4;strokePath();
+          }
           /* 已跟随的进度用亮色盖一层，滑条走到哪儿一眼能看出来 */
           if (n.holding) {
             var pr=M.sliderProgress(n,t);
@@ -456,10 +509,12 @@ var OSU = window.Osu = window.Osu || {};
           }
 
           /* 头 */
-          ctx.beginPath(); ctx.arc(x1, y1, rad, 0, 6.283);
-          ctx.fillStyle = U.rgba(sbody, .62); ctx.fill();
-          ctx.strokeStyle = ringDark; ctx.lineWidth = 5; ctx.stroke();
-          ctx.strokeStyle = ring; ctx.lineWidth = 3; ctx.stroke();
+          if (!(sSkin && skinnedDisc(ctx, x1, y1, rad, sbody, null))) {
+            ctx.beginPath(); ctx.arc(x1, y1, rad, 0, 6.283);
+            ctx.fillStyle = U.rgba(sbody, .62); ctx.fill();
+            ctx.strokeStyle = ringDark; ctx.lineWidth = 5; ctx.stroke();
+            ctx.strokeStyle = ring; ctx.lineWidth = 3; ctx.stroke();
+          }
           if (!n.holding) comboNumber(ctx, x1, y1, rad, n.idx, pal);
           /* 尾：同色描边，收成一个圆头 */
           ctx.beginPath(); ctx.arc(x2, y2, rad * .62, 0, 6.283);
@@ -470,18 +525,35 @@ var OSU = window.Osu = window.Osu || {};
           ctx.globalAlpha = 1;
           /* 接近环也画在滑条头 */
           if (!n.holding && !S.mods.HD) {
-            ctx.globalAlpha = U.clamp(1 - dt / ar, .2, 1);
-            ctx.beginPath(); ctx.arc(x1, y1, rad * (1 + 3 * U.clamp(dt / ar, 0, 1)), 0, 6.283);
-            ctx.strokeStyle = ring; ctx.lineWidth = 2.2; ctx.stroke();
-            ctx.globalAlpha = 1;
+            var sCr = rad * (1 + 3 * U.clamp(dt / ar, 0, 1));
+            var aNow = U.clamp(1 - dt / ar, .2, 1);
+            if (!(sSkin && approachRing(ctx, x1, y1, sCr, aNow))) {
+              ctx.globalAlpha = aNow;
+              ctx.beginPath(); ctx.arc(x1, y1, sCr, 0, 6.283);
+              ctx.strokeStyle = ring; ctx.lineWidth = 2.2; ctx.stroke();
+              ctx.globalAlpha = 1;
+            }
           }
 
           /* 滑条球（跟随时） */
           if (n.holding) {
             var f=M.sliderProgress(n,t),bp=M.pathPoint(n,f),bx=M.mx(bp.x),by=M.my(bp.y);
-            ctx.beginPath(); ctx.arc(bx, by, rad * .34, 0, 6.283);
-            ctx.fillStyle = '#fff'; ctx.fill();
-            ctx.strokeStyle = U.rgba(pal.secondary, .8); ctx.lineWidth = 2; ctx.stroke();
+            var P2 = sp();
+            if (P2 && P2.img('sliderb')) {
+              /* 原版：滑条球就是 sliderb 本身，外面再套一层跟圈 */
+              var bSize = rad * 1.6;
+              var tb2 = P2.tinted('sliderb', U.rgba('#ffffff', 1), Math.round(bSize), Math.round(bSize));
+              if (tb2) ctx.drawImage(tb2, bx - bSize / 2, by - bSize / 2, bSize, bSize);
+              else P2.draw(ctx, 'sliderb', bx - bSize / 2, by - bSize / 2, bSize, bSize, 1);
+              if (P2.img('sliderfollowcircle')) {
+                var fs = rad * 2.6;
+                P2.draw(ctx, 'sliderfollowcircle', bx - fs / 2, by - fs / 2, fs, fs, .85);
+              }
+            } else {
+              ctx.beginPath(); ctx.arc(bx, by, rad * .34, 0, 6.283);
+              ctx.fillStyle = '#fff'; ctx.fill();
+              ctx.strokeStyle = U.rgba(pal.secondary, .8); ctx.lineWidth = 2; ctx.stroke();
+            }
           }
         } else {
           /* spinner */

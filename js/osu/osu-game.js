@@ -423,6 +423,8 @@ var OSU = window.Osu = window.Osu || {};
     var impl = OSU.modes[S.mode];
     var l = G.view;
     var pal = OSU.pal();
+    /* 清一帧：bgCanvas 本身是半透明的，不清的话旧帧会一层层叠成残影（皮肤贴图下特别明显） */
+    if (ctx && l.w > 0 && l.h > 0) ctx.clearRect(0, 0, l.w, l.h);
     /* 背景（渐变 + 网格）只在尺寸/主题变化时重画一次，每帧只 drawImage */
     var blurOn = OSU.settings ? OSU.settings.on('bgBlur') : 0;
     var light = pal.light;

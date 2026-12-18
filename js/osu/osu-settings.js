@@ -339,7 +339,7 @@ var OSUS = window.Osu = window.Osu || {};
 
   /* .osk 导入：读 skin.ini 的 Combo 配色与 CursorSize，生成 CUSTOM 皮肤 */
   function addOsk(page) {
-    var row = rowBox('导入 .osk 皮肤', '读原版皮肤包：hitcircle / approachcircle / 光标 / mania 音符等贴图 + Combo 配色 + 光标大小，读一次就存在本地');
+    var row = rowBox('导入 .osk 皮肤', '读原版皮肤的圆圈 / 滑条 / 光标 / 音符 / 太鼓 / 水果贴图 + Combo 配色 + 光标大小，读一次就存在本地');
     var btn = el('button', 'osu-btn ghost small');
     btn.type = 'button';
     btn.textContent = '选择 .osk';
@@ -791,8 +791,8 @@ var OSUS = window.Osu = window.Osu || {};
     '确认清除？点第二次执行': 'SURE? click again',
     '帧率上限': 'Frame limit', '和 osu!lazer 的 Frame limiter 一样：限制渲染帧率可以省电 / 稳定帧时间': 'same idea as lazer\'s frame limiter: cap the render rate to save power / steady frame time',
     '导入 .osk 皮肤': 'Import .osk skin',
-    '读原版皮肤包：hitcircle / approachcircle / 光标 / mania 音符等贴图 + Combo 配色 + 光标大小，读一次就存在本地':
-      'read a real osu! skin: hitcircle / approachcircle / cursor / mania note textures plus combo colours and cursor size — stored locally once',
+    '读原版皮肤的圆圈 / 滑条 / 光标 / 音符 / 太鼓 / 水果贴图 + Combo 配色 + 光标大小，读一次就存在本地':
+      'read a real osu! skin: circles, sliders, cursor, notes, taiko drums and catch fruits, plus combo colours and cursor size — stored locally once',
     '选择 .osk': 'Choose .osk', '清除': 'Clear',
     'osu!mania 键数': 'osu!mania key count', '1K – 10K，切换后立即生效（导入谱面时以谱面 CircleSize 为准）': '1K – 10K, applied immediately (imported maps still use their own CircleSize)',
     '左右键（也可用鼠标）': 'left / right (mouse works too)',
