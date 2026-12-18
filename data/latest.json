@@ -1,6 +1,12 @@
 {
-  "version": "7.77.0",
+  "version": "7.78.0",
   "items": [
+    {
+      "version": "7.78.0",
+      "date": "2026-12-18",
+      "note": "皮肤件扫尾：命中动画帧、菜单底图/welcome/按钮底图、结算 graph 与星标",
+      "noteEn": "Skin sweep: hit animation frames, menu background/welcome/buttons, result graph & star"
+    },
     {
       "version": "7.77.0",
       "date": "2026-12-18",
@@ -12,12 +18,6 @@
       "date": "2026-12-18",
       "note": "修桌面端结算页漏到画布下方；结算页收干净（彩色判定/去药丸壳）",
       "noteEn": "Fix result view leaking under desktop playfield; cleaner result page"
-    },
-    {
-      "version": "7.76.0",
-      "date": "2026-12-18",
-      "note": "skin.ini 连击色生效 + HitCirclePrefix 圆圈数字字体 + HitCircleOverlap",
-      "noteEn": "Skin combo colours, HitCirclePrefix digit images, HitCircleOverlap spacing"
     }
   ]
 }

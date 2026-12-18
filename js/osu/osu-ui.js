@@ -1124,7 +1124,7 @@ var OSU = window.Osu = window.Osu || {};
     box.querySelector('#osu-result-stats').innerHTML =
       '<div class="osu-res-score" data-to="' + S.score + '">' + U.fmt(S.score) + '</div>' +
       '<div class="osu-res-ppline"><b class="osu-res-pp">' + pp + '</b> pp <small>EST</small>' +
-        '<span class="osu-res-stars">★ ' + stars.toFixed(1) + '</span></div>' +
+        '<span class="osu-res-stars"><i class="osu-res-starico"></i>' + stars.toFixed(1) + '</span></div>' +
       '<div class="osu-res-acc">' + acc.toFixed(2) + '% <small>ACC</small></div>' +
       '<div class="osu-res-grid' + (stdJudge ? ' is-std' : '') + '">' +
       (stdJudge

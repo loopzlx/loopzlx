@@ -598,11 +598,23 @@ var OSU = window.Osu = window.Osu || {};
         }
         if (jk) {
           var im = P.img(jk);
+          /* hit300-0 / -1 / -2 这类是命中动画帧：按 age 顺序播，没有帧就画单张 */
+          var frames = [], fi;
+          for (fi = 0; fi < 10; fi++) {
+            var fr = P.img('num:' + jk + ':' + fi);
+            if (!fr) break;
+            frames.push(fr);
+          }
+          if (frames.length) im = frames[Math.min(frames.length - 1, Math.floor(age * frames.length * 1.15))];
           if (im && im.width) {
             var jh = l.h * 0.12 * (1 - age * 0.15);
             var jwd = jh * (im.width / im.height);
             ctx.shadowBlur = 0;
-            P.draw(ctx, jk, px - jwd / 2, py - jh / 2 + 12 - age * 22, jwd, jh, Math.min(1, 0.25 + 0.75 * (1 - age) * 1.6));
+            var a00j = ctx.globalAlpha;
+            ctx.globalAlpha = a00j * Math.min(1, 0.25 + 0.75 * (1 - age) * 1.6);
+            if (frames.length) ctx.drawImage(im, px - jwd / 2, py - jh / 2 + 12 - age * 22, jwd, jh);
+            else P.draw(ctx, jk, px - jwd / 2, py - jh / 2 + 12 - age * 22, jwd, jh, 1);
+            ctx.globalAlpha = a00j;
           }
         } else {
           if (pal.light) ctx.strokeText(it.name, px, py - age * 22);

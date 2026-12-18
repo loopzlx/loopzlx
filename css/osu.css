@@ -1467,6 +1467,28 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
 
 /* v5.0 判定分布条 */
 .osu-res-dist { display: flex; height: 4px; border-radius: 2px; overflow: hidden; margin: 10px 0 6px; background: rgba(255,255,255,.06); }
+/* 皮肤 ranking-graph 铺在判定分布条后面当底板（没有就什么都没有） */
+#osu-result.has-skin-panel .osu-res-dist {
+  background-image: var(--skin-graph, none);
+  background-size: 100% 100%; background-repeat: no-repeat;
+}
+/* star2.png 当星级图标 */
+.osu-res-starico {
+  display: inline-block; width: 11px; height: 11px; margin-right: 4px;
+  vertical-align: -1px;
+  background: var(--skin-star, none) center / contain no-repeat;
+}
+.osu-res-starico:not([style]) { min-width: 0; }
+/* 皮肤 welcome_text 贴在菜单标题上方 */
+.osu-menu-hero { flex-wrap: wrap; }
+/* 注意：flex 项上写 margin:auto 会吃掉剩余空间、反而不会换行 */
+.skin-welcome { display: block; flex: 0 0 100%; width: auto; max-width: min(320px, 58vw); height: auto; margin: 8px 0 0; align-self: flex-start; opacity: .92; }
+/* menu-button-background 铺在菜单按钮上（文字仍由 CSS 画） */
+#osu-menu.has-skin-btnbg .osu-menu-actions .osu-btn {
+  background-image: var(--skin-btnbg);
+  background-size: 100% 100%; background-repeat: no-repeat;
+  border-color: transparent;
+}
 .osu-res-dist span { display: block; height: 100%; }
 .osu-res-dist-legend { display: flex; flex-wrap: wrap; gap: 3px 10px; font-family: monospace; font-size: 9px; letter-spacing: .08em; margin-bottom: 8px; }
 .osu-res-dist-legend i { font-style: normal; opacity: .95; }

@@ -576,3 +576,12 @@ npm run release -- --patch --note "中文" --noteEn "English" [--push]
 - **spinner 增补**：`spinner-glow` 呼吸光晕、`spinner-top` / `spinner-bottom`（0.85 不透明叠图）、`spinner-osu` 中心 logo 随转盘慢转（`t*0.8`）。新增 MAP：`spinner-glow/clear/top/bottom/middle`。
 - 验收：unko 导入后血条 `backgroundImage` 是 `scorebar-colour` 的 dataURL；注入一个 spinner 后画面出现白弧 + 旋转圆 + 光晕 + `SPIN 1.5 / 7.0`；触屏与 .osz 导入测试 PASS。
 - 仍没做的皮肤 HUD 件：`hit300-0..` 这类命中动画帧（现在只用单帧）、`ranking-graph`、`menu-button-background` / `menu-background`（站点菜单是自己的一套，不打算让皮肤接管）、`star2.png`。
+
+## §52 7.78.0 皮肤件扫尾（命中帧 / 菜单 / 结算）
+
+- **命中动画帧**：`hit300-0` / `hit100-0` 这类按 `num:<key>:<n>` 收集（`baseName` 的通用数字规则顺手把这批也收了），判定图按 `age` 顺序播帧，只有一帧就照旧单张。unko 只有 `-0`，所以视觉上不变，但换有 `-0..-2` 的皮肤就会动。
+- **滑条球动画**：`ballKey()` 早就是 `sliderb0..9` 8fps 轮播，本轮确认无遗漏。
+- **主菜单**：`menu-background` 当 `#osu-menu` 底图（上压 `linear-gradient(rgba(8,5,14,.72)→.86)` 保证文字可读）；`welcome_text` 作为 `<img class="skin-welcome">` 追加到 `.osu-menu-hero` 末尾；`menu-button-background` 铺到菜单按钮（`--skin-btnbg`）。**坑：flex 项上写 `margin: 8px auto 0` 会自动吸收剩余空间，导致 `flex-basis:100%` 不换行**，必须 `margin: 8px 0 0`。
+- **结算**：`ranking-graph` 铺在判定分布条（`.osu-res-dist`）当底板；`star2` 走 `--skin-star` 当星级图标——unko 的 `star2.png` 是 1×1 占位，`blankIm` 判定为"隐藏"，所以看不到图标，符合皮肤作者意图。
+- **不接的**：`selection-random` / `selection-random-over`（站点选曲页没有 RANDOM 按钮）、`menu-background-old`、`noapproach.png`（非 osu 标准键）。
+- 验收：unko 导入后菜单出现底图 + 红色 welcome 字 + 按钮灰底；`num:hit300:0` 等帧全部入库；触屏与 .osz 导入测试 PASS。

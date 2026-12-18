@@ -1,7 +1,13 @@
 {
-  "version": "7.77.0",
+  "version": "7.78.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.78.0",
+      "date": "2026-12-18",
+      "note": "皮肤件扫尾：命中动画帧、菜单底图/welcome/按钮底图、结算 graph 与星标",
+      "noteEn": "Skin sweep: hit animation frames, menu background/welcome/buttons, result graph & star"
+    },
     {
       "version": "7.77.0",
       "date": "2026-12-18",

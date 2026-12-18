@@ -34,6 +34,8 @@
     'pause-continue': 'pauseContinue', 'pause-retry': 'pauseRetry',
     'pause-replay': 'pauseReplay', 'pause-back': 'pauseBack',
     'pause-overlay': 'pauseOverlay', 'pause-button': 'pauseButton',
+    'menu-background': 'menuBg', 'menu-background-old': 'menuBgOld',
+    'menu-button-background': 'menuBtnBg', 'welcome_text': 'welcomeText', 'star2': 'star2',
     'ranking-panel': 'rankingPanel', 'ranking-perfect': 'rankingPerfect',
     'ranking-graph': 'rankingGraph',
     'mania-stage-light': 'stageLight', 'lightingn': 'lightN', 'lightingl': 'lightL',
@@ -578,6 +580,40 @@
     /* 暂停按钮贴图先不铺：这类贴图常是"深色底 + 白字"，铺到深色卡片上等于按钮消失（本轮踩过），
        只保留 pause-overlay 做整屏底图 */
     bg('osu-btn-pause', 'pauseButton');
+    /* 主菜单：menu-background 当底图（压暗保证文字可读），welcome_text 顶在标题上方 */
+    var menu = document.getElementById('osu-menu');
+    if (menu) {
+      if (P.img('menuBg')) {
+        menu.style.backgroundImage =
+          'linear-gradient(rgba(8,5,14,.72), rgba(8,5,14,.86)), url(' + P.url('menuBg') + ')';
+        menu.style.backgroundSize = 'cover, cover';
+        menu.style.backgroundPosition = 'center, center';
+        menu.style.backgroundRepeat = 'no-repeat, no-repeat';
+      } else {
+        menu.style.backgroundImage = '';
+      }
+      var btnBg = P.img('menuBtnBg');
+      if (btnBg) {
+        menu.style.setProperty('--skin-btnbg', 'url(' + P.url('menuBtnBg') + ')');
+        menu.classList.add('has-skin-btnbg');
+      } else {
+        menu.classList.remove('has-skin-btnbg');
+        menu.style.removeProperty('--skin-btnbg');
+      }
+      var hero = menu.querySelector('.osu-menu-hero');
+      if (hero) {
+        var wel = hero.querySelector('.skin-welcome');
+        if (P.img('welcomeText')) {
+          if (!wel) {
+            wel = document.createElement('img');
+            wel.className = 'skin-welcome';
+            wel.alt = 'welcome';
+            hero.appendChild(wel);
+          }
+          wel.src = P.url('welcomeText');
+        } else if (wel && wel.parentNode) wel.parentNode.removeChild(wel);
+      }
+    }
     var ov = P.img('pauseOverlay');
     var pz = document.getElementById('osu-pause');
     if (pz) {
@@ -605,6 +641,10 @@
       box.classList.remove('has-skin-panel');
       box.style.removeProperty('--skin-panel');
     }
+    var graph = P.img('rankingGraph');
+    box.style.setProperty('--skin-graph', graph ? 'url(' + P.url('rankingGraph') + ')' : 'none');
+    var star = P.img('star2');
+    box.style.setProperty('--skin-star', star ? 'url(' + P.url('star2') + ')' : 'none');
     var head = box.querySelector('.osu-result-head');
     var old = head && head.querySelector('.skin-perfect');
     if (perfect && P.img('rankingPerfect')) {
