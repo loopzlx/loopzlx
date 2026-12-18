@@ -80,6 +80,8 @@ var OSU = window.Osu = window.Osu || {};
 
     /* ---- 输入 ---- */
     press: function (lane, t) {
+      M.litAt = M.litAt || [];
+      M.litAt[lane] = performance.now();
       var best = null, bestDiff = 1e9;
       for (var i = 0; i < S.notes.length; i++) {
         var n = S.notes[i];
@@ -210,6 +212,38 @@ var OSU = window.Osu = window.Osu || {};
       for (var c3 = 1; c3 < M.cols; c3++) {
         ctx.beginPath(); ctx.moveTo(c3 * lw, 0); ctx.lineTo(c3 * lw, l.h); ctx.stroke();
       }
+
+      /* ---- 原版 mania 舞台（stage-left / right / bottom / light） ---- */
+      var SPm = OSU.skinpack;
+      if (SPm && l.w > 0) {
+        var nowMs = performance.now();
+        /* 按键光柱：按住时满亮，松开后 180ms 淡出，从判定线往上铺满整列 */
+        for (var lc = 0; lc < M.cols; lc++) {
+          var heldNow = S.held && S.held[lc];
+          var litA = heldNow ? 1 : 0;
+          if (!litA && M.litAt && M.litAt[lc]) litA = Math.max(0, 1 - (nowMs - M.litAt[lc]) / 180);
+          if (litA <= 0.02) continue;
+          var lightKey = 'stageLight' + lc;
+          if (!SPm.has(lightKey)) lightKey = 'stageLight';
+          if (!SPm.has(lightKey)) continue;
+          SPm.draw(ctx, lightKey, lc * lw, 0, lw, jy, litA * 0.95);
+        }
+        /* 两侧立柱：等比缩到轨道边缘 */
+        ['stageLeft', 'stageRight'].forEach(function (k) {
+          var im = SPm.img(k);
+          if (!im || !im.width) return;
+          var sw = Math.min(lw * 1.2, l.h * (im.width / Math.max(1, im.height)) * 0.5);
+          SPm.draw(ctx, k, k === 'stageLeft' ? 0 : l.w - sw, 0, sw, l.h, 1);
+        });
+        /* 底部舞台：按判定线宽度铺，太高就按比例缩 */
+        var bim = SPm.img('stageBottom');
+        if (bim && bim.width) {
+          var bh = (l.w) * (bim.height / bim.width);
+          var bh2 = Math.min(bh, l.h * 0.22);
+          var bw2 = bh2 * (bim.width / bim.height);
+          SPm.draw(ctx, 'stageBottom', (l.w - bw2) / 2, jy, bw2, bh2, 1);
+        }
+      }
       /* 判定线 */
       ctx.save();
       ctx.shadowColor = pal.primary; ctx.shadowBlur = pal.light ? 0 : 10;
@@ -235,12 +269,19 @@ var OSU = window.Osu = window.Osu || {};
           var yEnd = jy - (n.endTime - t) * pps;
           var top = Math.min(yHead, yEnd), bot = Math.max(yHead, yEnd);
           if (bot < -60 || top > l.h + 60) continue;
-          var hg = ctx.createLinearGradient(0, top, 0, bot);
-          hg.addColorStop(0, U.rgba(pal.secondary, .85));
-          hg.addColorStop(1, U.rgba(pal.primary, .85));
-          ctx.fillStyle = n.broken ? 'rgba(90,30,50,.8)' : hg;
-          M.roundRect(ctx, x0, top, w0, Math.max(4, bot - top), 6);
-          ctx.fill();
+          var SPH = OSU.skinpack;
+          var hKey = M.cols > 4 && SPH && SPH.has('mania-note2h') ? 'mania-note2h' : 'mania-note1h';
+          if (SPH && SPH.has(hKey)) {
+            /* 原版长条：note1h/2h 直接纵向拉伸 */
+            SPH.draw(ctx, hKey, x0, top, w0, Math.max(4, bot - top), n.broken ? .5 : 1);
+          } else {
+            var hg = ctx.createLinearGradient(0, top, 0, bot);
+            hg.addColorStop(0, U.rgba(pal.secondary, .85));
+            hg.addColorStop(1, U.rgba(pal.primary, .85));
+            ctx.fillStyle = n.broken ? 'rgba(90,30,50,.8)' : hg;
+            M.roundRect(ctx, x0, top, w0, Math.max(4, bot - top), 6);
+            ctx.fill();
+          }
           ctx.fillStyle = n.holding ? '#ffffff' : pal.secondary;
           M.roundRect(ctx, x0, yHead - nh, w0, nh, 5);
           ctx.fill();

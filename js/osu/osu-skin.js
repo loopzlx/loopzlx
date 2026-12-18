@@ -29,12 +29,21 @@
     'default-1': 'hit100', 'hit100': 'hit100',
     'default-2': 'hit50', 'hit50': 'hit50',
     'default-3': 'hit0', 'hit0': 'hit0',
+    'mania-stage-left': 'stageLeft', 'mania-stage-right': 'stageRight',
+    'mania-stage-bottom': 'stageBottom', 'mania-stage-light': 'stageLight',
+    'mania-stage-hint': 'stageHint',
+    'hitlighting': 'hitlighting', 'lighting': 'lighting',
     'mania-note1': 'mania-note1',
     'mania-note2': 'mania-note2',
     'mania-note1h': 'mania-note1h',
     'mania-note2h': 'mania-note2h',
     'mania-hit300': 'mania-hit300',
     'maniakey1': 'maniakey',
+    'mania-stage-light0': 'stageLight0', 'mania-stage-light1': 'stageLight1',
+    'mania-stage-light2': 'stageLight2', 'mania-stage-light3': 'stageLight3',
+    'mania-stage-light4': 'stageLight4', 'mania-stage-light5': 'stageLight5',
+    'mania-stage-light6': 'stageLight6', 'mania-stage-light7': 'stageLight7',
+    'mania-stage-light8': 'stageLight8', 'mania-stage-light9': 'stageLight9',
     'maniakey2': 'maniakey',
     'taikohitcircle': 'taikohitcircle',
     'taikohitcircleoverlay': 'taikohitcircleoverlay',
@@ -42,7 +51,7 @@
     'fruit-grapes': 'fruit-grapes', 'fruit-pear': 'fruit-pear',
     'fruit-drop': 'fruit-drop', 'fruit-banana': 'fruit-banana',
     'fruit-catcher-idle': 'catcher', 'fruit-catcher-kiai': 'catcherKiai',
-    'fruit-ryuuta': 'fruit-apple', 'lighting': ''
+    'fruit-ryuuta': 'fruit-apple', 'sliderslide': '', 'sliderwhistle': ''
   };
 
   var pack = OSU.skinpack = {

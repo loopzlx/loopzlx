@@ -492,6 +492,7 @@ var OSU = window.Osu = window.Osu || {};
     S.health = U.clamp(S.health + j.hp, 0, 100);
     OSU.popup(res, j.color, x, y);
     OSU.spark(x, y, j.color);
+    OSU.flash(x, y);
     OSU.audio.hitSfx(res);
     if (S.combo > 0 && S.combo % 50 === 0 && OSU.audio.milestone) OSU.audio.milestone(S.combo);
     OSU.buzz(j.key === 'MEH' || j.key === 'OK' ? 12 : 7);
@@ -558,10 +559,23 @@ var OSU = window.Osu = window.Osu || {};
     if (popups.length > 6) popups.shift();
   };
   OSU.fxPopups = function () { return popups.slice(-3); };
-  OSU.resetFx = function () { popups = []; sparks = []; };
+  /* 命中光斑（皮肤 hitlighting）：只在有贴图且开着命中光效时记录 */
+  var flashes = [];
+  OSU.flash = function (x, y) {
+    if (OSU.settings && !OSU.settings.on('hitLight')) return;
+    if (!OSU.skinpack || !OSU.skinpack.img('hitlighting')) return;
+    if (x == null || !isFinite(x) || x <= 0) return;
+    flashes.push({ x: x, y: y, t: performance.now() });
+    if (flashes.length > 8) flashes.shift();
+  };
+  OSU.fxFlashes = function () { return flashes.slice(-6); };
+  OSU.resetFx = function () { popups = []; sparks = []; flashes = []; };
   OSU.updateFx = function (dt) {
     for (var i = popups.length - 1; i >= 0; i--) {
       if (performance.now() - popups[i].t > 620) popups.splice(i, 1);
+    }
+    for (var k = flashes.length - 1; k >= 0; k--) {
+      if (performance.now() - flashes[k].t > 520) flashes.splice(k, 1);
     }
     for (var j = sparks.length - 1; j >= 0; j--) {
       var p = sparks[j];

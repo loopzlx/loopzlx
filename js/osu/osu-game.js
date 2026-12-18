@@ -511,6 +511,20 @@ var OSU = window.Osu = window.Osu || {};
     /* 打击误差条（lazer 的 hit error meter） */
     if (OSU.settings && OSU.settings.on('hitError')) G.drawHitError(ctx, l, pal);
 
+    /* 命中光斑（皮肤 hitlighting）：贴在击打点，快速放大淡出 */
+    if (OSU.fxFlashes && OSU.skinpack && OSU.skinpack.has('hitlighting')) {
+      var fl = OSU.fxFlashes();
+      var plane = Math.min(l.w, l.h);
+      for (var fi = 0; fi < fl.length; fi++) {
+        var f = fl[fi], fa = (performance.now() - f.t) / 520;
+        if (fa >= 1) continue;
+        var fs = plane * (0.34 + 0.22 * fa);
+        ctx.globalAlpha = Math.max(0, 1 - fa) * 0.95;
+        OSU.skinpack.draw(ctx, 'hitlighting', f.x - fs / 2, f.y - fs / 2, fs, fs, 1);
+      }
+      ctx.globalAlpha = 1;
+    }
+
     /* 判定弹窗 */
     var pw = performance.now();
     for (var i = 0; i < 6; i++) { }
@@ -536,8 +550,28 @@ var OSU = window.Osu = window.Osu || {};
         /* 判定文字跟随击打点（osu 的判定贴在音符附近），无坐标时才落回底部中央 */
         var px = (it.x != null && isFinite(it.x) && it.x > 0) ? it.x : l.w / 2;
         var py = (it.y != null && isFinite(it.y) && it.y > 0) ? it.y - 46 : l.h * 0.70;
-        if (pal.light) ctx.strokeText(it.name, px, py - age * 22);
-        ctx.fillText(it.name, px, py - age * 22);
+        /* 有皮肤判定图（hit300/hit100/hit50/hit0、mania-hit*）就画图，没有才回退文字 */
+        var jk = null, P = OSU.skinpack;
+        if (P) {
+          var jm = { PERFECT: 'hit300', GREAT: 'hit300', OK: 'hit100', GOOD: 'hit100', MEH: 'hit50', MISS: 'hit0', BREAK: 'hit0' };
+          var cand = jm[String(it.name || '').toUpperCase()];
+          if (cand) {
+            if (S.mode === 'mania' && P.has('mania-' + cand)) cand = 'mania-' + cand;
+            if (P.has(cand)) jk = cand;
+          }
+        }
+        if (jk) {
+          var im = P.img(jk);
+          if (im && im.width) {
+            var jh = l.h * 0.12 * (1 - age * 0.15);
+            var jwd = jh * (im.width / im.height);
+            ctx.shadowBlur = 0;
+            P.draw(ctx, jk, px - jwd / 2, py - jh / 2 + 12 - age * 22, jwd, jh, Math.min(1, 0.25 + 0.75 * (1 - age) * 1.6));
+          }
+        } else {
+          if (pal.light) ctx.strokeText(it.name, px, py - age * 22);
+          ctx.fillText(it.name, px, py - age * 22);
+        }
         ctx.shadowBlur = 0;
       }
       ctx.globalAlpha = 1;

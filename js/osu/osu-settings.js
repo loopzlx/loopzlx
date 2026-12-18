@@ -595,7 +595,7 @@ var OSUS = window.Osu = window.Osu || {};
       addToggle(page, 'judgeText', '显示判定文字', 'PERFECT / GREAT / MISS 等弹字');
       addToggle(page, 'showFps', '显示帧率', '游玩界面右下角显示实时 FPS');
       addHudScale(page);
-      addToggle(page, 'hitLight', '命中光效', '打击时的粒子与扩散环');
+      addToggle(page, 'hitLight', '命中光效', '打击时的粒子、扩散环与皮肤光斑 hitlighting');
       var tip = el('p', 'osu-set-tip', 'osu!lazer 的皮肤、音频设备、语言等系统级选项在此为浏览器实现版：字体与配色跟随站点主题，音频设备由浏览器接管。');
       page.appendChild(tip);
     }
@@ -739,7 +739,7 @@ var OSUS = window.Osu = window.Osu || {};
   var EN = {
     '显示判定文字': 'Judgement text', 'PERFECT / GREAT / MISS 等弹字': 'pop-up PERFECT / GREAT / MISS',
     '显示帧率': 'Show FPS', '游玩界面右下角显示实时 FPS': 'live FPS counter in the bottom-right',
-    '命中光效': 'Hit lighting', '打击时的粒子与扩散环': 'particles and shockwave on every hit',
+    '命中光效': 'Hit lighting', '打击时的粒子、扩散环与皮肤光斑 hitlighting': 'particles, shockwaves and the skin\'s hitlighting sprite on every hit',
     '本地档案': 'Local profiles', '每套档案独立保存 PB 与本地榜；切档等于换一整套成绩，互不污染': 'each profile keeps its own PB and local boards — switching is like swapping scorebooks',
     '计分系统 / Score Mode': 'Score mode', 'V1 连击加成计分（本项目近似）；V2 当前归一化分数模型。': 'V1 rewards combo; V2 is the normalised model used now.',
     '切换至 ScoreV1': 'Switch to ScoreV1', '切换至 ScoreV2': 'Switch to ScoreV2',

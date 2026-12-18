@@ -1,6 +1,12 @@
 {
-  "version": "7.63.0",
+  "version": "7.64.0",
   "items": [
+    {
+      "version": "7.64.0",
+      "date": "2026-12-18",
+      "note": "皮肤第三轮：mania 舞台/光柱、判定图、命中光斑",
+      "noteEn": "Skin round 3: mania stage & key lights, judgement sprites, hitlighting"
+    },
     {
       "version": "7.63.0",
       "date": "2026-12-18",
@@ -12,12 +18,6 @@
       "date": "2026-12-18",
       "note": "歌单 NEXT 判定改成谱面对象恒等，修复歌单里不出现 NEXT",
       "noteEn": "playlist NEXT now keyed by chart identity, fixing missing NEXT inside playlists"
-    },
-    {
-      "version": "7.62.0",
-      "date": "2026-12-18",
-      "note": "删日语；修歌单退出后仍出 NEXT；.osk 加载原版皮肤贴图",
-      "noteEn": "drop Japanese; fix playlist NEXT leaking into normal play; real .osk skin textures"
     }
   ]
 }

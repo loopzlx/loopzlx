@@ -452,3 +452,11 @@ npm run release -- --patch --note "中文" --noteEn "English" [--push]
 - 接水果：水果按类型取 `fruit-apple/orange/grapes/pear`（`n.ci % 4`）、水滴 `fruit-drop`、香蕉 `fruit-banana`，尺寸 3.4×判定半径；接盘用 `fruit-catcher-idle`（hyperdash 时 `fruit-catcher-kiai`），高度按 `l.h*0.15` 封顶、底边贴判定带，缺图回落原来的碗形 `platePath`。
 - 残影根因：`bgCanvas` 是**半透明**渐变，每帧 `drawImage` 叠加在旧帧上，不清画布就会留一串旧帧（皮肤贴图下最明显：接近环像回声、水果拖尾巴）。`G.render()` 开头补 `ctx.clearRect(0,0,l.w,l.h)`，无皮模式同样受益。
 - `skinpack.MAP` 新增：`sliderb0–9`→sliderb、`fruit-drop`、`fruit-banana`、`fruit-catcher-idle/kiai`（catcher/catcherKiai）、`fruit-ryuuta`→apple。
+
+### §40 皮肤第三轮：mania 舞台 / 判定图 / 命中光斑（7.64.0）
+
+- **mania stage**：`osu-mode-mania.js` 的 `draw` 在分隔线之后接 `mania-stage-left/right/bottom/light`。左右立柱按图片宽高比缩到 `min(lw*1.2, l.h*ratio*0.5)` 宽、满高；底部舞台按判定线宽度 `l.w` 铺、最高 `l.h*0.22`；按键光柱用 `S.held[c]` 满亮、松开后按 `M.litAt[c]` 180ms 淡出，`stageLight0..9` 缺失时回退通用 `stageLight`，按列宽横向拉伸到判定线高度。
+- **长条**：`mania-note1h/2h` 有图就纵向拉伸成 hold 身体（断条 alpha .5），没有才回退原来的渐变圆角条。
+- **判定图**：`osu-game.js` 判定弹窗块里 `GREAT/PERFECT→hit300`、`OK/GOOD→hit100`、`MEH→hit50`、`MISS/BREAK→hit0`，mania 优先 `mania-hit*`；有图就画图（高度 `l.h*0.12`、随 age 上浮淡出），没图才回退原文字。`judgeText` 开关同时管两者。
+- **hitlighting**：`osu-core.js` 新增 `flashes` 队列 + `OSU.flash/fxFlashes`，`addHit` 里入队（受 `hitLight` 开关约束，无坐标不入队）；`G.render` 在弹窗前画，尺寸 `min(l.w,l.h)*(0.34+0.22*age)`、520ms 淡出。设置项说明同步改成"粒子、扩散环与皮肤光斑 hitlighting"（中英都改了，`applyLang` 是精确文本查表，别只改中文）。
+- **调试经验**：headless 截图（dpr2 全屏）耗时 300–700ms，620ms 生命周期的弹窗/光斑经常被拍到尾巴只剩 5% alpha，看起来像"没画出来"。要验证外观就 monckey-patch `OSU.fxPopups/fxFlashes` 返回 `t: performance.now()` 的假数据再截图；`ctx.getImageData` 读数能直接确认是否画上。

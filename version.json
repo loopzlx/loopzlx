@@ -1,7 +1,13 @@
 {
-  "version": "7.63.0",
+  "version": "7.64.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.64.0",
+      "date": "2026-12-18",
+      "note": "皮肤第三轮：mania 舞台/光柱、判定图、命中光斑",
+      "noteEn": "Skin round 3: mania stage & key lights, judgement sprites, hitlighting"
+    },
     {
       "version": "7.63.0",
       "date": "2026-12-18",
