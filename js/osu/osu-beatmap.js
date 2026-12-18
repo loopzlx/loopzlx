@@ -82,7 +82,7 @@ var OSU = window.Osu = window.Osu || {};
     /* TimingPoints：保留红线 BPM 与绿线 Slider Velocity；动态按物件时间取值 */
     var timingPoints=[], bpm=0, sliderMultiplier=num('SliderMultiplier',1.4), tickRate=num('SliderTickRate',1);
     var tp=text.split('[TimingPoints]')[1];
-    if(tp){tp=tp.split('[')[0];tp.split('\n').forEach(function(line){var p=line.trim().split(',');if(p.length<2)return;var t=parseFloat(p[0]),beat=parseFloat(p[1]),sv=1,eff=0;if(p.length>7){eff=parseInt(p[7],10)||0;if(beat<0)sv=Math.max(.1,Math.min(10,100/Math.abs(beat)));}if(isFinite(t)&&isFinite(beat)&&beat!==0){/* uninherited 按 beatLength 正负判定（官方就是这条规则），p[7] 是 effects 位，bit0 = kiai */timingPoints.push({time:t,beatLength:beat,sv:sv,uninherited:beat>0,kiai:(eff&1)===1});if(!bpm&&beat>0)bpm=Math.round(60000/beat);}});}
+    if(tp){tp=tp.split('[')[0];tp.split('\n').forEach(function(line){var p=line.trim().split(',');if(p.length<2)return;var t=parseFloat(p[0]),beat=parseFloat(p[1]),sv=1,eff=0;if(p.length>7){eff=parseInt(p[7],10)||0;if(beat<0)sv=Math.max(.1,Math.min(10,100/Math.abs(beat)));}if(isFinite(t)&&isFinite(beat)&&beat!==0){/* uninherited 按 beatLength 正负判定（官方就是这条规则），p[7] 是 effects 位，bit0 = kiai */timingPoints.push({time:t,beatLength:beat,sv:sv,uninherited:beat>0,kiai:(eff&1)===1,sampleSet:parseInt(p[3],10)||0});if(!bpm&&beat>0)bpm=Math.round(60000/beat);}});}
     timingPoints.sort(function(a,b){return a.time-b.time;});
     function timingAt(ms){var active={beatLength:60000/(bpm||120),sv:1};for(var ti=0;ti<timingPoints.length&&timingPoints[ti].time<=ms;ti++){var tp0=timingPoints[ti];if(tp0.uninherited)active.beatLength=tp0.beatLength;else active.sv=tp0.sv;}return active;}
 
@@ -120,7 +120,20 @@ var OSU = window.Osu = window.Osu || {};
       if (!isFinite(x) || !isFinite(time)) continue;
       var hs = parseInt(q[4], 10) || 0;
       var obj = { x: x, y: y, time: time / 1000, hitSound: hs, type: 'circle', newCombo: !!(type & 4), comboSkip: (type >> 4) & 7 };
+      /* hitSample = "normalSet:additionSet:index:volume:filename"，0 = 跟随 timing point */
+      function pickSample(idx) {
+        var raw = q[idx];
+        if (!raw || raw.indexOf(':') < 0) return;
+        var sp = raw.split(':');
+        var ns = parseInt(sp[0], 10) || 0, as = parseInt(sp[1], 10) || 0;
+        if (ns) obj.sampleSet = ns;
+        if (as) obj.addSet = as;
+        var vol = parseInt(sp[3], 10);
+        if (vol > 0) obj.volume = vol;
+        if (sp[4]) obj.sampleFile = sp[4];
+      }
 
+      if (!(type & 128) && !(type & 2) && !(type & 8)) pickSample(5);   /* 纯 circle 的 hitSample */
       if (type & 128) {                     /* mania hold */
         obj.type = 'hold';
         var endT = parseInt((q[5] || '').split(':')[0], 10) / 1000;
@@ -135,6 +148,7 @@ var OSU = window.Osu = window.Osu || {};
         for (var ci = 1; ci < cs2.length; ci++) { var xy=cs2[ci].split(':');if(xy.length>=2){var px=parseFloat(xy[0]),py=parseFloat(xy[1]);if(isFinite(px)&&isFinite(py))pts.push({x:px,y:py});} }
         var timing=timingAt(time), beatMs=timing.beatLength>0?timing.beatLength:500, sv=timing.sv||1;
         var path=sliderPath(curveType,pts,length), endpoint=sliderPoint(path,1);
+        pickSample(10);   /* slider 的 hitSample 在第 11 个字段 */
         obj.endX=endpoint.x;obj.endY=endpoint.y;obj.pts=pts;obj.curveType=curveType;obj.path=path;
         obj.slides=slides;obj.length=length;obj.sliderVelocity=sv;obj.tickRate=tickRate;
         obj.tickDistance=100*sliderMultiplier*sv/Math.max(.1,tickRate);
@@ -145,6 +159,7 @@ var OSU = window.Osu = window.Osu || {};
         obj.type = 'spinner';
         var endT2 = parseInt((q[5] || '').split(':')[0], 10) / 1000;
         obj.endTime = isFinite(endT2) ? endT2 : obj.time + 2;
+        pickSample(6);
         obj.x = null; obj.y = null;
       } else {
         obj.type = 'circle';

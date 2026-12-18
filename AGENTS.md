@@ -593,3 +593,14 @@ npm run release -- --patch --note "中文" --noteEn "English" [--push]
 - **inputoverlay**：`inputoverlay-key` 存在才出现 `#osu-inputov`（原版也是皮肤件）；`inputoverlay-background` 当外框。格子按模式生成——mania 用 `S.keys`、taiko 固定 Z/X/C/V、catch ←/→、std Z/X。`pack.layoutInput()` 在 `applyUi` 与 `G.start` 的 `impl.reset()` **之后**各调一次（reset 才定下 `S.keys/S.held`，早调会按上一个模式的键位排）；`pack.updateInput(S.held)` 挂在 `G.updateHud` 开头，只翻 `is-down` 类。
   - 位置：贴底居中（`left:50%`），并在 `updateInput` 里量 `#osu-pads` 高度往上抬 10px 躲开触屏键条（放左下会和分数/COMBO/HP 打架）。
 - 测试皮肤 `/tmp/skin-pause.osk`（自造：三颗暂停图 + ranking 字母 + inputoverlay），生成脚本 `/tmp/mkskin3.py`；截图 `/tmp/a11y/t92-pause.png`（三颗贴图暂停）、`t93-input.png`（mania 4K 键位浮层，D 亮）、`t93-result.png`（金色 SS 贴图）。
+
+## §54 7.80.0 音效分套 + 三片按钮 + 评级贴图收口
+
+- **音效三套采样**：`AUDIO_MAP` 不再把 `normal-hitnormal / soft-hitnormal` 全拍平成一个 key，改成 `snd:<set>:<hitxxx>`；表里没写的 `<set>-hitfinish|hitwhistle` 由 `soundKey()` 正则补。表里两份 AUDIO_MAP 依旧各存一份、内容必须一致（历史遗留）。
+- **采样集选择**：`osu-beatmap.js` 的 timing point 解析补 `sampleSet = parseInt(p[3])`；物件解析补 `hitSample`（circle=q[5]、slider=q[10]、spinner=q[6]，格式 `normalSet:additionSet:index:volume:file`）→ `obj.sampleSet/addSet/volume`。`OSU.sampleAt(ms)` 用 timing point 定 set、用最近物件（二分 + 两侧各看一格，阈值 ±60ms）定 addition 位与音量。
+- **打击音分层**：`A.hitSfx` 先 `snd:<set>:hitnormal` → `snd:hitnormal` 兜底；`hitSound & 2/4/8` 分别叠 `hitwhistle / hitfinish / hitclap`（同样 set 优先、无前缀兜底）；全都没采样才退回程序化 blip。
+- **combobreak**：`OSU.addMiss` 里 `S.combo >= 10` 且非 slider break 时 `A.comboBreak()`（`snd:combobreak`，无采样用双 sawtooth 兜底）。
+- **spinnertick**：std 转盘每转满一圈（`floor(spinsDone)` 增长）播一次 `snd:spinnertick`。
+- **三片式菜单按钮**：`button-left/middle/right` → `btnLeft/btnMiddle/btnRight`；`#osu-menu.has-skin-btn9` 下按钮 `::before/::after` 贴左右端帽、本体 `repeat-x` 平铺中间片，`--btn9-side` 由端帽宽高比 × 34 算出（限 8–60px）。三片齐全才启用，优先于 `menu-button-background`。
+- **评级贴图收口**：`#osu-result-rank.has-skin-rank` 改成 `width:100%; height:1.06em`，用 `text-indent:-9999px` 藏文字（**不能用 font-size:0**，那样 `em` 高度全变 0），保证贴图永不超过左栏宽度；各断点原本给 `#osu-result-rank` 调过的字号会自动带着它缩放。
+- 测试皮肤 `/tmp/skin-snd.osk`（soft/normal 采样 + combobreak + spinnertick）、`/tmp/skin-pause.osk` 追加三片按钮；生成脚本 `/tmp/mksnd.py`、`/tmp/mkskin3.py`。断言：`sampleAt` 返回 `{set:'soft',add:8,vol:70}`，`snd:soft:hitnormal`/`snd:soft:hitfinish`/`snd:combobreak` 均可播。

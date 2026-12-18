@@ -1,6 +1,12 @@
 {
-  "version": "7.79.0",
+  "version": "7.80.0",
   "items": [
+    {
+      "version": "7.80.0",
+      "date": "2026-12-18",
+      "note": "音效按 sample set 分套 + addition 叠层、combobreak、spinnertick、三片式菜单按钮、评级贴图尺寸收口",
+      "noteEn": "Sample-set aware hitsounds with additions, combobreak, spinnertick, 3-slice menu buttons, grade art sizing"
+    },
     {
       "version": "7.79.0",
       "date": "2026-12-18",
@@ -12,12 +18,6 @@
       "date": "2026-12-18",
       "note": "皮肤件扫尾：命中动画帧、菜单底图/welcome/按钮底图、结算 graph 与星标",
       "noteEn": "Skin sweep: hit animation frames, menu background/welcome/buttons, result graph & star"
-    },
-    {
-      "version": "7.77.0",
-      "date": "2026-12-18",
-      "note": "HUD 皮肤补齐：血条填充/危险闪烁、kiai 判定图、spinner 光晕与 logo",
-      "noteEn": "Skin HUD: hp fill & danger blink, kiai hit images, spinner glow & logo"
     }
   ]
 }

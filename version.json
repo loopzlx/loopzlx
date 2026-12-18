@@ -1,7 +1,13 @@
 {
-  "version": "7.79.0",
+  "version": "7.80.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.80.0",
+      "date": "2026-12-18",
+      "note": "音效按 sample set 分套 + addition 叠层、combobreak、spinnertick、三片式菜单按钮、评级贴图尺寸收口",
+      "noteEn": "Sample-set aware hitsounds with additions, combobreak, spinnertick, 3-slice menu buttons, grade art sizing"
+    },
     {
       "version": "7.79.0",
       "date": "2026-12-18",

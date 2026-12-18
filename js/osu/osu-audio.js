@@ -120,11 +120,20 @@ var OSU = window.Osu = window.Osu || {};
     }
   };
 
-  /* 命中音效：跟判定等级走 */
+  /* 命中音效：按 timing point / 物件的 sample set 走（normal｜soft｜drum），
+     whistle(2) / finish(4) / clap(8) 三个 addition 是叠在 hitnormal 上层的 */
   A.hitSfx = function (res) {
     if (!ctx) return;
     if (S.mods.AT) return;
-    if (A.playSnd('snd:hitnormal', .75)) return;
+    var info = OSU.sampleAt ? OSU.sampleAt((S.songTime || 0) * 1000) : null;
+    var set = (info && info.set) || 'normal', add = info ? info.add : 0;
+    var vol = info && info.volume ? info.volume / 100 : 1;
+    var played = A.playSnd('snd:' + set + ':hitnormal', .75 * vol);
+    if (!played) played = A.playSnd('snd:hitnormal', .75 * vol);
+    if (add & 2) { if (!A.playSnd('snd:' + set + ':hitwhistle', .55 * vol)) A.playSnd('snd:hitwhistle', .55 * vol); }
+    if (add & 4) { if (!A.playSnd('snd:' + set + ':hitfinish', .5 * vol)) A.playSnd('snd:hitfinish', .5 * vol); }
+    if (add & 8) { if (!A.playSnd('snd:' + set + ':hitclap', .55 * vol)) A.playSnd('snd:hitclap', .55 * vol); }
+    if (played) return;
     var map = { PERFECT: [520, .16], GREAT: [420, .13], GOOD: [330, .1], OK: [260, .07], MEH: [180, .05] };
     var m = map[res];
     A.blip(m ? m[0] : 260, m ? m[1] : .05, .07);
@@ -134,6 +143,7 @@ var OSU = window.Osu = window.Osu || {};
   /* 模式专属打击音 */
   A.don = function () {
     if (!ctx) return;
+    if (A.playSnd('snd:drum:hitnormal', .85)) return;
     if (A.playSnd('snd:drumHit', .85)) return;
     var t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
     o.frequency.setValueAtTime(210, t);
@@ -148,6 +158,19 @@ var OSU = window.Osu = window.Osu || {};
     A.blip(880, .06, .05, 'square');
   };
   A.catchFruit = function (n) { A.blip(420 + (n || 0) * 20, .1, .06); };
+  /* 断连音：原版 combobreak.wav */
+  A.comboBreak = function () {
+    if (!ctx) return;
+    if (A.playSnd('snd:combobreak', .8)) return;
+    A.blip(300, .18, .06, 'sawtooth');
+    A.blip(180, .22, .05, 'sawtooth');
+  };
+  /* 转盘每转一圈的滴答：spinnertick.wav */
+  A.spinnerTick = function () {
+    if (!ctx) return;
+    if (A.playSnd('snd:spinnertick', .5)) return;
+    A.blip(1150, .03, .04, 'square');
+  };
   A.sliderTick = function () { A.noiseHit(.05, 2600, .02); };
 
   /* 歌曲播放 */

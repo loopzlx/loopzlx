@@ -1484,6 +1484,22 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
 /* 注意：flex 项上写 margin:auto 会吃掉剩余空间、反而不会换行 */
 .skin-welcome { display: block; flex: 0 0 100%; width: auto; max-width: min(320px, 58vw); height: auto; margin: 8px 0 0; align-self: flex-start; opacity: .92; }
 /* menu-button-background 铺在菜单按钮上（文字仍由 CSS 画） */
+/* 三片式按钮：左右端帽贴边、中间横向 repeat-x（原版 button-left/middle/right） */
+#osu-menu.has-skin-btn9 .osu-menu-actions .osu-btn {
+  position: relative; border-color: transparent; overflow: hidden;
+  background-image: var(--skin-btn9-mid); background-repeat: repeat-x;
+  background-size: auto 100%; background-position: left center;
+  padding-left: calc(var(--btn9-side, 22px) + 12px);
+  padding-right: calc(var(--btn9-side, 22px) + 12px);
+}
+#osu-menu.has-skin-btn9 .osu-menu-actions .osu-btn::before,
+#osu-menu.has-skin-btn9 .osu-menu-actions .osu-btn::after {
+  content: ''; position: absolute; top: 0; bottom: 0; width: var(--btn9-side, 22px);
+  background-repeat: no-repeat; background-size: 100% 100%;
+}
+#osu-menu.has-skin-btn9 .osu-menu-actions .osu-btn::before { left: 0; background-image: var(--skin-btn9-left); }
+#osu-menu.has-skin-btn9 .osu-menu-actions .osu-btn::after { right: 0; background-image: var(--skin-btn9-right); }
+#osu-menu.has-skin-btn9.has-skin-btnbg .osu-menu-actions .osu-btn { background-image: var(--skin-btn9-mid); }
 #osu-menu.has-skin-btnbg .osu-menu-actions .osu-btn {
   background-image: var(--skin-btnbg);
   background-size: 100% 100%; background-repeat: no-repeat;
@@ -2423,9 +2439,13 @@ body[data-osu-mode="catch"] .osu-hud .hud-hits { bottom: calc(78px + env(safe-ar
 }
 
 /* 结算评级字母贴图 */
+/* 评级贴图：宽高跟着 #osu-result-rank 自己的字号走（各断点已经调过字号），
+   所以只在框内 contain，不让图把左栏撑宽；文字用缩进藏起来、不用 font-size:0，免得 em 尺寸失效 */
 #osu-result-rank.has-skin-rank {
+  width: 100%; height: 1.06em; display: block;
   background-position: center; background-repeat: no-repeat; background-size: contain;
   color: transparent !important; -webkit-text-fill-color: transparent;
+  text-indent: -9999px; overflow: visible;
 }
 
 /* 左下角键位提示（只有皮肤带 inputoverlay-key 时才挂） */

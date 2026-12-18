@@ -502,7 +502,36 @@ var OSU = window.Osu = window.Osu || {};
     }
   };
 
+  /* 当前时刻的采样集与 addition 位：timing point 定 set，最近的物件定 whistle/finish/clap 与音量。
+     判定时刻和物件时间是同一帧对齐的，所以 ±60ms 内取最近一个物件足够。 */
+  OSU.sampleAt = function (ms) {
+    var ch = S.chart || {};
+    var SET = { 1: 'normal', 2: 'soft', 3: 'drum' };
+    var set = 'normal', tp = ch.timingPoints || [];
+    for (var i = 0; i < tp.length && tp[i].time <= ms; i++) {
+      if (tp[i].sampleSet && SET[tp[i].sampleSet]) set = SET[tp[i].sampleSet];
+    }
+    var objs = ch.objects || [], best = null, bestD = 60;
+    /* 物件按 time 升序，二分到最近再往两边看一格 */
+    var lo = 0, hi = objs.length - 1, at = -1;
+    while (lo <= hi) { var mid = (lo + hi) >> 1; var t = objs[mid].time * 1000; if (t <= ms) { at = mid; lo = mid + 1; } else hi = mid - 1; }
+    [at, at + 1].forEach(function (k) {
+      var o = objs[k]; if (!o) return;
+      var d = Math.abs(o.time * 1000 - ms);
+      if (d <= bestD) { bestD = d; best = o; }
+    });
+    var info = { set: set, add: 0, volume: 0 };
+    if (best) {
+      if (best.sampleSet && SET[best.sampleSet]) info.set = SET[best.sampleSet];
+      info.add = best.hitSound || 0;
+      info.volume = best.volume || 0;
+    }
+    return info;
+  };
+
   OSU.addMiss = function (x, y, isBreak) {
+    /* 断连音：combo 已经攒起来过才响，开局连掉不吵 */
+    if (!isBreak && S.combo >= 10 && OSU.audio && OSU.audio.comboBreak) OSU.audio.comboBreak();
     S.combo = 0;
     S.counts[isBreak ? 'BREAK' : 'MISS'] = (S.counts[isBreak ? 'BREAK' : 'MISS'] || 0) + 1;
     /* Slider break 只断 combo/扣血，不作为 accuracy 的一个 Miss 判定。 */

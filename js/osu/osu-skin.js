@@ -35,7 +35,8 @@
     'pause-replay': 'pauseReplay', 'pause-back': 'pauseBack',
     'pause-overlay': 'pauseOverlay', 'pause-button': 'pauseButton',
     'menu-background': 'menuBg', 'menu-background-old': 'menuBgOld',
-    'menu-button-background': 'menuBtnBg', 'welcome_text': 'welcomeText', 'star2': 'star2',
+    'menu-button-background': 'menuBtnBg',
+    'button-left': 'btnLeft', 'button-middle': 'btnMiddle', 'button-right': 'btnRight', 'welcome_text': 'welcomeText', 'star2': 'star2',
     'ranking-panel': 'rankingPanel', 'ranking-perfect': 'rankingPerfect',
     'ranking-graph': 'rankingGraph',
     /* 评级字母贴图（原版结算中间那张大字母） */
@@ -149,14 +150,24 @@
   };
 
   /* zip 里的音效文件名（去扩展名小写）→ 本站 key。只收常用的几类，避免把整包 bgm 塞进库 */
+  /* 音效名 → key。三套采样（normal/soft/drum）分开存，播放时按 timing point 选；
+     不在表里的 <set>-<hitxxx> 交给 soundKey() 的正则收（finish/whistle 就那么来的） */
   var AUDIO_MAP = {
-    'hitnormal': 'snd:hitnormal', 'normal-hitnormal': 'snd:hitnormal', 'soft-hitnormal': 'snd:hitnormal',
-    'hitclap': 'snd:hitclap', 'normal-hitclap': 'snd:hitclap', 'soft-hitclap': 'snd:hitclap',
+    'hitnormal': 'snd:hitnormal', 'hitclap': 'snd:hitclap',
     'hitfinish': 'snd:hitfinish', 'hitwhistle': 'snd:hitwhistle',
+    'normal-hitnormal': 'snd:normal:hitnormal', 'soft-hitnormal': 'snd:soft:hitnormal',
+    'normal-hitclap': 'snd:normal:hitclap', 'soft-hitclap': 'snd:soft:hitclap',
     'drum-hitnormal': 'snd:drumHit', 'normal-hitnormal-drum': 'snd:drumHit',
     'taiko-normal-hitnormal': 'snd:drumHit', 'taiko-normal-hitclap': 'snd:taikoClap',
+    'combobreak': 'snd:combobreak', 'spinnertick': 'snd:spinnertick',
     'sliderslide': 'snd:sliderslide', 'sliderwhistle': 'snd:sliderwhistle'
   };
+  function soundKey(nm) {
+    var k = AUDIO_MAP[nm];
+    if (k) return k;
+    var m = /^(normal|soft|drum)-(hitnormal|hitclap|hitfinish|hitwhistle)$/.exec(nm);
+    return m ? 'snd:' + m[1] + ':' + m[2] : '';
+  }
 
   /* ---------- IndexedDB ---------- */
   var dbP = null;
@@ -441,14 +452,24 @@
   };
 
   /* zip 里的音效文件名（去扩展名小写）→ 本站 key。只收常用的几类，避免把整包 bgm 塞进库 */
+  /* 音效名 → key。三套采样（normal/soft/drum）分开存，播放时按 timing point 选；
+     不在表里的 <set>-<hitxxx> 交给 soundKey() 的正则收（finish/whistle 就那么来的） */
   var AUDIO_MAP = {
-    'hitnormal': 'snd:hitnormal', 'normal-hitnormal': 'snd:hitnormal', 'soft-hitnormal': 'snd:hitnormal',
-    'hitclap': 'snd:hitclap', 'normal-hitclap': 'snd:hitclap', 'soft-hitclap': 'snd:hitclap',
+    'hitnormal': 'snd:hitnormal', 'hitclap': 'snd:hitclap',
     'hitfinish': 'snd:hitfinish', 'hitwhistle': 'snd:hitwhistle',
+    'normal-hitnormal': 'snd:normal:hitnormal', 'soft-hitnormal': 'snd:soft:hitnormal',
+    'normal-hitclap': 'snd:normal:hitclap', 'soft-hitclap': 'snd:soft:hitclap',
     'drum-hitnormal': 'snd:drumHit', 'normal-hitnormal-drum': 'snd:drumHit',
     'taiko-normal-hitnormal': 'snd:drumHit', 'taiko-normal-hitclap': 'snd:taikoClap',
+    'combobreak': 'snd:combobreak', 'spinnertick': 'snd:spinnertick',
     'sliderslide': 'snd:sliderslide', 'sliderwhistle': 'snd:sliderwhistle'
   };
+  function soundKey(nm) {
+    var k = AUDIO_MAP[nm];
+    if (k) return k;
+    var m = /^(normal|soft|drum)-(hitnormal|hitclap|hitfinish|hitwhistle)$/.exec(nm);
+    return m ? 'snd:' + m[1] + ':' + m[2] : '';
+  }
 
   /* ---------- IndexedDB ---------- */
   var dbP = null;
@@ -597,6 +618,22 @@
         menu.style.backgroundRepeat = 'no-repeat, no-repeat';
       } else {
         menu.style.backgroundImage = '';
+      }
+      /* 三片式按钮（button-left/middle/right）：原版就是左右端帽 + 中间横向平铺 */
+      var bl = P.img('btnLeft'), bm = P.img('btnMiddle'), br = P.img('btnRight');
+      if (bl && bm && br) {
+        var hRef = 34;
+        var side = Math.round(hRef * (bl.width / Math.max(1, bl.height)));
+        menu.style.setProperty('--btn9-side', Math.max(8, Math.min(60, side)) + 'px');
+        menu.style.setProperty('--skin-btn9-left', 'url(' + P.url('btnLeft') + ')');
+        menu.style.setProperty('--skin-btn9-mid', 'url(' + P.url('btnMiddle') + ')');
+        menu.style.setProperty('--skin-btn9-right', 'url(' + P.url('btnRight') + ')');
+        menu.classList.add('has-skin-btn9');
+      } else {
+        menu.classList.remove('has-skin-btn9');
+        menu.style.removeProperty('--skin-btn9-left');
+        menu.style.removeProperty('--skin-btn9-mid');
+        menu.style.removeProperty('--skin-btn9-right');
       }
       var btnBg = P.img('menuBtnBg');
       if (btnBg) {
@@ -789,7 +826,7 @@
           var b = String(k).split('/').pop().toLowerCase();
           if (!/\.(wav|ogg|mp3)$/.test(b)) return;
           var nm = b.replace(/\.[^.]+$/, '');
-          var sk = AUDIO_MAP[nm];
+          var sk = soundKey(nm);
           if (!sk) return;
           var lay = k.split('/').length - 1;
           if (!sndPicks[sk] || lay < sndPicks[sk].layers) sndPicks[sk] = { path: k, layers: lay };

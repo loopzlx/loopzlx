@@ -460,6 +460,8 @@ var OSU = window.Osu = window.Osu || {};
           var rawDur = Math.max(0, n.endTime - n.time);
           n.requiredSpins = Math.max(1, Math.trunc(minRps * rawDur + 1e-4));
           n.spinsDone = n.rotation / (Math.PI * 2);
+          var tickN = Math.floor(n.spinsDone);
+          if (tickN > (n._tickN || 0)) { n._tickN = tickN; if (OSU.audio && OSU.audio.spinnerTick) OSU.audio.spinnerTick(); }
           n.progress = n.spinsDone / n.requiredSpins;
           n.bonusRotations = Math.max(0, Math.floor(n.spinsDone - n.requiredSpins));
           if (t > n.endTime) {
