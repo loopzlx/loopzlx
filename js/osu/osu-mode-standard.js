@@ -525,6 +525,10 @@ var OSU = window.Osu = window.Osu || {};
           var ang = Math.atan2(y2 - y1, x2 - x1);
           var tr = rad * 0.8;     /* 原版滑条轨道宽度 = 圆直径 */
           var sa = n.holding ? 1 : bodyAlpha(dt, ar), sbody = n.color || pal.primary;
+          /* skin.ini [Colours]：SliderTrackOverride 改轨道色、SliderBorder 改描边色（unko 是黑轨白边） */
+          var skc = (sp() && sp().colors) || {};
+          var trackCol = skc.sliderTrack || sbody;
+          var borderCol = skc.sliderBorder || 'rgba(255,255,255,.96)';
           if (n.holding && t >= n.time && t <= n.endTime) slideLive = true;
           ctx.globalAlpha = sa;
           /* 只有 sliderb 是"实心条"；sliderb0..9 是滑条球的动画帧（常是空心圆环，铺不出条） */
@@ -536,14 +540,14 @@ var OSU = window.Osu = window.Osu || {};
             var pts0 = n.path && n.path.points;
             var bodyPts = pts0 && pts0.length ? pts0 : [{ x: n.x, y: n.y }, { x: n.ex, y: n.ey }];
             var bsize = rad * 2;
-            tileAlong(ctx, bodyPts, bsize * 0.45, bsize, sbody, n.holding ? 1 : .92, bKey);
+            tileAlong(ctx, bodyPts, bsize * 0.45, bsize, trackCol, n.holding ? 1 : .92, bKey);
           } else {
             /* 轨道：外描边 + 内层，接近 osu 的细长滑条 */
             ctx.strokeStyle = ringDark; ctx.lineWidth = tr * 2.5;
             ctx.lineCap = 'round';
             strokePath();
-            ctx.strokeStyle='rgba(255,255,255,.96)';ctx.lineWidth=tr*2.2;strokePath();
-            ctx.strokeStyle=U.rgba(sbody,n.holding?.95:.82);ctx.lineWidth=tr*1.5;strokePath();
+            ctx.strokeStyle=borderCol;ctx.lineWidth=tr*2.2;strokePath();
+            ctx.strokeStyle=U.rgba(trackCol,n.holding?.95:.82);ctx.lineWidth=tr*1.5;strokePath();
           }
           /* 已跟随的进度用亮色盖一层，滑条走到哪儿一眼能看出来 */
           if (n.holding) {
@@ -571,8 +575,8 @@ var OSU = window.Osu = window.Osu || {};
           } else if (!(tailP && tailP.declared && tailP.declared('sliderEnd'))) {
             /* 皮肤声明了 1×1 的 sliderendcircle 就是要隐藏尾圈，这时什么都不画 */
             ctx.beginPath(); ctx.arc(x2, y2, rad * .62, 0, 6.283);
-            ctx.fillStyle = U.rgba(sbody, .9); ctx.fill();
-            ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = Math.max(2, rad * .09); ctx.stroke();
+            ctx.fillStyle = U.rgba(trackCol, .9); ctx.fill();
+            ctx.strokeStyle = borderCol; ctx.lineWidth = Math.max(2, rad * .09); ctx.stroke();
           }
 
           /* 原版 followpoint：滑条尾巴到下一个物件之间的一串引导点 */

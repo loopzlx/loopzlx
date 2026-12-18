@@ -1,6 +1,12 @@
 {
-  "version": "7.71.0",
+  "version": "7.72.0",
   "items": [
+    {
+      "version": "7.72.0",
+      "date": "2026-12-18",
+      "note": "读全 skin.ini：滑条黑轨白边、ScorePrefix/ComboPrefix 数字字体、ScoreOverlap、CursorSize",
+      "noteEn": "Full skin.ini support: slider track/border colours, ScorePrefix/ComboPrefix digit fonts, ScoreOverlap, CursorSize"
+    },
     {
       "version": "7.71.0",
       "date": "2026-12-18",
@@ -12,12 +18,6 @@
       "date": "2026-12-18",
       "note": "皮肤 UI：掉血残留条、结果页印章、mania 光柱；四模式判定行避让按键区",
       "noteEn": "Skin UI: scorebar-ki damage trail, result stamp, mania stage light; per-mode HUD spacing"
-    },
-    {
-      "version": "7.69.0",
-      "date": "2026-12-18",
-      "note": "皮肤保真：滑条/尾圈/引导点、光标中心层、分数连击数字图、皮肤血条",
-      "noteEn": "Skin fidelity: slider body/tail/follow points, cursor middle layer, score & combo digit sprites, skinned HP bar"
     }
   ]
 }

@@ -1,7 +1,13 @@
 {
-  "version": "7.71.0",
+  "version": "7.72.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.72.0",
+      "date": "2026-12-18",
+      "note": "读全 skin.ini：滑条黑轨白边、ScorePrefix/ComboPrefix 数字字体、ScoreOverlap、CursorSize",
+      "noteEn": "Full skin.ini support: slider track/border colours, ScorePrefix/ComboPrefix digit fonts, ScoreOverlap, CursorSize"
+    },
     {
       "version": "7.71.0",
       "date": "2026-12-18",

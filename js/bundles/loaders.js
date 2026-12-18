@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:loaders v7.71.0 — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:loaders v7.72.0 — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/loaders/osu.js、js/loaders/gamehub.js、js/loaders/celeste.js、js/loaders/tools.js、js/loaders/blog.js */
 /* ==== js/loaders/osu.js ==== */
 /* js/loaders/osu.js —— 把 html/osu/osu.html 片段以覆盖层方式注入主页，不跳转页面

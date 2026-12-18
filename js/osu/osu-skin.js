@@ -198,7 +198,9 @@
             pack.imgs = {}; pack.name = ''; pack.combo = null; pack.snd = {};
             rows.forEach(function (r) {
               if (r.key === '__meta') {
-                pack.name = r.name || ''; pack.combo = r.combo || null; return;
+                pack.name = r.name || ''; pack.combo = r.combo || null;
+                if (r.ini) { try { pack.applyIni(JSON.parse(r.ini)); } catch (e) {} }
+                return;
               }
               if (!r.blob) return;
               if (String(r.key).indexOf('snd:') === 0) {
@@ -247,30 +249,270 @@
     return best;
   }
 
+  function hex3(rgb) {
+    var r = rgb.map(function (x) { return Math.max(0, Math.min(255, parseInt(x, 10) || 0)); });
+    return '#' + r.slice(0, 3).map(function (x) { var v = x.toString(16); return v.length < 2 ? '0' + v : v; }).join('');
+  }
+
+  /* 完整解析 skin.ini：保留重复的 [Mania] 段（一份 ini 里每种键数一段），
+     把 colours / fonts / general / mania 都摊成对象，UI 和渲染层直接读 */
   function parseIni(text) {
-    var combo = [], size = null;
-    var sec = '';
+    var secs = [], cur = null;
     String(text || '').split(/\r?\n/).forEach(function (ln) {
-      ln = ln.trim();
-      if (!ln || ln[0] === ';') return;
+      ln = ln.replace(/\uFEFF/g, '').trim();
+      if (!ln || ln.slice(0, 2) === '//' || ln[0] === ';') return;
       var m = /^\[(.+)\]$/.exec(ln);
-      if (m) { sec = m[1].toLowerCase(); return; }
-      var kv = /^([^:]+):\s*(.+)$/.exec(ln);
-      if (!kv) return;
-      var k = kv[1].trim(), v = kv[2].trim();
-      if (sec === 'colours' && /^combo[1-4]$/i.test(k)) {
-        var rgb = v.split(',').map(function (x) { return parseInt(x, 10); });
-        if (rgb.length >= 3 && !isNaN(rgb[0])) {
-          var hx = '#' + rgb.slice(0, 3).map(function (x) {
-            var v = Math.max(0, Math.min(255, x | 0)).toString(16);
-            return v.length < 2 ? '0' + v : v;
-          }).join('');
-          combo.push(hx);
-        }
-      }
-      if (sec === 'general' && /^cursorsize$/i.test(k)) size = parseFloat(v);
+      if (m) { cur = { name: m[1].trim().toLowerCase(), vals: {} }; secs.push(cur); return; }
+      var i = ln.indexOf(':');
+      if (i < 0 || !cur) return;
+      cur.vals[ln.slice(0, i).trim().toLowerCase()] = ln.slice(i + 1).trim();
     });
-    return { combo: combo, cursorSize: size };
+    function first(name, key) {
+      for (var i = 0; i < secs.length; i++) {
+        if (secs[i].name === name && secs[i].vals[key.toLowerCase()] != null) return secs[i].vals[key.toLowerCase()];
+      }
+      return null;
+    }
+    function rgbOf(name, key) {
+      var v = first(name, key);
+      if (!v) return null;
+      var parts = v.split(',').map(function (x) { return x.trim(); });
+      if (parts.length < 3) return null;
+      return hex3(parts);
+    }
+    var combo = [];
+    for (var ci = 1; ci <= 8; ci++) {
+      var c = rgbOf('colours', 'combo' + ci);
+      if (c) combo.push(c);
+    }
+    var mania = [];
+    secs.forEach(function (sec) {
+      if (sec.name !== 'mania') return;
+      var keys = parseInt(sec.vals.keys, 10);
+      if (!keys) return;
+      mania.push({
+        keys: keys,
+        columnWidth: (sec.vals.columnwidth || '').split(/[,\s]+/).map(function (x) { return parseFloat(x); }).filter(function (x) { return isFinite(x); }),
+        columnStart: parseFloat(sec.vals.columnstart),
+        columnSpacing: (sec.vals.columnspacing || '').split(/[,\s]+/).map(function (x) { return parseFloat(x); }).filter(function (x) { return isFinite(x); }),
+        upsideDown: sec.vals.upsidedown === '1',
+        specialStyle: sec.vals.specialstyle === '1'
+      });
+    });
+    var fonts = {
+      scorePrefix: (first('fonts', 'scoreprefix') || '').trim(),
+      scoreOverlap: parseFloat(first('fonts', 'scoreoverlap')) || 0,
+      comboPrefix: (first('fonts', 'comboprefix') || '').trim(),
+      hitCirclePrefix: (first('fonts', 'hitcircleprefix') || '').trim()
+    };
+    return {
+      sections: secs,
+      combo: combo,
+      cursorSize: parseFloat(first('general', 'cursorsize')) || null,
+      cursorExpand: first('general', 'cursorexpand') === '1',
+      cursorCentre: first('general', 'cursorcentre') === '1',
+      name: first('general', 'name') || '',
+      colors: {
+        sliderBorder: rgbOf('colours', 'sliderborder'),
+        sliderTrack: rgbOf('colours', 'slidertrackoverride'),
+        spinnerApproach: rgbOf('colours', 'spinnerapproachcircle'),
+        hyperDash: rgbOf('colours', 'hyperdash') || rgbOf('catchingthebeat', 'hyperdash'),
+        combo: combo
+      },
+      fonts: fonts,
+      mania: mania
+    };
+  }
+
+  /* 把 ini 结果挂到 pack 上（渲染层读 pack.colors / pack.fonts / pack.maniaFor） */
+  pack.applyIni = function (ini) {
+    if (!ini) return;
+    pack.colors = ini.colors || {};
+    pack.fonts = ini.fonts || {};
+    pack.cursorSize = ini.cursorSize || null;
+    pack.cursorExpand = !!ini.cursorExpand;
+    pack.cursorCentre = !!ini.cursorCentre;
+    pack.maniaSections = ini.mania || [];
+    if (ini.combo && ini.combo.length) pack.combo = ini.combo;
+  };
+
+  pack.maniaFor = function (keys) {
+    var list = pack.maniaSections || [];
+    for (var i = 0; i < list.length; i++) if (list[i].keys === keys) return list[i];
+    return null;
+  };
+
+  /* 皮肤指定的数字字体前缀 → 我们内部的 key 前缀（default-N 收到 comboN，score-N 收到 scoreN） */
+  pack.digitBase = function (kind) {
+    var f = pack.fonts || {};
+    var pref = String((kind === 'score' ? f.scorePrefix : f.comboPrefix) || '').toLowerCase().replace(/\\/g, '/').trim();
+    pref = pref.split('/').pop().replace(/[^a-z]/g, '');
+    if (kind === 'score') {
+      if (pref === 'score' && pack.img('score0')) return 'score';
+      if (pref === 'default' && pack.img('combo0')) return 'combo';
+    } else {
+      if (pref === 'default' && pack.img('combo0')) return 'combo';
+      if (pref === 'score' && pack.img('score0')) return 'score';
+    }
+    if (kind === 'combo') return pack.img('combo0') ? 'combo' : (pack.img('score0') ? 'score' : '');
+    return pack.img('score0') ? 'score' : (pack.img('combo0') ? 'combo' : '');
+  };
+
+  /* 皮肤图的 objectURL（给 DOM/CSS 用，比如 HP 条、分数数字），按 img 缓存一份 */
+  pack.url = function (k) {
+    var im = pack.imgs[k];
+    if (!im) return '';
+    if (!im._url) {
+      try {
+        var cv = document.createElement('canvas');
+        cv.width = im.width; cv.height = im.height;
+        cv.getContext('2d').drawImage(im, 0, 0);
+        im._url = cv.toDataURL('image/png');
+      } catch (e) { im._url = ''; }
+    }
+    return im._url;
+  };
+  pack.img = function (k) { var im = pack.imgs[k]; return blankIm(im) ? null : im; };
+  /* 原版 hitcircle 是灰白图，靠 combo 色染上去；这里用离屏 source-in 染色并缓存 */
+  var tintCache = {};
+  pack.tinted = function (k, color, w, h) {
+    var im = pack.imgs[k];
+    if (!im) return null;
+    w = Math.max(8, Math.round(w)); h = Math.max(8, Math.round(h));
+    var key = k + '|' + color + '|' + w + 'x' + h;
+    if (tintCache[key]) return tintCache[key];
+    var cv = document.createElement('canvas');
+    cv.width = w; cv.height = h;
+    var c2 = cv.getContext('2d');
+    c2.drawImage(im, 0, 0, w, h);
+    c2.globalCompositeOperation = 'source-in';
+    c2.fillStyle = color;
+    c2.fillRect(0, 0, w, h);
+    tintCache[key] = cv;
+    return cv;
+  };
+  pack.clearTint = function () { tintCache = {}; };
+
+  pack.draw = function (ctx, k, x, y, w, h, alpha) {
+    var im = pack.imgs[k];
+    if (!im) return false;
+    var a0 = ctx.globalAlpha;
+    if (alpha != null) ctx.globalAlpha = a0 * alpha;
+    ctx.drawImage(im, x, y, w, h);
+    ctx.globalAlpha = a0;
+    return true;
+  };
+
+  /* zip 里的音效文件名（去扩展名小写）→ 本站 key。只收常用的几类，避免把整包 bgm 塞进库 */
+  var AUDIO_MAP = {
+    'hitnormal': 'snd:hitnormal', 'normal-hitnormal': 'snd:hitnormal', 'soft-hitnormal': 'snd:hitnormal',
+    'hitclap': 'snd:hitclap', 'normal-hitclap': 'snd:hitclap', 'soft-hitclap': 'snd:hitclap',
+    'hitfinish': 'snd:hitfinish', 'hitwhistle': 'snd:hitwhistle',
+    'drum-hitnormal': 'snd:drumHit', 'normal-hitnormal-drum': 'snd:drumHit',
+    'taiko-normal-hitnormal': 'snd:drumHit', 'taiko-normal-hitclap': 'snd:taikoClap',
+    'sliderslide': 'snd:sliderslide', 'sliderwhistle': 'snd:sliderwhistle'
+  };
+
+  /* ---------- IndexedDB ---------- */
+  var dbP = null;
+  function db() {
+    if (dbP) return dbP;
+    dbP = new Promise(function (res, rej) {
+      if (!('indexedDB' in window)) { rej(new Error('no idb')); return; }
+      var req = indexedDB.open(DB_NAME, DB_VER);
+      req.onupgradeneeded = function () {
+        var d = req.result;
+        if (!d.objectStoreNames.contains(STORE)) d.createObjectStore(STORE, { keyPath: 'key' });
+      };
+      req.onsuccess = function () { res(req.result); };
+      req.onerror = function () { rej(req.error || new Error('idb fail')); };
+      req.onblocked = function () { rej(new Error('idb blocked')); };
+    });
+    return dbP;
+  }
+
+  function tx(mode, fn) {
+    return db().then(function (d) {
+      return new Promise(function (res, rej) {
+        var t = d.transaction(STORE, mode), st = t.objectStore(STORE), out = null;
+        out = fn(st);
+        t.oncomplete = function () { res(out && out.result !== undefined ? out.result : out); };
+        t.onerror = function () { rej(t.error || new Error('tx fail')); };
+        t.onabort = function () { rej(t.error || new Error('tx abort')); };
+      });
+    });
+  }
+
+  function bytesToImg(blob) {
+    return new Promise(function (res, rej) {
+      var url = URL.createObjectURL(blob), im = new Image();
+      im.onload = function () { res(im); };
+      im.onerror = function () { URL.revokeObjectURL(url); rej(new Error('decode fail')); };
+      im.src = url;
+    });
+  }
+
+  /* ---------- 读取 / 恢复 ---------- */
+  pack.restore = function () {
+    return db().then(function (d) {
+      return new Promise(function (res) {
+        var t = d.transaction(STORE, 'readonly'), st = t.objectStore(STORE), rows = [];
+        var rq = st.openCursor();
+        rq.onsuccess = function () {
+          var c = rq.result;
+          if (c) { rows.push(c.value); c.continue(); return; }
+          t.oncomplete = function () {
+            var jobs = [];
+            pack.imgs = {}; pack.name = ''; pack.combo = null; pack.snd = {};
+            rows.forEach(function (r) {
+              if (r.key === '__meta') {
+                pack.name = r.name || ''; pack.combo = r.combo || null; return;
+              }
+              if (!r.blob) return;
+              if (String(r.key).indexOf('snd:') === 0) {
+                if (OSU.audio && OSU.audio.decode) {
+                  jobs.push(OSU.audio.decode(r.blob).then(function (buf) { pack.snd[r.key] = buf; }).catch(function () {}));
+                }
+                return;
+              }
+              jobs.push(bytesToImg(r.blob).then(function (im) {
+                im._key = r.key; pack.imgs[r.key] = im;
+              }).catch(function () {}));
+            });
+            Promise.all(jobs).then(function () {
+              pack.ready = Object.keys(pack.imgs).length > 0;
+              if (OSU.settings && pack.combo && OSU.setOskSkin) OSU.setOskSkin(pack.name, pack.combo);
+              res(pack);
+            });
+          };
+        };
+        rq.onerror = function () { res(pack); };
+      });
+    }).catch(function () { return pack; });
+  };
+
+  /* ---------- 解析 .osk ---------- */
+  function baseName(p) {
+    var b = String(p).split('/').pop().split('\\').pop();
+    var hd = /@2x/i.test(b);
+    var n = b.replace(/\.[^.]+$/, '').replace(/@2x/i, '').trim().toLowerCase();
+    return { key: MAP[n] || '', hd: hd, raw: b };
+  }
+
+  function realZipName(z) {
+    /* 有些皮肤把文件放在子目录里，挑名字最短的那份（根目录优先） */
+    var keys = Object.keys(z.files);
+    var best = {};
+    keys.forEach(function (k) {
+      var f = z.files[k];
+      if (!f || f.dir) return;
+      var b = baseName(k);
+      if (!b.key) return;
+      var cur = best[b.key];
+      var score = (b.hd ? 10 : 0) - (k.split('/').length - 1) * 3;
+      if (!cur || score > cur.score) best[b.key] = { path: k, score: score, hd: b.hd };
+    });
+    return best;
   }
 
   pack.unzip = function () {
@@ -355,14 +597,15 @@
       Object.keys(z.files).forEach(function (k) {
         if (!iniEntry && /(^|\/)skin\.ini$/i.test(k)) iniEntry = z.files[k];
       });
-      var meta = { combo: [], cursorSize: null, name: '' };
+      var meta = { combo: [], cursorSize: null, name: '', ini: null };
       var iniP = iniEntry ? iniEntry.async('string').then(function (txt) {
         var r = parseIni(txt);
-        meta.combo = r.combo; meta.cursorSize = r.cursorSize;
-        var nm = /^\s*Name\s*:\s*(.+)$/im.exec(txt);
-        if (nm) meta.name = nm[1].trim();
+        meta.ini = r;
+        meta.combo = r.colors.combo;
+        meta.cursorSize = r.cursorSize;
+        if (r.name) meta.name = r.name;
         return txt;
-      }).catch(function () {}) : Promise.resolve();
+      }).catch(function (e) { if (window.console) console.warn('[osu] skin.ini parse failed', e); }) : Promise.resolve();
 
       return iniP.then(function () {
         var keys = Object.keys(picks);
@@ -397,13 +640,24 @@
           }));
         }).then(function () {
           if (!rows.length) throw new Error('no usable images');
-          rows.push({ key: '__meta', name: meta.name || file.name.replace(/\.osk$/i, ''), combo: meta.combo });
+          var iniJson = '';
+          if (meta.ini) {
+            try {
+              iniJson = JSON.stringify({
+                colors: meta.ini.colors, fonts: meta.ini.fonts, mania: meta.ini.mania,
+                cursorSize: meta.ini.cursorSize, cursorExpand: meta.ini.cursorExpand,
+                cursorCentre: meta.ini.cursorCentre, combo: meta.ini.combo
+              });
+            } catch (e) {}
+          }
+          rows.push({ key: '__meta', name: meta.name || file.name.replace(/\.osk$/i, ''), combo: meta.combo, ini: iniJson });
           return tx('readwrite', function (st) {
             st.clear();
             rows.forEach(function (r) { st.put(r); });
           }).then(function () {
             pack.name = rows[rows.length - 1].name;
             pack.combo = meta.combo;
+            if (meta.ini) pack.applyIni(meta.ini);
             if (OSU.setOskSkin) OSU.setOskSkin(pack.name, meta.combo);
             return pack.restore();
           }).then(function () {

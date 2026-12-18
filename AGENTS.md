@@ -513,3 +513,13 @@ npm run release -- --patch --note "中文" --noteEn "English" [--push]
 - **暂停菜单**：去掉本站卡片外壳（`background/border/box-shadow` 全透明），整屏 `rgba(8,6,10,.82) + blur(3px)`，按钮变 340px 宽的半透明横条、字距 .16em，RESUME 粉边、QUIT 红字；`PAUSED` 只留 .42em 字距的小标题。**注意**：暂停按钮不铺皮肤 `pause-retry` 贴图（深底白字会吃掉按钮）。
 - **结算页裸数字排版**：`.osu-res-grid > div` 去掉药丸底，数字 21px、标签 8.5px/字距 .18em；分数与 BEST 都走 `OSU.skinDigits`（`rollScore` 改成 `setNumText` 每帧重拼 img）；`.osu-res-dist-legend` 隐藏（数字已在上面列过，留彩条即可）。
 - 新增 `OSU.skinDigits` 导出给 UI 层复用。
+
+## §47 7.72.0 读全 skin.ini（皮肤自带排版/配色）
+
+- **重写 `parseIni`**：以前只抓 Combo1-4 + CursorSize，且 **文件里还留着第二份旧 parseIni 把我的新版覆盖掉**（表现为 `r.colors undefined` → ini 解析整段被 catch 吞掉，皮肤名退回文件名）。现在保留 `sections` 数组（`[Mania]` 会有好几段，按 Keys 区分），输出 `colors / fonts / mania / cursorSize / cursorExpand / cursorCentre / name`。
+- `pack.applyIni(ini)` 挂到 pack 上；`__meta` 行把 ini 摘要 JSON 一起存库，`restore()` 里还原（换页/刷新不用重导皮肤）。
+- **滑条配色**：`[Colours] SliderTrackOverride` → 轨道填充色（unko 是 `0,0,0` 纯黑）、`SliderBorder` → 白描边。之前一律用 combo 色，所以"加载了皮肤还是粉条"，这是本轮最直观的一处修正。
+- **数字字体前缀**：`pack.digitBase(kind)` 读 `[Fonts] ScorePrefix / ComboPrefix`（`default` → comboN、`score` → scoreN），HUD 分数/精度/连击/结算分数都走它；`ScoreOverlap` 变成 `<img style="margin-right:-x px">`（unko 的 5 → -2.5px，原版那种数字紧贴）。
+- **光标**：`CursorSize` 现在乘进 `csz`（以前只认站点设置里的光标大小）。
+- `pack.maniaFor(keys)` 已能按谱面键数取到对应 `[Mania]` 段（ColumnWidth/ColumnStart/ColumnSpacing/UpsideDown 都解析好了），**还没接到 mania 的列布局**，留作下一步。
+- 验收：导入 unko 后 `colors={sliderTrack:#000000, sliderBorder:#ffffff}`、`fonts={scorePrefix:default, scoreOverlap:5}`、`mania=[4,1,2,7,8,5]`；std 滑条变黑轨白边、HUD/结算数字走 default 字体。

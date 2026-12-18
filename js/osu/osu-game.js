@@ -515,6 +515,7 @@ var OSU = window.Osu = window.Osu || {};
     }
     if (S.mode === 'std' || S.mode === 'catch') {
       var csz = (OSU.settings ? OSU.settings.num('cursorSize', 100) : 100) / 100;
+      if (OSU.skinpack && OSU.skinpack.cursorSize) csz *= OSU.skinpack.cursorSize;
       var ci = OSU.skinpack && OSU.skinpack.img('cursor');
       if (ci && ci.width) {
         /* 原版皮肤光标：按屏幕高度等比缩放，跟 cursorSize 联动 */
@@ -654,11 +655,14 @@ var OSU = window.Osu = window.Osu || {};
 
   var hudCache = { score: -1, combo: -1, acc: -1, prog: -1, hp: -1, tsec: -1, tkey: '', pp: -1, sHtml: '', cHtml: '', aHtml: '', skinBar: 0, skinBarName: null };
   /* 皮肤自带的数字图（score-N / default-N）→ DOM <img> 片段；缺图返回空串走文字回退 */
-  function skinDigits(txt, prefer) {
+  function skinDigits(txt, kind) {
     var P = OSU.skinpack;
     if (!P) return '';
-    var base = prefer || (P.img('score0') ? 'score' : (P.img('combo0') ? 'combo' : ''));
+    /* 走 skin.ini 的 ScorePrefix / ComboPrefix（default 前缀 = default-N 那套） */
+    var base = P.digitBase ? P.digitBase(kind === 'combo' ? 'combo' : 'score') : '';
     if (!base) return '';
+    var ov = (P.fonts && P.fonts.scoreOverlap) ? Math.max(0, Math.min(10, P.fonts.scoreOverlap)) : 0;
+    var ovStyle = ov ? ' style="margin-right:-' + (ov * 0.5).toFixed(1) + 'px"' : '';
     var out = '', i, ch, k;
     for (i = 0; i < txt.length; i++) {
       ch = txt.charAt(i);
@@ -669,7 +673,7 @@ var OSU = window.Osu = window.Osu || {};
       else if (ch === 'x' || ch === 'X') k = base + 'X';
       else return '';
       if (!P.img(k)) return '';
-      out += '<img alt="" src="' + P.url(k) + '">';
+      out += '<img alt="" src="' + P.url(k) + '"' + ovStyle + '>';
     }
     return out;
   }
