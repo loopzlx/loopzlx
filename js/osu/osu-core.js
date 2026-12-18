@@ -348,12 +348,55 @@ var OSU = window.Osu = window.Osu || {};
     return Math.round((comboPart + accPart) * OSU.modMult() + (S.scoreCatchBonus || 0) + (S.scoreBonus || 0));
   };
 
-  /* 星级：没有真实的 strain 计算，用密度/od/长度做近似（也用于 pp 基准） */
-  /* 星级：按模式各自的难度模型估算（之前四个模式共用一条密度公式，内置演示谱被算成 ★5.5 明显偏高）
-     - mania：NPS × 键数系数（键越多越难读）
-     - taiko：纯 NPS（节奏密度）
-     - catch：NPS + 少量 OD
-     - std：NPS × 滑条占比 + OD */
+  /* ---- 星级：osu!stable 的 legacy strain（aim / speed 两条曲线，400ms 分段取峰值加权） ---- */
+  var STRAIN_SPACING = [[125, 2.5], [110, 2.4], [90, 2.2], [70, 2.0], [45, 1.8], [25, 1.4]];
+  function spacingWeight(d) {
+    for (var i = 0; i < STRAIN_SPACING.length; i++) if (d > STRAIN_SPACING[i][0]) return STRAIN_SPACING[i][1];
+    return 1.0;
+  }
+  function strainCurve(objs, decay, rate) {
+    var cur = 0, peak = 0, sectionEnd = -1, peaks = [], prev = null;
+    for (var i = 0; i < objs.length; i++) {
+      var o = objs[i];
+      if (o.type === 'spinner') continue;                 /* 转盘不计 strain（原版也不算） */
+      var x = o.x, y = o.y;
+      if (o.type === 'slider' && o.endX != null) {
+        /* 折返偶数次停在末端、奇数次回到起点：稳定态的简化取法，不追滑条路径 */
+        if (((o.slides || 1) % 2) === 0) { x = o.endX; y = o.endY; }
+      }
+      var tMs = o.time * 1000;
+      if (!prev) { prev = { t: tMs, x: x, y: y }; sectionEnd = tMs + 400; continue; }
+      var dt = Math.max(0, (tMs - prev.t) / rate);
+      var dist = Math.hypot(x - prev.x, y - prev.y);
+      /* strain 递推：上一段按 decay 衰减 + 这一段的间距权重 */
+      cur = Math.pow(decay, dt / 1000) * cur + spacingWeight(dist);
+      if (tMs > sectionEnd) { peaks.push(peak); peak = 0; sectionEnd = tMs + 400; }
+      if (cur > peak) peak = cur;
+      prev = { t: tMs, x: x, y: y };
+    }
+    peaks.push(peak);
+    peaks.sort(function (a, b) { return b - a; });
+    var sum = 0, w = 1;
+    for (var k = 0; k < peaks.length; k++) { sum += peaks[k] * w; w *= 0.9; }
+    return sum;                                           /* 先给加权峰值和，标定在 strainOf 里做 */
+  }
+  /* 标定系数：osu! 的 star_scaling_factor 是 0.0675×sqrt(峰值和)，
+     但本地没法逐位复刻那套峰值定义，这里改用线性标定 —— 取 K 让内置 demo（EASY，36 物件 ≈1.6★）
+     落在原来密度模型给的值附近，进而让 4–5★ 谱面落在社区常识区间。 */
+  var STRAIN_K = 0.018;
+  /* aim / speed 分别算；总星级 = aim + speed + |aim-speed| * 0.5（extreme_scaling_factor） */
+  OSU.strainOf = function (chart, rate) {
+    if (!chart || !chart.objects || !chart.objects.length) return { rate: 1, aim: 0, speed: 0, stars: 1 };
+    var r = rate || 1;
+    var c = chart._strain;
+    if (c && c.rate === r) return c;
+    var aim = strainCurve(chart.objects, 0.15, r) * STRAIN_K;
+    var speed = strainCurve(chart.objects, 0.3, r) * STRAIN_K;
+    c = chart._strain = { rate: r, aim: aim, speed: speed, stars: aim + speed + Math.abs(speed - aim) * 0.5 };
+    return c;
+  };
+
+  /* 星级：std 走上面的真 strain；taiko / catch / mania 仍是密度模型（各自的 difficulty 模型没实现） */
   OSU.starRating = function (chart) {
     if (!chart || !chart.objects) return 1;
     var objs = chart.objects, n = objs.length || 1;
@@ -370,24 +413,55 @@ var OSU = window.Osu = window.Osu || {};
     } else if (mode === 'catch') {
       stars = 0.55 + 0.95 * Math.pow(nps, 0.80) + od * 0.06;
     } else {
-      var sl = 0;
-      for (var i = 0; i < objs.length; i++) if (objs[i].type === 'slider' || objs[i].type === 'hold') sl++;
-      var slFrac = n ? sl / n : 0;
-      stars = 0.95 + 0.90 * Math.pow(nps, 0.80) * (1 + slFrac * 0.55) + od * 0.06;
+      stars = OSU.strainOf(chart, 1).stars;
     }
     return U.clamp(Math.round(stars * 100) / 100, 1, 9.9);
   };
+  /* 该谱面的星级是不是真 strain（std 才有 aim/speed） */
+  OSU.hasRealStar = function (chart) { return (((chart && chart.mode) || 'std') === 'std'); };
 
-  /* pp 估算：官方公式需要 aim / speed strain，这里用星级 + 长度 + acc + combo + mods 近似，
-     数值对齐社区经验（5★ 2 分钟全连约 200–250pp）。结果页标注 EST。 */
+  /* pp：std 走 osu! ppv2（aim / speed / accuracy 三块 1.1 次幂合成），
+     taiko/catch/mania 仍是经验估算（各自公式没实现），界面按 hasRealStar 决定标不标 EST。 */
   OSU.pp = function (chart) {
-    var stars = OSU.starRating(chart);
-    var lenSec = Math.min(420, Math.max(20, (chart && chart.length) || 60));
-    var acc = OSU.acc() / 100;
+    var mode = (chart && chart.mode) || S.mode || 'std';
     var total = Math.max(1, Math.round(OSU.totalObjects()));
-    var comboFrac = Math.min(1, (S.maxCombo || 0) / total);
-    var base = 2.6 * Math.pow(stars, 2.5) * (1 + 0.004 * lenSec);
-    var pp = base * Math.pow(acc, 5.6) * (0.6 + 0.4 * comboFrac) * OSU.modMult();
+    var acc = OSU.acc() / 100;
+    var combo = S.maxCombo || 0;
+    var misses = (S.counts && (S.counts.MISS || 0)) || 0;
+    if (mode !== 'std') {
+      var starsE = OSU.starRating(chart);
+      var lenSecE = Math.min(420, Math.max(20, (chart && chart.length) || 60));
+      var comboFrac = Math.min(1, combo / total);
+      var baseE = 2.6 * Math.pow(starsE, 2.5) * (1 + 0.004 * lenSecE);
+      var ppE = baseE * Math.pow(acc, 5.6) * (0.6 + 0.4 * comboFrac) * OSU.modMult();
+      if (S.failed) ppE = 0;
+      return Math.max(0, Math.round(ppE));
+    }
+    var md = S.mods || {};
+    var od = chart.od || 5, ar = chart.ar != null ? chart.ar : od;
+    if (md.HR) { od = Math.min(10, od * 1.4); ar = Math.min(10, ar * 1.4); }
+    if (md.EZ) { od = od * 0.5; ar = ar * 0.5; }
+    var st = OSU.strainOf(chart, (S && S.speed) || 1);
+    var aimV = Math.pow(5 * Math.max(1, st.aim / 0.0675) - 4, 3) / 100000;
+    var spdV = Math.pow(5 * Math.max(1, st.speed / 0.0675) - 4, 3) / 100000;
+    var lenB = 0.95 + 0.4 * Math.min(1, total / 2000) + (total > 2000 ? Math.log(total / 2000) / Math.LN10 * 0.5 : 0);
+    aimV *= lenB; spdV *= lenB;
+    var missP = Math.pow(0.97, misses);
+    aimV *= missP; spdV *= missP;
+    var comboSc = Math.min(1, Math.pow(combo, 0.8) / Math.pow(total, 0.8));
+    aimV *= comboSc; spdV *= comboSc;
+    var arB = 0.95;
+    if (ar > 10.33) arB += 0.3 * (ar - 10.33);
+    else if (ar < 8) arB += 0.01 * (8 - ar);
+    var odB = 0.98 + Math.pow(od, 2) / 2500;
+    aimV *= arB * odB; spdV *= odB;
+    var accV = Math.pow(1.52163, od) * Math.pow(acc, 24) * 2.83;
+    accV *= Math.min(1.15, Math.pow(total / 1000, 0.3));
+    accV *= comboSc * missP;
+    var mult = 1.12;
+    if (md.NF) mult *= 0.9;
+    if (md.SO) mult *= 0.95;
+    var pp = Math.pow(Math.pow(aimV, 1.1) + Math.pow(spdV, 1.1) + Math.pow(accV, 1.1), 1 / 1.1) * mult;
     if (S.failed) pp = 0;
     return Math.max(0, Math.round(pp));
   };
@@ -395,6 +469,7 @@ var OSU = window.Osu = window.Osu || {};
   /* 游玩中显示用的 pp：按已打音符比例放出来，开局是 0，越打越接近结算值
      （直接显示 OSU.pp 的话，0 个音符时 acc 默认 100%、combo 权重已经占 60%，一进图就是「满 pp」） */
   OSU.livePp = function (chart) {
+    if (OSU.hasRealStar(chart)) return OSU.pp(chart);
     var full = OSU.pp(chart);
     var total = Math.max(1, Math.round(OSU.totalObjects()));
     var done = Math.max(0, Math.min(1, (S.judged || 0) / total));

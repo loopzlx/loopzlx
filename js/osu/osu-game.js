@@ -183,7 +183,7 @@ var OSU = window.Osu = window.Osu || {};
     S.songEnd = last + 2.2;
     S.lastEnd = last;
     /* 开局 3-2-1：原版从第一个物件前 3 秒开始数，到物件那一刻出 GO */
-    S.cdFirst = S.notes.length ? S.notes[0].time : 0;
+    S.cdFirst = (S.notes.length && !(opts && opts.skipCountdown)) ? S.notes[0].time : 0;
     S.cdShown = 0;
 
     var lead = chart.demo ? 1.0 : 1.6;   /* 演示谱前导缩短，进游戏 2 秒内就能看见第一批音符 */

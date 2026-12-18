@@ -1,7 +1,13 @@
 {
-  "version": "7.86.0",
+  "version": "7.87.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.87.0",
+      "date": "2026-12-18",
+      "note": "星级换成 aim/speed 双 strain（距离+时间敏感，DT 会涨星）、pp 换 ppv2；reset/retry 不再数 3-2-1",
+      "noteEn": "Real aim/speed strain star rating and ppv2 for osu!std; retry/reset no longer plays the start countdown"
+    },
     {
       "version": "7.86.0",
       "date": "2026-12-18",

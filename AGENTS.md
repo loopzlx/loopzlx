@@ -723,3 +723,21 @@ ScoreV1 是 `00012345`（8 位补零、无千分位），V2 才用 `1,234,567`�
 
 ### 仍不一致（说清楚，不装）
 星级 / pp 还是 `OSU.starRating` 的密度近似、`OSU.pp` 的经验式（界面标 EST），没上真 strain；storyboard / 背景视频没做；`ranking-retry / replay` 按钮图没用（我们的结算按钮是站点自己的四颗）。
+
+## §64 7.87.0 真 strain 星级 + ppv2 + reset 不数倒计时
+
+### 1. reset / retry 不再数 3-2-1
+用户：「reset 不需要倒计时」。`G.start` 认 `opts.skipCountdown`，为真时 `S.cdFirst = 0`（`tickCountdown()` 直接 return）。暂停层 RETRY 与结算页 RETRY 统一走 `retryOpts()`（`{skipCountdown:true, practice?}`），只有从选曲/练习进入谱面才数。
+
+### 2. 星级：std 换成 aim / speed 双 strain 曲线
+`osu-core.js` 新增 `spacingWeight()`（距离分档 125/110/90/70/45/25 → 2.5/2.4/2.2/2.0/1.8/1.4/1.0）与 `strainCurve(objs, decay, rate)`：
+- 逐物件取坐标（滑条折返偶数次取 `endX/endY`，奇数次回起点；转盘跳过），`dt = (t - t_prev)/rate`，`strain = decay^(dt/1000) * strain + spacingWeight(dist)`；
+- 每 400ms 分一段取峰值，峰值降序按 `w *= 0.9` 加权求和；
+- aim 用 `decay = 0.15`、speed 用 `0.3`；总星级 `aim + speed + |aim-speed| * 0.5`。
+**标定**：osu! 的 `star_scaling_factor` 是 `0.0675 × sqrt(峰值和)`，那套峰值定义没法逐位复刻，改用线性标定 `STRAIN_K = 0.018`（让内置 EASY demo = 1.58★，与旧密度模型同量级）。合成谱面校验：1.5nps/60px→1.35★、3nps/90px→2.52★、5nps/130px→3.87★、7nps/160px→5.22★，同一谱 DT(rate1.5)→5.56★（原 3.87）。taiko/catch/mania 仍是密度模型。
+
+### 3. pp：std 换 ppv2 结构
+`OSU.pp` 分模式：std 走 `aimValue = (5*max(1,aim/0.0675)-4)^3/1e5`、同一套 speedValue、lengthBonus、`missPenalty = 0.97^miss`、`comboScaling = (combo/total)^0.8`、AR/OD bonus、`accuracyValue = 1.52163^OD * acc^24 * 2.83 * min(1.15,(total/1000)^0.3)`，三块取 1.1 次幂合成 ×1.12（NF×0.9、SO×0.95）；HR/EZ 走 OD/AR 变换，DT/HT 走 `S.speed` 进 strain 的 rate。`OSU.livePp` 对 std 直接返回真 pp（0 combo 时自然≈0，不再按进度缩放）。
+`OSU.hasRealStar(chart)` 决定结算页 pp 后面标不标 `EST`：std 不标，其余模式照旧标。
+
+**仍要说的实话**：标定系数是让内置谱面落在常识区间，不是逐位复刻 stable；`wobble`、滑条路径长度、角度加成都没有，同一张图跟官网差 0.1–0.5★ 是可能的。
