@@ -1,7 +1,13 @@
 {
-  "version": "7.68.0",
+  "version": "7.69.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.69.0",
+      "date": "2026-12-18",
+      "note": "皮肤保真：滑条/尾圈/引导点、光标中心层、分数连击数字图、皮肤血条",
+      "noteEn": "Skin fidelity: slider body/tail/follow points, cursor middle layer, score & combo digit sprites, skinned HP bar"
+    },
     {
       "version": "7.68.0",
       "date": "2026-12-18",

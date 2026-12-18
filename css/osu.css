@@ -426,6 +426,12 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
 .osu-hud .hud-combo { display: flex; align-items: baseline; gap: 2px; }
 .osu-hud .hud-combo b { font-size: clamp(20px, 3vw, 28px); color: #fff; font-variant-numeric: tabular-nums; text-shadow: 0 2px 12px rgba(0,0,0,.7); line-height: 1; }
 .osu-hud .hud-combo i { font-style: normal; font-size: 12px; margin-left: 1px; color: rgba(255,255,255,.7); }
+/* 皮肤数字图（score-N / default-N）拼出来的分数与连击 */
+.osu-hud .hud-score b { white-space: nowrap; }
+.osu-hud .hud-score b img { display: inline-block; height: .86em; width: auto; margin: 0 -.012em; vertical-align: -.07em; }
+.osu-hud .hud-combo b { white-space: nowrap; }
+.osu-hud .hud-combo b img { display: inline-block; height: 1.04em; width: auto; margin: 0 -.015em; vertical-align: -.08em; }
+.osu-hud .hud-hp.is-skin { box-shadow: none; background: transparent; }
 
 /* 判定统计：底部中间一行小字 */
 .osu-hud .hud-hits {

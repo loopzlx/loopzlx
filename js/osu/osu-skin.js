@@ -24,11 +24,22 @@
     'sliderb4': 'sliderb4', 'sliderb5': 'sliderb5', 'sliderb6': 'sliderb6', 'sliderb7': 'sliderb7',
     'sliderb8': 'sliderb8', 'sliderb9': 'sliderb9',
     'sliderfollowcircle': 'sliderfollowcircle',
+    'sliderendcircle': 'sliderEnd',
     'followpoint': 'followpoint',
+    'followpoint-0': 'follow0', 'followpoint-1': 'follow1',
+    'followpoint-2': 'follow2', 'followpoint-3': 'follow3',
+    'scorebar-bg': 'scorebarBg', 'scorebar-colour': 'scorebarColour',
     'hit300': 'hit300', 'hit100': 'hit100', 'hit50': 'hit50', 'hit0': 'hit0',
     'default-0': 'combo0', 'default-1': 'combo1', 'default-2': 'combo2', 'default-3': 'combo3',
     'default-4': 'combo4', 'default-5': 'combo5', 'default-6': 'combo6', 'default-7': 'combo7',
     'default-8': 'combo8', 'default-9': 'combo9',
+    'default-comma': 'comboComma', 'default-dot': 'comboDot',
+    'default-percent': 'comboPercent', 'default-x': 'comboX',
+    'score-0': 'score0', 'score-1': 'score1', 'score-2': 'score2', 'score-3': 'score3',
+    'score-4': 'score4', 'score-5': 'score5', 'score-6': 'score6', 'score-7': 'score7',
+    'score-8': 'score8', 'score-9': 'score9',
+    'score-comma': 'scoreComma', 'score-dot': 'scoreDot',
+    'score-percent': 'scorePercent', 'score-x': 'scoreX',
     'mania-stage-left': 'stageLeft', 'mania-stage-right': 'stageRight',
     'mania-stage-bottom': 'stageBottom', 'mania-stage-light': 'stageLight',
     'mania-stage-hint': 'stageHint',
@@ -65,8 +76,26 @@
     ready: false
   };
 
-  pack.has = function (k) { return !!pack.imgs[k]; };
-  pack.img = function (k) { return pack.imgs[k] || null; };
+  /* 1×1 的贴图在 osu 里是"隐藏这个元素"的占位符（followpoint / sliderendcircle 常这么干），
+     对外一律当不存在；imgs 里仍留着，方便判断"皮肤主动关掉了它" */
+  function blankIm(im) { return !im || im.width <= 1 || im.height <= 1; }
+  pack.declared = function (k) { return !!pack.imgs[k]; };
+  pack.has = function (k) { return !blankIm(pack.imgs[k]); };
+  /* 皮肤图的 objectURL（给 DOM/CSS 用，比如 HP 条、分数数字），按 img 缓存一份 */
+  pack.url = function (k) {
+    var im = pack.imgs[k];
+    if (!im) return '';
+    if (!im._url) {
+      try {
+        var cv = document.createElement('canvas');
+        cv.width = im.width; cv.height = im.height;
+        cv.getContext('2d').drawImage(im, 0, 0);
+        im._url = cv.toDataURL('image/png');
+      } catch (e) { im._url = ''; }
+    }
+    return im._url;
+  };
+  pack.img = function (k) { var im = pack.imgs[k]; return blankIm(im) ? null : im; };
   /* 原版 hitcircle 是灰白图，靠 combo 色染上去；这里用离屏 source-in 染色并缓存 */
   var tintCache = {};
   pack.tinted = function (k, color, w, h) {

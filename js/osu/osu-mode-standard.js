@@ -152,10 +152,11 @@ var OSU = window.Osu = window.Osu || {};
     return false;
   }
   /* 沿滑条路径按步长铺贴图（原版 sliderbody = 同一张 sliderb 首尾相接） */
-  function tileAlong(ctx, pts, step, size, color, alpha) {
+  function tileAlong(ctx, pts, step, size, color, alpha, key) {
     var P = sp();
     if (!P || !pts || pts.length < 2) return;
-    var img = P.tinted('sliderb', U.rgba(color, 1), size, size) || P.img('sliderb');
+    key = key || 'sliderb';
+    var img = P.tinted(key, U.rgba(color, 1), size, size) || P.img(key);
     if (!img) return;
     var a0 = ctx.globalAlpha;
     ctx.globalAlpha = a0 * (alpha == null ? 1 : alpha);
@@ -513,7 +514,8 @@ var OSU = window.Osu = window.Osu || {};
             ctx.globalAlpha = a;
             if (!(skinned && approachRing(ctx, x, y, cr, a))) {
               ctx.beginPath(); ctx.arc(x, y, cr, 0, 6.283);
-              ctx.strokeStyle = pal.text; ctx.lineWidth = 2.5; ctx.stroke();
+              ctx.strokeStyle = 'rgba(255,255,255,.92)';
+              ctx.lineWidth = Math.max(2.6, rad * 0.11); ctx.stroke();
             }
           }
           ctx.globalAlpha = 1;
@@ -525,14 +527,16 @@ var OSU = window.Osu = window.Osu || {};
           var sa = n.holding ? 1 : bodyAlpha(dt, ar), sbody = n.color || pal.primary;
           if (n.holding && t >= n.time && t <= n.endTime) slideLive = true;
           ctx.globalAlpha = sa;
-          var sSkin = hasSkin('sliderb');
+          /* 只有 sliderb 是"实心条"；sliderb0..9 是滑条球的动画帧（常是空心圆环，铺不出条） */
+          var bKey = hasSkin('sliderb') ? 'sliderb' : '';
+          var sSkin = !!bKey;
           function strokePath(){ctx.beginPath();var pts=n.path&&n.path.points;if(pts&&pts.length){ctx.moveTo(M.mx(pts[0].x),M.my(pts[0].y));for(var pi=1;pi<pts.length;pi++)ctx.lineTo(M.mx(pts[pi].x),M.my(pts[pi].y));}else{ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);}ctx.stroke();}
           if (sSkin) {
             /* 原版滑条体：sliderb 沿路径首尾相接铺过去，宽度 = 圆直径 */
             var pts0 = n.path && n.path.points;
             var bodyPts = pts0 && pts0.length ? pts0 : [{ x: n.x, y: n.y }, { x: n.ex, y: n.ey }];
             var bsize = rad * 2;
-            tileAlong(ctx, bodyPts, bsize * 0.45, bsize, sbody, n.holding ? 1 : .92);
+            tileAlong(ctx, bodyPts, bsize * 0.45, bsize, sbody, n.holding ? 1 : .92, bKey);
           } else {
             /* 轨道：外描边 + 内层，接近 osu 的细长滑条 */
             ctx.strokeStyle = ringDark; ctx.lineWidth = tr * 2.5;
@@ -558,10 +562,41 @@ var OSU = window.Osu = window.Osu || {};
             ctx.strokeStyle = 'rgba(20,16,28,.28)'; ctx.lineWidth = 1.4; ctx.stroke();
           }
           if (!n.holding) comboNumber(ctx, x1, y1, rad, n.idx, pal);
-          /* 尾：同色描边，收成一个圆头 */
-          ctx.beginPath(); ctx.arc(x2, y2, rad * .62, 0, 6.283);
-          ctx.fillStyle = U.rgba(sbody, .9); ctx.fill();
-          ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = Math.max(2, rad * .09); ctx.stroke();
+          /* 尾：皮肤有 sliderendcircle 就按原版尺寸（和圆一样大）铺上去，否则收成小圆头 */
+          var tailP = sp();
+          if (tailP && tailP.img('sliderEnd')) {
+            var te = tailP.tinted('sliderEnd', U.rgba(sbody, 1), Math.round(rad * 2), Math.round(rad * 2));
+            if (te) ctx.drawImage(te, x2 - rad, y2 - rad, rad * 2, rad * 2);
+            else tailP.draw(ctx, 'sliderEnd', x2 - rad, y2 - rad, rad * 2, rad * 2, .95);
+          } else if (!(tailP && tailP.declared && tailP.declared('sliderEnd'))) {
+            /* 皮肤声明了 1×1 的 sliderendcircle 就是要隐藏尾圈，这时什么都不画 */
+            ctx.beginPath(); ctx.arc(x2, y2, rad * .62, 0, 6.283);
+            ctx.fillStyle = U.rgba(sbody, .9); ctx.fill();
+            ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = Math.max(2, rad * .09); ctx.stroke();
+          }
+
+          /* 原版 followpoint：滑条尾巴到下一个物件之间的一串引导点 */
+          var nxt = S.notes[i + 1];
+          if (nxt && !nxt.judged && nxt.type !== 'spinner') {
+            var FP = sp(), fpKey = '';
+            if (FP) {
+              if (FP.img('follow0')) fpKey = 'follow' + (Math.floor(t * 8) % 4);
+              else if (FP.img('followpoint')) fpKey = 'followpoint';
+              if (fpKey && !FP.img(fpKey)) fpKey = FP.img('followpoint') ? 'followpoint' : 'follow0';
+            }
+            var gx = M.mx(nxt.x) - x2, gy = M.my(nxt.y) - y2, gl = Math.hypot(gx, gy);
+            if (fpKey && gl > rad * 3.2) {
+              var ux = gx / gl, uy = gy / gl, stepF = rad * 1.55;
+              var s0 = rad * 1.35, s1 = gl - rad * 1.55;
+              var fa = n.holding ? .95 : U.clamp((ar - dt) / (ar * .55), 0, 1);
+              if (fa > .02) {
+                for (var fp = s0; fp <= s1; fp += stepF) {
+                  var fs2 = rad * .58;
+                  FP.draw(ctx, fpKey, x2 + ux * fp - fs2, y2 + uy * fp - fs2, fs2 * 2, fs2 * 2, fa * .85);
+                }
+              }
+            }
+          }
 
           ctx.globalAlpha = 1;
           /* 接近环也画在滑条头 */
@@ -571,7 +606,8 @@ var OSU = window.Osu = window.Osu || {};
             if (!(sSkin && approachRing(ctx, x1, y1, sCr, aNow))) {
               ctx.globalAlpha = aNow;
               ctx.beginPath(); ctx.arc(x1, y1, sCr, 0, 6.283);
-              ctx.strokeStyle = ring; ctx.lineWidth = 2.2; ctx.stroke();
+              ctx.strokeStyle = 'rgba(255,255,255,.92)';
+              ctx.lineWidth = Math.max(2.4, rad * 0.1); ctx.stroke();
               ctx.globalAlpha = 1;
             }
           }

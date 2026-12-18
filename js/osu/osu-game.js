@@ -517,9 +517,10 @@ var OSU = window.Osu = window.Osu || {};
         /* 原版皮肤光标：按屏幕高度等比缩放，跟 cursorSize 联动 */
         var cs = Math.max(18, l.h * 0.14) * csz;
         ctx.drawImage(ci, S.cursor.x - cs / 2, S.cursor.y - cs / 2, cs, cs);
-        ctx.beginPath();
-        ctx.arc(S.cursor.x, S.cursor.y, 3 * csz, 0, 6.283);
-        ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.fill();
+        /* 原版光标 = cursor + cursormiddle（中心那层，半尺寸叠在正中） */
+        var cmImg = OSU.skinpack.img('cursormiddle');
+        if (cmImg && cmImg.width) ctx.drawImage(cmImg, S.cursor.x - cs * .25, S.cursor.y - cs * .25, cs * .5, cs * .5);
+        else { ctx.beginPath(); ctx.arc(S.cursor.x, S.cursor.y, 3 * csz, 0, 6.283); ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.fill(); }
       } else {
         /* 无皮肤：原版 default 光标是一个带柔光的白色圆环 + 中心小点 */
         var rr = 9 * csz;
@@ -648,7 +649,47 @@ var OSU = window.Osu = window.Osu || {};
     ctx.globalAlpha = 1;
   };
 
-  var hudCache = { score: -1, combo: -1, acc: -1, prog: -1, hp: -1, tsec: -1, tkey: '', pp: -1 };
+  var hudCache = { score: -1, combo: -1, acc: -1, prog: -1, hp: -1, tsec: -1, tkey: '', pp: -1, sHtml: '', cHtml: '', skinBar: 0, skinBarName: null };
+  /* 皮肤自带的数字图（score-N / default-N）→ DOM <img> 片段；缺图返回空串走文字回退 */
+  function skinDigits(txt, prefer) {
+    var P = OSU.skinpack;
+    if (!P) return '';
+    var base = prefer || (P.img('score0') ? 'score' : (P.img('combo0') ? 'combo' : ''));
+    if (!base) return '';
+    var out = '', i, ch, k;
+    for (i = 0; i < txt.length; i++) {
+      ch = txt.charAt(i);
+      if (ch >= '0' && ch <= '9') k = base + ch;
+      else if (ch === ',') k = base + 'Comma';
+      else if (ch === '.') k = base + 'Dot';
+      else if (ch === '%') k = base + 'Percent';
+      else if (ch === 'x' || ch === 'X') k = base + 'X';
+      else return '';
+      if (!P.img(k)) return '';
+      out += '<img alt="" src="' + P.url(k) + '">';
+    }
+    return out;
+  }
+  /* 皮肤 scorebar-bg / scorebar-colour：把 HTML 血条换成皮肤图（只在换皮后做一次） */
+  function skinHpBar() {
+    var P = OSU.skinpack;
+    if (!P || !P.img('scorebarBg') || !hud.hp) return false;
+    var bar = hud.hp.parentNode;
+    if (!bar || bar._skinBar === P.name) return true;
+    bar.style.background = 'transparent';
+    bar.style.boxShadow = 'none';
+    bar.style.backgroundImage = 'url(' + P.url('scorebarBg') + ')';
+    bar.style.backgroundSize = '100% 100%';
+    bar.style.backgroundRepeat = 'no-repeat';
+    bar.style.height = '9px';
+    if (P.img('scorebarColour')) {
+      hud.hp.style.backgroundImage = 'url(' + P.url('scorebarColour') + ')';
+      hud.hp.style.backgroundSize = 'auto 100%';
+      hud.hp.style.backgroundRepeat = 'repeat-x';
+    }
+    bar._skinBar = P.name;
+    return !!P.img('scorebarColour');
+  }
   function mmss(sec) {                     /* songTime / songEnd 都是秒 */
     var t = Math.max(0, Math.round(sec));
     var m = Math.floor(t / 60), ss = t % 60;
@@ -657,9 +698,17 @@ var OSU = window.Osu = window.Osu || {};
   G.updateHud = function () {
     if (!hudEl) return;
     var acc = OSU.acc();
-    if (hud.score && hudCache.score !== S.score) { hud.score.textContent = U.fmt(S.score); hudCache.score = S.score; }
+    if (hud.score && hudCache.score !== S.score) {
+      /* 原版分数是皮肤数字拼的（skin.ini 的 ScorePrefix），没数字图才退回文本 */
+      var sHtml = skinDigits(U.fmt(S.score));
+      if (sHtml) { if (hudCache.sHtml !== sHtml) { hud.score.innerHTML = sHtml; hudCache.sHtml = sHtml; } }
+      else hud.score.textContent = U.fmt(S.score);
+      hudCache.score = S.score;
+    }
     if (hud.combo && hudCache.combo !== S.combo) {
-      hud.combo.textContent = S.combo;
+      var cHtml = skinDigits(String(S.combo), 'combo');
+      if (cHtml) { if (hudCache.cHtml !== cHtml) { hud.combo.innerHTML = cHtml; hudCache.cHtml = cHtml; } }
+      else hud.combo.textContent = S.combo;
       if (hud.combo.parentNode) hud.combo.parentNode.classList.toggle('is-zero', !S.combo);
       hudCache.combo = S.combo;
     }
@@ -713,10 +762,17 @@ var OSU = window.Osu = window.Osu || {};
     var frac = S.songEnd ? U.clamp(S.songTime / S.songEnd, 0, 1) : 0;
     if (hud.prog && Math.abs(hudCache.prog - frac) > 0.002) { hud.prog.style.width = (frac * 100).toFixed(2) + '%'; hudCache.prog = frac; }
     var hpf = U.clamp(S.displayHealth, 0, 100);
+    /* 换皮后重算一次：2 = 用皮肤血条，1 = 原渐变 */
+    var skName = OSU.skinpack ? (OSU.skinpack.name || '') : '';
+    if (hud.hp && hudCache.skinBarName !== skName) {
+      hudCache.skinBarName = skName;
+      hudCache.skinBar = skinHpBar() ? 2 : 1;
+    }
     if (hud.hp && Math.abs(hudCache.hp - hpf) > 0.6) {
       hud.hp.style.width = hpf.toFixed(1) + '%';
-      /* 血量越低越红，越高越绿（osu! 血条观感） */
-      hud.hp.style.background = 'hsl(' + Math.round(2 + hpf * 1.18) + ', 62%, 56%)';
+      /* 有皮肤血条就用图；没有才走"越低越红"的渐变 */
+      if (hudCache.skinBar === 2) hud.hp.style.background = 'transparent';
+      else hud.hp.style.background = 'hsl(' + Math.round(2 + hpf * 1.18) + ', 62%, 56%)';
       hudCache.hp = hpf;
     }
     var cur = U.clamp(S.songTime, 0, S.songEnd || 0);
