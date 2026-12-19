@@ -31,9 +31,10 @@
     function build() {
         var vw = window.innerWidth;
         var narrow = vw <= 720;
-        var colW = narrow ? Math.round((vw - 40) / 2) : Math.round(Math.min(320, Math.max(240, vw * 0.205)));
+        var colW = narrow ? Math.round((vw - 40) / 2) : Math.round(Math.min(285, Math.max(210, vw * 0.185)));
         var gap = narrow ? 14 : Math.round(colW * 0.19);
-        var cols = Math.max(1, Math.floor((vw + gap) / (colW + gap)));
+        /* 列数取「刚好铺满并溢出一点」，让照片在左右两边咬边，墙才像没边 */
+        var cols = narrow ? 2 : Math.max(3, Math.ceil((vw + gap) / (colW + gap)));
 
         grid.style.setProperty('--col', colW + 'px');
         grid.style.setProperty('--gap', gap + 'px');
