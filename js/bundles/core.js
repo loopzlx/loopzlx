@@ -2236,7 +2236,7 @@ window.CyberAudioPlayer = (function () {
     let matrixLast = 0;
     function layerOpen() {
         return document.body.classList.contains('osu-open')
-
+            || document.body.classList.contains('cmdk-open')
             || document.body.classList.contains('gamehub-open')
             || document.body.classList.contains('celeste-open');
     }
@@ -2925,7 +2925,16 @@ window.CyberAudioPlayer = (function () {
             head.appendChild(label); head.appendChild(close);
             menu.insertBefore(head, menu.firstChild);
         }
-        function setMenu(show) {
+        function setMenu(show, instant) {
+            /* 立即收起：从抽屉点搜索时，抽屉的 260ms 滑出动画会和面板首帧抢帧 */
+            if (instant) {
+                menu.classList.add('m-noanim');
+                if (backdrop) backdrop.classList.add('m-noanim');
+                setTimeout(() => {
+                    menu.classList.remove('m-noanim');
+                    if (backdrop) backdrop.classList.remove('m-noanim');
+                }, 60);
+            }
             menu.classList.toggle('hidden', !show);
             menu.classList.toggle('flex', show);
             toggle.innerHTML = show ? '<i class="fas fa-times"></i>' : '<i class="fas fa-bars"></i>';
@@ -2938,7 +2947,7 @@ window.CyberAudioPlayer = (function () {
             if (show) {
                 const first = focusables()[0];
                 if (first) setTimeout(() => first.focus({ preventScroll: true }), 60);
-            } else if (document.body.contains(toggle)) {
+            } else if (!instant && document.body.contains(toggle)) {
                 toggle.focus({ preventScroll: true });
             }
         }
@@ -2961,6 +2970,12 @@ window.CyberAudioPlayer = (function () {
             if (el.closest('.lang-switch') || el.id === 'mobile-theme-toggle') return;
             setMenu(false);
         }));
+        /* 其它覆盖层（搜索面板）打开时要能把抽屉收掉 */
+        window.LZXNav = window.LZXNav || {};
+        window.LZXNav.closeMenu = instant => { if (!menu.classList.contains('hidden')) setMenu(false, !!instant); };
+        document.addEventListener('lzx:overlay', e => {
+            if (e.detail && e.detail.by !== 'menu' && e.detail.open && !menu.classList.contains('hidden')) setMenu(false);
+        });
     }
 
     function init() {
@@ -3492,10 +3507,53 @@ window.CyberAudioPlayer = (function () {
         return s;
     }
 
-    /* ---------- 渲染 ---------- */
-    function rowHTML(i, label, title, sub) {
-        return '<button type="button" class="lzx-cmdk-row' + (i === 0 ? ' on' : '') + '" data-i="' + i + '" role="option">' +
-            '<i>' + label + '</i><b>' + esc(title) + '</b><em>' + esc(sub) + '</em></button>';
+    /* ---------- 渲染 ----------
+     * 行节点建一次、之后只改文字：每敲一个字都重建 innerHTML 会触发一轮
+     * 全文档样式重算 + 重排（手机上一百多毫秒），这是搜索卡的主因。 */
+    var rows = [], emptyEl = null;
+
+    function ensureRows(n) {
+        while (rows.length < n) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'lzx-cmdk-row';
+            b.setAttribute('role', 'option');
+            var lab = document.createElement('i');
+            var ttl = document.createElement('b');
+            var sub = document.createElement('em');
+            b.appendChild(lab); b.appendChild(ttl); b.appendChild(sub);
+            b.hidden = true;
+            list.appendChild(b);
+            rows.push(b);
+        }
+    }
+
+    function paintRow(i, label, title, sub, on) {
+        var r = rows[i];
+        r.dataset.i = i;
+        r.children[0].textContent = label;
+        r.children[1].textContent = title;
+        r.children[2].textContent = sub;
+        r.classList.toggle('on', !!on);
+        r.hidden = false;
+    }
+
+    function showEmpty(msg) {
+        if (!emptyEl) {
+            emptyEl = document.createElement('div');
+            emptyEl.className = 'lzx-cmdk-empty';
+            list.appendChild(emptyEl);
+        }
+        emptyEl.textContent = msg;
+        emptyEl.hidden = false;
+        for (var i = 0; i < rows.length; i++) { rows[i].hidden = true; rows[i].classList.remove('on'); }
+    }
+
+    function hideEmpty() { if (emptyEl) emptyEl.hidden = true; }
+
+    /* 多出来的旧行必须收掉，否则上一次的高亮和条目会留在列表里 */
+    function trimRows(n) {
+        for (var i = n; i < rows.length; i++) { rows[i].hidden = true; rows[i].classList.remove('on'); }
     }
 
     function render(raw) {
@@ -3518,13 +3576,17 @@ window.CyberAudioPlayer = (function () {
         var cmds = COMMANDS.filter(function (c) { return !name || c.id.indexOf(name) === 0; });
         hits = cmds.map(function (c) { return { cmd: c, arg: arg }; });
         active = 0;
-        if (!hits.length) { list.innerHTML = '<div class="lzx-cmdk-empty">' + T('empty') + '</div>'; return; }
-        list.innerHTML = hits.map(function (h, i) {
-            var zh = lang() === 'zh';
-            var title = '/' + h.cmd.id + (h.cmd.arg ? ' ' + h.cmd.arg : '');
-            var sub = zh ? h.cmd.zh + (h.cmd.hintZh ? ' · ' + h.cmd.hintZh : '') : h.cmd.en + (h.cmd.hintEn ? ' · ' + h.cmd.hintEn : '');
-            return rowHTML(i, g.cmd, title, sub);
-        }).join('');
+        if (!hits.length) { showEmpty(T('empty')); return; }
+        hideEmpty();
+        ensureRows(hits.length);
+        var zh = lang() === 'zh';
+        for (var j = 0; j < hits.length; j++) {
+            var c = hits[j].cmd;
+            var title = '/' + c.id + (c.arg ? ' ' + c.arg : '');
+            var sub = zh ? c.zh + (c.hintZh ? ' · ' + c.hintZh : '') : c.en + (c.hintEn ? ' · ' + c.hintEn : '');
+            paintRow(j, g.cmd, title, sub, j === 0);
+        }
+        trimRows(hits.length);
     }
 
     function renderSearch(q, scope) {
@@ -3550,18 +3612,21 @@ window.CyberAudioPlayer = (function () {
         }
         active = 0;
         var g = T('groups');
-        if (!hits.length) { list.innerHTML = '<div class="lzx-cmdk-empty">' + T('empty') + '</div>'; return; }
-        list.innerHTML = hits.map(function (h, i) {
-            var n = names(h.it);
-            return rowHTML(i, h.recent ? T('recent') : (g[h.it.k] || h.it.k), n.title, n.sub);
-        }).join('');
+        if (!hits.length) { showEmpty(T('empty')); return; }
+        hideEmpty();
+        ensureRows(hits.length);
+        for (var i = 0; i < hits.length; i++) {
+            var n = names(hits[i].it);
+            paintRow(i, hits[i].recent ? T('recent') : (g[hits[i].it.k] || hits[i].it.k), n.title, n.sub, i === 0);
+        }
+        trimRows(hits.length);
     }
 
     function move(step) {
         if (!hits.length) return;
         active = (active + step + hits.length) % hits.length;
-        list.querySelectorAll('.lzx-cmdk-row').forEach(function (el, i) { el.classList.toggle('on', i === active); });
-        var on = list.querySelector('.lzx-cmdk-row.on');
+        for (var i = 0; i < hits.length; i++) rows[i].classList.toggle('on', i === active);
+        var on = rows[active];
         if (on) on.scrollIntoView({ block: 'nearest' });
     }
 
@@ -3620,7 +3685,12 @@ window.CyberAudioPlayer = (function () {
         tip = box.querySelector('.lzx-cmdk-tip');
 
         box.addEventListener('mousedown', function (e) { if (e.target === box) close(); });
-        input.addEventListener('input', function () { render(); });
+        /* 输入合并到下一帧：连续快打时不会每个字都排一次版 */
+        var queued = 0;
+        input.addEventListener('input', function () {
+            if (queued) return;
+            queued = requestAnimationFrame(function () { queued = 0; render(); });
+        });
         list.addEventListener('click', function (e) {
             var row = e.target.closest('.lzx-cmdk-row');
             if (row) runHit(hits[+row.dataset.i]);
@@ -3641,21 +3711,26 @@ window.CyberAudioPlayer = (function () {
     }
 
     function open(prefill) {
+        /* 从手机抽屉点进来时，抽屉必须收掉：两个固定层叠着会一起掉帧 */
+        if (window.LZXNav && window.LZXNav.closeMenu) window.LZXNav.closeMenu(true);
         if (!box) build();
         box.classList.add('open');
         document.body.classList.add('cmdk-open');
+        window.dispatchEvent(new CustomEvent('lzx:overlay', { detail: { open: true, by: 'cmdk' } }));
         input.value = prefill || '';
         relabel();
-        load().then(function () { render(); });
+        /* 数据没到就等，到了再补一次；已经有数据就别重排第二遍 */
+        if (!items) load().then(function () { if (box.classList.contains('open')) render(); });
         setTimeout(function () {
             input.focus({ preventScroll: true });
             try { input.setSelectionRange(input.value.length, input.value.length); } catch (e) { }
         }, 20);
     }
     function close() {
-        if (!box) return;
+        if (!box || !box.classList.contains('open')) return;
         box.classList.remove('open');
         document.body.classList.remove('cmdk-open');
+        window.dispatchEvent(new CustomEvent('lzx:overlay', { detail: { open: false, by: 'cmdk' } }));
         if (document.activeElement && box.contains(document.activeElement)) document.activeElement.blur();
     }
     function toggle() { box && box.classList.contains('open') ? close() : open(); }
@@ -3700,8 +3775,15 @@ window.CyberAudioPlayer = (function () {
         var m = document.querySelector('.cmdk-m');
         if (m) m.innerHTML = '<i class="fas fa-magnifying-glass" aria-hidden="true"></i> ' + (lang() === 'zh' ? '搜索' : 'Search');
     });
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountButton);
-    else mountButton();
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { mountButton(); warm(); });
+    else { mountButton(); warm(); }
+
+    /* 空闲时先把索引取回来，点搜索时第一帧就有结果，不用等请求 */
+    function warm() {
+        function go() { load(); if (!box) build(); }
+        if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 3000 });
+        else setTimeout(go, 1200);
+    }
 
     window.LZXCmdK = { open: open, close: close, toggle: toggle };
 })();

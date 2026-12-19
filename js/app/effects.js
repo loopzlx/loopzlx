@@ -898,10 +898,15 @@
         }
 
         document.addEventListener('lzx:power', function (e) { if (!e.detail.on && ghOnScreen && !raf) { prevTs = 0; raf = requestAnimationFrame(loop); } });
+        /* 搜索面板盖上来时停掉这条循环，别在终端层后面空转 */
+        function cmdkOpen() { return document.body.classList.contains('cmdk-open'); }
+        document.addEventListener('lzx:overlay', function (e) {
+            if (!e.detail.open && ghOnScreen && !raf) { prevTs = 0; raf = requestAnimationFrame(loop); }
+        });
         var lastPaint = 0;
         var FRAME_CAP = (window.matchMedia && window.matchMedia('(pointer:coarse)').matches) || window.innerWidth < 820;
         function loop(ts) {
-            if (!ghOnScreen || (window.LZXPower && window.LZXPower.on())) { raf = 0; return; }
+            if (!ghOnScreen || cmdkOpen() || (window.LZXPower && window.LZXPower.on())) { raf = 0; return; }
             if (!prevTs) prevTs = ts;
             var minGap = !snake ? 140 : (FRAME_CAP ? 30 : 0);
             if (minGap && ts - lastPaint < minGap) { raf = requestAnimationFrame(loop); return; }

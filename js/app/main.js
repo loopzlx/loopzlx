@@ -622,7 +622,7 @@
     let matrixLast = 0;
     function layerOpen() {
         return document.body.classList.contains('osu-open')
-
+            || document.body.classList.contains('cmdk-open')
             || document.body.classList.contains('gamehub-open')
             || document.body.classList.contains('celeste-open');
     }
@@ -1311,7 +1311,16 @@
             head.appendChild(label); head.appendChild(close);
             menu.insertBefore(head, menu.firstChild);
         }
-        function setMenu(show) {
+        function setMenu(show, instant) {
+            /* 立即收起：从抽屉点搜索时，抽屉的 260ms 滑出动画会和面板首帧抢帧 */
+            if (instant) {
+                menu.classList.add('m-noanim');
+                if (backdrop) backdrop.classList.add('m-noanim');
+                setTimeout(() => {
+                    menu.classList.remove('m-noanim');
+                    if (backdrop) backdrop.classList.remove('m-noanim');
+                }, 60);
+            }
             menu.classList.toggle('hidden', !show);
             menu.classList.toggle('flex', show);
             toggle.innerHTML = show ? '<i class="fas fa-times"></i>' : '<i class="fas fa-bars"></i>';
@@ -1324,7 +1333,7 @@
             if (show) {
                 const first = focusables()[0];
                 if (first) setTimeout(() => first.focus({ preventScroll: true }), 60);
-            } else if (document.body.contains(toggle)) {
+            } else if (!instant && document.body.contains(toggle)) {
                 toggle.focus({ preventScroll: true });
             }
         }
@@ -1347,6 +1356,12 @@
             if (el.closest('.lang-switch') || el.id === 'mobile-theme-toggle') return;
             setMenu(false);
         }));
+        /* 其它覆盖层（搜索面板）打开时要能把抽屉收掉 */
+        window.LZXNav = window.LZXNav || {};
+        window.LZXNav.closeMenu = instant => { if (!menu.classList.contains('hidden')) setMenu(false, !!instant); };
+        document.addEventListener('lzx:overlay', e => {
+            if (e.detail && e.detail.by !== 'menu' && e.detail.open && !menu.classList.contains('hidden')) setMenu(false);
+        });
     }
 
     function init() {
