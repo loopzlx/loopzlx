@@ -15,7 +15,6 @@
        上方留一个悬空平台放草莓。整间不设尖刺，对应原版开局的教学房间。 */
     var LEVEL = {
         name: 'FORSAKEN CITY 1A',
-        img: 'img/celeste/terrain-1a.png',
         w: 40, h: 23,
         spawn: [4 * 8, 20 * 8 - 11],
 

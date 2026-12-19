@@ -1,7 +1,13 @@
 {
-  "version": "7.92.2",
+  "version": "7.92.3",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.92.3",
+      "date": "2026-12-19",
+      "note": "蔚蓝：移除 1A 两张烘焙地形贴图，改用程序化瓦片绘制",
+      "noteEn": "Celeste: drop the baked 1A terrain textures, render procedural tiles instead"
+    },
     {
       "version": "7.92.2",
       "date": "2026-12-19",

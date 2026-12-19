@@ -4,7 +4,7 @@
  *   lzx-assets    图片、字体、图标      —— 跨版本保留
  *   lzx-media     音频、WASM、大体积资源 —— 跨版本保留，按条数封顶，先进先出
  */
-var CACHE = 'lzx-v7.92.2';
+var CACHE = 'lzx-v7.92.3';
 var CORE = [
   "./",
   "./admin.html",
@@ -108,9 +108,6 @@ var CORE = [
   "./html/tools/unicode.html",
   "./html/tools/vpn-node-manager.html",
   "./html/wiki/css/celeste.css",
-  "./img/celeste/terrain-1a-orig-bg.png",
-  "./img/celeste/terrain-1a-orig.png",
-  "./img/celeste/terrain-1a.png",
   "./img/celeste/terrain-gap.png",
   "./img/celeste/terrain-lab.png",
   "./img/celeste/terrain-tower.png",

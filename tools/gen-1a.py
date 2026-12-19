@@ -142,8 +142,7 @@ def main():
     d = convert(rooms, names, '1A 原版（真实地图）')
     d['id'] = '1a-orig'
     d['name'] = d['title']
-    d['img'] = 'img/celeste/terrain-1a-orig.png'
-    d['imgBg'] = 'img/celeste/terrain-1a-orig-bg.png'
+    # 1A 不再使用烘焙贴图：地形按程序化瓦片绘制（2026-12-19 按用户要求移除）
     d['goal'] = pick_goal(d, 20)
     d.pop('grid', None)
     print(f"{'+'.join(names)}: {d['w']}×{d['h']} 格 = {d['w']*8}×{d['h']*8}px  "
