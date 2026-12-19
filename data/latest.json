@@ -1,6 +1,12 @@
 {
-  "version": "7.93.14",
+  "version": "7.93.15",
   "items": [
+    {
+      "version": "7.93.15",
+      "date": "2026-12-19",
+      "note": "新增 6 张粗野风格作品封面（img/projects/*-brutal.svg，米白点阵 + 黑框 + 黄块），Gallery 在粗野主题下自动改用它们；前半圈卡片改为全不透明，消掉半透明造成的重影",
+      "noteEn": "Added 6 brutal-style covers (img/projects/*-brutal.svg); Gallery uses them on the brutal theme; front-half cards are now fully opaque to remove ghosting"
+    },
     {
       "version": "7.93.14",
       "date": "2026-12-19",
@@ -12,12 +18,6 @@
       "date": "2026-12-19",
       "note": "Gallery 换成仓库自带的 6 张占位图（img/gallery/g1..g6.png，16:9），修点击被拖动吃掉、白卡闪烁、中文首屏不生效；手机只显示正面+左右两张并柔化两端",
       "noteEn": "Gallery now uses the 6 placeholder images (img/gallery/g1..g6.png, 16:9); fixed click-swallow after drag, white flash on decode, zh labels on first load; mobile shows front + two side peeks"
-    },
-    {
-      "version": "7.93.12",
-      "date": "2026-12-19",
-      "note": "Gallery 卡片动作改为复用 Projects 的同一套动作表（osu / GameHub / Celeste / 终端 / 版本日志 / Wiki），点击行为与作品卡完全一致",
-      "noteEn": "Gallery cards now reuse the Projects action table (osu / GameHub / Celeste / terminal / changelog / wiki)"
     }
   ]
 }

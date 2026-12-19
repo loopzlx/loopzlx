@@ -1,7 +1,13 @@
 {
-  "version": "7.93.14",
+  "version": "7.93.15",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.15",
+      "date": "2026-12-19",
+      "note": "新增 6 张粗野风格作品封面（img/projects/*-brutal.svg，米白点阵 + 黑框 + 黄块），Gallery 在粗野主题下自动改用它们；前半圈卡片改为全不透明，消掉半透明造成的重影",
+      "noteEn": "Added 6 brutal-style covers (img/projects/*-brutal.svg); Gallery uses them on the brutal theme; front-half cards are now fully opaque to remove ghosting"
+    },
     {
       "version": "7.93.14",
       "date": "2026-12-19",

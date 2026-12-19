@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400" role="img">
+<defs><pattern id="d" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1.4" cy="1.4" r="1.4" fill="#111" opacity=".17"/></pattern></defs>
+<rect width="600" height="400" fill="#ffffff"/>
+<rect width="600" height="400" fill="url(#d)"/>
+<g stroke="#111" stroke-width="3" opacity=".85">
+  <path d="M16 40V16h24M560 16h24v24M584 360v24h-24M40 384H16v-24"/>
+</g>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,monospace" fill="#111">
+  <text x="58" y="42" font-size="13" letter-spacing="2.6" opacity=".62">LZX / WIKI</text>
+  <text x="542" y="42" font-size="13" letter-spacing="2.6" opacity=".62" text-anchor="end">06</text>
+</g>
+<path d="M60 118h216v188H60zM300 118h216v188H300z" fill="#ffffff" stroke="#111" stroke-width="3"/>
+<path d="M276 118h24v188h-24z" fill="#111" opacity=".08"/>
+<path d="M276 118v188" stroke="#111" stroke-width="3"/>
+<rect x="96" y="150" width="150" height="6" fill="#111" opacity=".45"/>
+<rect x="330" y="150" width="150" height="6" fill="#111" opacity=".45"/>
+<rect x="96" y="172" width="150" height="6" fill="#111" opacity=".45"/>
+<rect x="330" y="172" width="150" height="6" fill="#111" opacity=".45"/>
+<rect x="96" y="194" width="150" height="6" fill="#111" opacity=".45"/>
+<rect x="330" y="194" width="150" height="6" fill="#111" opacity=".45"/>
+<rect x="96" y="216" width="150" height="6" fill="#111" opacity=".45"/>
+<rect x="330" y="216" width="150" height="6" fill="#111" opacity=".45"/>
+<rect x="96" y="238" width="150" height="6" fill="#111" opacity=".45"/>
+<rect x="330" y="238" width="150" height="6" fill="#111" opacity=".45"/>
+<rect x="96" y="260" width="150" height="6" fill="#111" opacity=".45"/>
+<rect x="330" y="260" width="96" height="6" fill="#111" opacity=".45"/>
+<rect x="248" y="106" width="16" height="52" fill="#ffd60a" stroke="#111" stroke-width="3.2"/>
+<circle cx="276" cy="230" r="0"/>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,monospace" fill="#111">
+  <rect x="46" y="330" width="14" height="14" fill="#ffd60a" stroke="#111" stroke-width="3"/>
+  <text x="70" y="342" font-size="13" letter-spacing="3">'77 ENTRIES'</text>
+</g>
+</svg>

@@ -4,7 +4,7 @@
  *   lzx-assets    图片、字体、图标      —— 跨版本保留
  *   lzx-media     音频、WASM、大体积资源 —— 跨版本保留，按条数封顶，先进先出
  */
-var CACHE = 'lzx-v7.93.14';
+var CACHE = 'lzx-v7.93.15';
 var CORE = [
   "./",
   "./admin.html",
@@ -113,16 +113,22 @@ var CORE = [
   "./img/celeste/terrain-tower.png",
   "./img/osu/mode-catch.jpg",
   "./img/osu/mode-mania.jpg",
+  "./img/projects/celeste-layer-brutal.svg",
   "./img/projects/celeste-layer-cyber.svg",
   "./img/projects/celeste-layer-light.svg",
+  "./img/projects/cyber-terminal-brutal.svg",
   "./img/projects/cyber-terminal-cyber.svg",
   "./img/projects/cyber-terminal-light.svg",
+  "./img/projects/game-hub-brutal.svg",
   "./img/projects/game-hub-cyber.svg",
   "./img/projects/game-hub-light.svg",
+  "./img/projects/neural-matrix-brutal.svg",
   "./img/projects/neural-matrix-cyber.svg",
   "./img/projects/neural-matrix-light.svg",
+  "./img/projects/osu-kernel-brutal.svg",
   "./img/projects/osu-kernel-cyber.svg",
   "./img/projects/osu-kernel-light.svg",
+  "./img/projects/wiki-brutal.svg",
   "./img/projects/wiki-cyber.svg",
   "./img/projects/wiki-light.svg",
   "./index.html",

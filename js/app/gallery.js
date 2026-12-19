@@ -23,8 +23,13 @@
     var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
     function isZh() { return (document.documentElement.lang || 'en').indexOf('zh') === 0; }
-    function isLight() { return /theme-(paper|brutal|sneaker)/.test(document.documentElement.className); }
-    function srcOf(it) { return 'img/projects/' + it.art + '-' + (isLight() ? 'light' : 'cyber') + '.svg'; }
+    /* 三套封面：粗野用 -brutal（米白点阵 + 黑框 + 黄块），浅色主题用 -light，其余 -cyber */
+    function themeSig() {
+        var c = document.documentElement.className;
+        if (/theme-brutal/.test(c)) return 'brutal';
+        return /theme-(paper|sneaker)/.test(c) ? 'light' : 'cyber';
+    }
+    function srcOf(it) { return 'img/projects/' + it.art + '-' + themeSig() + '.svg'; }
 
     /* ---- 建卡 ---- */
     var cards = ITEMS.map(function (it, i) {
@@ -77,13 +82,14 @@
         for (var i = 0; i < N; i++) {
             var a = angle - i * STEP;
             var depth = Math.cos(a), sway = Math.sin(a);
-            var k = 0.55 + 0.45 * (depth + 1) / 2;
+            var k = 0.6 + 0.4 * (depth + 1) / 2;
             var el = cards[i];
             el.style.transform = 'translate(-50%,-50%) translate3d(' + (sway * m.RX).toFixed(2) + 'px,' +
                 (depth * m.RY - 8).toFixed(2) + 'px,0) rotateY(' + (-sway * 12).toFixed(2) + 'deg) scale(' + k.toFixed(3) + ')';
             /* 手机宽度放不下整圈，后半圈的卡直接藏掉，只留正面 + 左右两张 */
             var hide = narrow && depth < -0.2;
-            el.style.opacity = hide ? '0' : (0.3 + 0.7 * (k - 0.55) / 0.45).toFixed(3);
+            /* 前半圈全实（半透明会让后面的卡透上来，像重影），后半圈压到 0.42 当背景层 */
+            el.style.opacity = hide ? '0' : (depth < 0 ? '0.42' : '1');
             el.style.pointerEvents = hide ? 'none' : '';
             el.style.zIndex = String(100 + Math.round(depth * 50));
             el.classList.toggle('is-front', i === front);
@@ -154,10 +160,11 @@
     stage.addEventListener('focusin', function () { hovering = true; });
     stage.addEventListener('focusout', function () { hovering = false; });
 
-    var wasLight = isLight();
+    var wasSig = themeSig();
     function reskin() {
-        if (isLight() === wasLight) return;
-        wasLight = isLight();
+        var sig = themeSig();
+        if (sig === wasSig) return;
+        wasSig = sig;
         cards.forEach(function (el, i) {
             var img = el.querySelector('img'), next = srcOf(ITEMS[i]);
             var probe = new Image();
