@@ -1,7 +1,13 @@
 {
-  "version": "7.90.5",
+  "version": "7.90.6",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.90.6",
+      "date": "2026-12-19",
+      "note": "设置页收敛：皮肤导入标 BETA、皮肤配色只留默认、备份按钮并排；选关删 speed 与 practice",
+      "noteEn": "Settings cleanup: BETA badge on .osk import, single default palette, backup buttons side by side; remove speed/practice from song select"
+    },
     {
       "version": "7.90.5",
       "date": "2026-12-19",

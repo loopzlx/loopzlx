@@ -1516,11 +1516,8 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
 .osu-res-dist-legend { display: flex; flex-wrap: wrap; gap: 3px 10px; font-family: monospace; font-size: 9px; letter-spacing: .08em; margin-bottom: 8px; }
 .osu-res-dist-legend i { font-style: normal; opacity: .95; }
 
-/* v5.2 皮肤包：覆盖强调色（不跟随站点主题） */
-#osu-app[data-skin="frost"] { --osu-accent: #5ec8ff; --osu-accent2: #2b8dff; }
-#osu-app[data-skin="ember"] { --osu-accent: #ffa53d; --osu-accent2: #ff4b2b; }
-#osu-app[data-skin="neon"]  { --osu-accent: #7dffb0; --osu-accent2: #18e0a8; }
-#osu-app[data-skin="mono"]  { --osu-accent: #e8e8e8; --osu-accent2: #8a8a8a; }
+/* 皮肤配色只剩「跟随主题」和导入 .osk 带来的 CUSTOM 一套；
+   CUSTOM 的强调色由 core 的 OSU.pal() 直接读 skin.accent，不需要这里再写规则 */
 
 .osu-skin-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; }
 .osu-skin-chip i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
@@ -2671,3 +2668,13 @@ body[data-osu-mode="catch"] .osu-hud .hud-hits { bottom: calc(78px + env(safe-ar
 #osu-result.has-skin-panel .osu-res-sub { margin-top: 6px; font-size: 10px; }
 #osu-result.has-skin-panel .osu-res-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 #osu-result.has-skin-panel .osu-res-grid.is-std { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+/* 设置页：备份区的 EXPORT / IMPORT 挨着排；「导入 .osk 皮肤」标题后的 BETA 徽章 */
+.osu-set-btnrow { display: flex; gap: 8px; flex: 0 0 auto; }
+.osu-beta {
+  display: inline-block; margin-left: 8px; padding: 1px 6px;
+  font-size: 9px; font-weight: 700; letter-spacing: .16em; line-height: 1.6;
+  border-radius: 3px; vertical-align: 2px;
+  color: #ffd166; border: 1px solid rgba(255,209,102,.55);
+  background: rgba(255,209,102,.10);
+}

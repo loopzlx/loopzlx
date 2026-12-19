@@ -866,3 +866,13 @@ std / catch 的拖尾以前无论有没有皮肤都画站点自己的「渐亮�
 **顺带核过的**（都比较过、已经是原版行为，没有改）：HUD 分数 / 准确率 / 连击走 `ScorePrefix`（这皮肤没有 `score-*.png` 才退文本，属正常）；血条 `scorebar-ki` 在血量 <30% 换 `kidanger`、<10% 换 `kidanger2`（7.88 就有）；mania 的 `mania-stage-light-N` 只点亮按下的那一列 + `mania-stage-hint` 判定线贴图；taiko 的 `taiko-hit*` / 鼓面 / 小节线 / kiai 辉光 / 大音符花；Break 的 `section-pass/fail`；`play-skip` 可点。
 
 **仍未接**：`play-warningarrow`（Firstus 没这张图，倒计时还是站点自绘箭头）；taiko / catch / mania 星级仍 `EST`。
+
+## §73 · 7.90.6 设置页收敛：皮肤 BETA 标 / 只留一套配色 / 备份按钮挨着 / 选关删 speed+practice
+用户四条一起提的，全部属于「别让没接完的功能看起来像做完了」。
+
+- **「导入 .osk 皮肤」加 BETA 徽章**：皮肤解析还有死角（`play-warningarrow` 没接、taiko/catch/mania 星级还是 EST），标题后面挂一颗黄框 `BETA`（`js/osu/osu-settings.js` 的 `addOsk`；样式 `.osu-beta` 在 css 末尾）。标题文字单独包一层 `.osu-set-name-tx` 再挂徽章——整块 `textContent` 带上 `BETA` 就查不到 i18n 词典，英文界面会退回中文（`applyLang` 的 selector 已把 `.osu-set-name-tx` 加进去）。
+- **选关界面删 speed / practice**：`html/osu/osu.html` 里 `#osu-rate`、`#osu-btn-practice`、`#osu-pause-practice`、整个 `#osu-practice` 弹窗全部删掉；底栏现在只剩 mods 一排 + `mult 1.00×` + `SHARE BEATMAP` + `START ▶`。`js/osu/osu-ui.js` 里 `buildRate` / `openPractice` 等函数保留（都 null-safe：`on()` 有 guard、`buildRate` 开头 `if(!box) return`、`practiceRange` 有 `if(row)`），实测无 pageerror。
+- **备份按钮挨着**：`addBackup` 里 EXPORT / IMPORT 包进 `.osu-set-btnrow`（`display:flex; gap:8px`），不再被 `space-between` 拉到左右两头。
+- **皮肤配色只留默认**：`OSU.SKINS` 只剩 `auto`（`custom` 仍由导入 .osk 动态挂上），`addSkin` 只出一颗 `AUTO` chip；`css/osu.css` 里 frost/ember/neon/mono 四条 `#osu-app[data-skin=...]` 规则一并删掉。CUSTOM 的强调色本来就由 `OSU.pal()` 直读 `skin.accent`，不依赖那批 CSS 变量。
+
+截图 `/tmp/a11y/set-gfx.png`（Skin palette 只剩 AUTO、`Import .osk skin BETA`）、`/tmp/a11y/set-maint.png`（EXPORT/IMPORT 并排）、`/tmp/a11y/sel-foot.png`（底栏无 speed/practice）。

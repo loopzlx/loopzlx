@@ -1,6 +1,12 @@
 {
-  "version": "7.90.5",
+  "version": "7.90.6",
   "items": [
+    {
+      "version": "7.90.6",
+      "date": "2026-12-19",
+      "note": "设置页收敛：皮肤导入标 BETA、皮肤配色只留默认、备份按钮并排；选关删 speed 与 practice",
+      "noteEn": "Settings cleanup: BETA badge on .osk import, single default palette, backup buttons side by side; remove speed/practice from song select"
+    },
     {
       "version": "7.90.5",
       "date": "2026-12-19",
@@ -12,12 +18,6 @@
       "date": "2026-12-19",
       "note": "太鼓：小节线、kiai 轨道辉光、大音符花接上皮肤贴图",
       "noteEn": "Taiko: barline, kiai bar glow, big-note flowers from skin"
-    },
-    {
-      "version": "7.90.3",
-      "date": "2026-12-19",
-      "note": "结算页滚动复位与按钮回归文档流；新增 Break 段 section-pass/fail、可点击 play-skip、太鼓鼓面 out​er/inner+glow",
-      "noteEn": "Result screen scroll reset and non-sticky actions; section-pass/fail on breaks, clickable play-skip, taiko drum outer/inner with glow"
     }
   ]
 }

@@ -342,6 +342,17 @@ var OSUS = window.Osu = window.Osu || {};
   /* .osk 导入：读 skin.ini 的 Combo 配色与 CursorSize，生成 CUSTOM 皮肤 */
   function addOsk(page) {
     var row = rowBox('导入 .osk 皮肤', '读原版皮肤的圆圈 / 滑条 / 光标 / 音符 / 太鼓 / 水果贴图、打击与滑动音效、滑条球动画 + Combo 配色 + 光标大小，读一次就存在本地');
+    /* 皮肤解析还在补齐（判定图 / 结算面板 / 特效件陆续接），先打个 BETA 标 */
+    var nameEl = row.querySelector('.osu-set-name');
+    if (nameEl) {
+      /* 标题文字单独包一层，BETA 挂在旁边：整块 textContent 带上 BETA 就查不到 i18n 词典了 */
+      var tx = nameEl.textContent;
+      nameEl.textContent = '';
+      nameEl.appendChild(el('span', 'osu-set-name-tx', tx));
+      var beta = el('span', 'osu-beta', 'BETA');
+      beta.title = en() ? 'Skin support is still being completed' : '皮肤支持还在补齐中';
+      nameEl.appendChild(beta);
+    }
     var btn = el('button', 'osu-btn ghost small');
     btn.type = 'button';
     btn.textContent = '选择 .osk';
@@ -584,7 +595,10 @@ var OSUS = window.Osu = window.Osu || {};
       };
       rd.readAsText(f);
     });
-    row.appendChild(exp); row.appendChild(imp); row.appendChild(file);
+    /* EXPORT / IMPORT 挨着放，别被 row 的 space-between 拉到两头 */
+    var bkRow = el('div', 'osu-set-btnrow');
+    bkRow.appendChild(exp); bkRow.appendChild(imp);
+    row.appendChild(bkRow); row.appendChild(file);
     page.appendChild(row);
   }
 
@@ -819,7 +833,7 @@ var OSUS = window.Osu = window.Osu || {};
       });
     }
     if (!en || !body) return;
-    Array.prototype.forEach.call(body.querySelectorAll('.osu-set-name, .osu-set-desc, .osu-set-tip, .osu-set-row .osu-btn'), function (n) {
+    Array.prototype.forEach.call(body.querySelectorAll('.osu-set-name, .osu-set-name-tx, .osu-set-desc, .osu-set-tip, .osu-set-row .osu-btn'), function (n) {
       var txt = n.textContent.trim();
       if (EN[txt]) n.textContent = EN[txt];
     });

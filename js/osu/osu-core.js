@@ -84,30 +84,6 @@ var OSU = window.Osu = window.Osu || {};
   var DEFAULT_JUDGE = C.JUDGE.map(function (j) { return j.color; });
   var SKINS = OSU.SKINS = {
     auto: { id: 'auto', name: 'AUTO', cn: '跟随主题', accent: null, judge: null },
-    frost: {
-      id: 'frost', name: 'FROST', cn: '霜蓝', accent: ['#5ec8ff', '#2b8dff'],
-      judge: { PERFECT: '#d6f7ff', GREAT: '#5ec8ff', GOOD: '#3fd0a5', OK: '#8fb8ce', MEH: '#6d8595' }
-    },
-    ember: {
-      id: 'ember', name: 'EMBER', cn: '余烬', accent: ['#ffa53d', '#ff4b2b'],
-      judge: { PERFECT: '#ffd9a8', GREAT: '#ffa53d', GOOD: '#ff7a59', OK: '#c8956a', MEH: '#8a6a5a' }
-    },
-    neon: {
-      id: 'neon', name: 'NEON', cn: '霓虹', accent: ['#7dffb0', '#18e0a8'],
-      judge: { PERFECT: '#eaffd6', GREAT: '#7dffb0', GOOD: '#4fe3ff', OK: '#66d9c2', MEH: '#5c8a80' }
-    },
-    sakura: {
-      id: 'sakura', name: 'SAKURA', cn: '樱粉', accent: ['#ffb3d1', '#ff5c9e'],
-      judge: { PERFECT: '#fff0f6', GREAT: '#ffb3d1', GOOD: '#ff8fb8', OK: '#d98aa6', MEH: '#a87a8c' }
-    },
-    vapor: {
-      id: 'vapor', name: 'VAPOR', cn: '蒸汽波', accent: ['#8ef0ff', '#7b6bff'],
-      judge: { PERFECT: '#eafcff', GREAT: '#8ef0ff', GOOD: '#b48cff', OK: '#8f9ec4', MEH: '#6f7a94' }
-    },
-    mono: {
-      id: 'mono', name: 'MONO', cn: '单色', accent: ['#e8e8e8', '#8a8a8a'],
-      judge: { PERFECT: '#ffffff', GREAT: '#dcdcdc', GOOD: '#b8b8b8', OK: '#909090', MEH: '#6a6a6a' }
-    }
   };
   /* 导入的 .osk：只取 Combo 配色与光标大小，存成额外一套 CUSTOM 皮肤 */
   var CUSTOM_KEY = 'osu.skin_custom';
