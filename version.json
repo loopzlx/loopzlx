@@ -1,7 +1,13 @@
 {
-  "version": "7.93.7",
+  "version": "7.93.8",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.8",
+      "date": "2026-12-19",
+      "note": "加载动画按原 demo 1:1 重做：白方块 2s 内转 720°、缩到 0.5、左右各甩 45px、方↔圆、白↔红互换；浅色主题给方块描 2px 黑边",
+      "noteEn": "Boot loader is now a 1:1 port of the reference demo: white square spins 720°, scales to 0.5, throws 45px each way, morphs square/circle and flips white/red; light themes outline the square in 2px ink"
+    },
     {
       "version": "7.93.7",
       "date": "2026-12-19",

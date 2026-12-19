@@ -24,23 +24,25 @@
 <meta name="twitter:description" content="Cyber portfolio: osu! kernel, game hub, Celeste layer.">
 <meta name="twitter:image" content="https://loopzlx.vercel.app/assets/og.png">
 <script>const OK=['theme-cyber','theme-sweet-pink','theme-sunset','theme-ocean','theme-paper','theme-brutal'];let t=localStorage.getItem('theme');if(t==='auto')t=matchMedia('(prefers-color-scheme: light)').matches?'theme-paper':'theme-cyber';if(!OK.includes(t))t='theme-cyber';document.documentElement.classList.add(t);if(localStorage.getItem('theme')==='auto')document.documentElement.dataset.themeMode='auto';</script>
-<link rel="stylesheet" href="css/style.css?v=7.93.7">
-<link rel="preload" as="style" href="css/style.css?v=7.93.7">
-<link rel="preload" as="style" href="css/tailwind.local.css?v=7.93.7">
-<link rel="preload" as="style" href="css/icons.css?v=7.93.7">
+<link rel="stylesheet" href="css/style.css?v=7.93.8">
+<link rel="preload" as="style" href="css/style.css?v=7.93.8">
+<link rel="preload" as="style" href="css/tailwind.local.css?v=7.93.8">
+<link rel="preload" as="style" href="css/icons.css?v=7.93.8">
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-var.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/orbitron-var.woff2" crossorigin>
-<link rel="stylesheet" href="css/fonts.css?v=7.93.7">
+<link rel="stylesheet" href="css/fonts.css?v=7.93.8">
 <!-- 本地编译的 Tailwind 子集（node tools/build-tailwind.mjs 生成），必须在 style.css 之后：与原 CDN 注入的层叠顺序一致 -->
-<link rel="stylesheet" href="css/tailwind.local.css?v=7.93.7">
-<link rel="stylesheet" href="css/icons.css?v=7.93.7">
+<link rel="stylesheet" href="css/tailwind.local.css?v=7.93.8">
+<link rel="stylesheet" href="css/icons.css?v=7.93.8">
 <!-- 自适应层：先算出 --vw / --vh / --gutter，再上样式，避免首帧按默认宽度排版 -->
-<script src="js/app/adaptive.js?v=7.93.7"></script>
-<link rel="stylesheet" href="css/adaptive.css?v=7.93.7">
+<script src="js/app/adaptive.js?v=7.93.8"></script>
+<link rel="stylesheet" href="css/adaptive.css?v=7.93.8">
 </head>
 <style>
-/* 启动屏：只留一个加载动画（方块⇄圆、转 720°、位移 + 缩放、双色互换）。
-   颜色走 --ldr-a / --ldr-b 两个变量，按主题给值，不动结构。 */
+/* 启动屏：只留一个加载动画。动作按提供的 demo 1:1 移植（80px 等比缩到 72px）：
+   白方块 → 转 360°、缩到 0.5、右移 45px、变圆变红；50% 回中；75% 放大、左移 45px；
+   100% 再转 360°（共 720°）变回白方块。内芯反向转 −720°、由红点涨成白方块。
+   周期 2s，每段默认 ease，和 demo 的手感一致。 */
 .lzx-skel {
   position: fixed; inset: 0; display: grid; place-items: center;
   z-index: 9999;
@@ -49,63 +51,55 @@
 }
 .lzx-skel.is-out { opacity: 0; visibility: hidden; pointer-events: none; }
 
-.lzx-ldr { width: 132px; height: 132px; display: grid; place-items: center; }
-/* 位移 + 缩放只在这一层，避免和旋转互相撕扯（原 demo 挤在一个 transform 里，才会一跳一跳） */
-.lzx-ldr-mv { animation: lzxLdrMv 1.4s cubic-bezier(.65,0,.35,1) infinite; }
+.lzx-ldr { width: 180px; height: 180px; display: grid; place-items: center; }
 .lzx-ldr-sq {
-  width: 64px; height: 64px; display: grid; place-items: center;
-  background: var(--ldr-a, #eceef5);
-  animation: lzxLdrSpin 1.4s cubic-bezier(.65,0,.35,1) infinite,
-             lzxLdrShape 1.4s cubic-bezier(.65,0,.35,1) infinite,
-             lzxLdrSwap 1.4s cubic-bezier(.65,0,.35,1) infinite;
+  width: 72px; height: 72px; display: grid; place-items: center;
+  border: var(--ldr-bw, 0) solid var(--ldr-br, #111);
+  animation: lzxLdrSq 2s infinite;
 }
 .lzx-ldr-sq i {
-  display: block; width: 30px; height: 30px;
-  background: var(--ldr-b, #a78bfa);
-  animation: lzxLdrSpinR 1.4s cubic-bezier(.65,0,.35,1) infinite,
-             lzxLdrShapeR 1.4s cubic-bezier(.65,0,.35,1) infinite,
-             lzxLdrSwapR 1.4s cubic-bezier(.65,0,.35,1) infinite;
+  display: block; width: 36px; height: 36px;
+  animation: lzxLdrCi 2s infinite;
 }
 .lzx-skel-sr {
   position: absolute; width: 1px; height: 1px; overflow: hidden;
   clip-path: inset(50%); white-space: nowrap;
 }
 
-/* 主题双色：默认赛博，其余按 rgb 给（不依赖 var(--primary) 是否已是 hex） */
-:root, html.theme-cyber { --ldr-a: #eceef5; --ldr-b: #a78bfa; }
-html.theme-sweet-pink { --ldr-a: #f2eef0; --ldr-b: #e6397c; }
-html.theme-sunset { --ldr-a: #f6eae4; --ldr-b: #ff6b35; }
-html.theme-ocean { --ldr-a: #e6f2f7; --ldr-b: #00b4d8; }
-html.theme-paper { --ldr-a: #0a0a0a; --ldr-b: #f4f4f4; }
-html.theme-brutal { --ldr-a: #111111; --ldr-b: #ffd60a; }
+/* 双色：--ldr-a = 方块，--ldr-b = 内芯（25%~75% 互换）。浅色底给方块描一圈黑，不然白方块看不见 */
+:root { --ldr-a: #ffffff; --ldr-b: #ff0000; }
+html.theme-cyber      { --ldr-a: #ffffff; --ldr-b: #ff0000; --ldr-bw: 0px; }
+html.theme-sweet-pink { --ldr-a: #ffffff; --ldr-b: #e6397c; --ldr-bw: 0px; }
+html.theme-sunset     { --ldr-a: #ffffff; --ldr-b: #ff6b35; --ldr-bw: 0px; }
+html.theme-ocean      { --ldr-a: #ffffff; --ldr-b: #00b4d8; --ldr-bw: 0px; }
+html.theme-paper      { --ldr-a: #ffffff; --ldr-b: #e10600; --ldr-bw: 2px; }
+html.theme-brutal     { --ldr-a: #ffffff; --ldr-b: #ff2d20; --ldr-bw: 2px; }
+html.theme-paper .lzx-skel  { background: #fcfcfc; }
 html.theme-brutal .lzx-skel { background: #f5f3ee; }
-html.theme-paper .lzx-skel { background: #fcfcfc; }
 
-@keyframes lzxLdrMv {
-  0%   { transform: translate(0, 0) scale(1); }
-  25%  { transform: translate(22px, -22px) scale(.62); }
-  50%  { transform: translate(0, 0) scale(.62); }
-  75%  { transform: translate(-22px, 22px) scale(1); }
-  100% { transform: translate(0, 0) scale(1); }
+@keyframes lzxLdrSq {
+  0%   { transform: rotate(0deg) scale(1) translateX(0);        border-radius: 0;    background: var(--ldr-a); }
+  25%  { transform: rotate(360deg) scale(.5) translateX(45px);  border-radius: 50%;  background: var(--ldr-b); }
+  50%  { transform: rotate(360deg) scale(.5) translateX(0);     border-radius: 50%;  background: var(--ldr-b); }
+  75%  { transform: rotate(360deg) scale(1) translateX(-45px);  border-radius: 50%;  background: var(--ldr-b); }
+  100% { transform: rotate(720deg) scale(1) translateX(0);      border-radius: 0;    background: var(--ldr-a); }
 }
-@keyframes lzxLdrSpin  { 0% { transform: rotate(0deg); } 100% { transform: rotate(720deg); } }
-@keyframes lzxLdrSpinR { 0% { transform: rotate(0deg); } 100% { transform: rotate(-720deg); } }
-@keyframes lzxLdrShape  { 0%, 100% { border-radius: 0; } 50% { border-radius: 50%; } }
-@keyframes lzxLdrShapeR { 0%, 100% { border-radius: 50%; } 50% { border-radius: 0; } }
-/* 颜色在中点硬切，不做渐变：黑黄之间插值会变成脏橄榄色 */
-@keyframes lzxLdrSwap  { 0%, 24.9% { background: var(--ldr-a); } 25%, 74.9% { background: var(--ldr-b); } 75%, 100% { background: var(--ldr-a); } }
-@keyframes lzxLdrSwapR { 0%, 24.9% { background: var(--ldr-b); } 25%, 74.9% { background: var(--ldr-a); } 75%, 100% { background: var(--ldr-b); } }
+@keyframes lzxLdrCi {
+  0%   { transform: rotate(0deg) scale(.5) translateY(0);       border-radius: 50%;  background: var(--ldr-b); }
+  50%  { transform: rotate(-720deg) scale(1.5) translateY(45px); border-radius: 0;   background: var(--ldr-a); }
+  100% { transform: rotate(0deg) scale(.5) translateY(0);       border-radius: 50%;  background: var(--ldr-b); }
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .lzx-ldr-mv, .lzx-ldr-sq, .lzx-ldr-sq i { animation: none !important; }
-  .lzx-ldr-sq { animation: lzxLdrBreathe 1.6s ease-in-out infinite !important; }
-  @keyframes lzxLdrBreathe { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+  .lzx-ldr-sq { animation: none; background: var(--ldr-a); border-radius: 0; }
+  .lzx-ldr-sq i { animation: lzxLdrBreathe 1.6s ease-in-out infinite; transform: none; background: var(--ldr-b); border-radius: 50%; }
+  @keyframes lzxLdrBreathe { 0%, 100% { opacity: 1; } 50% { opacity: .4; } }
 }
 </style>
 <body>
 <div id="app"></div>
 <div id="lzx-boot" class="lzx-skel" role="status" aria-live="polite">
-  <div class="lzx-ldr" aria-hidden="true"><div class="lzx-ldr-mv"><div class="lzx-ldr-sq"><i></i></div></div></div>
+  <div class="lzx-ldr" aria-hidden="true"><div class="lzx-ldr-sq"><i></i></div></div>
   <span class="lzx-skel-sr">Loading</span>
 </div>
 <script>
@@ -182,11 +176,11 @@ fetch('html/home/home.html')
       /* 首屏脚本只拉两个包：core（主页各模块 + 主程序 + ⌘K）、loaders（音游 / 游戏中心 / 蔚蓝 / 工具 / 博客）
          原来 13 个脚本串行追加，手机上光排队就吃掉几百毫秒；源码仍在 js/app、js/loaders，改完 npm run build 重拼 */
       const coreScript = document.createElement('script');
-      coreScript.src = 'js/bundles/core.js?v=7.93.7';
+      coreScript.src = 'js/bundles/core.js?v=7.93.8';
       coreScript.onerror = () => showError('core.js 加载失败');
       coreScript.onload = () => {
           const loaderScript = document.createElement('script');
-          loaderScript.src = 'js/bundles/loaders.js?v=7.93.7';
+          loaderScript.src = 'js/bundles/loaders.js?v=7.93.8';
           loaderScript.onerror = () => console.warn('[loaders] 模块包加载失败，音游 / 游戏中心 / 工具跳过');
           loaderScript.onload = () => {
               if (window.__lzxBoot) window.__lzxBoot.chain();
@@ -195,7 +189,7 @@ fetch('html/home/home.html')
               var idle = window.requestIdleCallback || function (fn) { return setTimeout(fn, 900); };
               idle(function () {
                   var extra = document.createElement('script');
-                  extra.src = 'js/bundles/deferred.js?v=7.93.7';
+                  extra.src = 'js/bundles/deferred.js?v=7.93.8';
                   extra.onerror = () => console.warn('[deferred] 增强包加载失败，频谱 / 存档码跳过');
                   document.body.appendChild(extra);
               });

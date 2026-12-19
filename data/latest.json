@@ -1,6 +1,12 @@
 {
-  "version": "7.93.7",
+  "version": "7.93.8",
   "items": [
+    {
+      "version": "7.93.8",
+      "date": "2026-12-19",
+      "note": "加载动画按原 demo 1:1 重做：白方块 2s 内转 720°、缩到 0.5、左右各甩 45px、方↔圆、白↔红互换；浅色主题给方块描 2px 黑边",
+      "noteEn": "Boot loader is now a 1:1 port of the reference demo: white square spins 720°, scales to 0.5, throws 45px each way, morphs square/circle and flips white/red; light themes outline the square in 2px ink"
+    },
     {
       "version": "7.93.7",
       "date": "2026-12-19",
@@ -12,12 +18,6 @@
       "date": "2026-12-19",
       "note": "加载骨架屏删掉所有字样，只留「方块⇄圆」加载动画（全主题 token 化、0.9s 一轮、reduced-motion 退化）",
       "noteEn": "The boot skeleton now shows only the square/circle loader — no logo, status or progress bar — themed by tokens"
-    },
-    {
-      "version": "7.93.5",
-      "date": "2026-12-19",
-      "note": "BRUTAL 覆盖工具内页：按钮/输入/面板方角化，修掉白字黑块（songid 分段、lan-share 占位、语言胶囊）",
-      "noteEn": "BRUTAL pass over tool pages: square buttons/inputs/panels, fix white-on-cream text and dark chips"
     }
   ]
 }
