@@ -248,6 +248,54 @@ var OSU = window.Osu = window.Osu || {};
         TKP.draw(ctx, 'taikoBarLeft', jx - blW / 2, yLine - blH / 2, blW, blH, 1);
       }
 
+      /* kiai：原版轨道右段会亮成红光（taiko-bar-right-glow 就是那条发光条），跟着音乐脉动 */
+      var kiaiNow = false;
+      for (var ki = 0; ki < (S.kiai || []).length; ki++) {
+        if (S.kiai[ki].time <= (t || 0)) kiaiNow = !!S.kiai[ki].kiai; else break;
+      }
+      if (kiaiNow && TKP && TKP.img('taikoBarRightGlow')) {
+        var glIm = TKP.img('taikoBarRightGlow');
+        var glH = Math.min(r * 2.2, l.h * 0.5);
+        var glW = glH * (glIm.width / Math.max(1, glIm.height));
+        var ga = 0.22 + 0.12 * Math.sin((t || 0) * 9);
+        var gx = jx + r * 0.6;
+        ctx.globalCompositeOperation = 'lighter';
+        while (gx < l.w) {
+          var gseg = Math.min(glW, l.w - gx);
+          TKP.draw(ctx, 'taikoBarRightGlow', gx, yLine - glH / 2, gseg, glH, ga);
+          gx += glW;
+        }
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = 1;
+      }
+
+      /* 小节线：按 timing point 的 beatLength 每 4 拍一根（taiko-barline 是根细竖条，撑满轨道带） */
+      if (TKP && TKP.img('taikoBarline')) {
+        var tps = (S.chart && S.chart.timingPoints) || [];
+        var curBeat = 500, curStart = 0, ti2;
+        for (ti2 = 0; ti2 < tps.length; ti2++) {
+          if (tps[ti2].time <= (t || 0) * 1000 && tps[ti2].uninherited) { curBeat = tps[ti2].beatLength; curStart = tps[ti2].time; }
+        }
+        if (!curStart && tps.length && tps[0].uninherited) curStart = tps[0].time;
+        if (curBeat > 40) {
+          var barMs = curBeat * 4;
+          var span = APPROACH * 1000;   /* 屏幕上能看到的时长窗口 */
+          var nowMs = (t || 0) * 1000;
+          var k0 = Math.ceil((nowMs - curStart) / barMs);
+          var blineH = bandH * 0.94;
+          for (var bi2 = k0; bi2 <= k0 + span / barMs + 1; bi2++) {
+            var bms = curStart + bi2 * barMs;
+            var bxp = jx + (bms / 1000 - (t || 0)) * pps;
+            if (bxp < jx - 4 || bxp > l.w + 4) continue;
+            var blIm2 = TKP.img('taikoBarline');
+            var bw2 = Math.max(1, blineH * (blIm2.width / Math.max(1, blIm2.height)));
+            ctx.globalAlpha = 0.55;
+            TKP.draw(ctx, 'taikoBarline', bxp - bw2 / 2, yLine - blineH / 2, bw2, blineH, 1);
+            ctx.globalAlpha = 1;
+          }
+        }
+      }
+
       /* 吉祥物跟在轨道带后面画，音符压在上面 */
       M.drawPippi(ctx, t, l);
 
@@ -374,6 +422,17 @@ var OSU = window.Osu = window.Osu || {};
           if (timg) ctx.drawImage(timg, x - rad, yy - rad, rad * 2, rad * 2);
           else SKP.draw(ctx, circK, x - rad, yy - rad, rad * 2, rad * 2, 1);
           SKP.draw(ctx, ovlK, x - rad, yy - rad, rad * 2, rad * 2, 1);
+          /* 大音符命中：皮肤那张 taiko-flower-group 在落点炸开（原版大音符才有的花） */
+          if (n.big && n.judged && n.fadeOut != null && SKP.img('taikoFlower')) {
+            var fa2 = (t - n.fadeOut) / 0.4;
+            if (fa2 >= 0 && fa2 < 1) {
+              var fh2 = rad * (3.4 + 5.2 * fa2);
+              var fw2 = fh2 * (SKP.img('taikoFlower').width / Math.max(1, SKP.img('taikoFlower').height));
+              ctx.globalAlpha = Math.max(0, 0.95 * (1 - fa2));
+              SKP.draw(ctx, 'taikoFlower', x - fw2 / 2, yy - fh2 / 2, fw2, fh2, 1);
+              ctx.globalAlpha = 1;
+            }
+          }
           /* 命中瞬间把 overlay 放大淡出一下（原版打击的高光爆开） */
           if (n.judged && n.fadeOut != null) {
             var pa = (t - n.fadeOut) / 0.12;

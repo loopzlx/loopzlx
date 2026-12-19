@@ -1,6 +1,12 @@
 {
-  "version": "7.90.3",
+  "version": "7.90.4",
   "items": [
+    {
+      "version": "7.90.4",
+      "date": "2026-12-19",
+      "note": "太鼓：小节线、kiai 轨道辉光、大音符花接上皮肤贴图",
+      "noteEn": "Taiko: barline, kiai bar glow, big-note flowers from skin"
+    },
     {
       "version": "7.90.3",
       "date": "2026-12-19",
@@ -12,12 +18,6 @@
       "date": "2026-12-19",
       "note": "皮肤模式：暂停层竖排贴图、太鼓判定图按可见区域放大、std 判定文字改原版数值、结算页整屏 ranking-panel 布局",
       "noteEn": "Skin mode: stacked pause art, taiko judgement art scaled by visible bounds, osu-style judgement digits, fullscreen ranking-panel result screen"
-    },
-    {
-      "version": "7.90.1",
-      "date": "2026-12-18",
-      "note": "皮肤加载重写：按 skin.ini 所在层挑图、@2x 按半尺寸降采样、动画帧优先、HitCirclePrefix 数字图生效、补齐太鼓判定图与 SS 的 ranking-X，清掉整段重复定义",
-      "noteEn": "Skin loader rewritten: pick assets from the skin.ini layer, half-scale @2x art, prefer animation frames, make HitCirclePrefix digits work, add taiko judgement art and ranking-X as SS, drop the duplicated block"
     }
   ]
 }

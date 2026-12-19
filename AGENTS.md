@@ -844,3 +844,16 @@ osu!stable 的 `[Events]` 里 `Video,offset,"file.mp4"` 是「有视频就放视
 **太鼓鼓面**：`taiko-drum-outer`（73×125）和 `taiko-drum-inner`（55×96）以前只入库不画。现在取 `OSU.fxPopups()` 最新一条的 x，在 180ms 内画：`taiko-glow` 用 `lighter` 打底（`r*5.2`、透明度 0.35→0）、outer `r*3.0`、inner `r*2.1`，随时间放大淡出。判定图（良/可/不可）本来就在同一位置往上飘，两层叠起来就是原版的击中反馈。
 
 **尚未接的**（这皮肤有图）：`taiko-barline`（小节线）、`taiko-flower-group`（大音符花）、`taiko-bar-right-glow`（kiai 时轨道右侧发光）、`play-warningarrow`（这皮肤没图）。taiko/catch/mania 星级仍标 `EST`。
+
+## §71 · 7.90.4 太鼓小节线 / kiai 轨道辉光 / 大音符花
+7.90.3 留下的三件太鼓皮肤件全部接上（这三张这皮肤都有图，之前只入库不画）。
+
+**小节线 `taiko-barline`（3×175）**：按 `chart.timingPoints` 取当前生效的 `beatLength`（没有 timing point 的 demo 谱退 500ms），每 4 拍一根，`x = jx + (barMs/1000 - t) * pps`，高度 `bandH * 0.94`、透明度 0.55，只画屏幕内那几根。截图 `/tmp/a11y/t-bar.png` 里轨道上那四根细竖线就是它。
+
+**kiai 辉光 `taiko-bar-right-glow`（845×200）**：kiai 段（`S.kiai` 里 time ≤ 当前的那条）时沿轨道从 `jx` 往右平铺，高度 `min(r*2.2, h*0.5)`、`lighter` 混合、透明度 `0.22 + 0.12*sin(t*9)` 跟着音乐脉动。第一版写成 `0.30 + 0.18`，`lighter` 叠上去整条轨道发白、把 bar-right 的木纹糊掉了，降到 0.22/0.12 才是「亮起来但还看得清」。截图 `/tmp/a11y/t-bar-kiai.png`（测试时临时把 `S.kiai` 置成 `[{time:0,kiai:true}]`，因为 demo 谱没有 kiai 段）。
+
+**大音符花 `taiko-flower-group`（373×251）**：大音符判定成功且 `n.fadeOut` 在 0.4s 内时，落点炸一朵花，尺寸 `rad*(3.4 → 8.6)` 放大、透明度 1 → 0。只在 `n.big` 上出，普通音符不出（原版也是大音符才开花）。
+
+**逻辑坑**：`kiai` 的判定不能在 `M.drawPippi` 里复用那个局部变量，它作用域在函数内部；轨道辉光在 `draw` 主体里，单独按 `S.kiai` 重新扫一遍。
+
+**还未接**：`play-warningarrow`（这皮肤没这张图）、taiko / catch / mania 的星级仍 `EST`（只有 std 是实测）。

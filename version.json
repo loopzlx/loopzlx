@@ -1,7 +1,13 @@
 {
-  "version": "7.90.3",
+  "version": "7.90.4",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.90.4",
+      "date": "2026-12-19",
+      "note": "太鼓：小节线、kiai 轨道辉光、大音符花接上皮肤贴图",
+      "noteEn": "Taiko: barline, kiai bar glow, big-note flowers from skin"
+    },
     {
       "version": "7.90.3",
       "date": "2026-12-19",
