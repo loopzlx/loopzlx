@@ -1,7 +1,13 @@
 {
-  "version": "7.90.1",
+  "version": "7.90.2",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.90.2",
+      "date": "2026-12-19",
+      "note": "皮肤模式：暂停层竖排贴图、太鼓判定图按可见区域放大、std 判定文字改原版数值、结算页整屏 ranking-panel 布局",
+      "noteEn": "Skin mode: stacked pause art, taiko judgement art scaled by visible bounds, osu-style judgement digits, fullscreen ranking-panel result screen"
+    },
     {
       "version": "7.90.1",
       "date": "2026-12-18",

@@ -1,6 +1,12 @@
 {
-  "version": "7.90.1",
+  "version": "7.90.2",
   "items": [
+    {
+      "version": "7.90.2",
+      "date": "2026-12-19",
+      "note": "皮肤模式：暂停层竖排贴图、太鼓判定图按可见区域放大、std 判定文字改原版数值、结算页整屏 ranking-panel 布局",
+      "noteEn": "Skin mode: stacked pause art, taiko judgement art scaled by visible bounds, osu-style judgement digits, fullscreen ranking-panel result screen"
+    },
     {
       "version": "7.90.1",
       "date": "2026-12-18",
@@ -12,12 +18,6 @@
       "date": "2026-12-18",
       "note": "taiko / catch / mania 真星级（strain 模型）与分模式 pp：太鼓按谱面密度+换色+大音符、接水果按位移速度、mania 按列密度+和弦，pp 分别照 lazer / ppv2 口径",
       "noteEn": "Real star ratings for taiko/catch/mania via strain models, and per-mode pp (lazer formulas for mania & catch, ppv2 structure for taiko)"
-    },
-    {
-      "version": "7.89.0",
-      "date": "2026-12-18",
-      "note": "故事板：支持 .osb 与谱面内联 Sprite/Animation（F/M/S/V/R/C/P、Loop、Trigger、33 种缓动），结算 RETRY/REPLAY/BACK 改用皮肤贴图",
-      "noteEn": "Storyboard: .osb and inline Sprite/Animation (F/M/S/V/R/C/P, loops, triggers, 33 easings); result buttons use skin art"
     }
   ]
 }

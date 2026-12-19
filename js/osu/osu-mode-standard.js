@@ -593,8 +593,14 @@ var OSU = window.Osu = window.Osu || {};
             ctx.beginPath();var pp=n.path&&n.path.points;if(pp&&pp.length){var progressLen=n.path.length*pr,accLen=0;ctx.moveTo(M.mx(pp[0].x),M.my(pp[0].y));for(var qi=1;qi<pp.length;qi++){var segLen=Math.hypot(pp[qi].x-pp[qi-1].x,pp[qi].y-pp[qi-1].y);if(accLen+segLen<=progressLen){ctx.lineTo(M.mx(pp[qi].x),M.my(pp[qi].y));accLen+=segLen;}else{var qf=U.clamp((progressLen-accLen)/Math.max(.001,segLen),0,1);ctx.lineTo(M.mx(U.lerp(pp[qi-1].x,pp[qi].x,qf)),M.my(U.lerp(pp[qi-1].y,pp[qi].y,qf)));break;}}}else{ctx.moveTo(x1,y1);ctx.lineTo(U.lerp(x1,x2,pr),U.lerp(y1,y2,pr));}ctx.stroke();
           }
 
-          /* 头 */
-          if (!(sSkin && skinnedDisc(ctx, x1, y1, rad, sbody, null))) {
+          /* 头：原版滑条头是 sliderstartcircle（+ overlay），没有才退回 hitcircle */
+          var hp0 = sp();
+          if (hp0 && hp0.img('sliderStart')) {
+            var hs = hp0.tinted('sliderStart', U.rgba(sbody, 1), Math.round(rad * 2), Math.round(rad * 2));
+            if (hs) ctx.drawImage(hs, x1 - rad, y1 - rad, rad * 2, rad * 2);
+            else hp0.draw(ctx, 'sliderStart', x1 - rad, y1 - rad, rad * 2, rad * 2, 1);
+            if (hp0.img('sliderStartOverlay')) hp0.draw(ctx, 'sliderStartOverlay', x1 - rad, y1 - rad, rad * 2, rad * 2, 1);
+          } else if (!(sSkin && skinnedDisc(ctx, x1, y1, rad, sbody, null))) {
             /* 原版 default：与圆圈同款浅盘 + combo 色粗环 */
             ctx.beginPath(); ctx.arc(x1, y1, rad - 2, 0, 6.283);
             ctx.fillStyle = 'rgba(248,248,250,.92)'; ctx.fill();
@@ -614,6 +620,33 @@ var OSU = window.Osu = window.Osu || {};
             ctx.beginPath(); ctx.arc(x2, y2, rad * .62, 0, 6.283);
             ctx.fillStyle = U.rgba(trackCol, .9); ctx.fill();
             ctx.strokeStyle = borderCol; ctx.lineWidth = Math.max(2, rad * .09); ctx.stroke();
+          }
+
+          /* 原版重复箭头：每个 repeat 点上画一个 reversearrow（皮肤有就染色铺图，没有画白三角） */
+          if (n.events && n.events.length) {
+            var rp = sp(), rKey = (rp && rp.img('reverseArrow')) ? 'reverseArrow' : '';
+            for (var rvi = 0; rvi < n.events.length; rvi++) {
+              var rev0 = n.events[rvi];
+              if (rev0.type !== 'repeat' || rev0.progress >= 1) continue;
+              var rp0 = M.pathPoint(n, rev0.progress), rp1 = M.pathPoint(n, Math.min(1, rev0.progress + 0.02));
+              var rang = Math.atan2(rp1.y - rp0.y, rp1.x - rp0.x) + Math.PI;
+              ctx.save();
+              ctx.translate(M.mx(rp0.x), M.my(rp0.y));
+              ctx.rotate(rang);
+              if (rKey) {
+                var rim = rp.img(rKey), rw = rad * 1.5, rh = rw * (rim.height / Math.max(1, rim.width));
+                var rt = rp.tinted(rKey, U.rgba(sbody, 1), Math.round(rw), Math.round(rh));
+                if (rt) ctx.drawImage(rt, -rw / 2, -rh / 2, rw, rh);
+                else rp.draw(ctx, rKey, -rw / 2, -rh / 2, rw, rh, 1);
+              } else {
+                ctx.beginPath();
+                ctx.moveTo(rad * .5, 0); ctx.lineTo(-rad * .34, rad * .42); ctx.lineTo(-rad * .34, -rad * .42);
+                ctx.closePath();
+                ctx.fillStyle = U.rgba(sbody, .95); ctx.fill();
+                ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 2; ctx.stroke();
+              }
+              ctx.restore();
+            }
           }
 
           /* 原版 followpoint：滑条尾巴到下一个物件之间的一串引导点 */
@@ -708,9 +741,15 @@ var OSU = window.Osu = window.Osu || {};
             }
           }
             ctx.save();
-            ctx.strokeStyle = U.rgba(pal.secondary, .8);
-            ctx.lineWidth = 6;
-            ctx.beginPath(); ctx.arc(cx, cy, rad * 2.1, 0, 6.283); ctx.stroke();
+            /* 原版转盘的瞄准圈是 spinner-approachcircle，会从外向内收 */
+            if (PS && PS.img('spinnerApproach')) {
+              var sap = Math.round(rad * 4.2 * (1 + 0.5 * U.clamp(dt / Math.max(0.001, ar), 0, 1)));
+              PS.draw(ctx, 'spinnerApproach', cx - sap / 2, cy - sap / 2, sap, sap, .9);
+            } else {
+              ctx.strokeStyle = U.rgba(pal.secondary, .8);
+              ctx.lineWidth = 6;
+              ctx.beginPath(); ctx.arc(cx, cy, rad * 2.1, 0, 6.283); ctx.stroke();
+            }
             if (!(PS && PS.img('spinnerCircle'))) {
               ctx.setLineDash([12, 10]);
               ctx.lineDashOffset = -t * 90;

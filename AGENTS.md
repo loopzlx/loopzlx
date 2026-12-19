@@ -817,3 +817,17 @@ osu!stable 的 `[Events]` 里 `Video,offset,"file.mp4"` 是「有视频就放视
 **清理**：`osu-skin.js` 里 `pack.url/img/frame/frameCount/tinted/draw`、`AUDIO_MAP`、`soundKey`、`db/tx/bytesToImg/restore`、`baseName/realZipName` **各有两份完全一样的定义**（第二份覆盖第一份，改一份等于没改），这轮删掉重复段。删的时候踩了个坑：`baseName` 在文件里出现在 `parseIni` 之前，按「从 baseName 替换到 pack.unzip」切会把 `parseIni/applyIni/maniaFor/numFor/digitBase` 和 `hex3` 一起切掉，加载时直接报 `parseIni is not defined`、`hex3 is not defined` —— 所以要在共享的 `stuck-loop` 之外另记一笔：**改这个文件先 `grep -n "^  function \|^  pack\."` 看一遍定义顺序**。
 
 **验证**：同一份 osk 加载后入库 key 从 205 → 244；`reverseArrow` 从 156×116 → 78×58（@2x 降采样生效）；`num:default:0..9`（55×61）、`num:score:0..9` 都在；`taikoHit*` 七张 256×256 齐；`rankingSS`/`rankingXH` 均有图；`fonts.hitCirclePrefix = 'default'`、`maniaSections = [4,5,6,7,8]`、`combo = ['#cc3300','#0099ff','#33ff33','#999933','#ffffff']` 都能解析出来。四模式实跑截图：std 圆圈数字用的是皮肤的 `default-5`、combo 色 `#cc3300`；taiko 红蓝鼓 + pippidon；catch 水果贴图 + 接盘；mania 按 `ColumnWidth 28,24,24,28` 的窄列 + 皮肤音符。无 pageerror。
+
+## §69 · 7.90.2 暂停层 / 判定贴图 / 皮肤结算页
+「暂停界面 hud？还有别的你好好找找看」之后的一轮，把皮肤模式下剩下的三处观感对不上原版的地方逐条改掉。
+
+**暂停层**：旧实现把 `pause-continue/-retry/-back` 塞进 108×56 的圆形 `::before` 里，文字被压扁还和按钮正文重叠；卡片底、边框、`PAUSED` 标题也都还在。现在按原版：`has-skin-p` 时卡片去底去边去标题、三颗按钮 `column` 竖排、每颗 `width: var(--btn-w) / height: 52px / background: var(--btn-img) center contain / font-size: 0`，`--btn-w = w*52/h`（夹在 96–420）；暗幕 `rgba(4,3,6,.90)`**不带 blur**（原版暂停只压暗、不糊）。截图 `/tmp/a11y/f-pause.png`：三张文字型贴图竖排居中，画面暗下去，没有标题没有圆图标。
+
+**判定图两处硬伤**：
+1. 太鼓判定图的 key 写的是 `'taiko-' + cand`，而库里存的是 `taikoHit300` 这种驼峰 → `P.has()` 恒 false，太鼓打中永远没有判定图。改成 `'taikoHit' + cand.replace(/^hit/,'')`，PERFECT 且有大音符图时优先 `taikoHit300g`；kiai 段仍叠 `k` 版本（`taikoHit300k`）。
+2. **贴图四周那圈透明边**：这皮肤的 `taiko-hit300*.png` 是 256×256，真正那个「良」只占中间约 26%。按画布贴出来就是一个小到看不见的字（截图里 80px 的框里只有一个 20px 的字）。新增 `pack.bbox(k)`：一次 alpha 扫描量出可见区域（归一化），绘制时反推整块要贴多大、并把可见框中心对齐击打点 —— 太鼓目标可见高 `l.h*0.155`、std/catch `l.h*0.125`。这条对所有「图里留白很多」的皮肤都生效，不只这张。缓存 `bboxCache` 在 `pack.load` / `pack.clear` 时清空。
+3. 没有判定图时的文字回退（这皮肤把 `hit300/hit300g/count1-3/go` 都压成 1×1 隐藏了）字号从固定 20px 改成 `max(26, l.h*0.075)`，文案改成原版的数值档 `320/300/200/100/50/X`（std/catch 用 `300/100/50/X`，mania 用 `320/300/200/100/50/X`），不再出现 `GREAT` 这种自拟名。
+
+**皮肤结算页**：以前是「站点结果页 + 面板贴图当卡片底」，页面头尾、recent plays、pp/UR/误差分布全堆在一张面板上，等级还是个 128px 的发光字母 —— 用户说「结算界面 ui hud 很奇怪」就是这个。现在 `has-skin-panel` 时 `#osu-result` 直接 `position: fixed; inset: 0; background: #050308`（原版结算就是一整屏）；面板 `min(650px,92vw) × min(698px,82vh)`、`100% 100%` 铺满卡片；等级换成 `ranking<X>` 贴图（没有 F 图就退纯白细体字母，清掉主题色和光晕）；标题用 `ranking-title` 贴图；只留分数 / accuracy（`ranking-accuracy` 标签贴图）/ 判定数 / 最大连击，`ppline`、`timing`、`hiterr`、`dist` 在皮肤结算里隐藏；三颗按钮**搬进面板右下角**（`applyResult` 里做 DOM 移动，退出皮肤模式再搬回来），有贴图的用贴图、没有的（SCORE CARD / COPY）退成原版那种白字。判定数栅格在皮肤结算里 6 列、std 4 列。
+
+**验证**：`/tmp/t179.py` 四模式局内 + 暂停一次跑完无 pageerror；`/tmp/t176.py` 造成绩看结算（std/mana 两版）；`/tmp/t172.py` 量判定图可见像素（`taikoHit300*` 674 个不透明像素 / 150px 框）；`/tmp/t175.py` 用绿色描边框核对了 `P.draw` 的实参坐标与尺寸。临时脚本都在 `/tmp`，会被清空，重跑按本节参数重写即可。

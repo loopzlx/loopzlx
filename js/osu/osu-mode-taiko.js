@@ -362,19 +362,24 @@ var OSU = window.Osu = window.Osu || {};
         if (x < -r || x > l.w + r) continue;
         var rad = r * 0.92 * (n.big ? 1.18 : 1);
         var SKP = OSU.skinpack;
-        if (SKP && SKP.img('taikohitcircle')) {
+        /* 大音符在 osu! 里是另一套图（taikobigcircle / taikobigcircleoverlay），
+           没有才靠把普通图放大，别拿小图硬撑 */
+        var bigSet = !!(n.big && SKP && SKP.img('taikobigcircle'));
+        var circK = bigSet ? 'taikobigcircle' : 'taikohitcircle';
+        var ovlK = (bigSet && SKP.img('taikobigcircleoverlay')) ? 'taikobigcircleoverlay' : 'taikohitcircleoverlay';
+        if (SKP && SKP.img(circK)) {
           /* 原版 taiko 皮：don 红 / kat 蓝染在 taikohitcircle 上，再叠 overlay */
           var tcol = n.kat ? U.rgba('#3fb6f2', 1) : U.rgba('#f25361', 1);
-          var timg = SKP.tinted('taikohitcircle', tcol, Math.round(rad * 2), Math.round(rad * 2));
+          var timg = SKP.tinted(circK, tcol, Math.round(rad * 2), Math.round(rad * 2));
           if (timg) ctx.drawImage(timg, x - rad, yy - rad, rad * 2, rad * 2);
-          else SKP.draw(ctx, 'taikohitcircle', x - rad, yy - rad, rad * 2, rad * 2, 1);
-          SKP.draw(ctx, 'taikohitcircleoverlay', x - rad, yy - rad, rad * 2, rad * 2, 1);
+          else SKP.draw(ctx, circK, x - rad, yy - rad, rad * 2, rad * 2, 1);
+          SKP.draw(ctx, ovlK, x - rad, yy - rad, rad * 2, rad * 2, 1);
           /* 命中瞬间把 overlay 放大淡出一下（原版打击的高光爆开） */
           if (n.judged && n.fadeOut != null) {
             var pa = (t - n.fadeOut) / 0.12;
-            if (pa >= 0 && pa < 1 && SKP.img('taikohitcircleoverlay')) {
+            if (pa >= 0 && pa < 1 && SKP.img(ovlK)) {
               var pr0 = rad * (1 + 1.5 * pa);
-              SKP.draw(ctx, 'taikohitcircleoverlay', x - pr0, yy - pr0, pr0 * 2, pr0 * 2, 1 - pa);
+              SKP.draw(ctx, ovlK, x - pr0, yy - pr0, pr0 * 2, pr0 * 2, 1 - pa);
             }
           }
         } else {

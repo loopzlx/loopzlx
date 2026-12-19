@@ -2574,3 +2574,99 @@ body[data-osu-mode="catch"] .osu-hud .hud-hits { bottom: calc(78px + env(safe-ar
 }
 .osu-btn.has-skin-btn:hover { filter: brightness(1.14); }
 .osu-btn.has-skin-btn:active { transform: translateY(1px); }
+
+/* 暂停层（有皮肤 pause-continue / pause-retry / pause-back 时）：
+   原版是三张整块贴图竖直叠在中间，底下一层暗幕，没有 PAUSED 标题、没有圆图标 */
+#osu-pause.has-skin-p .osu-pause-card {
+  background: none; border: 0; box-shadow: none; padding: 0; width: auto; max-width: 90vw;
+}
+#osu-pause.has-skin-p .osu-pause-title { display: none; }
+#osu-pause.has-skin-p .osu-pause-btns { flex-direction: column; gap: 16px; align-items: center; width: auto; }
+#osu-pause.has-skin-p .osu-pause-btns .osu-btn {
+  width: var(--btn-w, 200px); height: 52px; min-width: 0; padding: 0;
+  background: var(--btn-img) center / contain no-repeat;
+  border: 0; box-shadow: none; border-radius: 0;
+  color: transparent; font-size: 0;
+}
+#osu-pause.has-skin-p .osu-pause-btns .osu-btn::before { display: none; }
+#osu-pause.has-skin-p .osu-pause-btns .osu-btn:hover { transform: translateY(-2px); filter: brightness(1.14); }
+#osu-pause.has-skin-p .osu-pause-practice { margin-top: 6px; }
+/* 原版暂停只是把画面压暗，不糊；暗幕够重就行 */
+#osu-pause.has-skin-p { background: rgba(4,3,6,.90); backdrop-filter: none; }
+
+/* ---------------- 有皮肤 ranking-panel 时的结算页 ----------------
+   原版的结算是一整屏：黑底 + 一张 ranking-panel 面板，左上是等级贴图，
+   面板里写 accuracy / max combo / 判定数，右下三颗贴图按钮。
+   （以前把面板当卡片底、页面头尾还留在屏幕上，才会显得「很奇怪」） */
+#osu-result.has-skin-panel {
+  position: fixed; inset: 0; z-index: 950;
+  justify-content: center; align-items: center; text-align: center;
+  gap: 0; padding: 0;
+  background: #050308;
+  overflow: hidden;
+}
+#osu-result.has-skin-panel .osu-result-extra { display: none !important; }
+#osu-result.has-skin-panel .osu-res-card {
+  width: min(650px, 92vw); height: min(698px, 82vh);
+  display: block; padding: 0; margin: 0;
+  border: 0; border-radius: 0;
+  background: var(--skin-panel) center / 100% 100% no-repeat;
+  box-sizing: border-box;
+  position: relative;
+}
+/* 面板里的内容按原版位置摆：等级在左，数据在右 */
+#osu-result.has-skin-panel .osu-result-head {
+  position: absolute; left: 4%; top: 7%; width: 38%;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+}
+#osu-result.has-skin-panel #osu-result-rank {
+  width: 100%; max-width: 232px; aspect-ratio: 370 / 482;
+  font-size: 0; line-height: 0; color: transparent; text-shadow: none;
+  background: var(--skin-rank) center / contain no-repeat;
+}
+#osu-result.has-skin-panel #osu-result-rank.is-text {
+  font-size: clamp(72px, 12vw, 128px); line-height: .9; color: #fff !important;
+  background: none; width: auto; height: auto; aspect-ratio: auto;
+  text-shadow: none; font-weight: 300; letter-spacing: 0;
+}
+#osu-result.has-skin-panel .osu-result-title { color: rgba(255,255,255,.62); font-size: 11px; letter-spacing: .42em; }
+#osu-result.has-skin-panel .osu-result-title.has-skin-title {
+  width: 74%; aspect-ratio: 375 / 102; font-size: 0; letter-spacing: 0;
+  background: var(--skin-title) center / contain no-repeat;
+}
+#osu-result.has-skin-panel .osu-result-stats {
+  position: absolute; left: 44%; right: 5%; top: 12%;
+  width: auto; text-align: left;
+}
+#osu-result.has-skin-panel .osu-res-score { font-size: 30px; color: #fff; text-shadow: none; }
+#osu-result.has-skin-panel .osu-res-acc { font-size: 26px; color: #fff; margin: 12px 0 16px; }
+#osu-result.has-skin-panel .osu-res-acc small { color: rgba(255,255,255,.55); font-size: 9px; }
+#osu-result.has-skin-panel .osu-res-grid { grid-template-columns: repeat(4, 1fr); gap: 4px; }
+#osu-result.has-skin-panel .osu-res-grid b { color: #fff; }
+#osu-result.has-skin-panel .osu-res-grid span { color: rgba(255,255,255,.5); }
+#osu-result.has-skin-panel .osu-result-actions {
+  position: absolute; right: 4%; bottom: 3%;
+  display: flex; gap: 14px; justify-content: flex-end; align-items: center;
+  padding: 0; margin: 0; position: absolute;
+}
+/* 面板里的按钮：有贴图的用贴图（图里自带文字），没有的退成原版那种白字 */
+#osu-result.has-skin-panel .osu-btn {
+  height: 40px; min-width: 0; padding: 0 8px;
+  background-color: transparent; border: 0; box-shadow: none;
+  font-size: 12px; letter-spacing: .2em; color: rgba(255,255,255,.82);
+}
+#osu-result.has-skin-panel .osu-btn.has-skin-btn { color: transparent; height: 42px; }
+#osu-result.has-skin-panel .osu-btn:not(.has-skin-btn):hover { color: #fff; background: rgba(255,255,255,.06); }
+/* 皮肤结算页再收一层：原版面板上只有分数 / 准确率 / 最大连击 / 判定数，
+   pp、星级、UR、误差分布这些站点附加信息不往面板上堆 */
+#osu-result.has-skin-panel .osu-res-ppline,
+#osu-result.has-skin-panel .osu-res-timing,
+#osu-result.has-skin-panel .osu-res-hiterr,
+#osu-result.has-skin-panel .osu-res-dist { display: none; }
+#osu-result.has-skin-panel .osu-result-stats { top: 19%; }
+#osu-result.has-skin-panel .osu-res-score { font-size: 34px; margin-bottom: 4px; }
+#osu-result.has-skin-panel .osu-res-acc { display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 4px; margin: 10px 0 14px; }
+#osu-result.has-skin-panel .osu-res-acc .acc-lbl { margin: 0; width: 84px; height: 22px; }
+#osu-result.has-skin-panel .osu-res-sub { margin-top: 6px; font-size: 10px; }
+#osu-result.has-skin-panel .osu-res-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+#osu-result.has-skin-panel .osu-res-grid.is-std { grid-template-columns: repeat(4, minmax(0, 1fr)); }

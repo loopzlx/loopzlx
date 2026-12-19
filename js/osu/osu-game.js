@@ -504,6 +504,10 @@ var OSU = window.Osu = window.Osu || {};
     c.stroke();
   };
 
+  /* 暂停层里按下 Continue/Retry/Back 时，原版会给按钮一点点缩放反馈并播放 menuhit 音效。
+     这里只做视觉，不动暂停逻辑。 */
+  G.skinBtnFeedback = function () {};
+
   G.render = function () {
     var impl = OSU.modes[S.mode];
     var l = G.view;
@@ -707,9 +711,10 @@ var OSU = window.Osu = window.Osu || {};
           var nm = String(it.name || '').toUpperCase();
           var cand = S.mode === 'mania' ? (P.has(jmMania[nm]) ? jmMania[nm] : null) : jm[nm];
           if (cand && S.mode === 'taiko') {
-            /* 太鼓有自己的一套判定图：taiko-hit300g 是大音符满判，taiko-hit300 是普通 300 */
-            var tk = 'taiko-' + cand;
-            if (nm === 'PERFECT' && P.has('taiko-hit300g')) tk = 'taiko-hit300g';
+            /* 太鼓有自己的一套判定图（入库存成 taikoHit300 这种 key）：
+               taiko-hit300g 是大音符满判，taiko-hit300 是普通 300 */
+            var tk = 'taikoHit' + cand.replace(/^hit/, '');
+            if (nm === 'PERFECT' && P.has('taikoHit300g')) tk = 'taikoHit300g';
             if (P.has(tk)) cand = tk;
           }
           if (cand) {
@@ -726,18 +731,33 @@ var OSU = window.Osu = window.Osu || {};
           if (fn > 1) for (fi = 0; fi < Math.min(24, fn); fi++) frames.push(P.frame(jk, fi));
           if (frames.length) im = frames[Math.min(frames.length - 1, Math.floor(age * frames.length * 1.15))];
           if (im && im.width) {
-            var jh = l.h * 0.12 * (1 - age * 0.15);
+            /* 目标「看得见的字」高度：太鼓的判定图比音符明显大一圈，std/catch 也压在音符附近 */
+            var wantH = (S.mode === 'taiko' ? l.h * 0.155 : l.h * 0.125) * (1 - age * 0.12);
+            /* 皮肤常把图留一大圈透明边，按可见框（alpha 扫描）反推整块要贴多大 */
+            var bb = P.bbox(jk, im);
+            var jh = wantH / Math.max(0.08, bb.h);
             var jwd = jh * (im.width / im.height);
+            /* 可见框中心对齐击打点，这样文字正好压在音符上，不会因透明边偏出去 */
+            var jx = px - jwd * (bb.x + bb.w / 2);
+            var jy = py + 10 - age * 22 - jh * (bb.y + bb.h / 2);
             ctx.shadowBlur = 0;
             var a00j = ctx.globalAlpha;
             ctx.globalAlpha = a00j * Math.min(1, 0.25 + 0.75 * (1 - age) * 1.6);
-            if (frames.length) ctx.drawImage(im, px - jwd / 2, py - jh / 2 + 12 - age * 22, jwd, jh);
-            else P.draw(ctx, jk, px - jwd / 2, py - jh / 2 + 12 - age * 22, jwd, jh, 1);
+            if (frames.length) ctx.drawImage(im, jx, jy, jwd, jh);
+            else P.draw(ctx, jk, jx, jy, jwd, jh, 1);
             ctx.globalAlpha = a00j;
           }
         } else {
-          if (pal.light) ctx.strokeText(it.name, px, py - age * 22);
-          ctx.fillText(it.name, px, py - age * 22);
+          /* 没有判定图（皮肤把 hit300 之类藏着）时回退文字，字号按画面高度走，别缩成小字；
+             文案按原版的数值档位（320/300/200/100/50/X）而不是 PERFECT/GREAT 这类自拟名 */
+          var LAB = { PERFECT: '320', GREAT: '300', GOOD: '200', OK: '100', MEH: '50', MISS: 'X', BREAK: 'X' };
+          var LABSTD = { PERFECT: '300', GREAT: '300', GOOD: '100', OK: '100', MEH: '50', MISS: 'X', BREAK: 'X' };
+          var lab = (S.mode === 'mania' ? LAB : LABSTD)[nm] || it.name;
+          var fj = Math.round(Math.max(26, l.h * 0.075) * (1 - age * 0.16));
+          ctx.font = '800 ' + fj + 'px "Share Tech Mono", monospace';
+          if (pal.light) ctx.strokeText(lab, px, py - age * 22);
+          ctx.fillText(lab, px, py - age * 22);
+          ctx.font = '700 20px "Share Tech Mono", monospace';
         }
         ctx.shadowBlur = 0;
       }

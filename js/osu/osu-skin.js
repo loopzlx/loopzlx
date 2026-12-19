@@ -181,6 +181,43 @@
   };
   pack.clearTint = function () { tintCache = {}; };
 
+  /* 贴图的「实际可见区域」框（0..1 归一化）。
+     很多皮肤把判定图/音符画在 256×256 画布的一小块里，四周全是透明边；
+     原版按整块画布贴，照着做画面里就只剩一个小字。这里用一次 alpha 扫描把可见框量出来，
+     绘制时按可见框对齐目标尺寸。 */
+  var bboxCache = {};
+  pack.bbox = function (k, im) {
+    if (bboxCache[k]) return bboxCache[k];
+    var full = { x: 0, y: 0, w: 1, h: 1 };
+    im = im || pack.imgs[k];
+    if (!im || !im.width || !im.height) return (bboxCache[k] = full);
+    try {
+      var cv = document.createElement('canvas');
+      cv.width = im.width; cv.height = im.height;
+      var c = cv.getContext('2d');
+      c.drawImage(im, 0, 0);
+      var d = c.getImageData(0, 0, cv.width, cv.height).data;
+      var x0 = cv.width, y0 = cv.height, x1 = -1, y1 = -1, x, y;
+      for (y = 0; y < cv.height; y++) {
+        for (x = 0; x < cv.width; x++) {
+          if (d[((y * cv.width + x) << 2) + 3] > 12) {
+            if (x < x0) x0 = x;
+            if (x > x1) x1 = x;
+            if (y < y0) y0 = y;
+            if (y > y1) y1 = y;
+          }
+        }
+      }
+      if (x1 < x0 || y1 < y0) return (bboxCache[k] = full);
+      bboxCache[k] = {
+        x: x0 / cv.width, y: y0 / cv.height,
+        w: (x1 - x0 + 1) / cv.width, h: (y1 - y0 + 1) / cv.height
+      };
+    } catch (e) { bboxCache[k] = full; }
+    return bboxCache[k];
+  };
+  pack.clearBBox = function () { bboxCache = {}; };
+
   pack.draw = function (ctx, k, x, y, w, h, alpha) {
     var im = pack.imgs[k];
     if (!im) return false;
@@ -591,14 +628,29 @@
        哪张有就只替换哪一颗，缺的仍用站点圆形图标兜底 */
     var pz = document.getElementById('osu-pause');
     if (pz) {
-      var pbtn = { resume: 'pauseContinue', retry: 'pauseRetry', quit: 'pauseBack' };
-      /* 三颗要么全换、要么全不换：只换一颗会出现"一个圆图标 + 一个裸字图"的错位（unko 就只带 retry） */
-      var allP = Object.keys(pbtn).every(function (n) { return !!P.img(pbtn[n]); });
-      Object.keys(pbtn).forEach(function (n) {
-        var k = pbtn[n], use = allP && !!P.img(k);
-        pz.classList.toggle('skin-p-' + n, use);
-        if (use) pz.style.setProperty('--skin-pbtn-' + n, 'url(' + P.url(k) + ')');
-        else pz.style.removeProperty('--skin-pbtn-' + n);
+      /* 原版暂停层就是三张整块贴图：Continue / Retry / Back，竖直叠在画面中间，
+         没有圆形图标也没有 PAUSED 标题。三颗要么全换、要么全不换（unko 只带 retry） */
+      var pbtn = [['resume', 'pauseContinue', 'osu-pause-resume'],
+                  ['retry', 'pauseRetry', 'osu-pause-retry'],
+                  ['quit', 'pauseBack', 'osu-pause-menu']];
+      var allP = pbtn.every(function (t) { return !!P.img(t[1]); });
+      pz.classList.toggle('has-skin-p', allP);
+      pbtn.forEach(function (t) {
+        var k = t[1], im = P.img(k), use = allP && !!im;
+        pz.classList.toggle('skin-p-' + t[0], use);
+        if (use) pz.style.setProperty('--skin-pbtn-' + t[0], 'url(' + P.url(k) + ')');
+        else pz.style.removeProperty('--skin-pbtn-' + t[0]);
+        var bel = document.getElementById(t[2]);
+        if (!bel) return;
+        bel.classList.toggle('has-skin-btn', use);
+        if (use && im.width && im.height) {
+          var bh = 52, bw = Math.max(96, Math.min(420, Math.round(im.width * bh / im.height)));
+          bel.style.setProperty('--btn-img', 'url(' + P.url(k) + ')');
+          bel.style.setProperty('--btn-w', bw + 'px');
+        } else {
+          bel.style.removeProperty('--btn-img');
+          bel.style.removeProperty('--btn-w');
+        }
       });
     }
     pack.layoutInput();
@@ -735,6 +787,30 @@
     box.style.setProperty('--skin-graph', graph ? 'url(' + P.url('rankingGraph') + ')' : 'none');
     var star = P.img('star2');
     box.style.setProperty('--skin-star', star ? 'url(' + P.url('star2') + ')' : 'none');
+    /* 等级字母：皮肤有 ranking-X 贴图就贴图（原版就是一张图），没有才留文字 */
+    var rankEl = box.querySelector('#osu-result-rank');
+    if (rankEl) {
+      var rk = String(rankEl.textContent || '').trim().toUpperCase();
+      var rkKey = rk && ('ranking' + rk);
+      var rkImg = rkKey && P.img(rkKey);
+      if (rkImg && rkImg.width && panel) {
+        box.style.setProperty('--skin-rank', 'url(' + P.url(rkKey) + ')');
+        rankEl.classList.remove('is-text');
+        rankEl.style.color = '';
+      } else {
+        box.style.removeProperty('--skin-rank');
+        rankEl.classList.add('is-text');
+        /* 皮肤没有这张等级的图（比如 F）：退回白字，别留主题色和描边光晕 */
+        rankEl.style.color = panel ? '#fff' : '';
+      }
+    }
+    /* 三颗按钮挂到面板里（原版按钮在面板右下角），退出皮肤模式时再挂回来 */
+    var cardEl = box.querySelector('.osu-res-card');
+    var acts = box.querySelector('.osu-result-actions');
+    if (cardEl && acts) {
+      if (panel && acts.parentNode !== cardEl) cardEl.appendChild(acts);
+      else if (!panel && acts.parentNode === cardEl) box.appendChild(acts);
+    }
     var head = box.querySelector('.osu-result-head');
     var old = head && head.querySelector('.skin-perfect');
     if (perfect && P.img('rankingPerfect')) {
@@ -835,6 +911,7 @@
             if (OSU.setOskSkin) OSU.setOskSkin(pack.name, meta.combo);
             return pack.restore();
           }).then(function () {
+            bboxCache = {};
             if (pack.applyUi) pack.applyUi();
             return { name: pack.name, count: Object.keys(pack.imgs).length };
           });
@@ -847,7 +924,7 @@
   pack.sndBuf = function (k) { return (pack.snd && pack.snd[k]) || null; };
 
   pack.clear = function () {
-    pack.imgs = {}; pack.snd = {}; tintCache = {}; pack.name = ''; pack.combo = null; pack.ready = false;
+    pack.imgs = {}; pack.snd = {}; tintCache = {}; bboxCache = {}; pack.name = ''; pack.combo = null; pack.ready = false;
     return tx('readwrite', function (st) { st.clear(); }).catch(function () {});
   };
 
