@@ -103,6 +103,16 @@
     count: function () { return Object.keys(state).length; },
     total: function () { return DEFS.length; },
 
+    /* 进 osu 局内时把已经挂在右上角的成就卡收掉：它们会压住分数/准度 */
+    hideAll: function () {
+      var el = document.getElementById('lzx-ach-stack');
+      if (!el) return;
+      Array.prototype.slice.call(el.children).forEach(function (c) {
+        c.classList.remove('in');
+        setTimeout(function () { if (c.parentNode) c.parentNode.removeChild(c); }, 420);
+      });
+    },
+
     unlock: function (id) {
       var d = byId[id];
       if (!d || state[id]) return false;

@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:core v7.91.11 — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:core v7.91.12 — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/achievements.js、js/app/site-nav.js、js/app/oauth.js、js/app/leaderboard.js、js/app/audio-player.js、js/app/main.js、js/app/cmdk.js */
 /* ==== js/app/achievements.js ==== */
 /* achievements.js —— 跨模块成就系统
@@ -105,6 +105,16 @@
     has: function (id) { return !!state[id]; },
     count: function () { return Object.keys(state).length; },
     total: function () { return DEFS.length; },
+
+    /* 进 osu 局内时把已经挂在右上角的成就卡收掉：它们会压住分数/准度 */
+    hideAll: function () {
+      var el = document.getElementById('lzx-ach-stack');
+      if (!el) return;
+      Array.prototype.slice.call(el.children).forEach(function (c) {
+        c.classList.remove('in');
+        setTimeout(function () { if (c.parentNode) c.parentNode.removeChild(c); }, 420);
+      });
+    },
 
     unlock: function (id) {
       var d = byId[id];

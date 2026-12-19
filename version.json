@@ -1,7 +1,13 @@
 {
-  "version": "7.91.11",
+  "version": "7.91.12",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.91.12",
+      "date": "2026-12-19",
+      "note": "去掉开局 3-2-1 倒计时；谱面背景改用谱面自己的图（之前一直是默认底图）",
+      "noteEn": "removed the 3-2-1 start countdown; in-game background now uses each beatmap's own image instead of the default one"
+    },
     {
       "version": "7.91.11",
       "date": "2026-12-19",

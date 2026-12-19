@@ -71,16 +71,24 @@ var OSU = window.Osu = window.Osu || {};
     }
   }
 
-  /* 游玩背景图：谱面的 bgUrl，没有就用模式底图；换图后让背景缓存失效重画 */
-  var bgImg = null, bgImgUrl = '';
-  G.setPlayBg = function (url) {
+  /* 游玩背景图：谱面的 bgUrl，没有就用模式底图；换图后让背景缓存失效重画。
+     谱面图加载失败（blob 过期 / 图坏了）也回落到模式底图，不要留一块纯渐变 */
+  var bgImg = null, bgImgUrl = '', bgFallbackUrl = '';
+  function loadBg(url) {
     if (!url || url === bgImgUrl) return;
     bgImgUrl = url;
     var im = new Image();
     im.onload = function () { bgKey = ''; };
-    im.onerror = function () { bgImg = null; bgImgUrl = ''; bgKey = ''; };
+    im.onerror = function () {
+      if (bgFallbackUrl && bgFallbackUrl !== url) { bgImgUrl = ''; loadBg(bgFallbackUrl); return; }
+      bgImg = null; bgImgUrl = ''; bgKey = '';
+    };
     im.src = url;
     bgImg = im;
+  }
+  G.setPlayBg = function (url, fallback) {
+    bgFallbackUrl = fallback || '';
+    loadBg(url);
   };
 
   /* 背景视频：谱面 [Events] 里的 Video 事件。原版有视频就放视频（静音、跟谱面时间走），
@@ -203,10 +211,13 @@ var OSU = window.Osu = window.Osu || {};
     S.kiai = chart.kiai || [];
     if (OSU.skinpack && OSU.skinpack.applyUi) OSU.skinpack.applyUi();
     S.demo = !!chart.demo;
-    /* 游戏背景：谱面自带 bg → 否则模式底图（和选曲页封面用的是同一套图） */
-    G.setPlayBg(chart.bgUrl || ('img/osu/mode-' + modeKey + '.jpg'));
     /* 谱面自带的背景视频 / 故事板（同一次导入里才有 URL；库里恢复的谱面靠 UI.itemFor 查） */
     var it = OSU.ui && OSU.ui.itemFor ? OSU.ui.itemFor(chart) : null;
+    /* 游戏背景：谱面自己的 bg → 所属谱面集的 bg → 模式底图（加载失败也回落到模式底图）。
+       以前只读 chart.bgUrl，而导入时背景图是挂在条目（item）上的，于是每张谱都显示默认底图 */
+    var modeBg = 'img/osu/mode-' + modeKey + '.jpg';
+    var bgUrl = chart.bgUrl || (it && it.bgUrl) || modeBg;
+    G.setPlayBg(bgUrl, modeBg);
     var vUrl = chart.videoUrl || (it && it.videoUrl) || null;
     G.setPlayVideo(vUrl, chart.videoOffset || 0);
     if (OSU.sb) {
@@ -219,6 +230,8 @@ var OSU = window.Osu = window.Osu || {};
     }
     S.view = 'play';
     OSU.ui.showView('play');
+    /* 站内的成就提示条会盖住右上角分数，进局内先收掉 */
+    if (window.LZXAch && window.LZXAch.hideAll) { try { window.LZXAch.hideAll(); } catch (e) {} }
     OSU.game.resize();
 
     if (OSU.applySkin) OSU.applySkin();
@@ -264,13 +277,13 @@ var OSU = window.Osu = window.Osu || {};
     S.drainFrom = S.notes.length ? S.notes[0].time : 0;
     S.songEnd = last + 2.2;
     S.lastEnd = last;
-    /* 开局 3-2-1：原版从第一个物件前 3 秒开始数，到物件那一刻出 GO */
-    S.cdFirst = (S.notes.length && !(opts && opts.skipCountdown)) ? S.notes[0].time : 0;
+    /* 开局不再数 3-2-1（原版进谱面会数，这里按用户要求全部去掉：选曲进谱、retry、reset 都不数），
+       直接让音符按 AR 自己淡入。cdFirst 恒为 0，tickCountdown() 自然整段跳过。 */
+    S.cdFirst = 0;
     S.cdShown = 0;
-    /* 重开（reset / retry）不数倒计时，顺手把上一局残留的 3 / 2 / 1 清掉 */
-    if (!S.cdFirst && OSU.ui && OSU.ui.showCountdown) OSU.ui.showCountdown(0);
+    if (OSU.ui && OSU.ui.showCountdown) OSU.ui.showCountdown(0);
 
-    var lead = chart.demo ? 1.0 : 1.6;   /* 演示谱前导缩短，进游戏 2 秒内就能看见第一批音符 */
+    var lead = chart.demo ? 0.8 : 0.9;   /* 只留一段很短的音频前导：不再有 3-2-1，进图几乎立刻开始 */
     OSU.audio.init();
     S.songStartAt = OSU.audio.now() + lead;
     OSU.audio.resetDemoSynth();

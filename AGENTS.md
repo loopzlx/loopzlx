@@ -976,3 +976,8 @@ std / catch 的拖尾以前无论有没有皮肤都画站点自己的「渐亮�
 - **局内成就卡挡分数**：`js/app/achievements.js` 的 toast 固定叠在右上角，局内正好压住分数/准度。`toast()` 加一道闸：`#osu-play.is-on` 期间每 4s 重试、最多 24 次，退出局内再弹。
 - **回归测试**：新增 `tests/osu-slider-visibility.js`（stub ctx 数绘制调用）—— 头过去的滑条仍在画、miss 掉头的滑条画到 endTime、过 endTime 后归零、转盘整段可见。旧代码在这条测试上必挂（已 A/B 验证）。
 - **顺手核对（非 bug）**：带视频的谱面实测可用 —— 本地合成 30s mp4 挂 `item.videoUrl` 进局，`S.songTime 2.31` 时 `video.currentTime 2.39`、`readyState 4`，视频帧铺满背景且音符正常叠在上面；不带视频的谱面走 `bgCanvas` 背景图 + 暗度，四模式均正常。
+
+## §82 · 7.91.12 去掉开局 3-2-1 + 谱面背景图用回谱面自己那张
+- **开局倒计时整段删除**：`G.start` 原来把 `S.cdFirst` 设成 `S.notes[0].time`，`tickCountdown()` 就在首个物件前 3 秒数 3-2-1-GO。现在 `S.cdFirst = 0`（`skipCountdown` 选项与 retry/reset 分支都不用再管），进局内直接开打；`lead`（音频前导）从 1.6s 收到 0.9s（demo 0.8s），不再有"数完才开始"的空档。实测：进谱面后 16 次采样 `#osu-countdown` 的 class 始终只有 `osu-countdown`，从没加过 `is-on`。
+- **"背景图是不是只有默认的"——确实是 bug**：`G.start` 只读 `chart.bgUrl`，但导入链路里背景图挂在**条目**上（`UI.addChart` 存的是 `item.bgUrl/bgBlob`，`chart` 上没有 `bgUrl`），于是每张谱都落到 `img/osu/mode-<mode>.jpg` 那张站点默认底图，用户看到的永远是同一张。改成 `chart.bgUrl || item.bgUrl || modeBg`，并在 `setPlayBg(url, fallback)` 里加回落：谱面图加载失败（blob 过期 / 图坏了）自动换模式底图，不再留一块纯渐变。实测同一张谱集：DISCO★PRINCE 出的是它的彩虹奶牛图、Senbonzakura 出的是它的樱花立绘，两张完全不同。
+- **顺带**：进局内时 `window.LZXAch.hideAll()` 把已经挂在右上角的成就提示条收掉（`toast()` 的延后闸只挡新弹的，进局前已经在的那张会压住分数）。
