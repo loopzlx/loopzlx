@@ -4,7 +4,7 @@
  *   lzx-assets    图片、字体、图标      —— 跨版本保留
  *   lzx-media     音频、WASM、大体积资源 —— 跨版本保留，按条数封顶，先进先出
  */
-var CACHE = 'lzx-v7.93.15';
+var CACHE = 'lzx-v7.93.16';
 var CORE = [
   "./",
   "./admin.html",
@@ -68,6 +68,7 @@ var CORE = [
   "./css/gamehub.css",
   "./css/icons.css",
   "./css/osu.css",
+  "./css/photos.css",
   "./css/style.css",
   "./css/tailwind.local.css",
   "./css/tools/ascii.css",
@@ -95,6 +96,7 @@ var CORE = [
   "./html/home/home.html",
   "./html/licenses/licenses.html",
   "./html/osu/osu.html",
+  "./html/photos/index.html",
   "./html/projects/projects.html",
   "./html/tools/ascii.html",
   "./html/tools/convert.html",
@@ -113,6 +115,24 @@ var CORE = [
   "./img/celeste/terrain-tower.png",
   "./img/osu/mode-catch.jpg",
   "./img/osu/mode-mania.jpg",
+  "./img/photos/p01.jpg",
+  "./img/photos/p02.jpg",
+  "./img/photos/p03.jpg",
+  "./img/photos/p04.jpg",
+  "./img/photos/p05.jpg",
+  "./img/photos/p06.jpg",
+  "./img/photos/p07.jpg",
+  "./img/photos/p08.jpg",
+  "./img/photos/p09.jpg",
+  "./img/photos/p10.jpg",
+  "./img/photos/p11.jpg",
+  "./img/photos/p12.jpg",
+  "./img/photos/p13.jpg",
+  "./img/photos/p14.jpg",
+  "./img/photos/p15.jpg",
+  "./img/photos/p16.jpg",
+  "./img/photos/p17.jpg",
+  "./img/photos/p18.jpg",
   "./img/projects/celeste-layer-brutal.svg",
   "./img/projects/celeste-layer-cyber.svg",
   "./img/projects/celeste-layer-light.svg",
@@ -184,6 +204,7 @@ var CORE = [
   "./js/osu/osu-storyboard.js",
   "./js/osu/osu-touch.js",
   "./js/pages/static-i18n.js",
+  "./js/photos.js",
   "./js/tools/ascii.js",
   "./js/tools/convert.js",
   "./js/tools/desk.js",

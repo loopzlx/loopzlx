@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Photos · LOOPZLX</title>
+<meta name="description" content="照片墙：拖动浏览，点开看大图。">
+<meta name="theme-color" content="#141414">
+<link rel="canonical" href="https://loopzlx.vercel.app/html/photos/index.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Photos · LOOPZLX">
+<meta property="og:description" content="照片墙：拖动浏览，点开看大图。">
+<link rel="stylesheet" href="../../css/photos.css">
+</head>
+<body>
+<main id="wall" aria-label="Photos">
+  <div id="stage"><div id="grid"></div></div>
+</main>
+
+<div class="hud">
+  <div class="hud-left">
+    <a class="hud-back" href="../home/home.html" aria-label="返回首页" title="返回首页">←</a>
+    <span class="hud-title">PHOTOS</span>
+  </div>
+  <div class="hud-right">
+    <span class="hud-tip">拖动浏览 / DRAG</span>
+    <span class="hud-count" id="count">01 / 18</span>
+  </div>
+</div>
+
+<div id="lightbox" class="lb" hidden>
+  <button class="lb-btn lb-prev" type="button" aria-label="上一张">‹</button>
+  <figure class="lb-figure"><img id="lb-img" alt=""><figcaption id="lb-cap"></figcaption></figure>
+  <button class="lb-btn lb-next" type="button" aria-label="下一张">›</button>
+  <button class="lb-btn lb-close" type="button" aria-label="关闭">✕</button>
+</div>
+
+<script src="../../js/photos.js"></script>
+</body>
+</html>

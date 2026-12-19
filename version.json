@@ -1,7 +1,13 @@
 {
-  "version": "7.93.15",
+  "version": "7.93.16",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.16",
+      "date": "2026-12-19",
+      "note": "新增照片墙页面 html/photos/（雏形）：深色满屏、可拖动画布 + 惯性、Ctrl+滚轮缩放、点开大图，只放图片不放站点任何功能；18 张占位图待替换",
+      "noteEn": "New photos wall page (prototype): dark full-screen draggable canvas with inertia, ctrl+wheel zoom, lightbox; images only, no site chrome"
+    },
     {
       "version": "7.93.15",
       "date": "2026-12-19",
