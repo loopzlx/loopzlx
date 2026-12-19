@@ -2871,3 +2871,12 @@ html.theme-brutal .playlist-folder { border-left: 2px solid #111; }
 /* 搜索框在面板里是「行内输入」，不要 2.0 全局输入框那根下划线（会和行分隔线打架） */
 html.theme-paper .playlist-search input,
 html.theme-brutal .playlist-search input { border: 0 !important; padding: 0; background: none; }
+
+/* BRUTAL 头像：跟页面的米白走（灰度保留，只加一点暖调，避免纯白块在米白底上跳出来）
+   注意：这里必须用 :is(#hero-avatar, .ab-av) 与前面那条同特异度，否则压不过它的 !important */
+html.theme-brutal :is(#hero-avatar, .ab-av) {
+  filter: grayscale(1) sepia(.3) saturate(.7) contrast(.92) !important;
+  background-color: #f5f3ee !important;
+  border: 3px solid #111 !important;
+  border-radius: 0 !important;
+}

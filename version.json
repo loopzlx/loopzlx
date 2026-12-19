@@ -1,7 +1,13 @@
 {
-  "version": "7.93.2",
+  "version": "7.93.3",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.3",
+      "date": "2026-12-19",
+      "note": "新粗野主义下头像改米白：底色换成页面同色 #f5f3ee、灰度上加一点暖调（sepia .3），边框统一 3px 黑；首页与 About 两处同步",
+      "noteEn": "Neo-brutalism avatar now sits on the same cream as the page (#f5f3ee) with a warm greyscale tint and a 3px black frame, on both the hero and the About page."
+    },
     {
       "version": "7.93.2",
       "date": "2026-12-19",

@@ -1,6 +1,12 @@
 {
-  "version": "7.93.2",
+  "version": "7.93.3",
   "items": [
+    {
+      "version": "7.93.3",
+      "date": "2026-12-19",
+      "note": "新粗野主义下头像改米白：底色换成页面同色 #f5f3ee、灰度上加一点暖调（sepia .3），边框统一 3px 黑；首页与 About 两处同步",
+      "noteEn": "Neo-brutalism avatar now sits on the same cream as the page (#f5f3ee) with a warm greyscale tint and a 3px black frame, on both the hero and the About page."
+    },
     {
       "version": "7.93.2",
       "date": "2026-12-19",
@@ -12,12 +18,6 @@
       "date": "2026-12-19",
       "note": "主题列表去掉「跟随系统 AUTO」，换成新主题「新粗野主义 BRUTAL」（米白点阵 + 3px 黑框 + 硬阴影 + 黄色强调）；瑞士现代2.0 下 ESC 关闭键与键帽改成白底黑框、头像转黑白",
       "noteEn": "Replaced the AUTO theme with a new Neo-brutalism theme (cream dot grid, 3px black frames, hard shadows, yellow accent); in Swiss 2.0 the ESC close button and keycaps are now white-on-black-outline and the avatar goes greyscale"
-    },
-    {
-      "version": "7.93.0",
-      "date": "2026-12-19",
-      "note": "主题「瑞士」升级为瑞士现代2.0：极白底 #fcfcfc、卡片只留 2px 顶部黑线、零圆角零阴影、纯黑按钮、900 字重标题；全站去网格底纹、去红色强调",
-      "noteEn": "Swiss theme rebuilt as Swiss Modernism 2.0: #fcfcfc ground, 2px top rules only, zero radius/shadow, solid black buttons, 900-weight display type; grids and red accent removed site-wide"
     }
   ]
 }
