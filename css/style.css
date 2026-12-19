@@ -795,7 +795,7 @@ html.theme-paper .playlist-panel { background-color: #fff; }
 /* ---- 控制台：常驻全屏覆盖（v7.93 左侧竖排分区 + 右侧内容） ---- */
 .lzx-tool { position: fixed; inset: 0; z-index: 9000; display: block; padding: 0; background: var(--bg-base); }
 .lzx-tool[hidden] { display: none; }
-.lzx-tool-box { display: grid; grid-template-columns: 208px minmax(0, 1fr); height: 100%;
+.lzx-tool-box { position: relative; display: grid; grid-template-columns: 208px minmax(0, 1fr); height: 100%;
     background: var(--bg-base); border: 0; border-radius: 0; box-shadow: none; overflow: hidden; }
 .lzx-tool-head { display: flex; flex-direction: column; align-items: stretch; gap: 2px; height: 100%;
     padding: 18px 12px 16px; border: 0; border-right: 1px solid var(--glass-border);
@@ -811,10 +811,10 @@ html.theme-paper .playlist-panel { background-color: #fff; }
 .lzx-tool-tabs button:hover { color: var(--text-main); background: color-mix(in srgb, var(--text-main) 4%, transparent); }
 .lzx-tool-tabs button.on { color: var(--text-main); border-left-color: var(--primary);
     background: color-mix(in srgb, var(--primary) 10%, transparent); }
-.lzx-tool-x { flex: none; margin-top: auto; width: 32px; height: 32px; border-radius: 8px;
-    border: 1px solid var(--glass-border); background: transparent; color: var(--text-muted);
-    font-size: 18px; line-height: 1; cursor: pointer; transition: color .16s, border-color .16s; }
-.lzx-tool-x:hover { border-color: var(--primary); color: var(--primary); }
+.lzx-tool-x { position: absolute; top: 16px; right: 18px; z-index: 3; margin: 0; width: 32px; height: 32px;
+    border-radius: 8px; border: 1px solid var(--glass-border); background: var(--bg-base); color: var(--text-muted);
+    font-size: 17px; line-height: 1; cursor: pointer; transition: color .16s, border-color .16s, background .16s; }
+.lzx-tool-x:hover { border-color: var(--primary); color: var(--primary); background: var(--bg-base); }
 .lzx-tool-body { overflow-y: auto; padding: 34px clamp(20px, 3vw, 48px) 64px; scrollbar-width: thin; }
 .lzx-tool-body > * { max-width: 860px; }
 .lzx-tool-pane { display: flex; flex-direction: column; gap: 22px; }
@@ -883,14 +883,15 @@ body.lzx-tool-open { overflow: hidden; }
 @media (max-width: 760px) {
     .lzx-tool-box { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
     .lzx-tool-head { flex-direction: row; align-items: center; gap: 10px; height: 52px;
-        padding: 0 10px 0 12px; border-right: 0; border-bottom: 1px solid var(--glass-border); }
+        padding: 0 52px 0 12px; border-right: 0; border-bottom: 1px solid var(--glass-border); }
     .lzx-co-title { display: none; }
     .lzx-tool-tabs { flex-direction: row; overflow-x: auto; scrollbar-width: none; }
     .lzx-tool-tabs::-webkit-scrollbar { display: none; }
     .lzx-tool-tabs button { width: auto; height: 52px; padding: 0 12px; border-left: 0;
         border-bottom: 1px solid transparent; font-size: 11px; letter-spacing: 0.06em; }
     .lzx-tool-tabs button.on { background: transparent; border-bottom-color: var(--primary); }
-    .lzx-tool-x { margin-top: 0; }
+    .lzx-tool-x { top: 9px; right: 10px; width: 34px; height: 34px; }
+    .lzx-tool-body { padding-right: 15px; }
     .lzx-tool-body { padding: 20px 15px 48px; }
     .lzx-diag-row { grid-template-columns: 16px 96px 1fr; font-size: 10px; padding: 7px 10px; }
 }
@@ -2011,9 +2012,7 @@ html.theme-paper #transmission #log-window { background: #fff !important; }
   font-size: 12px; font-weight: 600; letter-spacing: 0.02em;
   text-transform: none; color: var(--text-main);
 }
-.lzx-picker-head::before {
-  content: '外观'; font-size: 12px; font-weight: 600; color: var(--text-main);
-}
+.lzx-picker-head::before { content: none; }
 .lzx-picker-head b {
   font-family: 'Share Tech Mono', ui-monospace, monospace; font-size: 10px; letter-spacing: 0.12em;
   color: var(--primary); border: 1px solid color-mix(in srgb, var(--primary) 40%, transparent);
@@ -2085,7 +2084,7 @@ html.theme-paper #transmission #log-window { background: #fff !important; }
 html.theme-paper .lzx-picker-card { background: #fff !important; border: 1px solid #0a0a0a; box-shadow: none !important; }
 html.theme-paper .lzx-pk-item { border-color: #0a0a0a; background: #fff; }
 html.theme-paper .lzx-pk-item.on { background: #fff; box-shadow: inset 0 -3px 0 var(--primary); }
-.lzx-picker-head > span { font-size: 0; letter-spacing: 0; }
+.lzx-picker-head > span { font-size: 12px; font-weight: 600; letter-spacing: 0.02em; }
 .lzx-picker-head i { font-size: 12px !important; color: var(--text-muted); }
 
 /* v7.29 第二级加载器：跟启动屏同一套视觉，不再出现「INITIALIZING_KERNEL」 */

@@ -1,7 +1,13 @@
 {
-  "version": "7.92.1",
+  "version": "7.92.2",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.92.2",
+      "date": "2026-12-19",
+      "note": "控制台全站双语（含切语言即时重绘）、关闭按钮移到右上角；Tools 列表去掉 READY/BETA/NEW 状态标；作品页与开源许可页接入中英切换；osu! 与 Celeste（含编辑器/设置）跟随站点语言",
+      "noteEn": "Console is now fully bilingual (re-renders on language switch) with its close button moved top-right; READY/BETA/NEW chips removed from the Tools list; Projects and Licenses pages are now switchable; osu! and Celeste (editor and settings included) follow the site language"
+    },
     {
       "version": "7.92.1",
       "date": "2026-12-19",

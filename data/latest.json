@@ -1,6 +1,12 @@
 {
-  "version": "7.92.1",
+  "version": "7.92.2",
   "items": [
+    {
+      "version": "7.92.2",
+      "date": "2026-12-19",
+      "note": "控制台全站双语（含切语言即时重绘）、关闭按钮移到右上角；Tools 列表去掉 READY/BETA/NEW 状态标；作品页与开源许可页接入中英切换；osu! 与 Celeste（含编辑器/设置）跟随站点语言",
+      "noteEn": "Console is now fully bilingual (re-renders on language switch) with its close button moved top-right; READY/BETA/NEW chips removed from the Tools list; Projects and Licenses pages are now switchable; osu! and Celeste (editor and settings included) follow the site language"
+    },
     {
       "version": "7.92.1",
       "date": "2026-12-19",
@@ -12,12 +18,6 @@
       "date": "2026-12-19",
       "note": "字符引擎与关于我改成站内覆盖层，不再跳页面；字符引擎支持中英文与手机横滑分类；控制台改成常驻全屏",
       "noteEn": "Glyph Engine and About me now open as in-page overlays; Glyph Engine supports ZH/EN and a mobile tab strip; Console is a full-screen view"
-    },
-    {
-      "version": "7.91.14",
-      "date": "2026-12-19",
-      "note": "字符引擎 ASCII/3D 演示进站（More → Glyph Engine，24 个演示）；搜索面板性能修复（打字重排 221ms → 27ms）；tools / gamehub 改极简目录列表；手机与平板导航改左侧抽屉",
-      "noteEn": "Glyph Engine joins the site (24 ASCII/3D demos under More); command palette performance fixed; minimal tools/GameHub lists; left drawer nav on mobile"
     }
   ]
 }

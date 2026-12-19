@@ -14,10 +14,11 @@
         'js/celeste/celeste-level-1a.js',
         'js/celeste/celeste-render.js',
         'js/celeste/celeste-ui.js',
+        'js/celeste/celeste-i18n.js',
         'js/celeste/celeste-boot.js',
         'js/celeste/celeste-editor.js'
     ];
-    var VER = '?v=7.92.1';
+    var VER = '?v=7.92.2';
 
     var loaded = false;
     var isOpen = false;

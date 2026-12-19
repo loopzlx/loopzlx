@@ -4,7 +4,7 @@
  *   lzx-assets    图片、字体、图标      —— 跨版本保留
  *   lzx-media     音频、WASM、大体积资源 —— 跨版本保留，按条数封顶，先进先出
  */
-var CACHE = 'lzx-v7.92.1';
+var CACHE = 'lzx-v7.92.2';
 var CORE = [
   "./",
   "./admin.html",
@@ -143,6 +143,7 @@ var CORE = [
   "./js/celeste/celeste-core.js",
   "./js/celeste/celeste-editor.js",
   "./js/celeste/celeste-entities.js",
+  "./js/celeste/celeste-i18n.js",
   "./js/celeste/celeste-level-1a.js",
   "./js/celeste/celeste-level.js",
   "./js/celeste/celeste-player.js",
@@ -178,6 +179,7 @@ var CORE = [
   "./js/osu/osu-skin.js",
   "./js/osu/osu-storyboard.js",
   "./js/osu/osu-touch.js",
+  "./js/pages/static-i18n.js",
   "./js/tools/ascii.js",
   "./js/tools/convert.js",
   "./js/tools/desk.js",

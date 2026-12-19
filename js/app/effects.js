@@ -3,15 +3,16 @@
     'use strict';
 
     var $ = function (id) { return document.getElementById(id); };
+    function ZH() { try { return localStorage.getItem('lzx.lang') === 'zh'; } catch (e) { return false; } }
     var LIGHT = ['theme-sneaker', 'theme-paper'];
 
     var THEMES = [
-        { id: 'theme-cyber', n: 'CYBER', zh: '赛博紫' },
-        { id: 'theme-ocean', n: 'OCEAN', zh: '深海蓝' },
-        { id: 'theme-sunset', n: 'SUNSET', zh: '落日橙' },
-        { id: 'theme-sweet-pink', n: 'SWEET', zh: '樱粉' },
-        { id: 'theme-paper', n: 'SWISS', zh: '瑞士' },
-        { id: 'auto', n: 'AUTO', zh: '跟随系统' }
+        { id: 'theme-cyber', n: 'CYBER', zh: '赛博紫', en: 'Cyber purple' },
+        { id: 'theme-ocean', n: 'OCEAN', zh: '深海蓝', en: 'Deep blue' },
+        { id: 'theme-sunset', n: 'SUNSET', zh: '落日橙', en: 'Sunset orange' },
+        { id: 'theme-sweet-pink', n: 'SWEET', zh: '樱粉', en: 'Cherry pink' },
+        { id: 'theme-paper', n: 'SWISS', zh: '瑞士', en: 'Swiss' },
+        { id: 'auto', n: 'AUTO', zh: '跟随系统', en: 'Follow system' }
     ];
 
     /* ---------------- 1. 频谱可视化 ---------------- */
@@ -166,31 +167,31 @@
             box.className = 'lzx-picker';
             box.innerHTML =
                 '<div class="lzx-picker-card">' +
-                  '<div class="lzx-picker-head"><span>APPEARANCE // <b id="lzx-pk-cur">' +
+                  '<div class="lzx-picker-head"><span>' + (ZH() ? '外观 ' : 'APPEARANCE ') + '<b id="lzx-pk-cur">' +
                     (window.CyberTheme ? (window.CyberTheme.mode && window.CyberTheme.mode() === 'auto' ? 'AUTO' : window.CyberTheme.current().replace('theme-', '').toUpperCase()) : '') +
                   '</b></span><i class="fas fa-times" id="lzx-pk-x"></i></div>' +
                   '<div class="lzx-pk-grid">' +
                     THEMES.map(function (t) {
                         return '<button class="lzx-pk-item" data-theme="' + t.id + '">' +
                           '<span class="lzx-pk-prev" data-t="' + t.id + '"><b></b><i></i></span>' +
-                          '<span class="lzx-pk-meta"><em>' + t.n + '</em><i>' + t.zh + '</i></span>' +
+                          '<span class="lzx-pk-meta"><em>' + t.n + '</em><i>' + (ZH() ? t.zh : t.en) + '</i></span>' +
                           '<span class="lzx-pk-check">✓</span></button>';
                     }).join('') +
                   '</div>' +
                   '<div class="lzx-pk-row">' +
-                    '<span>动画特效 MOTION</span>' +
+                    '<span>' + (ZH() ? '动画特效 MOTION' : 'MOTION') + '</span>' +
                     '<button class="lzx-pk-toggle" id="lzx-pk-motion"></button>' +
                   '</div>' +
                   '<div class="lzx-pk-row">' +
-                    '<span>低功耗 LOW POWER</span>' +
+                    '<span>' + (ZH() ? '低功耗 LOW POWER' : 'LOW POWER') + '</span>' +
                     '<button class="lzx-pk-toggle" id="lzx-pk-power"></button>' +
                   '</div>' +
                   '<div class="lzx-pk-row">' +
-                    '<span>记住分区 RESUME</span>' +
+                    '<span>' + (ZH() ? '记住分区 RESUME' : 'RESUME LAST VIEW') + '</span>' +
                     '<button class="lzx-pk-toggle" id="lzx-pk-resume"></button>' +
                   '</div>' +
                   '<div class="lzx-pk-row">' +
-                    '<span>成就 ACHIEVEMENTS</span>' +
+                    '<span>' + (ZH() ? '成就 ACHIEVEMENTS' : 'ACHIEVEMENTS') + '</span>' +
                     '<button class="lzx-pk-mini" id="lzx-pk-ach">OPEN</button>' +
                   '</div>' +
                 '</div>';

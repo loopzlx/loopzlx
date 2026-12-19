@@ -309,7 +309,8 @@ var OSUN = window.Osu = window.Osu || {};
 
   function siteLang() {
     try {
-      var s = window.localStorage.getItem('lang') || window.localStorage.getItem('site_lang') || window.localStorage.getItem('gh_lang');
+      /* lzx.lang 是站点主语言键：有值就听它的，没值再退回老键 */
+      var s = window.localStorage.getItem('lzx.lang') || window.localStorage.getItem('lang') || window.localStorage.getItem('site_lang') || window.localStorage.getItem('gh_lang');
       if (s && /en/i.test(s)) return 'en';
       if (s && /zh/i.test(s)) return 'zh';
     } catch (e) {}
@@ -342,6 +343,15 @@ var OSUN = window.Osu = window.Osu || {};
   };
 
   I.toggle = function () { I.set(cur === 'zh' ? 'en' : 'zh'); };
+
+  /* 站点切语言时跟着切：除非用户在 osu 里自己按过 EN / ZH（会写入 osu_lang） */
+  window.addEventListener('lzx-language-change', function (e) {
+    var own = null;
+    try { own = window.localStorage.getItem(KEY); } catch (er) {}
+    var next = (e && e.detail && e.detail.lang) === 'zh' ? 'zh' : 'en';
+    if (own === 'en' || own === 'zh') return;
+    if (next !== cur) I.set(next);
+  });
 
   I.apply = function () {
     Array.prototype.forEach.call(document.querySelectorAll('#osu-layer [data-o], #osu-layer [data-o-ph]'), function (n) {

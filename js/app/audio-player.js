@@ -1,4 +1,6 @@
 window.CyberAudioPlayer = (function () {
+    /* 语言助手（模块级）：循环模式按钮标题等文案要用 */
+    function LZH() { return document.documentElement.lang === 'zh-CN'; }
     // 🎵 在这里添加你的歌单和音频直链（支持 MP3/FLAC/M4A）
     /* 歌单：group 可以直接有 tracks，也可以再分一层 folders（文件夹） */
     const playlists = [
@@ -686,7 +688,7 @@ window.CyberAudioPlayer = (function () {
                 repeatMode = (repeatMode + 1) % 3;
                 const names = ['off', 'all', 'one'];
                 repBtn.classList.toggle('on', repeatMode !== 0); savePrefs();
-                repBtn.title = ['循环：关', '循环：全部', '循环：单曲'][repeatMode];
+                repBtn.title = (LZH() ? ['循环：关', '循环：全部', '循环：单曲'] : ['Repeat: off', 'Repeat: all', 'Repeat: one'])[repeatMode];
                 logFunc('Playback: repeat ' + names[repeatMode]);
             });
             if (volBtn && volPop) {
@@ -774,7 +776,7 @@ window.CyberAudioPlayer = (function () {
 
             /* 恢复上次的随机 / 循环 / 音量 */
             if (prefs.shuffle && shufBtn) { shuffleOn = true; shufBtn.classList.add('on'); }
-            if (prefs.repeat > 0 && repBtn) { repeatMode = prefs.repeat | 0; repBtn.classList.add('on'); repBtn.title = ['循环：关', '循环：全部', '循环：单曲'][repeatMode]; }
+            if (prefs.repeat > 0 && repBtn) { repeatMode = prefs.repeat | 0; repBtn.classList.add('on'); repBtn.title = (LZH() ? ['循环：关', '循环：全部', '循环：单曲'] : ['Repeat: off', 'Repeat: all', 'Repeat: one'])[repeatMode]; }
             if (typeof prefs.vol === 'number' && volRange) {
                 audio.volume = Math.max(0, Math.min(1, prefs.vol)); volRange.value = String(audio.volume);
                 const ic = volBtn && volBtn.querySelector('i');

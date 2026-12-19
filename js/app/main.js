@@ -291,6 +291,9 @@
 
     function prefersReducedMotion() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
 
+    /* 终端文案：当前语言取一边 */
+    function TL(zh, en) { return currentLang === 'zh' ? zh : en; }
+
     function addLog(msg) {
         if (!logContent) return;
         const now = new Date().toLocaleTimeString('en-GB', { hour12: false });
@@ -811,7 +814,7 @@
     }
     async function searchSite(q) {
         q = String(q || '').trim();
-        if (!q) { addLog('Usage: /s <keyword>  (搜索博客与全站页面)'); return; }
+        if (!q) { addLog(TL('用法：/s <关键词>  （搜索博客与全站页面）', 'Usage: /s <keyword>  (search posts and site pages)')); return; }
         if (!logContent) return;
         addLog('Search: "' + q + '"');
         const items = await loadIndex();
@@ -850,7 +853,7 @@
                 const r = JSON.parse(localStorage.getItem('lzx.backup.remind') || 'null');
                 if (!r || !r.on) return;
                 const last = +localStorage.getItem('lzx.backup.last') || 0, days = r.days || 30;
-                if (Date.now() - last > days * 864e5) addLog('Reminder: 已超过 ' + days + ' 天没有导出存档码（/ach 旁的存档面板可导出；/remind off 关闭提醒）');
+                if (Date.now() - last > days * 864e5) addLog(TL('提醒：已超过 ' + days + ' 天没有导出存档码（控制台的「存档」分区可导出；/remind off 关闭）', 'Reminder: no save export for over ' + days + ' days (export from the console Save tab; /remind off to stop)'));
             } catch (e) {}
         }, 4000);
     })();
@@ -861,15 +864,15 @@
             let a = []; try { a = JSON.parse(localStorage.getItem('lzx.errlog') || '[]'); } catch (e) {}
             if (!a.length) { addLog('Errors: none recorded'); return; }
             a.slice(-5).forEach((x) => addLog('Err ' + new Date(x.t).toLocaleString() + ' · ' + x.m));
-            if (a.length > 5) addLog('Errors: 共 ' + a.length + ' 条，仅显示最近 5 条（/errors clear 清空）');
+            if (a.length > 5) addLog(TL('错误：共 ' + a.length + ' 条，仅显示最近 5 条（/errors clear 清空）', 'Errors: ' + a.length + ' total, showing the latest 5 (/errors clear to wipe)'));
         },
         '/remind': (arg) => {
             const v = String(arg || '').trim().toLowerCase();
             let r = {}; try { r = JSON.parse(localStorage.getItem('lzx.backup.remind') || '{}') || {}; } catch (e) {}
             if (v === 'off') r.on = false; else if (v === 'on' || !v) r.on = true; else if (/^\d{1,3}$/.test(v)) { r.on = true; r.days = Math.max(1, +v); }
-            else { addLog('Usage: /remind on|off|<天数>'); return; }
+            else { addLog(TL('用法：/remind on|off|<天数>', 'Usage: /remind on|off|<days>')); return; }
             try { localStorage.setItem('lzx.backup.remind', JSON.stringify(r)); } catch (e) {}
-            addLog('Remind: ' + (r.on ? '每 ' + (r.days || 30) + ' 天提醒导出存档' : 'off'));
+            addLog(TL('提醒：' + (r.on ? '每 ' + (r.days || 30) + ' 天提醒导出存档' : '关闭'), 'Reminder: ' + (r.on ? 'every ' + (r.days || 30) + ' days' : 'off')));
         },
         '/projects': () => { addLog('Opening projects…'); location.href = 'html/projects/projects.html'; },
         /* /root 已移除：强制切 hacker 主题会破坏当前主题观感 */
@@ -966,9 +969,10 @@
                 const cell = document.createElement('button');
                 cell.type = 'button';
                 cell.className = 'cmd-cell';
-                cell.title = '点击填入 ' + k;
+                cell.title = (currentLang === 'zh' ? '点击填入 ' : 'Click to fill in ') + k;
                 const b = document.createElement('b'); b.textContent = k;
-                const desc = String(PALETTE_DESC[k] || '').replace(/^[^：]*：/, '');
+                const pd = PALETTE_DESC[k];
+                const desc = pd ? (currentLang === 'zh' ? pd[0] : pd[1]) : '';
                 const sp = document.createElement('span'); sp.textContent = desc || '—';
                 cell.append(b, sp);
                 cell.addEventListener('click', () => {
@@ -981,7 +985,7 @@
                 grid.appendChild(cell);
             });
             addLogBlock('Available commands · ' + keys.length, grid, 'Click a command to fill it in.');
-            addLog('播放器快捷键：Space 播放/暂停 · ← → ±5 秒 · ↑ ↓ 量 · M 静音（输入框里不触发）');
+            addLog(TL('播放器快捷键：Space 播放/暂停 · ← → ±5 秒 · ↑ ↓ 音量 · M 静音（输入框里不触发）', 'Player keys: Space play/pause · ← → seek 5s · ↑ ↓ volume · M mute (not while typing)'));
         },
 
         /* ---- 实用命令（v4.9） ---- */
@@ -1070,7 +1074,7 @@
             r.rows.forEach(function (row) {
                 addLog('  ' + (row.state === 'ok' ? '[ok]  ' : row.state === 'warn' ? '[warn]' : '[FAIL]') + ' ' + row.name + (row.detail ? ' — ' + row.detail : ''));
             });
-            if (r.bad) addLog('Hint: 打开 /about 面板的「自检」页可复制完整报告');
+            if (r.bad) addLog(TL('提示：控制台「自检」分区可以复制完整报告', 'Hint: copy the full report from the console Diag tab'));
         },
         '/about': () => {
             if (!window.LZXTool) { addLog('Error: toolkit offline'); return; }
@@ -1080,12 +1084,12 @@
         '/save': () => {
             if (!window.LZXTool) { addLog('Error: toolkit offline'); return; }
             window.LZXTool.open('save');
-            addLog('Panel: save code (导出/导入)');
+            addLog(TL('面板：存档（导出 / 导入）', 'Panel: save (export / import)'));
         },
         '/load': () => {
             if (!window.LZXTool) { addLog('Error: toolkit offline'); return; }
             window.LZXTool.open('save');
-            addLog('Hint: 在「存档码」页粘贴旧的存档码，先校验再导入');
+            addLog(TL('提示：在「存档」分区粘贴旧存档，先校验再导入', 'Hint: paste an old save in the Save tab, validate, then import'));
         },
         '/pb': () => {
             var rows = [];
@@ -1094,7 +1098,7 @@
                 var n = Object.keys(opb).length;
                 var mx = 0;
                 Object.keys(opb).forEach(function (k) { var v = opb[k]; var sc = (v && typeof v === 'object') ? (v.score || 0) : v; if (sc > mx) mx = sc; });
-                rows.push(['osu!', n + ' 张图 · 最高 ' + (mx ? mx.toLocaleString() : '—')]);
+                rows.push(['osu!', n + TL(' 张图 · 最高 ', ' maps · best ') + (mx ? mx.toLocaleString() : '—')]);
             } catch (e) {}
             try {
                 var cpb = JSON.parse(localStorage.getItem('celeste.pb.v1') || '{}');
@@ -1110,7 +1114,7 @@
         },
         '/reset-ach': (arg) => {
             if (!window.LZXAch) { addLog('Error: achievements offline'); return; }
-            if (String(arg || '').trim().toLowerCase() !== 'yes') { addLog('Warning: /reset-ach yes 会把成就清空'); return; }
+            if (String(arg || '').trim().toLowerCase() !== 'yes') { addLog(TL('警告：/reset-ach yes 会把成就清空', 'Warning: /reset-ach yes wipes achievements')); return; }
             window.LZXAch.reset();
             addLog('Achievements reset');
         }
@@ -1179,43 +1183,43 @@
     }
 
     /* ---- 命令面板（Cmd/Ctrl+K）与快捷键速查（?） ---- */
+    /* 命令说明：[中文, English]，渲染时按 currentLang 取 */
     const PALETTE_DESC = {
-        '/s': '站内搜索：博客文章 + 全站页面（/s 关键词）',
-        '/search': '同上，/search 关键词',
-        '/blog': '打开博客（文章列表 + 评论）',
-        '/glyph': '打开字符引擎（站内覆盖层）',
-        '/about': '打开关于我与留言板（站内覆盖层）',
-        '/admin': '站长入口（本地标记）',
-        '/errors': '查看最近的页面错误（/errors clear 清空）',
-        '/remind': '存档导出提醒（/remind on|off|天数）',
-        '/projects': '作品页',
-        '/warp': '进入一个模块（osu / gamehub / celeste）',
-        '/goto': '跳到模块或回到首页（/goto home）',
-        '/ls': '列出所有模块',
-        '/theme': '切换主题（/theme paper 等）',
-        '/lang': '切换语言（/lang zh|en）',
-        '/ach': '查看成就进度',
-        '/stats': '查看本地最佳记录',
-        '/clear': '清空终端日志',
-        '/whoami': '显示来访身份与会话信息',
-        '/date': '显示本地时间',
-        '/uptime': '显示本次会话已运行多久',
-        '/coffee': '泡一杯咖啡',
-        '/reset-ach': '重置成就（/reset-ach yes）',
-        '/diag': '跑一遍站点自检（存储/模块/帧率/报错）',
-        '/about': '打开关于面板（版本 / 快捷键）',
-        '/save': '导出存档码（成绩 + 成就打包成文本）',
-        '/load': '导入存档码（先校验再合并）',
-        '/pb': '列出各模块个人最佳',
-        '/matrix': '数字雨',
-        '/glitch': '画面故障',
-        '/gravity': '重力失效',
-        '/vibrate': '屏幕震动',
-        '/wiki': '打开站点百科（中 / 英）',
-        '/echo': '回显一段文字',
-        '/help': '列出全部命令',
-        '/binary': '文字转二进制',
-        '/exit': '复位画面特效'
+        '/s': ['站内搜索：博客文章 + 全站页面', 'Search posts and site pages'],
+        '/search': ['同上，/search 关键词', 'Same as /s'],
+        '/blog': ['打开博客（文章列表 + 评论）', 'Open the blog (posts + comments)'],
+        '/glyph': ['打开字符引擎（站内覆盖层）', 'Open the glyph engine (in-page overlay)'],
+        '/admin': ['站长入口（本地标记）', 'Admin switch (local flag)'],
+        '/errors': ['查看最近的页面错误', 'Show recent page errors'],
+        '/remind': ['存档导出提醒（on / off / 天数）', 'Save-export reminder (on / off / days)'],
+        '/projects': ['作品页', 'Projects page'],
+        '/warp': ['进入一个模块（osu / gamehub / celeste）', 'Enter a module (osu / gamehub / celeste)'],
+        '/goto': ['跳到模块或回到首页', 'Jump to a module or home'],
+        '/ls': ['列出所有模块', 'List all modules'],
+        '/theme': ['切换主题（/theme paper 等）', 'Switch theme (e.g. /theme paper)'],
+        '/lang': ['切换语言（/lang zh|en）', 'Switch language (/lang zh|en)'],
+        '/ach': ['查看成就进度', 'Show achievement progress'],
+        '/stats': ['查看本地最佳记录', 'Show local bests'],
+        '/clear': ['清空终端日志', 'Clear the terminal log'],
+        '/whoami': ['显示来访身份与会话信息', 'Show visitor and session info'],
+        '/date': ['显示本地时间', 'Show local time'],
+        '/uptime': ['显示本次会话已运行多久', 'Show session uptime'],
+        '/coffee': ['泡一杯咖啡', 'Brew a coffee'],
+        '/reset-ach': ['重置成就（/reset-ach yes）', 'Reset achievements (/reset-ach yes)'],
+        '/diag': ['跑一遍站点自检（存储/模块/帧率/报错）', 'Run site self-check (storage/modules/fps/errors)'],
+        '/about': ['打开关于面板（版本 / 快捷键）', 'Open the about panel (version / shortcuts)'],
+        '/save': ['导出存档码（成绩 + 成就打包）', 'Export a save code (scores + achievements)'],
+        '/load': ['导入存档码（先校验再合并）', 'Import a save code (validate, then merge)'],
+        '/pb': ['列出各模块个人最佳', 'List personal bests per module'],
+        '/matrix': ['数字雨', 'Digital rain'],
+        '/glitch': ['画面故障', 'Screen glitch'],
+        '/gravity': ['重力失效', 'Gravity off'],
+        '/vibrate': ['屏幕震动', 'Screen shake'],
+        '/wiki': ['打开站点百科（中 / 英）', 'Open the site wiki (zh / en)'],
+        '/echo': ['回显一段文字', 'Echo some text'],
+        '/help': ['列出全部命令', 'List every command'],
+        '/binary': ['文字转二进制', 'Text to binary'],
+        '/exit': ['复位画面特效', 'Reset screen effects']
     };
 
     /* v7.44.1：旧的 COMMAND PALETTE 已并入 ⌘K 命令面板（js/app/cmdk.js），
@@ -1231,15 +1235,6 @@
     }
 
     function initHotkeys() {
-        const rows = [
-            ['⌘ / Ctrl + K', '命令面板（所有命令与模块）'],
-            ['?', '这张速查表'],
-            ['/', '打开命令面板（输入 / 进命令模式）'],
-            ['↑ / ↓', '终端里翻命令历史'],
-            ['Tab', '补全命令'],
-            ['1 / 2 / 3 / 4', '快速打开 osu! / gamehub / celeste / Wiki'],
-            ['Esc', '关闭当前面板']
-        ];
         /* ? 的速查表已换成 7.48 的分组面板（main.js 末尾 openKeys），这里只留 1/2/3/4 与 Esc */
         const map = { '1': 'osu', '2': 'gamehub', '3': 'celeste' };
         document.addEventListener('keydown', e => {

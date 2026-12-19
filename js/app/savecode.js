@@ -4,6 +4,9 @@
  */
 (function () {
     'use strict';
+  /* 语言：控制台整体跟随站点语言（localStorage 的 lzx.lang），L(中文, English) */
+  function LANG() { try { return localStorage.getItem('lzx.lang') === 'zh' ? 'zh' : 'en'; } catch (e) { return 'en'; } }
+  function L(zh, en) { return LANG() === 'zh' ? zh : (en == null ? zh : en); }
   /* 写入 innerHTML 前转义（名称 / 段位 / 币种码等可能来自存档码、分享链接或外部接口） */
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
@@ -84,7 +87,7 @@
         return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: salt, iterations: 150000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
     }
     async function encryptCode(code, pass) {
-        if (!(window.crypto && crypto.subtle)) throw new Error('当前环境不支持加密（需要 https 或 localhost）');
+        if (!(window.crypto && crypto.subtle)) throw new Error(L('当前环境不支持加密（需要 https 或 localhost）', 'Encryption is unavailable here (needs https or localhost)'));
         var salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
         var ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, await deriveKey(pass, salt), new TextEncoder().encode(code)));
         var all = new Uint8Array(28 + ct.length); all.set(salt, 0); all.set(iv, 16); all.set(ct, 28);
@@ -93,13 +96,13 @@
     }
     async function decryptCode(code, pass) {
         var m = code.match(/^LZX1E-([A-Za-z0-9_-]+)-([0-9a-f]{8})$/);
-        if (!m || fnv(m[1]) !== m[2]) throw new Error('加密存档码已损坏或被截断');
-        if (!pass) throw new Error('这是加密存档，请先在「口令」框里填入口令');
+        if (!m || fnv(m[1]) !== m[2]) throw new Error(L('加密存档码已损坏或被截断', 'The encrypted save is corrupt or truncated'));
+        if (!pass) throw new Error(L('这是加密存档，请先在「口令」框里填入口令', 'This save is encrypted — fill the passphrase box first'));
         var all = unb64u(m[1]);
         try {
             var pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: all.slice(16, 28) }, await deriveKey(pass, all.slice(0, 16)), all.slice(28));
             return new TextDecoder().decode(pt);
-        } catch (e) { throw new Error('口令不对（或存档被改动过）'); }
+        } catch (e) { throw new Error(L('口令不对（或存档被改动过）', 'Wrong passphrase (or the save was modified)')); }
     }
     function isEncrypted(code) { return /^\s*LZX1E-/.test(String(code || '')); }
 
@@ -107,19 +110,19 @@
         code = String(code || '').replace(/\s+/g, '');
         if (isEncrypted(code)) code = await decryptCode(code, pass);
         var m = code.match(/^LZX1([GR])-([A-Za-z0-9_-]+)-([0-9a-f]{8})$/);
-        if (!m) throw new Error('格式不对（应以 LZX1G- / LZX1R- 开头，末尾 8 位校验）');
+        if (!m) throw new Error(L('格式不对（应以 LZX1G- / LZX1R- 开头，末尾 8 位校验）', 'Bad format (should start with LZX1G- / LZX1R- and end with 8 checksum chars)'));
         var u8 = unb64u(m[2]), text;
         if (m[1] === 'G') {
-            if (typeof DecompressionStream !== 'function') throw new Error('当前浏览器不支持解压，请用 Chrome');
+            if (typeof DecompressionStream !== 'function') throw new Error(L('当前浏览器不支持解压，请用 Chrome', 'This browser cannot decompress — please use Chrome'));
             var st = new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'));
             text = await new Response(st).text();
         } else {
             text = new TextDecoder().decode(u8);
         }
-        if (fnv(text) !== m[3]) throw new Error('校验失败：存档码可能被截断或改动过');
+        if (fnv(text) !== m[3]) throw new Error(L('校验失败：存档码可能被截断或改动过', 'Checksum failed: the save may be truncated or modified'));
         var obj = JSON.parse(text);
-        if (!obj || obj.app !== 'lzx' || !obj.data) throw new Error('这不是 LOOPZLX 的存档码');
-        if (obj.v > 2) throw new Error('存档版本过高（v' + obj.v + '），请用更新的站点导入');
+        if (!obj || obj.app !== 'lzx' || !obj.data) throw new Error(L('这不是 LOOPZLX 的存档码', 'This is not a LOOPZLX save'));
+        if (obj.v > 2) throw new Error(L('存档版本过高（v', 'Save version too new (v') + obj.v + L('），请用更新的站点导入', ') — import it on a newer build'));
         return obj;
     }
 
@@ -279,7 +282,7 @@
         var data = collect(includeHeavy !== false);
         var library = includeHeavy !== false ? await readOsuLibrary() : [];
         var count = Object.keys(data).length + (library.length ? 1 : 0);
-        if (!count) throw new Error('本地还没有任何存档');
+        if (!count) throw new Error(L('本地还没有任何存档', 'There is nothing saved locally yet'));
         var code = await pack({ v: 2, at: Date.now(), app: 'lzx', ver: VERSION, data: data, osuLibrary: library });
         if (pass) code = await encryptCode(code, pass);
         return { code: code, count: count, libraryCount: library.length, bytes: code.length, encrypted: !!pass };
@@ -301,7 +304,7 @@
     };
     T.undoImport = function () {
         var b; try { b = JSON.parse(localStorage.getItem(BACKUP_KEY) || 'null'); } catch (e) {}
-        if (!b || !b.data) throw new Error('没有可撤销的导入快照');
+        if (!b || !b.data) throw new Error(L('没有可撤销的导入快照', 'No import snapshot to undo'));
         Object.keys(b.data).forEach(function (k) { if (isKey(k)) try { localStorage.setItem(k, b.data[k]); } catch (e) {} });
         (b.added || []).forEach(function (k) { if (isKey(k)) try { localStorage.removeItem(k); } catch (e) {} });
         try { localStorage.removeItem(BACKUP_KEY); } catch (e) {}
@@ -377,28 +380,28 @@
 
         /* 1. 存储 */
         try { localStorage.setItem('__lzx_probe', '1'); localStorage.removeItem('__lzx_probe'); add('localStorage', 'ok', kb(bytesOfStorage())); }
-        catch (e) { add('localStorage', 'fail', '不可写（可能是隐私模式 / 配额满）'); }
+        catch (e) { add('localStorage', 'fail', L('不可写（可能是隐私模式 / 配额满）', 'not writable (private mode / quota full)')); }
 
         /* 2. 模块 */
         [['osu', window.OsuWarp], ['gamehub', window.GameHubWarp], ['celeste', window.CelesteWarp], ['achievements', window.LZXAch], ['theme', window.CyberTheme], ['player', window.CyberAudioPlayer]].forEach(function (p) {
-            add('module:' + p[0], p[1] ? 'ok' : 'fail', p[1] ? '' : '未挂载');
+            add('module:' + p[0], p[1] ? 'ok' : 'fail', p[1] ? '' : L('未挂载', 'not mounted'));
         });
 
         /* 3. Service Worker / 离线 */
         if ('serviceWorker' in navigator) {
             try {
                 var regs = await navigator.serviceWorker.getRegistrations();
-                add('serviceWorker', regs.length ? 'ok' : 'warn', regs.length ? (navigator.serviceWorker.controller ? 'controlling' : 'registered') : '未注册（file:// 下正常）');
-            } catch (e) { add('serviceWorker', 'warn', '查询失败'); }
-        } else add('serviceWorker', 'warn', '浏览器不支持');
+                add('serviceWorker', regs.length ? 'ok' : 'warn', regs.length ? (navigator.serviceWorker.controller ? 'controlling' : 'registered') : L('未注册（file:// 下正常）', 'not registered (normal on file://)'));
+            } catch (e) { add('serviceWorker', 'warn', L('查询失败', 'query failed')); }
+        } else add('serviceWorker', 'warn', L('浏览器不支持', 'not supported'));
 
         /* 4. 渲染性能 */
         try {
             var fps = await measureFps();
             var headless = /HeadlessChrome/.test(navigator.userAgent);
             add('fps', fps >= 50 ? 'ok' : (fps >= 30 ? 'warn' : (headless ? 'warn' : 'fail')),
-                fps + ' fps' + (fps < 30 && headless ? '（无头/后台环境偏低属正常）' : ''));
-        } catch (e) { add('fps', 'warn', '无法测量'); }
+                fps + ' fps' + (fps < 30 && headless ? L('（无头/后台环境偏低属正常）', ' (low in headless/background is normal)') : ''));
+        } catch (e) { add('fps', 'warn', L('无法测量', 'cannot measure')); }
 
         /* 5. 资源版本与缺失 */
         try {
@@ -408,9 +411,9 @@
                 var m = r.name.match(/\?v=([0-9.]+)/);
                 if (m && (parseFloat(m[1]) || 0) > (parseFloat(ver) || 0)) ver = m[1];
             });
-            add('assetVersion', ver === '0' ? 'warn' : 'ok', 'v=' + (ver === '0' ? '未标注' : ver) + ' · ' + res.length + ' 资源');
+            add('assetVersion', ver === '0' ? 'warn' : 'ok', 'v=' + (ver === '0' ? L('未标注', 'unversioned') : ver) + ' · ' + res.length + L(' 资源', ' assets'));
             var failed = res.filter(function (r) { return r.transferSize === 0 && r.duration > 0 && /\.js|\.css/.test(r.name); });
-            if (failed.length) add('missingAssets', 'warn', failed.length + ' 个脚本/样式未取到');
+            if (failed.length) add('missingAssets', 'warn', failed.length + L(' 个脚本/样式未取到', ' scripts/styles failed to load'));
         } catch (e) {}
 
         /* 6. 运行时错误 */
@@ -420,7 +423,7 @@
         try {
             var heavy = 0;
             HEAVY.forEach(function (k) { heavy += (localStorage.getItem(k) || '').length; });
-            add('saveFootprint', heavy > 300000 ? 'warn' : 'ok', '存档码源 ' + kb(bytesOfStorage()) + ' / 大件 ' + kb(heavy));
+            add('saveFootprint', heavy > 300000 ? 'warn' : 'ok', L('存档码源 ', 'save source ') + kb(bytesOfStorage()) + L(' / 大件 ', ' / heavy ') + kb(heavy));
         } catch (e) {}
 
         /* 8. 环境 */
@@ -453,15 +456,15 @@
             '  <div class="lzx-tool-head">' +
             '    <b class="lzx-co-title">CONSOLE</b>' +
             '    <div class="lzx-tool-tabs">' +
-            '      <button data-tab="about" class="on">概览</button>' +
-            '      <button data-tab="look">外观</button>' +
-            '      <button data-tab="save">存档</button>' +
-            '      <button data-tab="account">账号</button>' +
-            '      <button data-tab="data">数据</button>' +
-            '      <button data-tab="diag">自检</button>' +
+            '      <button data-tab="about" class="on">' + L('概览', 'Overview') + '</button>' +
+            '      <button data-tab="look">' + L('外观', 'Look') + '</button>' +
+            '      <button data-tab="save">' + L('存档', 'Save') + '</button>' +
+            '      <button data-tab="account">' + L('账号', 'Account') + '</button>' +
+            '      <button data-tab="data">' + L('数据', 'Data') + '</button>' +
+            '      <button data-tab="diag">' + L('自检', 'Diag') + '</button>' +
             '    </div>' +
             '    <button class="lzx-tool-full" aria-label="全屏" title="全屏 / 退出全屏">⛶</button>' +
-            '    <button class="lzx-tool-x" aria-label="关闭">×</button>' +
+            '    <button class="lzx-tool-x" aria-label="' + L('关闭', 'Close') + '">×</button>' +
             '  </div>' +
             '  <div class="lzx-tool-body"></div>' +
             '</div>';
@@ -475,6 +478,19 @@
             if (e.target.closest('.lzx-tool-full')) toggleFull();
         });
         document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !wrap.hidden) close(); });
+
+        /* 切语言时同步分区名，并就地重画当前分区（存档面板保留已填内容） */
+        window.addEventListener('lzx-language-change', function () {
+            if (wrap) {
+                var LAB = { about: ['概览', 'Overview'], look: ['外观', 'Look'], save: ['存档', 'Save'],
+                            account: ['账号', 'Account'], data: ['数据', 'Data'], diag: ['自检', 'Diag'] };
+                wrap.querySelectorAll('.lzx-tool-tabs button').forEach(function (b) {
+                    var pair = LAB[b.getAttribute('data-tab')]; if (pair) b.textContent = L(pair[0], pair[1]);
+                });
+                var xb = wrap.querySelector('.lzx-tool-x'); if (xb) xb.setAttribute('aria-label', L('关闭', 'Close'));
+            }
+            if (wrap && !wrap.hidden) rerender();
+        });
 
         /* 控制台固定全屏覆盖：不再有窗口态，也没有缩放按钮 */
         wrap.classList.add('is-full');
@@ -501,6 +517,26 @@
         else renderDiag(body);
     }
 
+    /* 语言切换后重画当前分区：存档面板的输入内容承接下来 */
+    function rerender() {
+        var body = wrap.querySelector('.lzx-tool-body');
+        var stash = null;
+        if (curTab === 'save') {
+            var o = body.querySelector('#lzx-code-out'), i = body.querySelector('#lzx-code-in');
+            var pw = body.querySelector('#lzx-save-pass'), hv = body.querySelector('#lzx-save-heavy');
+            stash = { o: o ? o.value : '', i: i ? i.value : '', pw: pw ? pw.value : '', hv: hv ? hv.checked : true };
+        }
+        switchTab(curTab);
+        if (stash) {
+            var o2 = body.querySelector('#lzx-code-out'), i2 = body.querySelector('#lzx-code-in');
+            var pw2 = body.querySelector('#lzx-save-pass'), hv2 = body.querySelector('#lzx-save-heavy');
+            if (o2) o2.value = stash.o;
+            if (pw2) pw2.value = stash.pw;
+            if (hv2) hv2.checked = stash.hv;
+            if (i2 && stash.i) { i2.value = stash.i; var ck = body.querySelector('#lzx-do-check'); if (ck) ck.click(); }
+        }
+    }
+
     function renderAbout(body) {
         var res = performance.getEntriesByType('resource') || [];
         var ver = '0';
@@ -513,33 +549,33 @@
             '<div class="lzx-tool-pane">' +
             '  <div class="lzx-about-hero"><b>LOOPZLX</b><span>CYBER NEXUS TERMINAL</span></div>' +
             '  <div class="lzx-about-rows">' +
-            '    <div><span>版本</span><b>v' + ver + '</b></div>' +
-            '    <div><span>架构</span><b>静态单页 + 按需注入覆盖层</b></div>' +
-            '    <div><span>模块</span><b>osu! · gamehub · celeste</b></div>' +
-            '    <div><span>存储</span><b>localStorage（无服务端）</b></div>' +
-            '    <div><span>字体</span><b>Inter / Share Tech Mono</b></div>' +
+            '    <div><span>' + L('版本', 'Version') + '</span><b>v' + ver + '</b></div>' +
+            '    <div><span>' + L('架构', 'Stack') + '</span><b>' + L('静态单页 + 按需注入覆盖层', 'Static pages + overlays loaded on demand') + '</b></div>' +
+            '    <div><span>' + L('模块', 'Modules') + '</span><b>osu! · gamehub · celeste</b></div>' +
+            '    <div><span>' + L('存储', 'Storage') + '</span><b>' + L('localStorage（无服务端）', 'localStorage (no backend)') + '</b></div>' +
+            '    <div><span>' + L('字体', 'Type') + '</span><b>Inter / Share Tech Mono</b></div>' +
             '  </div>' +
             '  <div class="lzx-about-keys">' +
-            '    <div class="lzx-about-keys-t">快捷键</div>' +
-            '    <div class="lzx-kk"><kbd>Cmd/Ctrl</kbd>+<kbd>K</kbd><span>命令面板</span></div>' +
-            '    <div class="lzx-kk"><kbd>Esc</kbd><span>关闭当前覆盖层</span></div>' +
-            '    <div class="lzx-kk"><kbd>?</kbd><span>快捷键速查</span></div>' +
-            '    <div class="lzx-kk"><kbd>/</kbd><span>聚焦终端输入</span></div>' +
+            '    <div class="lzx-about-keys-t">' + L('快捷键', 'Shortcuts') + '</div>' +
+            '    <div class="lzx-kk"><kbd>Cmd/Ctrl</kbd>+<kbd>K</kbd><span>' + L('命令面板', 'Command palette') + '</span></div>' +
+            '    <div class="lzx-kk"><kbd>Esc</kbd><span>' + L('关闭当前覆盖层', 'Close the current overlay') + '</span></div>' +
+            '    <div class="lzx-kk"><kbd>?</kbd><span>' + L('快捷键速查', 'Shortcut cheat sheet') + '</span></div>' +
+            '    <div class="lzx-kk"><kbd>/</kbd><span>' + L('聚焦终端输入', 'Focus the terminal input') + '</span></div>' +
             '  </div>' +
-            '  <div class="lzx-co-t">快捷操作 QUICK ACTIONS</div>' +
+            '  <div class="lzx-co-t">' + L('快捷操作', 'Quick actions') + '</div>' +
             '  <div class="lzx-co-btns" id="co-quick">' +
-            '    <button type="button" data-q="theme">下一个风格</button><button type="button" data-q="lang">切换语言</button>' +
-            '    <button type="button" data-q="ach">成就墙</button><button type="button" data-q="about">关于我 / 留言板</button>' +
-            '    <button type="button" data-q="copy">复制诊断信息</button>' +
+            '    <button type="button" data-q="theme">' + L('下一个风格', 'Next theme') + '</button><button type="button" data-q="lang">' + L('切换语言', 'Switch language') + '</button>' +
+            '    <button type="button" data-q="ach">' + L('成就墙', 'Achievements') + '</button><button type="button" data-q="about">' + L('关于我 / 留言板', 'About / Guestbook') + '</button>' +
+            '    <button type="button" data-q="copy">' + L('复制诊断信息', 'Copy diagnostics') + '</button>' +
             '  </div>' +
-            '  <div class="lzx-about-tip">终端里还藏着 <b>/diag</b> · <b>/save</b> · <b>/load</b> · <b>/pb</b>，试试看。</div>' +
+            '  <div class="lzx-about-tip">' + L('终端里还藏着', 'The terminal also hides') + ' <b>/diag</b> · <b>/save</b> · <b>/load</b> · <b>/pb</b>' + L('，试试看。', '. Give them a try.') + '</div>' +
             '</div>';
         body.querySelector('#co-quick').onclick = function (e) {
             var q = e.target.closest('[data-q]'); if (!q) return; q = q.getAttribute('data-q');
             if (q === 'theme' && window.CyberTheme) CyberTheme.next();
             else if (q === 'lang') { var b = document.querySelector('.lang-btn:not(.active)'); if (b) b.click(); }
             else if (q === 'ach' && window.LZXUIExtras) { close(); LZXUIExtras.achWall(); }
-            else if (q === 'about') location.href = 'html/about/about.html';
+            else if (q === 'about') { if (window.AboutWarp) { close(); window.AboutWarp.open(); } else location.href = 'html/about/about.html'; }
             else if (q === 'copy') {
                 var info = ['LOOPZLX v' + ver, navigator.userAgent, innerWidth + 'x' + innerHeight, 'theme=' + (document.documentElement.className.match(/theme-[a-z-]+/) || [''])[0], 'lang=' + lsg('lzx.lang', 'en')].join('\n');
                 (navigator.clipboard ? navigator.clipboard.writeText(info) : Promise.reject()).then(function () { q = null; }, function () { window.prompt('', info); });
@@ -549,8 +585,8 @@
 
 
     /* ---------- 控制台：概览快捷操作 / 外观 / 账号 / 数据 ---------- */
-    var THEME_LIST = [['theme-cyber', 'CYBER', '赛博紫'], ['theme-ocean', 'OCEAN', '深海蓝'], ['theme-sunset', 'SUNSET', '落日橙'],
-        ['theme-sweet-pink', 'SWEET', '樱粉'], ['theme-paper', 'SWISS', '瑞士'], ];
+    var THEME_LIST = [['theme-cyber', 'CYBER', '赛博紫', 'Cyber purple'], ['theme-ocean', 'OCEAN', '深海蓝', 'Deep blue'], ['theme-sunset', 'SUNSET', '落日橙', 'Sunset orange'],
+        ['theme-sweet-pink', 'SWEET', '樱粉', 'Cherry pink'], ['theme-paper', 'SWISS', '瑞士', 'Swiss'], ];
     function lsg(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }
     function lss(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
     function esc2(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -561,13 +597,13 @@
         var cur = curTheme(), lang = lsg('lzx.lang', 'en') === 'zh' ? 'zh' : 'en';
         var motionOn = lsg('lzx.motion', 'on') !== 'off', low = window.LZXPower ? LZXPower.on() : lsg('lzx.lowpower', 'off') === 'on', fade = lsg('lzx.themefade', 'on') !== 'off';
         body.innerHTML = '<div class="lzx-tool-pane lzx-co">' +
-            '<div class="lzx-co-t">风格 THEME</div><div class="lzx-co-themes">' + THEME_LIST.map(function (t) {
-                return '<button type="button" class="lzx-co-theme' + (t[0] === cur ? ' on' : '') + '" data-th="' + t[0] + '"><span class="lzx-pk-prev" data-t="' + t[0] + '"><b></b><i></i></span><em>' + t[1] + '</em><i>' + t[2] + '</i></button>';
+            '<div class="lzx-co-t">' + L('风格', 'Theme') + '</div><div class="lzx-co-themes">' + THEME_LIST.map(function (t) {
+                return '<button type="button" class="lzx-co-theme' + (t[0] === cur ? ' on' : '') + '" data-th="' + t[0] + '"><span class="lzx-pk-prev" data-t="' + t[0] + '"><b></b><i></i></span><em>' + t[1] + '</em><i>' + L(t[2], t[3] || t[2]) + '</i></button>';
             }).join('') + '</div>' +
-            '<div class="lzx-co-t">语言 LANGUAGE</div><div class="lzx-co-seg"><button type="button" data-lg="zh" class="' + (lang === 'zh' ? 'on' : '') + '">中文</button><button type="button" data-lg="en" class="' + (lang === 'en' ? 'on' : '') + '">EN</button></div>' +
-            '<div class="lzx-co-t">效果 EFFECTS</div>' +
-            toggleRow('co-motion', '动画特效 MOTION', motionOn) + toggleRow('co-low', '低功耗 LOW POWER', low) + toggleRow('co-fade', '切换风格渐变 THEME FADE', fade) +
-            '<div class="lzx-co-note">顶栏右上角的调色盘按钮仍然可以一键切换风格，这里是完整设置。</div></div>';
+            '<div class="lzx-co-t">' + L('语言', 'Language') + '</div><div class="lzx-co-seg"><button type="button" data-lg="zh" class="' + (lang === 'zh' ? 'on' : '') + '">中文</button><button type="button" data-lg="en" class="' + (lang === 'en' ? 'on' : '') + '">EN</button></div>' +
+            '<div class="lzx-co-t">' + L('效果', 'Effects') + '</div>' +
+            toggleRow('co-motion', L('动画特效', 'Motion'), motionOn) + toggleRow('co-low', L('低功耗', 'Low power'), low) + toggleRow('co-fade', L('切换风格渐变', 'Theme fade'), fade) +
+            '<div class="lzx-co-note">' + L('顶栏右上角的调色盘按钮仍然可以一键切换风格，这里是完整设置。', 'The palette button at the top right still switches themes in one click; this is the full setting.') + '</div></div>';
         body.onclick = function (e) {
             var th = e.target.closest('[data-th]'), lg = e.target.closest('[data-lg]'), tg = e.target.closest('.lzx-co-tg');
             if (th && window.CyberTheme) { CyberTheme.set(th.getAttribute('data-th')); setTimeout(function () { renderLook(body); }, 60); }
@@ -592,60 +628,60 @@
         return out;
     }
     function renderAccount(body) {
-        body.innerHTML = '<div class="lzx-tool-pane lzx-co"><div class="lzx-co-t">GITHUB 账号</div><div id="co-acc" class="lzx-co-note">读取中…</div><div id="co-sync"></div></div>';
-        if (!window.LZXLB) { body.querySelector('#co-acc').textContent = '排行榜模块未加载'; return; }
+        body.innerHTML = '<div class="lzx-tool-pane lzx-co"><div class="lzx-co-t">' + L('GITHUB 账号', 'GITHUB ACCOUNT') + '</div><div id="co-acc" class="lzx-co-note">' + L('读取中…', 'Loading…') + '</div><div id="co-sync"></div></div>';
+        if (!window.LZXLB) { body.querySelector('#co-acc').textContent = L('排行榜模块未加载', 'Leaderboard module not loaded'); return; }
         LZXLB.me().then(function (m) {
             var acc = body.querySelector('#co-acc'); if (!acc) return;
-            if (!m) { acc.innerHTML = '未登录。登录后才会记录排行榜成绩（GameHub / osu! 内置与经典曲目）。<div class="lzx-co-btns"><button type="button" id="co-in"><i class="fab fa-github"></i> GitHub 登录</button></div>'; acc.querySelector('#co-in').onclick = function () { LZXLB.login().then(function () { renderAccount(body); }); }; return; }
+            if (!m) { acc.innerHTML = L('未登录。登录后才会记录排行榜成绩（GameHub / osu! 内置与经典曲目）。', 'Not signed in. Scores are only recorded after signing in (GameHub / osu! built-in and classic tracks).') + '<div class="lzx-co-btns"><button type="button" id="co-in"><i class="fab fa-github"></i> ' + L('GitHub 登录', 'Sign in with GitHub') + '</button></div>'; acc.querySelector('#co-in').onclick = function () { LZXLB.login().then(function () { renderAccount(body); }); }; return; }
             acc.innerHTML = '<div class="lzx-co-me"><img alt="" src="' + esc2(m.avatar) + '&s=64" width="32" height="32" referrerpolicy="no-referrer"><b>@' + esc2(m.login) + '</b></div>' +
-                '<div class="lzx-co-btns"><button type="button" id="co-out">退出登录</button><button type="button" id="co-sync-go">把本机最佳同步到排行榜</button></div><div class="lzx-co-note" id="co-sync-st"></div>';
+                '<div class="lzx-co-btns"><button type="button" id="co-out">' + L('退出登录', 'Sign out') + '</button><button type="button" id="co-sync-go">' + L('把本机最佳同步到排行榜', 'Push local bests to leaderboard') + '</button></div><div class="lzx-co-note" id="co-sync-st"></div>';
             acc.querySelector('#co-out').onclick = function () { LZXLB.logout(); renderAccount(body); };
             acc.querySelector('#co-sync-go').onclick = async function () {
                 var st = acc.querySelector('#co-sync-st'), list = localBests(), done = 0, up = 0;
-                if (!list.length) { st.textContent = '本机还没有可同步的成绩。'; return; }
-                for (var i = 0; i < list.length; i++) { st.textContent = '同步中 ' + (i + 1) + '/' + list.length + '…'; try { var r = await LZXLB.submit(list[i].b, list[i].v, list[i].x); done++; if (r && r.updated) up++; } catch (e) { } }
-                st.textContent = '完成：处理 ' + done + ' 个榜单，更新 ' + up + ' 个。';
+                if (!list.length) { st.textContent = L('本机还没有可同步的成绩。', 'No local scores to sync yet.'); return; }
+                for (var i = 0; i < list.length; i++) { st.textContent = L('同步中 ', 'Syncing ') + (i + 1) + '/' + list.length + '…'; try { var r = await LZXLB.submit(list[i].b, list[i].v, list[i].x); done++; if (r && r.updated) up++; } catch (e) { } }
+                st.textContent = L('完成：处理 ' + done + ' 个榜单，更新 ' + up + ' 个。', 'Done: ' + done + ' boards processed, ' + up + ' updated.');
             };
         });
     }
 
     function renderData(body) {
         var groups = {}, total = 0;
-        try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i), v = localStorage.getItem(k) || '', b = (k.length + v.length) * 2; total += b; var g = /^osu/.test(k) ? 'osu!' : /^(gh_|lz_)/.test(k) ? 'GameHub' : /^lzx\.blog/.test(k) ? 'Blog' : /^celeste|^cel/.test(k) ? 'Celeste' : /^lzx\.(ach|errlog)/.test(k) ? '成就 / 错误日志' : '站点设置 / 其它'; groups[g] = (groups[g] || 0) + b; } } catch (e) {}
+        try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i), v = localStorage.getItem(k) || '', b = (k.length + v.length) * 2; total += b; var g = /^osu/.test(k) ? 'osu!' : /^(gh_|lz_)/.test(k) ? 'GameHub' : /^lzx\.blog/.test(k) ? 'Blog' : /^celeste|^cel/.test(k) ? 'Celeste' : /^lzx\.(ach|errlog)/.test(k) ? L('成就 / 错误日志', 'Achievements / errors') : L('站点设置 / 其它', 'Site settings / other'); groups[g] = (groups[g] || 0) + b; } } catch (e) {}
         var kb = function (n) { return n > 1048576 ? (n / 1048576).toFixed(2) + ' MB' : (n / 1024).toFixed(1) + ' KB'; };
         var errs = 0; try { errs = JSON.parse(lsg('lzx.errlog', '[]')).length; } catch (e) {}
-        body.innerHTML = '<div class="lzx-tool-pane lzx-co"><div class="lzx-co-t">本地存储 LOCALSTORAGE · ' + kb(total) + '</div>' +
+        body.innerHTML = '<div class="lzx-tool-pane lzx-co"><div class="lzx-co-t">' + L('本地存储', 'LOCAL STORAGE') + ' · ' + kb(total) + '</div>' +
             Object.keys(groups).sort(function (a, b) { return groups[b] - groups[a]; }).map(function (g) { return '<div class="lzx-co-row"><span>' + esc2(g) + '</span><b>' + kb(groups[g]) + '</b></div>'; }).join('') +
-            '<div class="lzx-co-t">维护 MAINTENANCE</div><div class="lzx-co-btns">' +
-            '<button type="button" id="co-sw">清除离线缓存并刷新</button>' +
-            '<button type="button" id="co-err">错误日志（' + errs + '）</button>' +
-            '<button type="button" id="co-errx"' + (errs ? '' : ' disabled') + '>清空错误日志</button></div>' +
-            '<div class="lzx-co-t">离线 OFFLINE</div>' +
-            '<div class="lzx-co-row"><span>网络</span><b id="co-net">' + (navigator.onLine ? '在线 ONLINE' : '离线 OFFLINE') + '</b></div>' +
-            '<div class="lzx-co-row"><span>百科离线包 · 约 0.6 MB</span><b id="co-wiki">检查中…</b></div>' +
+            '<div class="lzx-co-t">' + L('维护', 'Maintenance') + '</div><div class="lzx-co-btns">' +
+            '<button type="button" id="co-sw">' + L('清除离线缓存并刷新', 'Clear offline cache and reload') + '</button>' +
+            '<button type="button" id="co-err">' + L('错误日志', 'Error log') + '（' + errs + '）</button>' +
+            '<button type="button" id="co-errx"' + (errs ? '' : ' disabled') + '>' + L('清空错误日志', 'Clear error log') + '</button></div>' +
+            '<div class="lzx-co-t">' + L('离线', 'Offline') + '</div>' +
+            '<div class="lzx-co-row"><span>' + L('网络', 'Network') + '</span><b id="co-net">' + (navigator.onLine ? L('在线', 'ONLINE') : L('离线', 'OFFLINE')) + '</b></div>' +
+            '<div class="lzx-co-row"><span>' + L('百科离线包 · 约 0.6 MB', 'Wiki offline pack · ~0.6 MB') + '</span><b id="co-wiki">' + L('检查中…', 'Checking…') + '</b></div>' +
             '<div class="lzx-co-btns">' +
-            '<button type="button" id="co-wiki-on">保存百科离线包</button>' +
-            '<button type="button" id="co-wiki-off">删除</button></div>' +
-            '<div class="lzx-co-note">保存之后断网也能翻开 Celeste Wiki；只要不清浏览器数据就一直留着。站点其余页面本来就会随浏览自动缓存。</div>' +
-            '<div class="lzx-co-note">osu! 导入的谱面保存在 IndexedDB，不计入上面的数字；清除缓存不会删除成绩和存档。</div><pre id="co-out" class="lzx-code" hidden></pre></div>';
+            '<button type="button" id="co-wiki-on">' + L('保存百科离线包', 'Save wiki pack') + '</button>' +
+            '<button type="button" id="co-wiki-off">' + L('删除', 'Delete') + '</button></div>' +
+            '<div class="lzx-co-note">' + L('保存之后断网也能翻开 Celeste Wiki；只要不清浏览器数据就一直留着。站点其余页面本来就会随浏览自动缓存。', 'Once saved, the Celeste Wiki opens even offline and stays until you clear browser data. Other pages are cached automatically as you browse.') + '</div>' +
+            '<div class="lzx-co-note">' + L('osu! 导入的谱面保存在 IndexedDB，不计入上面的数字；清除缓存不会删除成绩和存档。', 'osu! imported beatmaps live in IndexedDB and are not counted above; clearing the cache does not delete scores or saves.') + '</div><pre id="co-out" class="lzx-code" hidden></pre></div>';
         /* 打开面板时按真实缓存状态回填，别一直停在「检查中」 */
         (function probeWiki() {
             var st = body.querySelector('#co-wiki');
             if (!st) return;
-            if (!('caches' in window)) { st.textContent = '这个浏览器不支持'; return; }
+            if (!('caches' in window)) { st.textContent = L('这个浏览器不支持', 'Not supported in this browser'); return; }
             caches.open('lzx-wiki').then(function (c) { return c.keys(); }).then(function (k) {
-                st.textContent = k.length ? '已保存 · 可离线打开' : '未保存';
-            }).catch(function () { st.textContent = '未保存'; });
+                st.textContent = k.length ? L('已保存 · 可离线打开', 'Saved · offline ready') : L('未保存', 'Not saved');
+            }).catch(function () { st.textContent = L('未保存', 'Not saved'); });
         })();
         body.onclick = async function (e) {
             var id = e.target.id;
             if (id === 'co-sw') { try { var rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(function (r) { return r.unregister(); })); var ks = await caches.keys(); await Promise.all(ks.map(function (k) { return caches.delete(k); })); } catch (er) {} location.reload(); }
-            if (id === 'co-err') { var o = body.querySelector('#co-out'); o.hidden = !o.hidden; try { o.textContent = JSON.parse(lsg('lzx.errlog', '[]')).slice(-20).map(function (x) { return (x.t || '') + ' ' + (x.m || JSON.stringify(x)); }).join('\n') || '（空）'; } catch (er) { o.textContent = '（空）'; } }
+            if (id === 'co-err') { var o = body.querySelector('#co-out'); o.hidden = !o.hidden; try { o.textContent = JSON.parse(lsg('lzx.errlog', '[]')).slice(-20).map(function (x) { return (x.t || '') + ' ' + (x.m || JSON.stringify(x)); }).join('\n') || L('（空）', '(empty)'); } catch (er) { o.textContent = L('（空）', '(empty)'); } }
             if (id === 'co-errx') { try { localStorage.removeItem('lzx.errlog'); } catch (er) {} renderData(body); }
             if (id === 'co-wiki-on' || id === 'co-wiki-off') {
                 var st = body.querySelector('#co-wiki'), btns = body.querySelectorAll('#co-wiki-on, #co-wiki-off');
                 btns.forEach(function (b) { b.disabled = true; });
-                if (st) st.textContent = id === 'co-wiki-on' ? '正在保存…' : '正在删除…';
+                if (st) st.textContent = id === 'co-wiki-on' ? L('正在保存…', 'Saving…') : L('正在删除…', 'Deleting…');
                 try {
                     var reg = await navigator.serviceWorker.ready;
                     var target = reg.active || navigator.serviceWorker.controller;
@@ -662,9 +698,9 @@
                         setTimeout(resolve, 20000);
                     });
                     try { localStorage.setItem('lzx.wiki.offline', id === 'co-wiki-on' ? '1' : '0'); } catch (e) {}
-                    if (st) st.textContent = id === 'co-wiki-on' ? '已保存 · 可离线打开' : '未保存';
+                    if (st) st.textContent = id === 'co-wiki-on' ? L('已保存 · 可离线打开', 'Saved · offline ready') : L('未保存', 'Not saved');
                 } catch (e) {
-                    if (st) st.textContent = '这个浏览器不支持离线保存';
+                    if (st) st.textContent = L('这个浏览器不支持离线保存', 'Offline saving is not supported here');
                 }
                 btns.forEach(function (b) { b.disabled = false; });
             }
@@ -674,25 +710,25 @@
     function renderSave(body) {
         body.innerHTML =
             '<div class="lzx-tool-pane">' +
-            '  <div class="lzx-save-note">存档把成绩、成就、自制图打包成一个 <b>save.txt</b> 文件：导出后存到手机或电脑，换设备时把这个文件导回来就行。<b>不会上传任何服务器</b>。文件名带导出时的系统时间，方便区分版本。</div>' +
-            '  <label class="lzx-save-opt"><input type="checkbox" id="lzx-save-heavy" checked> 包含大件数据：自制图、Celeste 图库、osu 回放与导入曲库（文件会很大）</label>' +
-            '  <label class="lzx-save-opt lzx-save-pass">口令（可选）<input type="password" id="lzx-save-pass" autocomplete="new-password" placeholder="填了就加密；导入加密存档时也填这里"></label>' +
+            '  <div class="lzx-save-note">' + L('存档把成绩、成就、自制图打包成一个 <b>save.txt</b> 文件：导出后存到手机或电脑，换设备时把这个文件导回来就行。<b>不会上传任何服务器</b>。文件名带导出时的系统时间，方便区分版本。', 'A save packs scores, achievements and custom maps into one <b>save.txt</b>: export it, keep it, and import it back on another device. <b>Nothing is uploaded to any server</b>. The filename carries the export time so versions are easy to tell apart.') + '</div>' +
+            '  <label class="lzx-save-opt"><input type="checkbox" id="lzx-save-heavy" checked> ' + L('包含大件数据：自制图、Celeste 图库、osu 回放与导入曲库（文件会很大）', 'Include heavy data: custom maps, Celeste library, osu replays and imported tracks (the file gets large)') + '</label>' +
+            '  <label class="lzx-save-opt lzx-save-pass">' + L('口令（可选）', 'Passphrase (optional)') + '<input type="password" id="lzx-save-pass" autocomplete="new-password" placeholder="' + L('填了就加密；导入加密存档时也填这里', 'Fill to encrypt; also fill it when importing an encrypted save') + '"></label>' +
             '  <div class="lzx-save-btns">' +
-            '    <button id="lzx-do-export">导出 save.txt</button>' +
-            '    <button id="lzx-do-copy" disabled>复制文本</button>' +
+            '    <button id="lzx-do-export">' + L('导出 save.txt', 'Export save.txt') + '</button>' +
+            '    <button id="lzx-do-copy" disabled>' + L('复制文本', 'Copy text') + '</button>' +
             '  </div>' +
-            '  <textarea id="lzx-code-out" class="lzx-code" readonly placeholder="导出后这里会显示存档内容（点上方按钮直接下载文件）"></textarea>' +
+            '  <textarea id="lzx-code-out" class="lzx-code" readonly placeholder="' + L('导出后这里会显示存档内容（点上方按钮直接下载文件）', 'Exported content shows here (the button above downloads the file directly)') + '"></textarea>' +
             '  <div class="lzx-save-sep"></div>' +
             '  <div class="lzx-save-btns">' +
-            '    <button id="lzx-do-file">导入 save.txt</button>' +
-            '    <button id="lzx-do-paste">从剪贴板粘贴</button>' +
+            '    <button id="lzx-do-file">' + L('导入 save.txt', 'Import save.txt') + '</button>' +
+            '    <button id="lzx-do-paste">' + L('从剪贴板粘贴', 'Paste from clipboard') + '</button>' +
             '    <input type="file" id="lzx-file-in" accept=".txt,.lzx,text/plain" hidden>' +
             '  </div>' +
-            '  <textarea id="lzx-code-in" class="lzx-code" placeholder="也可以把 save.txt 拖进来，或直接粘贴存档内容"></textarea>' +
+            '  <textarea id="lzx-code-in" class="lzx-code" placeholder="' + L('也可以把 save.txt 拖进来，或直接粘贴存档内容', 'You can also drop save.txt here or paste the save text') + '"></textarea>' +
             '  <div class="lzx-save-btns">' +
-            '    <button id="lzx-do-check">校验</button>' +
-            '    <button id="lzx-do-import" disabled>导入并合并</button>' +
-            '    <button id="lzx-do-undo" hidden>撤销上次导入</button>' +
+            '    <button id="lzx-do-check">' + L('校验', 'Validate') + '</button>' +
+            '    <button id="lzx-do-import" disabled>' + L('导入并合并', 'Import and merge') + '</button>' +
+            '    <button id="lzx-do-undo" hidden>' + L('撤销上次导入', 'Undo last import') + '</button>' +
             '  </div>' +
             '  <div id="lzx-save-msg" class="lzx-save-msg"></div>' +
             '</div>';
@@ -707,16 +743,16 @@
         var passEl = body.querySelector('#lzx-save-pass');
         var undoBtn = body.querySelector('#lzx-do-undo');
         var fileIn = body.querySelector('#lzx-file-in');
-        function refreshUndo() { var b = T.lastBackup(); undoBtn.hidden = !b; if (b) undoBtn.title = '恢复到 ' + new Date(b.at).toLocaleString() + ' 导入前的状态'; }
+        function refreshUndo() { var b = T.lastBackup(); undoBtn.hidden = !b; if (b) undoBtn.title = L('恢复到 ', 'Restore the state before ') + new Date(b.at).toLocaleString() + L(' 导入前的状态', ' import'); }
         refreshUndo();
         function loadText(txt) { inp.value = String(txt || '').trim(); impBtn.disabled = true; if (inp.value) body.querySelector('#lzx-do-check').click(); }
         body.querySelector('#lzx-do-paste').addEventListener('click', async function () {
-            try { loadText(await navigator.clipboard.readText()); } catch (e) { say('浏览器不允许读取剪贴板，请长按输入框手动粘贴', 'bad'); }
+            try { loadText(await navigator.clipboard.readText()); } catch (e) { say(L('浏览器不允许读取剪贴板，请长按输入框手动粘贴', 'This browser blocks clipboard reads — long-press the box to paste manually'), 'bad'); }
         });
         body.querySelector('#lzx-do-file').addEventListener('click', function () { fileIn.click(); });
         fileIn.addEventListener('change', function () {
             var f = fileIn.files && fileIn.files[0]; if (!f) return;
-            if (f.size > 40 * 1024 * 1024) { say('文件太大，不像存档码', 'bad'); return; }
+            if (f.size > 40 * 1024 * 1024) { say(L('文件太大，不像存档码', 'File is too large to be a save'), 'bad'); return; }
             var fr = new FileReader(); fr.onload = function () { loadText(fr.result); }; fr.readAsText(f); fileIn.value = '';
         });
         ['dragover', 'drop'].forEach(function (ev) { inp.addEventListener(ev, function (e) {
@@ -727,7 +763,7 @@
         }); });
         inp.addEventListener('input', function () { impBtn.disabled = true; });
         undoBtn.addEventListener('click', function () {
-            try { var n = T.undoImport(); say('已撤销上次导入，恢复 ' + n + ' 项。刷新页面后生效。', 'ok'); } catch (e) { say(String(e.message || e), 'bad'); }
+            try { var n = T.undoImport(); say(L('已撤销上次导入，恢复 ' + n + ' 项。刷新页面后生效。', 'Import undone, ' + n + ' items restored. Reload the page to apply.'), 'ok'); } catch (e) { say(String(e.message || e), 'bad'); }
             refreshUndo();
         });
         function say(text, cls) { msg.className = 'lzx-save-msg' + (cls ? ' ' + cls : ''); msg.textContent = text; }
@@ -754,51 +790,51 @@
                 try { localStorage.setItem('lzx.backup.last', String(Date.now())); } catch (e) {}
                 var name = saveFileName(r.encrypted);
                 download(r.code, name);
-                say((r.encrypted ? '已加密 · ' : '') + '已导出 ' + name + ' · ' + r.count + ' 项' + (r.libraryCount ? ' · osu 曲库 ' + r.libraryCount + ' 套' : '') + '，' + (r.bytes / 1024).toFixed(1) + ' KB', 'ok');
+                say((r.encrypted ? L('已加密 · ', 'Encrypted · ') : '') + L('已导出 ', 'Exported ') + name + ' · ' + r.count + L(' 项', ' items') + (r.libraryCount ? L(' · osu 曲库 ', ' · osu tracks ') + r.libraryCount + L(' 套', '') : '') + L('，', ', ') + (r.bytes / 1024).toFixed(1) + ' KB', 'ok');
             } catch (e) { say(String(e.message || e), 'bad'); }
         });
         copyBtn.addEventListener('click', async function () {
             try { localStorage.setItem('lzx.backup.last', String(Date.now())); } catch (e) {}
-            try { await navigator.clipboard.writeText(out.value); say('已复制到剪贴板', 'ok'); }
+            try { await navigator.clipboard.writeText(out.value); say(L('已复制到剪贴板', 'Copied to clipboard'), 'ok'); }
             catch (e) {
-                out.select(); document.execCommand('copy'); say('已复制（兼容模式）', 'ok');
+                out.select(); document.execCommand('copy'); say(L('已复制（兼容模式）', 'Copied (compatibility mode)'), 'ok');
             }
         });
         body.querySelector('#lzx-do-check').addEventListener('click', async function () {
             try {
                 var info = await T.inspectCode(inp.value, passEl.value);
                 var d = new Date(info.at || Date.now());
-                say('有效存档 · ' + info.keys.length + ' 项 · 生成于 ' + d.toLocaleString() + (info.heavy ? ' · 含 ' + info.heavy + ' 项大件' : '') + (info.libraryCount ? ' · osu 曲库 ' + info.libraryCount + ' 套' : ''), 'ok');
+                say(L('有效存档 · ', 'Valid save · ') + info.keys.length + L(' 项 · 生成于 ', ' items · created ') + d.toLocaleString() + (info.heavy ? L(' · 含 ' + info.heavy + ' 项大件', ' · includes ' + info.heavy + ' heavy items') : '') + (info.libraryCount ? L(' · osu 曲库 ' + info.libraryCount + ' 套', ' · osu tracks ' + info.libraryCount) : ''), 'ok');
                 impBtn.disabled = false;
             } catch (e) { say(String(e.message || e), 'bad'); impBtn.disabled = true; }
         });
         impBtn.addEventListener('click', async function () {
             try {
                 var r = await T.importCode(inp.value, false, passEl.value);
-                var go = window.confirm('将写入 ' + r.writes.length + ' 项，保留本机更优的 ' + r.keeps.length + ' 项。\n\n写入：' + (r.writes.slice(0, 6).join('\n') || '（无）') + '\n\n继续？');
-                if (!go) { say('已取消', 'ok'); return; }
+                var go = window.confirm(L('将写入 ' + r.writes.length + ' 项，保留本机更优的 ' + r.keeps.length + ' 项。\n\n写入：', 'Will write ' + r.writes.length + ' items and keep ' + r.keeps.length + ' better local ones.\n\nWriting:') + (r.writes.slice(0, 6).join('\n') || L('（无）', '(none)')) + L('\n\n继续？', '\n\nContinue?'));
+                if (!go) { say(L('已取消', 'Cancelled'), 'ok'); return; }
                 var r2 = await T.importCode(inp.value, true, passEl.value);
-                say('导入完成 · 写入 ' + r2.writes.length + ' 项，跳过 ' + r2.keeps.length + ' 项' + (r2.libraryCount ? ' · 恢复 osu 曲库 ' + r2.libraryCount + ' 套' : '') + '。刷新页面生效。', 'ok');
+                say(L('导入完成 · 写入 ' + r2.writes.length + ' 项，跳过 ' + r2.keeps.length + ' 项', 'Import done · wrote ' + r2.writes.length + ', skipped ' + r2.keeps.length) + (r2.libraryCount ? L(' · 恢复 osu 曲库 ' + r2.libraryCount + ' 套', ' · restored ' + r2.libraryCount + ' osu tracks') : '') + L('。刷新页面生效。', '. Reload the page to apply.'), 'ok');
                 refreshUndo();
-                if (window.LZXAch && window.LZXAch.toast) window.LZXAch.toast('存档已合并 · ' + r2.writes.length + ' 项');
+                if (window.LZXAch && window.LZXAch.toast) window.LZXAch.toast(L('存档已合并 · ' + r2.writes.length + ' 项', 'Save merged · ' + r2.writes.length + ' items'));
             } catch (e) { say(String(e.message || e), 'bad'); }
         });
     }
 
     async function renderDiag(body) {
-        body.innerHTML = '<div class="lzx-tool-pane"><div class="lzx-diag-run">正在自检…</div></div>';
+        body.innerHTML = '<div class="lzx-tool-pane"><div class="lzx-diag-run">' + L('正在自检…', 'Running checks…') + '</div></div>';
         var r = await T.diag();
         var pane = body.querySelector('.lzx-tool-pane');
-        var html = '<div class="lzx-diag-sum">' + (r.bad ? '<b class="bad">' + r.bad + ' 项异常</b>' : '<b class="ok">全部通过</b>') + ' · ' + r.ok + ' 项正常</div><div class="lzx-diag-rows">';
+        var html = '<div class="lzx-diag-sum">' + (r.bad ? '<b class="bad">' + r.bad + L(' 项异常', ' failed') + '</b>' : '<b class="ok">' + L('全部通过', 'All passed') + '</b>') + ' · ' + r.ok + L(' 项正常', ' ok') + '</div><div class="lzx-diag-rows">';
         r.rows.forEach(function (row) {
             html += '<div class="lzx-diag-row ' + row.state + '"><i>' + (row.state === 'ok' ? '●' : row.state === 'warn' ? '▲' : '✕') + '</i><span>' + esc(row.name) + '</span><em>' + esc(row.detail || (row.state === 'ok' ? 'ok' : '')) + '</em></div>';
         });
-        html += '</div><div class="lzx-diag-foot"><button id="lzx-diag-again">重新自检</button><button id="lzx-diag-copy">复制报告</button></div>';
+        html += '</div><div class="lzx-diag-foot"><button id="lzx-diag-again">' + L('重新自检', 'Run again') + '</button><button id="lzx-diag-copy">' + L('复制报告', 'Copy report') + '</button></div>';
         pane.innerHTML = html;
         pane.querySelector('#lzx-diag-again').addEventListener('click', function () { renderDiag(body); });
         pane.querySelector('#lzx-diag-copy').addEventListener('click', function () {
             var text = r.rows.map(function (x) { return '[' + x.state + '] ' + x.name + ' — ' + x.detail; }).join('\n');
-            navigator.clipboard.writeText(text).then(function () { pane.querySelector('#lzx-diag-copy').textContent = '已复制'; });
+            navigator.clipboard.writeText(text).then(function () { pane.querySelector('#lzx-diag-copy').textContent = L('已复制', 'Copied'); });
         });
     }
 
