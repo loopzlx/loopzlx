@@ -1,7 +1,13 @@
 {
-  "version": "7.91.13",
+  "version": "7.91.14",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.91.14",
+      "date": "2026-12-19",
+      "note": "字符引擎 ASCII/3D 演示进站（More → Glyph Engine，24 个演示）；搜索面板性能修复（打字重排 221ms → 27ms）；tools / gamehub 改极简目录列表；手机与平板导航改左侧抽屉",
+      "noteEn": "Glyph Engine joins the site (24 ASCII/3D demos under More); command palette performance fixed; minimal tools/GameHub lists; left drawer nav on mobile"
+    },
     {
       "version": "7.91.13",
       "date": "2026-12-19",

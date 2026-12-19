@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:core v7.91.13 — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:core v7.91.14 — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/achievements.js、js/app/site-nav.js、js/app/oauth.js、js/app/leaderboard.js、js/app/audio-player.js、js/app/main.js、js/app/cmdk.js */
 /* ==== js/app/achievements.js ==== */
 /* achievements.js —— 跨模块成就系统
@@ -199,6 +199,7 @@
     var NAV = [
         { icon: 'fa-dice',    en: 'GameHub · osu!',          zh: '游戏中心 · osu!',  href: '#gamehub', attrs: { 'data-gamehub-open': '' } },
         { icon: 'fa-toolbox', en: 'Tools',                   zh: '工具',           type: 'button',   attrs: { 'data-tools-open': '' } },
+        { icon: 'fa-terminal',en: 'Glyph Engine',            zh: '字符引擎',       href: 'html/glyph/index.html', target: '_blank' },
         { icon: 'fa-book',   en: 'Blog',                     zh: '博客',           href: '#blog',    attrs: { 'data-blog-open': '' } },
         { icon: 'fa-book',   en: 'Celeste Wiki',             zh: '蔚蓝百科',       href: 'html/wiki/wiki.html', target: '_blank' },
         { icon: 'fa-user',   en: 'About me · Guestbook',     zh: '关于我 · 留言板', href: 'html/about/about.html' },

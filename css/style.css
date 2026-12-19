@@ -2378,6 +2378,13 @@ html.theme-paper { --log-ok: #15803d; }
 /* ==================== v7.92 More 菜单：桌面下拉修宽 + 手机/平板改左侧抽屉 ==================== */
 /* 桌面下拉：About me · Guestbook 曾被 168px 挤成两行压住右侧内容 */
 .more-panel { min-width: 216px; width: max-content; }
+/* 条目多了以后面板变高，nav-bg 的 .72 透明度会让下面的卡片字透上来，
+   这里换成不透明的底 + 毛玻璃，跟导航条同一套语言 */
+.more-panel {
+    background: color-mix(in srgb, var(--bg-base) 96%, transparent);
+    backdrop-filter: blur(14px) saturate(120%);
+    box-shadow: 0 18px 44px -26px rgba(0,0,0,.85);
+}
 .more-item, .more-item > span { white-space: nowrap; }
 
 @media (max-width: 1279px) {
