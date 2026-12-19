@@ -1,6 +1,12 @@
 {
-  "version": "7.91.10",
+  "version": "7.91.11",
   "items": [
+    {
+      "version": "7.91.11",
+      "date": "2026-12-19",
+      "note": "std 长滑条不再中途消失；局内不再弹成就卡挡分数",
+      "noteEn": "std sliders no longer vanish mid-hold; achievement toasts no longer cover the HUD during play"
+    },
     {
       "version": "7.91.10",
       "date": "2026-12-19",
@@ -12,12 +18,6 @@
       "date": "2026-12-19",
       "note": "回放控制条不再被 grid 吃掉：拖动条和暂停键都回到画面上",
       "noteEn": "Replay control bar is visible again above the pads"
-    },
-    {
-      "version": "7.91.8",
-      "date": "2026-12-19",
-      "note": "加载顺序竞态修掉：game 对象不再被覆盖，开局自动补画布上下文",
-      "noteEn": "Fix module load-order race: keep a single game object and re-acquire the canvas context"
     }
   ]
 }

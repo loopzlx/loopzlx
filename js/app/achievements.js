@@ -70,8 +70,14 @@
     return el;
   }
 
-  function toast(d) {
+  function toast(d, tries) {
     if (!document.body) return;
+    /* osu 局内正打谱：成就弹窗会盖住右上角分数/准度，先攒着，等退出局内再弹 */
+    tries = tries || 0;
+    if (tries < 24 && document.querySelector('#osu-play.is-on')) {
+      setTimeout(function () { toast(d, tries + 1); }, 4000);
+      return;
+    }
     var el = document.createElement('div');
     el.className = 'lzx-ach';
     var zh = isZh();

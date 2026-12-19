@@ -493,8 +493,14 @@ var OSU = window.Osu = window.Osu || {};
 
       /* 只画时间窗内的音符（import 大谱面时避免每帧遍历几千个） */
       var from = OSU.util.bisect(S.notes, t - 0.45);
-      /* 转盘要一直画到 endTime：只按 t-0.45 取窗口的话，转盘转半秒就"消失"了 */
-      while (from > 0 && S.notes[from - 1].type === 'spinner' && t <= S.notes[from - 1].endTime) from--;
+      /* 转盘 / 长滑条要一直画到自己的 endTime：只按 t-0.45 取窗口的话，
+         转盘转半秒就消失，3 秒的滑条滑到 1 秒整条被抽掉（用户报的"音符中途消失"） */
+      while (from > 0) {
+        var pv = S.notes[from - 1];
+        if (pv.type === 'spinner' && t <= pv.endTime) { from--; continue; }
+        if (pv.type === 'slider' && t <= pv.endTime + 0.05) { from--; continue; }
+        break;
+      }
       var end = from;
       /* 本帧是否有滑条正在被跟随（用来开关皮肤 sliderslide 循环音） */
       var slideLive = false;
@@ -557,11 +563,15 @@ var OSU = window.Osu = window.Osu || {};
           }
           ctx.globalAlpha = 1;
         } else if (n.type === 'slider') {
-          if (n.judged || dt < -0.35) continue;
+          /* 头已经过去但滑条还没结束（正在跟 / miss 了头）：原版照样把整条画到 endTime，
+             以前 dt<-0.35 或 judged 就整块抽掉，看起来就是滑条突然消失 */
+          var sAlive = t <= n.endTime + 0.02;
+          if (!sAlive && (n.judged || dt < -0.35)) continue;
           var x1 = M.mx(n.x), y1 = M.my(n.y), x2 = M.mx(n.ex), y2 = M.my(n.ey);
           var ang = Math.atan2(y2 - y1, x2 - x1);
           var tr = rad * 0.8;     /* 原版滑条轨道宽度 = 圆直径 */
-          var sa = n.holding ? 1 : bodyAlpha(dt, ar), sbody = n.color || pal.primary;
+          /* 已经在滑（头过后）就别再走淡入曲线，HD 下淡出会把整条压成 0 透明 */
+          var sa = (n.holding || sAlive) ? 1 : bodyAlpha(dt, ar), sbody = n.color || pal.primary;
           /* skin.ini [Colours]：SliderTrackOverride 改轨道色、SliderBorder 改描边色（unko 是黑轨白边） */
           var skc = (sp() && sp().colors) || {};
           var trackCol = skc.sliderTrack || sbody;
@@ -673,8 +683,8 @@ var OSU = window.Osu = window.Osu || {};
           }
 
           ctx.globalAlpha = 1;
-          /* 接近环也画在滑条头 */
-          if (!n.holding && !S.mods.HD) {
+          /* 接近环也画在滑条头（头已经过去的滑条不再画环，免得在轨迹上留一个假圈） */
+          if (!n.holding && !S.mods.HD && dt > -0.2) {
             var sCr = rad * (1 + 3 * U.clamp(dt / ar, 0, 1));
             var aNow = U.clamp(1 - dt / ar, .2, 1);
             if (!(sSkin && approachRing(ctx, x1, y1, sCr, aNow))) {

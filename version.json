@@ -1,7 +1,13 @@
 {
-  "version": "7.91.10",
+  "version": "7.91.11",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.91.11",
+      "date": "2026-12-19",
+      "note": "std 长滑条不再中途消失；局内不再弹成就卡挡分数",
+      "noteEn": "std sliders no longer vanish mid-hold; achievement toasts no longer cover the HUD during play"
+    },
     {
       "version": "7.91.10",
       "date": "2026-12-19",

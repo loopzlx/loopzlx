@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:core v7.91.10 — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:core v7.91.11 — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/achievements.js、js/app/site-nav.js、js/app/oauth.js、js/app/leaderboard.js、js/app/audio-player.js、js/app/main.js、js/app/cmdk.js */
 /* ==== js/app/achievements.js ==== */
 /* achievements.js —— 跨模块成就系统
@@ -73,8 +73,14 @@
     return el;
   }
 
-  function toast(d) {
+  function toast(d, tries) {
     if (!document.body) return;
+    /* osu 局内正打谱：成就弹窗会盖住右上角分数/准度，先攒着，等退出局内再弹 */
+    tries = tries || 0;
+    if (tries < 24 && document.querySelector('#osu-play.is-on')) {
+      setTimeout(function () { toast(d, tries + 1); }, 4000);
+      return;
+    }
     var el = document.createElement('div');
     el.className = 'lzx-ach';
     var zh = isZh();
