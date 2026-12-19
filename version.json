@@ -1,7 +1,13 @@
 {
-  "version": "7.93.18",
+  "version": "7.93.19",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.19",
+      "date": "2026-12-19",
+      "note": "照片墙 HUD 加底部暗角、大图遮罩减淡并加轻模糊",
+      "noteEn": "Photos wall: bottom scrim for HUD legibility, lighter blurred lightbox backdrop"
+    },
     {
       "version": "7.93.18",
       "date": "2026-12-19",
