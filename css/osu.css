@@ -1756,6 +1756,20 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
 }
 
 /* ---------------- 回放控制条（拖动 / 倍速）---------------- */
+/* 回放控制条：浮在鼓键上方的一条，别参与 #osu-play 的 grid 行分配 ——
+   以前它是 board-wrap 的兄弟节点，会被 grid 当成第一行吃掉整块高度，
+   人看到的就是"回放没有控制条、也没法拖进度" */
+#osu-play .osu-replay-bar {
+  display: flex; align-items: center; gap: 10px;
+  position: absolute; left: 0; right: 0; z-index: 11;
+  bottom: calc(var(--osu-pads-h, 0px) + 2px);
+  padding: 5px 12px;
+  background: rgba(6,4,12,.62);
+  border-top: 1px solid rgba(255,255,255,.08);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+#osu-play .osu-replay-bar[hidden] { display: none; }
 .osu-replay-bar {
   display: flex; align-items: center; gap: 10px; flex: 0 0 auto;
   padding: 4px 2px 0;

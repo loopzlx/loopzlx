@@ -1,6 +1,12 @@
 {
-  "version": "7.91.8",
+  "version": "7.91.9",
   "items": [
+    {
+      "version": "7.91.9",
+      "date": "2026-12-19",
+      "note": "回放控制条不再被 grid 吃掉：拖动条和暂停键都回到画面上",
+      "noteEn": "Replay control bar is visible again above the pads"
+    },
     {
       "version": "7.91.8",
       "date": "2026-12-19",
@@ -12,12 +18,6 @@
       "date": "2026-12-19",
       "note": "修掉渲染上下文为空导致的整场空白（回放什么都没有的真凶）",
       "noteEn": "Fix null 2D context blanking the whole playfield, including replays"
-    },
-    {
-      "version": "7.91.6",
-      "date": "2026-12-19",
-      "note": "回放戳每局清零，避免旧记录冒充新局",
-      "noteEn": "Reset the replay stamp per run so an old record can't pose as the last one"
     }
   ]
 }

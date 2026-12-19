@@ -1,7 +1,13 @@
 {
-  "version": "7.91.8",
+  "version": "7.91.9",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.91.9",
+      "date": "2026-12-19",
+      "note": "回放控制条不再被 grid 吃掉：拖动条和暂停键都回到画面上",
+      "noteEn": "Replay control bar is visible again above the pads"
+    },
     {
       "version": "7.91.8",
       "date": "2026-12-19",
