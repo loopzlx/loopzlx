@@ -1,6 +1,12 @@
 {
-  "version": "7.91.7",
+  "version": "7.91.8",
   "items": [
+    {
+      "version": "7.91.8",
+      "date": "2026-12-19",
+      "note": "加载顺序竞态修掉：game 对象不再被覆盖，开局自动补画布上下文",
+      "noteEn": "Fix module load-order race: keep a single game object and re-acquire the canvas context"
+    },
     {
       "version": "7.91.7",
       "date": "2026-12-19",
@@ -12,12 +18,6 @@
       "date": "2026-12-19",
       "note": "回放戳每局清零，避免旧记录冒充新局",
       "noteEn": "Reset the replay stamp per run so an old record can't pose as the last one"
-    },
-    {
-      "version": "7.91.5",
-      "date": "2026-12-19",
-      "note": "回放修好空场问题，暂停只有一个暂停键，继续不再数 3-2-1",
-      "noteEn": "Replays no longer play empty; one pause control during replay; resume is instant"
     }
   ]
 }

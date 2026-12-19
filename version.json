@@ -1,7 +1,13 @@
 {
-  "version": "7.91.7",
+  "version": "7.91.8",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.91.8",
+      "date": "2026-12-19",
+      "note": "加载顺序竞态修掉：game 对象不再被覆盖，开局自动补画布上下文",
+      "noteEn": "Fix module load-order race: keep a single game object and re-acquire the canvas context"
+    },
     {
       "version": "7.91.7",
       "date": "2026-12-19",

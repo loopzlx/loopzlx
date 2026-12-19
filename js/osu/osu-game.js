@@ -13,7 +13,9 @@ var OSU = window.Osu = window.Osu || {};
   var fpsValEl = null, fpsMsEl = null, fpsGraph = null, fpsGctx = null;
   var fpsTimes = [], fpsLastRenderAt = 0, fpsPrevAt = 0;
 
-  var G = OSU.game = {};
+  /* 不要用 {} 覆盖：别的模块（osu-replay 等）可能先跑并挂了自己的引用，
+     覆盖会把它们的对象变成孤儿，也让两个 OSU.game 各持一份 ctx */
+  var G = OSU.game = OSU.game || {};
 
   G.attach = function () {
     /* attach 内部会调 resize，resize 发现没有 ctx 又会回调 attach：
@@ -192,6 +194,8 @@ var OSU = window.Osu = window.Osu || {};
   }
 
   G.start = function (chart, modeKey, opts) {
+    /* 画布上下文没抓到就现在补：渲染每帧都要用它，缺了就是整场空白 */
+    if (!ctx && !attaching) G.attach();
     S.mode = modeKey;
     S.chart = chart;
     /* 各模式的底部按键区高度不同（mania 4 键、taiko 4 区、catch 左右），给 CSS 一个钩子挪开判定行 */

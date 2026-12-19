@@ -9,7 +9,6 @@ var OSU = window.Osu = window.Osu || {};
   var KEY = 'osu.replay.v2';
   var MAX_KEEP = 2;
   var S = OSU.S;
-  var G = OSU.game = OSU.game || {};
   var live = null;
 
   var R = OSU.replay = {};
@@ -252,7 +251,7 @@ var OSU = window.Osu = window.Osu || {};
     S.speed = rec.speed || 1;
     if (!S.notes || !S.notes.length) {
       /* 兜底：start 之后仍然没有音符，直接退出，别停在空场景里 */
-      G.quit();
+      if (OSU.game && OSU.game.quit) OSU.game.quit();
       toast(OSU.i18n && OSU.i18n.lang() === 'en' ? 'That replay has no notes' : '这段回放没有音符');
       OSU.log && OSU.log('REPLAY // no notes for ' + rec.title);
       return false;
