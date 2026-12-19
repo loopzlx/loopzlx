@@ -68,7 +68,7 @@ body.celeste-open #preloader { display: none; }
   border: 1px solid var(--primary, #a56cff);
   background: transparent; opacity: .5;
 }
-.cl-dash-dot.on { background: var(--primary, #a56cff); opacity: 1; box-shadow: 0 0 6px var(--primary, #a56cff); }
+.cl-dash-dot.on { background: var(--primary, #a56cff); opacity: 1; box-shadow: none; }
 
 .cl-top-actions { display: flex; gap: 8px; margin-left: auto; }
 .cl-btn {
@@ -133,7 +133,7 @@ body.celeste-open #preloader { display: none; }
   position: absolute; inset: 0;
   display: grid; place-items: center;
   background: rgba(6,3,14,.72);
-  backdrop-filter: blur(3px);
+  backdrop-filter: none;
   z-index: 6;
 }
 .cl-paused[hidden], .cl-over[hidden] { display: none; }
@@ -260,7 +260,7 @@ body.celeste-open #preloader { display: none; }
 .cl-pad-editbar .cl-btn { padding: 3px 8px; font-size: 10px; }
 
 /* ---------------- 设置面板 ---------------- */
-.cl-sheet { position: absolute; inset: 0; z-index: 9; display: flex; align-items: center; justify-content: center; background: rgba(8,4,16,.62); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.cl-sheet { position: absolute; inset: 0; z-index: 9; display: flex; align-items: center; justify-content: center; background: rgba(8,4,16,.62); -webkit-backdrop-filter: none; backdrop-filter: none; }
 .cl-sheet[hidden] { display: none; }
 .cl-sheet-box {
   width: min(560px, 94%); max-height: 88%; display: flex; flex-direction: column;
@@ -307,7 +307,7 @@ body.celeste-open #preloader { display: none; }
   position: absolute; inset: 0; z-index: 12;
   display: flex; flex-direction: column;
   background: color-mix(in srgb, var(--bg-base) 94%, transparent);
-  backdrop-filter: blur(6px);
+  backdrop-filter: none;
 }
 .cl-edit[hidden] { display: none; }
 .cl-edit-bar {
@@ -344,7 +344,7 @@ body.celeste-open #preloader { display: none; }
 .cl-edit-sharebox, .cl-edit-libbox {
   position: absolute; inset: 0; z-index: 20; display: none;
   align-items: center; justify-content: center; padding: 16px;
-  background: rgba(6,4,14,.7); backdrop-filter: blur(8px);
+  background: rgba(6,4,14,.7); backdrop-filter: none;
 }
 .cl-edit-sharebox.show, .cl-edit-libbox.show { display: flex; }
 .cl-edit-sharecard, .cl-edit-libcard {
@@ -396,7 +396,7 @@ body.celeste-open #preloader { display: none; }
 }
 .cl-keys i.on {
   color: #fff; border-color: var(--primary); background: color-mix(in srgb, var(--primary) 35%, transparent);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--primary) 55%, transparent);
+  box-shadow: none;
 }
 .cl-over-splits { margin: 2px 0 14px; display: flex; flex-direction: column; gap: 3px; font-family: monospace; }
 .cl-sp-head { font-size: 9px; letter-spacing: 0.16em; color: var(--text-muted); margin-bottom: 4px; text-transform: uppercase; }
@@ -425,7 +425,7 @@ body.celeste-open #preloader { display: none; }
     font-size: 8px; letter-spacing: 0.04em; padding: 2px 4px; min-width: 20px; text-align: center;
     border-radius: 4px; border-color: rgba(255,255,255,.1);
   }
-  .cl-keys i.on { box-shadow: 0 0 6px color-mix(in srgb, var(--primary) 50%, transparent); }
+  .cl-keys i.on { box-shadow: none; }
 }
 @media (max-width: 480px) {
   .cl-keys { max-width: 54%; right: 6px; bottom: 6px; }

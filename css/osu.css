@@ -68,7 +68,7 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
 .osu-logo {
   font-size: 26px; font-weight: 900; letter-spacing: -.02em;
   color: var(--text-main, #fff);
-  text-shadow: 0 0 22px color-mix(in srgb, var(--primary, #8a2be2) 70%, transparent);
+  text-shadow: none;
 }
 .osu-edition {
   font-size: 10px; letter-spacing: 0.16em; color: var(--text-muted, #a78bcc);
@@ -119,7 +119,7 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
 .osu-menu-hero h1 {
   margin: 0; font-size: clamp(52px, 9vw, 104px); line-height: .92;
   font-weight: 900; letter-spacing: -.03em; color: var(--text-main, #fff);
-  text-shadow: 0 0 46px color-mix(in srgb, var(--primary, #8a2be2) 65%, transparent);
+  text-shadow: none;
 }
 .osu-menu-hero h1 span { color: var(--osu-accent2); }
 .osu-menu-hero p {
@@ -151,7 +151,7 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
   color: var(--mc-acc, var(--osu-accent2, #ff69b4));
   border: 1px solid color-mix(in srgb, var(--mc-acc, var(--osu-accent2, #ff69b4)) 45%, transparent);
   background: rgba(0,0,0,.34);
-  backdrop-filter: blur(4px);
+  backdrop-filter: none;
   text-shadow: 0 1px 4px rgba(0,0,0,.6);
 }
 .osu-mode-card[data-mode="std"]   { --mc-acc: #ff66aa; }
@@ -525,7 +525,7 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
 .osu-pause {
   position: absolute; inset: 0; display: none; place-items: center;
   background: color-mix(in srgb, #000 72%, transparent);
-  backdrop-filter: blur(6px);
+  backdrop-filter: none;
   z-index: 7;   /* 必须压在 HUD(6) 之上，否则进度条会横穿暂停卡 */
 }
 .osu-pause.is-on { display: grid; }
@@ -568,7 +568,7 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
 .osu-res-card > .osu-result-head { flex-direction: column; align-items: center; gap: 4px; }
 #osu-result-rank {
   font-size: clamp(72px, 12vw, 128px); font-weight: 900; line-height: .9;
-  letter-spacing: -.04em; text-shadow: 0 0 60px currentColor;
+  letter-spacing: -.04em; text-shadow: none;
 }
 .osu-result-title { font-size: 13px; letter-spacing: 0.4em; color: var(--text-muted, #a78bcc); }
 .osu-result-stats { width: min(620px, 100%); }
@@ -703,12 +703,12 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
 .calib-lane:focus-visible { border-color: var(--osu-accent2); }
 .calib-zone {
   position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; transform: translateX(-1px);
-  background: var(--osu-accent2); box-shadow: 0 0 14px color-mix(in srgb, var(--osu-accent2) 70%, transparent);
+  background: var(--osu-accent2); box-shadow: none;
 }
 .calib-sweep {
   position: absolute; top: 0; bottom: 0; width: 2px; left: 0;
   background: linear-gradient(180deg, transparent, var(--primary, #ff66aa) 25%, var(--primary, #ff66aa) 75%, transparent);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--primary, #ff66aa) 60%, transparent);
+  box-shadow: none;
   will-change: left;
 }
 .calib-marks { position: absolute; inset: 0; pointer-events: none; }
@@ -826,7 +826,7 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
   -webkit-appearance: none; appearance: none;
   width: 14px; height: 14px; border-radius: 50%;
   background: var(--text-main, #fff); border: 2px solid var(--osu-accent2, #ff69b4);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--osu-accent2, #ff69b4) 60%, transparent);
+  box-shadow: none;
 }
 .osu-range-input::-moz-range-thumb {
   width: 12px; height: 12px; border-radius: 50%;
@@ -1064,7 +1064,7 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
 .osu-countdown .cd-num {
   font: 800 clamp(72px, 12vw, 140px)/1 "Share Tech Mono", monospace;
   color: #fff;
-  text-shadow: 0 2px 0 rgba(0,0,0,.45), 0 0 34px rgba(0,0,0,.55);
+  text-shadow: 0 2px 0 rgba(0,0,0,.45);
 }
 .osu-countdown .cd-label {
   font: 700 13px/1 "Share Tech Mono", monospace;
@@ -1178,7 +1178,7 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
 .osu-lang-switch .lang-btn.active {
   color: #fff;
   background: var(--primary, #8a2be2);
-  box-shadow: 0 0 12px rgba(138, 43, 226, .5);
+  box-shadow: none;
 }
 .osu-lang-switch .lang-sep { color: var(--text-muted, #a78bcc); font-size: 10px; opacity: .6; }
 
@@ -1195,7 +1195,7 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
 .osu-res-ppline .osu-res-pp {
   font: 700 26px/1 "Share Tech Mono", monospace;
   color: var(--secondary, #ff69b4);
-  text-shadow: 0 0 18px rgba(255, 105, 180, .45);
+  text-shadow: none;
 }
 .osu-res-ppline .osu-res-stars {
   margin-left: 12px;
@@ -1766,8 +1766,8 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
   padding: 5px 12px;
   background: rgba(6,4,12,.62);
   border-top: 1px solid rgba(255,255,255,.08);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 #osu-play .osu-replay-bar[hidden] { display: none; }
 .osu-replay-bar {
@@ -2319,7 +2319,7 @@ html.theme-paper .osu-classics .cl-box, html.theme-paper .cl-tier { border-radiu
 .osu-rate-lab{font-size:9px;letter-spacing: 0.16em;color:var(--dim);margin-right:2px}
 .osu-rate-btn{padding: 4px 8px;border-radius: 999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.03);color:var(--dim);font:600 10px/1 ui-monospace,monospace;cursor:pointer;transition:.15s}
 .osu-rate-btn:hover{color:var(--text);border-color:rgba(255,102,170,.5)}
-.osu-rate-btn.is-on{background:linear-gradient(135deg,var(--primary),var(--secondary));border-color:transparent;color:#fff;box-shadow:0 0 10px rgba(255,102,170,.35)}
+.osu-rate-btn.is-on{background:linear-gradient(135deg,var(--primary),var(--secondary));border-color:transparent;color:#fff;box-shadow:none}
 @media(max-width:760px){.osu-rate-btn{padding: 3px 7px;font-size:9px}}
 
 /* v7.60 简化谱面编辑器 */
@@ -2343,10 +2343,10 @@ html.theme-paper .osu-classics .cl-box, html.theme-paper .cl-tier { border-radiu
 .ed-cell.is-beat{border-color:rgba(255,255,255,.12)}
 .ed-cell.odd{background:rgba(255,255,255,.045)}
 .ed-cell:hover{background:rgba(255,102,170,.14)}
-.ed-cell.is-on{background:linear-gradient(135deg,var(--primary),var(--secondary));border-color:transparent;box-shadow:0 0 8px rgba(255,102,170,.35)}
+.ed-cell.is-on{background:linear-gradient(135deg,var(--primary),var(--secondary));border-color:transparent;box-shadow:none}
 /* 长条：头尾圆角、中间连成一条（上下各吃掉 2px 行距，看起来是整体） */
 .ed-cell.is-hold{background:rgba(226,84,186,.9);border-color:transparent;border-radius:0;box-shadow:none;margin-top:-2px;height:calc(var(--ed-rowh,20px) + 2px)}
-.ed-cell.is-hold.is-hd{border-radius: 4px 4px 0 0;margin-top:0;height:calc(var(--ed-rowh,20px) + 2px);background:linear-gradient(180deg,#ff7ac8,#e254ba);box-shadow:0 0 8px rgba(255,102,170,.3)}
+.ed-cell.is-hold.is-hd{border-radius: 4px 4px 0 0;margin-top:0;height:calc(var(--ed-rowh,20px) + 2px);background:linear-gradient(180deg,#ff7ac8,#e254ba);box-shadow:none}
 .ed-cell.is-hold.is-tl{border-radius:0 0 4px 4px}
 .ed-cell.is-hold.is-hd.is-tl{border-radius: 4px}
 .ed-cell.is-prev{background:rgba(255,102,170,.45);border-color:rgba(255,255,255,.35)}
@@ -2455,7 +2455,7 @@ body[data-osu-mode="catch"] .osu-hud .hud-hits { bottom: calc(78px + env(safe-ar
 .osu-hud .hud-acc-row b { white-space: nowrap; }
 
 /* 暂停菜单：去掉本站卡片外壳，做成 osu 那种居中的半透明按钮条 */
-#osu-pause { background: rgba(8,6,10,.82); backdrop-filter: blur(3px); }
+#osu-pause { background: rgba(8,6,10,.82); backdrop-filter: none; }
 #osu-pause .osu-pause-card {
   background: transparent; border: 0; box-shadow: none; padding: 0;
   display: flex; flex-direction: column; align-items: center;
@@ -2766,7 +2766,7 @@ body[data-osu-mode="catch"] .osu-hud .hud-hits { bottom: calc(78px + env(safe-ar
   flex-direction: row; align-items: baseline; justify-content: flex-start; gap: 10px;
 }
 #osu-result.is-on:not(.has-skin-panel) #osu-result-rank {
-  font-size: clamp(38px, 7vh, 64px); line-height: 1; text-shadow: 0 0 28px currentColor;
+  font-size: clamp(38px, 7vh, 64px); line-height: 1; text-shadow: none;
 }
 #osu-result.is-on:not(.has-skin-panel) .osu-result-title { font-size: 10px; letter-spacing: 0.3em; }
 #osu-result.is-on:not(.has-skin-panel) .osu-res-score { font-size: clamp(22px, 3.2vh, 32px); }

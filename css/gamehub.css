@@ -73,7 +73,7 @@
 .gh-hero h1 {
   margin: 0; font-size: clamp(28px, 5.4vw, 46px); letter-spacing: 0.34em; padding-left: .34em;
   font-weight: 850; color: var(--text-main, #fff);
-  text-shadow: 0 0 26px color-mix(in srgb, var(--gh-accent, #8a2be2) 50%, transparent);
+  text-shadow: none;
 }
 .gh-hero p { margin: 10px 0 0; font-size: 11px; letter-spacing: 0.38em; color: var(--gh-accent, #8a2be2); }
 
@@ -228,7 +228,7 @@
 .gh-over {
   position: absolute; inset: 0; display: none; place-items: center; gap: 14px;
   border-radius: 12px; background: color-mix(in srgb, var(--bg-base, #050208) 82%, rgba(0,0,0,.55));
-  backdrop-filter: blur(3px); z-index: 3;
+  backdrop-filter: none; z-index: 3;
 }
 .gh-over.is-on { display: grid; }
 .gh-over p { font-size: 22px; font-weight: 700; letter-spacing: 0.16em; color: var(--text-main, #fff); }
@@ -519,7 +519,7 @@ body.gamehub-open #log-window { opacity: 0; pointer-events: none; }
 .gh-unlock {
   position: fixed; inset: 0; z-index: 140; display: flex; align-items: center; justify-content: center;
   padding: 18px; background: rgba(2, 2, 4, .68);
-  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
   opacity: 0; transition: opacity .16s ease;
 }
 .gh-unlock.is-on { opacity: 1; }
@@ -792,3 +792,19 @@ body.gamehub-open #log-window { opacity: 0; pointer-events: none; }
   #gh-wasm .gh-score { display: none; }
   .gh-wasm-wrap.is-playing .gh-wasm-stage { height: 62vh; }
 }
+
+/* ---- de-ai-ui v7.92 排版：与 tools 对齐 1180 宽、桌面 4 列等高、toy 两列铺满 ---- */
+.gh-cards, .gh-cards-toy { width: min(1180px, 100%); max-width: 1180px; }
+.gh-card { height: 100%; }
+.gh-hero { margin-bottom: 10px; }
+@media (min-width: 861px) {
+  .gh-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .gh-cards-toy { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+/* osu 旗舰卡：不再整圈霓虹，改左侧色条（用伪元素，避免圆角把 3px 描边卷成括号） */
+.gh-card-osu { border: 1px solid rgba(255,255,255,.10) !important;
+  background: color-mix(in srgb, #fff 4%, var(--bg-base, #050208)) !important;
+  position: relative; overflow: hidden; }
+.gh-card-osu::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+  background: var(--gh-accent, #8a2be2); }
+.gh-cards-toy .gh-card { min-height: 0 !important; }
