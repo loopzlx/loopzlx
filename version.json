@@ -1,7 +1,13 @@
 {
-  "version": "7.91.6",
+  "version": "7.91.7",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.91.7",
+      "date": "2026-12-19",
+      "note": "修掉渲染上下文为空导致的整场空白（回放什么都没有的真凶）",
+      "noteEn": "Fix null 2D context blanking the whole playfield, including replays"
+    },
     {
       "version": "7.91.6",
       "date": "2026-12-19",

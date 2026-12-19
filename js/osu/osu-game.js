@@ -6,7 +6,7 @@ var OSU = window.Osu = window.Osu || {};
   var S = OSU.S;
   var U = OSU.util;
 
-  var cv = null, ctx = null, dpr = 1;
+  var cv = null, ctx = null, dpr = 1, attaching = false;
   var wrapEl = null, hudEl = null, hud = {};
   var bgCanvas = null, bgKey = '';
   var fpsEl = null, fpsFrames = 0, fpsT0 = 0;
@@ -16,6 +16,14 @@ var OSU = window.Osu = window.Osu || {};
   var G = OSU.game = {};
 
   G.attach = function () {
+    /* attach 内部会调 resize，resize 发现没有 ctx 又会回调 attach：
+       没有这个闸就是无限递归（getContext 真失败的时候直接炸栈） */
+    if (attaching) return;
+    attaching = true;
+    try { attachNow(); } finally { attaching = false; }
+  };
+
+  function attachNow() {
     cv = document.getElementById('osu-cv');
     wrapEl = document.getElementById('osu-board-wrap');
     hudEl = document.getElementById('osu-hud');
@@ -41,18 +49,25 @@ var OSU = window.Osu = window.Osu || {};
       rank: hudEl && hudEl.querySelector('[data-hud="rank"]')
     };
     dpr = Math.min(window.devicePixelRatio || 1, 2);
-    /* play-skip 那张图在画布里，点它就等于按空格跳过开场（原版也是点图跳过） */
-    cv.addEventListener('pointerdown', function (e) {
-      var r = S.skipRect;
-      if (!r || !G.canSkipIntro()) return;
-      var b = cv.getBoundingClientRect();
-      var x = (e.clientX - b.left) * (G.view.w / Math.max(1, b.width));
-      var y = (e.clientY - b.top) * (G.view.h / Math.max(1, b.height));
-      if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) { G.skipIntro(); e.preventDefault(); }
-    }, { passive: false });
+    /* play-skip 那张图在画布里，点它就等于按空格跳过开场（原版也是点图跳过）。
+       自愈式 attach 可能跑多次，监听只挂一次，否则一次点击会连跳好几次 */
+    if (!cv.__osuPtrBound) {
+      cv.__osuPtrBound = 1;
+      cv.addEventListener('pointerdown', function (e) {
+        var r = S.skipRect;
+        if (!r || !G.canSkipIntro()) return;
+        var b = cv.getBoundingClientRect();
+        var x = (e.clientX - b.left) * (G.view.w / Math.max(1, b.width));
+        var y = (e.clientY - b.top) * (G.view.h / Math.max(1, b.height));
+        if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) { G.skipIntro(); e.preventDefault(); }
+      }, { passive: false });
+    }
     G.resize();
-    window.addEventListener('resize', function () { G.resize(); });
-  };
+    if (!cv.__osuResizeBound) {
+      cv.__osuResizeBound = 1;
+      window.addEventListener('resize', function () { G.resize(); });
+    }
+  }
 
   /* 游玩背景图：谱面的 bgUrl，没有就用模式底图；换图后让背景缓存失效重画 */
   var bgImg = null, bgImgUrl = '';
@@ -121,6 +136,9 @@ var OSU = window.Osu = window.Osu || {};
       w = boxW; h = boxH;   /* 所有模式都铺满：背景要能盖住整屏，轨道宽度由模式自己算 */
     }
     G.view = { w: w, h: h };
+    /* 上下文没抓到（脚本重复加载 / 画布被重建 / 首次 attach 时还没插入 DOM）：
+       自己补一次，别让每一帧都在 ctx.drawImage 上崩掉 —— 崩一次就是整块画面空白 */
+    if ((!cv || !ctx) && !attaching) G.attach();
     if (!cv) return;
     cv.width = Math.round(w * dpr);
     cv.height = Math.round(h * dpr);
@@ -454,7 +472,7 @@ var OSU = window.Osu = window.Osu || {};
     if (S.replay) {
       OSU.replay.tick(S.songTime);
       S.displayHealth += (S.health - S.displayHealth) * Math.min(1, dt * 10);
-      G.render();
+      safeRender();
       G.updateHud();
       if (S.songTime > S.songEnd) {
         /* 回放播完要进结算页（和真打一样看成绩），以前直接 quit 回主菜单了 */
@@ -475,7 +493,7 @@ var OSU = window.Osu = window.Osu || {};
     if (S.failed && !S.mods.NF && !(S.practice && S.practice.noFail)) { G.finish(true); return; }
     S.displayHealth += (S.health - S.displayHealth) * Math.min(1, dt * 10);
 
-    G.render();
+    safeRender();
     G.updateHud();
 
     if (S.practice && S.practice.b > 0 && S.songTime >= S.practice.b) { G.loopTo(S.practice.a || 0); return; }
@@ -521,9 +539,25 @@ var OSU = window.Osu = window.Osu || {};
      这里只做视觉，不动暂停逻辑。 */
   G.skinBtnFeedback = function () {};
 
+  /* 单帧渲染异常（缺贴图、画布被回收、上下文丢失）不能把整块画面打死：
+     以前一次 throw 就让之后每一帧都停在同一行，玩家看到的就是"什么都没有" */
+  function safeRender() {
+    try { G.render(); } catch (e) {
+      if (!safeRender.warned) {
+        safeRender.warned = 1;
+        try { console.warn('[osu] render:', e && e.message); } catch (x) {}
+      }
+    }
+  }
+
   G.render = function () {
     var impl = OSU.modes[S.mode];
     var l = G.view;
+    if (!ctx) {
+      if (!attaching) G.attach();
+      /* 还是抓不到就先跳过本帧：HUD 照常更新，下一帧再试，绝不整屏空白 */
+      if (!ctx) return;
+    }
     var pal = OSU.pal();
     /* 清一帧：bgCanvas 本身是半透明的，不清的话旧帧会一层层叠成残影（皮肤贴图下特别明显） */
     if (ctx && l.w > 0 && l.h > 0) ctx.clearRect(0, 0, l.w, l.h);
