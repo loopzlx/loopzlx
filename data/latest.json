@@ -1,6 +1,12 @@
 {
-  "version": "7.93.16",
+  "version": "7.93.17",
   "items": [
+    {
+      "version": "7.93.17",
+      "date": "2026-12-19",
+      "note": "照片墙：图片加载失败自动补拉一次，避免空卡",
+      "noteEn": "Photos wall: retry image load once on failure to avoid blank cards"
+    },
     {
       "version": "7.93.16",
       "date": "2026-12-19",
@@ -12,12 +18,6 @@
       "date": "2026-12-19",
       "note": "新增 6 张粗野风格作品封面（img/projects/*-brutal.svg，米白点阵 + 黑框 + 黄块），Gallery 在粗野主题下自动改用它们；前半圈卡片改为全不透明，消掉半透明造成的重影",
       "noteEn": "Added 6 brutal-style covers (img/projects/*-brutal.svg); Gallery uses them on the brutal theme; front-half cards are now fully opaque to remove ghosting"
-    },
-    {
-      "version": "7.93.14",
-      "date": "2026-12-19",
-      "note": "Gallery 换回项目卡片那套 SVG 图（浅色主题 -light / 深色 -cyber），卡片回到 3:2；修粗野主题下「打开」和黑底混在一起看不见",
-      "noteEn": "Gallery back to the project SVG art (-light / -cyber per theme), cards back to 3:2; fixed the invisible open label on the brutal theme"
     }
   ]
 }

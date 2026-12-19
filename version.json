@@ -1,7 +1,13 @@
 {
-  "version": "7.93.16",
+  "version": "7.93.17",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.17",
+      "date": "2026-12-19",
+      "note": "照片墙：图片加载失败自动补拉一次，避免空卡",
+      "noteEn": "Photos wall: retry image load once on failure to avoid blank cards"
+    },
     {
       "version": "7.93.16",
       "date": "2026-12-19",

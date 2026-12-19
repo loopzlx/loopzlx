@@ -55,6 +55,12 @@
             img.alt = '';
             img.loading = p.i < 6 ? 'eager' : 'lazy';
             img.decoding = 'async';
+            /* 偶发拉图失败（HTTP/2 抖动、图多）时补一次，避免出现空卡 */
+            img.addEventListener('error', function () {
+                if (img.dataset.retry) return;
+                img.dataset.retry = '1';
+                img.src = p.src + (p.src.indexOf('?') > -1 ? '&' : '?') + 'r=' + Date.now();
+            });
             btn.appendChild(img);
             btn.addEventListener('mouseenter', function () { setCount(p.i); });
             btn.addEventListener('click', function () { if (moved < 6) openLb(p.i); });
