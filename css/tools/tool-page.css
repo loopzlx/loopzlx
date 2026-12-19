@@ -57,3 +57,29 @@ html.theme-paper .tp button.act, html.theme-paper .tp .btn.primary { color: #fff
 html { --btn-fill: color-mix(in oklab, var(--primary) 84%, #000); }
 html.theme-ocean { --btn-fill: color-mix(in oklab, var(--primary) 66%, #000); }
 html.theme-sunset { --btn-fill: color-mix(in oklab, var(--primary) 74%, #000); }
+
+/* ---- BRUTAL 主题：工具内页（米白点阵页面的同语言） ---- */
+html.theme-brutal { --tp-r: 0px; --bg2: #fffdf7; --bg3: #f5f3ee; --line: #111111; --border: #111111; color-scheme: light; }
+html.theme-brutal .tp .chip, html.theme-brutal .tp .badge { border-radius: 0 !important; }
+html.theme-brutal .tp .card,
+html.theme-brutal .tp .kpi,
+html.theme-brutal .tp .box,
+html.theme-brutal .tp .side,
+html.theme-brutal .tp .drop,
+html.theme-brutal .tp .res { border-width: 2px; }
+html.theme-brutal .tp button,
+html.theme-brutal .tp .btn,
+html.theme-brutal .tp .seg { border-width: 2px; }
+html.theme-brutal .tp button.act,
+html.theme-brutal .tp .btn.primary {
+  background: #111111 !important;
+  color: #ffd60a !important;
+  border: 2px solid #111111 !important;
+}
+html.theme-brutal .tp button.ghost, html.theme-brutal .tp .btn { background: #fffdf7; }
+html.theme-brutal .tp .seg button.on {
+  background: #ffd60a !important;
+  color: #111111 !important;
+  border: 2px solid #111111 !important;
+}
+html.theme-paper .tp .seg button.on { color: #ffffff !important; }

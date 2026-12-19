@@ -1,7 +1,13 @@
 {
-  "version": "7.93.4",
+  "version": "7.93.5",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.5",
+      "date": "2026-12-19",
+      "note": "BRUTAL 覆盖工具内页：按钮/输入/面板方角化，修掉白字黑块（songid 分段、lan-share 占位、语言胶囊）",
+      "noteEn": "BRUTAL pass over tool pages: square buttons/inputs/panels, fix white-on-cream text and dark chips"
+    },
     {
       "version": "7.93.4",
       "date": "2026-12-19",

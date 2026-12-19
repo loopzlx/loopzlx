@@ -1,6 +1,12 @@
 {
-  "version": "7.93.4",
+  "version": "7.93.5",
   "items": [
+    {
+      "version": "7.93.5",
+      "date": "2026-12-19",
+      "note": "BRUTAL 覆盖工具内页：按钮/输入/面板方角化，修掉白字黑块（songid 分段、lan-share 占位、语言胶囊）",
+      "noteEn": "BRUTAL pass over tool pages: square buttons/inputs/panels, fix white-on-cream text and dark chips"
+    },
     {
       "version": "7.93.4",
       "date": "2026-12-19",
@@ -12,12 +18,6 @@
       "date": "2026-12-19",
       "note": "新粗野主义下头像改米白：底色换成页面同色 #f5f3ee、灰度上加一点暖调（sepia .3），边框统一 3px 黑；首页与 About 两处同步",
       "noteEn": "Neo-brutalism avatar now sits on the same cream as the page (#f5f3ee) with a warm greyscale tint and a 3px black frame, on both the hero and the About page."
-    },
-    {
-      "version": "7.93.2",
-      "date": "2026-12-19",
-      "note": "修浅色主题下播放器/歌单面板发黑：进度槽、面板头、搜索条、tab 底不再吃纯黑边框色；瑞士现代2.0 改白底黑线方角，新粗野主义补 --log-bg 并配米白+3px黑框+硬阴影",
-      "noteEn": "Fix the music bar and playlist panel turning black in light themes: progress track, panel header, search bar and tabs no longer inherit the pure-black border token. Swiss 2.0 now uses white/black rules, Neo-brutalism gets its own cream panel with 3px frames and hard shadows."
     }
   ]
 }

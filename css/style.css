@@ -2952,3 +2952,92 @@ html.theme-brutal #mobile-menu a[href^="mailto"] {
   color: #111 !important; border: 2px solid #111 !important; border-radius: 0 !important;
   background: #fffdf7 !important;
 }
+
+/* ============================================================
+   BRUTAL · 工具页 / 内嵌覆盖层 浅色适配
+   （toolkit / lan-share / vpn-node-manager 自带内联样式，
+     里面写死了深色主题的紫底浅字；这里按 BRUTAL 语言覆盖）
+   ============================================================ */
+html.theme-brutal .head-actions {
+  border-radius: 0 !important;
+  background: #f5f3ee !important;
+  border: 2px solid #111 !important;
+  padding: 2px !important;
+}
+html.theme-brutal .head-actions .btn,
+html.theme-brutal .head-actions button {
+  border-radius: 0 !important;
+  background: none !important;
+  color: #111 !important;
+  border: 0 !important;
+}
+html.theme-brutal .head-actions .btn.primary,
+html.theme-brutal .head-actions button.primary {
+  background: #111 !important;
+  color: #ffd60a !important;
+  border: 0 !important;
+}
+html.theme-brutal .qrplaceholder { color: #333 !important; }
+html.theme-brutal .qrpreview,
+html.theme-brutal .qr { border: 2px solid #111; border-radius: 0 !important; }
+html.theme-brutal .lang-switch { border-radius: 0 !important; border-width: 2px !important; }
+html.theme-brutal .lang-switch button { border-radius: 0 !important; color: #333 !important; }
+html.theme-brutal .lang-switch button.active { background: #111 !important; color: #ffd60a !important; }
+html.theme-brutal #tp-lang {
+  border-radius: 0 !important; border: 2px solid #111 !important;
+  background: #f5f3ee !important; backdrop-filter: none !important; padding: 2px !important;
+}
+html.theme-brutal #tp-lang button { border-radius: 0 !important; color: #333 !important; }
+html.theme-brutal #tp-lang button.on { background: #111 !important; color: #ffd60a !important; }
+/* toolkit / lan-share / vpn：方角 + 米白面板 + 2px 黑框 + 黄色强调 */
+html.theme-brutal :is(.tk,.ls,.vpn) :is(.panel,.card,.tab,.chip,.btn,.badge,.qr,.qrpreview,.pill,.nav,.status,.drop,.file,.seg,.head-actions,.lang-switch,.fileitem,.history,.meter,.textarea,textarea,input,select,.toast,.note,.result,.output) {
+  border-radius: 0 !important;
+}
+html.theme-brutal :is(.tk,.ls,.vpn) :is(.panel,.card,.qr,.drop,.nav,.status,.result,.output) {
+  border: 2px solid #111 !important;
+  background: #fffdf7 !important;
+  box-shadow: none !important;
+}
+html.theme-brutal :is(.tk,.ls,.vpn) :is(input,textarea,select) {
+  background: #ffffff !important;
+  border: 2px solid #111 !important;
+  color: #111 !important;
+}
+html.theme-brutal :is(.tk,.ls,.vpn) :is(.btn,.tab,.chip) {
+  background: #f5f3ee !important;
+  border: 2px solid #111 !important;
+  color: #111 !important;
+}
+html.theme-brutal :is(.tk,.ls,.vpn) :is(.btn.primary,.tab.active,button.primary) {
+  background: #111 !important;
+  border-color: #111 !important;
+  color: #ffd60a !important;
+}
+html.theme-brutal :is(.tk,.ls,.vpn) :is(.qrpreview,.qr) { background: #ffffff !important; }
+html.theme-brutal :is(.tk,.ls,.vpn) :is(.pill,.badge) { border: 2px solid #111 !important; color: #111 !important; background: #f5f3ee !important; }
+html.theme-brutal :is(.tk,.ls,.vpn) .meter { background: #e7e5df !important; }
+html.theme-brutal :is(.tk,.ls,.vpn) .meter i { background: #111 !important; }
+html.theme-brutal :is(.tk,.ls,.vpn) .toast { background: #111 !important; color: #ffd60a !important; }
+html.theme-brutal .tp button.rec { background: #111 !important; border: 2px solid #111 !important; color: #ffd60a !important; }
+html.theme-brutal .tp button.rec:hover { background: #ffd60a !important; color: #111 !important; }
+html.theme-brutal .tp .seg button.on { border-width: 2px !important; }
+html.theme-brutal :is(.tk,.ls,.vpn) button:not(.primary) {
+  border-radius: 0 !important;
+  background: #f5f3ee !important;
+  border: 2px solid #111 !important;
+  color: #111 !important;
+}
+html.theme-brutal :is(.tk,.ls,.vpn) button:not(.primary):hover { background: #111 !important; color: #ffd60a !important; }
+html.theme-brutal :is(.tk,.ls,.vpn) button { border-radius: 0 !important; }
+html.theme-brutal :is(.tk,.ls,.vpn) :is(.topbar,.qrbox,.file-button,.send-progress,.lang-switch,.head-actions) { border-radius: 0 !important; }
+html.theme-brutal :is(.tk,.ls,.vpn) .topbar { border: 2px solid #111 !important; background: #fffdf7 !important; }
+html.theme-brutal .tp button { border: 2px solid #111 !important; border-radius: 0 !important; }
+html.theme-brutal .tp button:disabled {
+  background: #e7e5df !important; color: #7a7770 !important;
+  border-color: #b9b5ac !important; opacity: 1 !important;
+}
+html.theme-brutal .tp :is(input:not([type=checkbox]):not([type=radio]),select,textarea) {
+  background: #ffffff !important; border: 2px solid #111 !important;
+  border-radius: 0 !important; color: #111 !important;
+}
+html.theme-brutal .tp :is(.seg,.chip,.badge,.card,.kpi,.box,.side,.drop,.res) { border-radius: 0 !important; }
