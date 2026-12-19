@@ -15,6 +15,12 @@
     var countEl = document.getElementById('count');
     var lb = document.getElementById('lightbox');
     var lbImg = document.getElementById('lb-img');
+    lbImg.addEventListener('error', function () {
+        if (lbImg.dataset.retry) return;
+        lbImg.dataset.retry = '1';
+        var raw = lbImg.getAttribute('src').split('?')[0];
+        lbImg.src = raw + '?r=' + Math.random().toString(36).slice(2, 7);
+    });
     var lbCap = document.getElementById('lb-cap');
 
     var tx = 0, ty = 0, scale = 1, wallW = 0, wallH = 0;
@@ -72,6 +78,18 @@
         wallH = Math.max.apply(null, heights) - gap;
         stage.style.width = wallW + 'px';
         stage.style.height = wallH + 'px';
+
+        /* 图多时偶有请求被掐断（不报错也不完成），两次兜底补拉，免得留空卡 */
+        [1200, 3500].forEach(function (delay) {
+            setTimeout(function () {
+                Array.prototype.forEach.call(grid.querySelectorAll('img'), function (im) {
+                    if (im.naturalWidth || im.dataset.fixed) return;
+                    im.dataset.fixed = '1';
+                    var raw = im.getAttribute('src').split('?')[0];
+                    im.src = raw + '?r=' + Math.random().toString(36).slice(2, 7);
+                });
+            }, delay);
+        });
 
         /* 初始：水平居中，从顶部开始看（首行故意露出半截，暗示墙还在往上） */
         tx = (window.innerWidth - wallW * scale) / 2;
@@ -194,6 +212,7 @@
     function openLb(i) {
         var p = PHOTOS[i];
         lbImg.src = p.src;
+        lbImg.dataset.retry = '';
         lbCap.textContent = ('0' + (i + 1)).slice(-2) + ' / ' + PHOTOS.length;
         lb.hidden = false;
         setCount(i);

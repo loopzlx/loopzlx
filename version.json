@@ -1,7 +1,13 @@
 {
-  "version": "7.93.17",
+  "version": "7.93.18",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.18",
+      "date": "2026-12-19",
+      "note": "照片墙：图片请求被掐断时两次兜底补拉 + 大图补拉，避免空卡",
+      "noteEn": "Photos wall: two-stage fallback refetch for dropped image requests"
+    },
     {
       "version": "7.93.17",
       "date": "2026-12-19",
