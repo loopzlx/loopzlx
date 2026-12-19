@@ -801,10 +801,52 @@ body.gamehub-open #log-window { opacity: 0; pointer-events: none; }
   .gh-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
   .gh-cards-toy { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
 }
-/* osu 旗舰卡：不再整圈霓虹，改左侧色条（用伪元素，避免圆角把 3px 描边卷成括号） */
-.gh-card-osu { border: 1px solid rgba(255,255,255,.10) !important;
-  background: color-mix(in srgb, #fff 4%, var(--bg-base, #050208)) !important;
-  position: relative; overflow: hidden; }
-.gh-card-osu::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
-  background: var(--gh-accent, #8a2be2); }
+/* osu 旗舰卡：列表首行，靠左侧 2px 色条区分，不再整圈霓虹 */
 .gh-cards-toy .gh-card { min-height: 0 !important; }
+
+/* ==== de-ai-ui v7.93：极简目录列表（与 tools 同一套语言） ==== */
+#gamehub-app::before { background-image: none; opacity: 0; }
+#gh-hub.gh-view, .gh-view { padding-top: clamp(22px, 3.6vh, 36px); }
+.gh-hero { width: min(880px, 100%); margin: 0 auto 8px; }
+.gh-hero h1 { font-size: 12px; font-weight: 600; letter-spacing: .14em; color: var(--text-muted); }
+.gh-hero p { display: none; }
+.gh-cards, .gh-cards-toy {
+  display: flex; flex-direction: column; gap: 0;
+  width: min(880px, 100%); max-width: 880px; margin: 0 auto;
+  border-top: 1px solid rgba(255,255,255,.07);
+}
+.gh-card, .gh-cards-toy .gh-card, .gh-card.gh-card-toy {
+  display: grid; grid-template-columns: 22px minmax(150px, 210px) minmax(0, 1fr);
+  align-items: center; gap: 12px;
+  height: 48px; min-height: 0; padding: 0 4px;
+  border: 0; border-bottom: 1px solid rgba(255,255,255,.07); border-radius: 0;
+  background: none; transition: background .15s;
+}
+.gh-card::after { display: none; }
+.gh-card:hover { transform: none; box-shadow: none; background: rgba(255,255,255,.035); border-color: rgba(255,255,255,.07); }
+.gh-card-ico, .gh-card-osu .gh-card-ico, .gh-card-cel .gh-card-ico, .gh-card-toy .gh-card-ico {
+  width: auto; height: auto; margin: 0; border: 0; border-radius: 0; background: none;
+  font-size: 13px; line-height: 1; color: var(--text-muted) !important;
+}
+.gh-card-name { font-size: 13px; font-weight: 600; letter-spacing: .05em; }
+.gh-card-desc {
+  font-size: 11px; line-height: 1.4; color: var(--text-muted);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.gh-card-osu { height: 56px; border-left: 2px solid var(--gh-accent, #8a2be2); padding-left: 10px; }
+.gh-card-osu::before { display: none; }
+.gh-card-osu .gh-card-txt { display: grid; grid-template-columns: minmax(150px, 210px) minmax(0, 1fr); gap: 12px; align-items: center; }
+.gh-card-osu .gh-card-name { font-size: 13px; }
+.gh-group-head { width: min(880px, 100%); margin: 26px auto 6px; }
+.gh-group-tag { font-size: 10px; letter-spacing: .14em; color: var(--text-muted); }
+.gh-group-note { font-size: 10px; color: var(--text-muted); opacity: .7; }
+@media (max-width: 640px) {
+  .gh-cards, .gh-cards-toy { border-top: 0; }
+  .gh-card, .gh-cards-toy .gh-card {
+    grid-template-columns: minmax(0, 1fr); gap: 2px; height: auto; padding: 12px 2px;
+    display: flex; flex-direction: column; align-items: flex-start;
+  }
+  .gh-card-ico { display: none; }
+  .gh-card-desc { white-space: normal; }
+  .gh-card-osu .gh-card-txt { display: flex; flex-direction: column; gap: 2px; }
+}
