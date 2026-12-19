@@ -965,3 +965,4 @@ std / catch 的拖尾以前无论有没有皮肤都画站点自己的「渐亮�
 - **回放暂停重复**：回放时 `#osu-btn-pause`（HUD 暂停）由 `R.syncBar()` 隐藏，只留回放条上的 ❚❚；`G.pause()` 在 `S.replay` 时不再弹 `#osu-pause` 面板，改成 `OSU.replay.setHold(!hold)`（Esc / HUD 键 / 切后台都走这一条），暂停与继续是同一个动作。
 - **继续不再数 3-2-1**：`G.resume()` 去掉 `S.countdown = 3` 与 `resumeTimer` 的 3-2-1 循环，直接 `showPause(false)` + `audio.resume()` + 重新锚定墙钟后进循环。口径统一为：**只有从选曲进谱面时数倒计时**，暂停继续 / reset / retry 都不数。
 - **验证**：合成 26 音符记录（首音 20s）→ `pause()` 后 `hold:true`、`paused:false`、`#osu-pause` 无 `is-on`；`seek(21)` 后 `score 100329`；播放到 `songEnd` 进结算，`#osu-btn-pause` 恢复显示、回放条隐藏、REPLAY 不亮（回放局不给回放）。普通局 `pause()` → 面板 `is-on`，`resume()` 后 `countdown:0`、无倒数文字、时间继续走。无 pageerror。
+- **补记（7.91.6）**：`R.stamp` 只在 `save()` 结束时赋值，`R.begin()` / 失败局早退分支不清零 —— 上一局的戳会残留，让"这一局明明没存成"的结算页又亮 REPLAY 去放旧记录。`R.begin()` 与 `R.save()` 开头都先 `R.stamp = 0`。另测：失败局（save 返回 null）结算页 REPLAY 隐藏；正常局 `S.replayStamp = R.stamp` 后按钮出现。

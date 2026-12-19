@@ -17,6 +17,7 @@ var OSU = window.Osu = window.Osu || {};
 
   /* ---------------- 录制 ---------------- */
   R.begin = function (chart, mode) {
+    R.stamp = 0;   /* 新一局开始先清掉上一局的回放戳，别让旧记录冒充这一局 */
     live = {
       events: [], mode: mode,
       title: (chart && chart.title) || 'untitled',
@@ -114,6 +115,7 @@ var OSU = window.Osu = window.Osu || {};
   }
 
   R.save = function (chart, meta) {
+    R.stamp = 0;
     if (!live || !live.events.length) return null;
     /* 失败局不存回放：录到的只有开局那一两条判定，放出来是一片空白，
        原版结算里失败也不给 replay（用户明确吐槽过） */

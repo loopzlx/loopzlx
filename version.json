@@ -1,7 +1,13 @@
 {
-  "version": "7.91.5",
+  "version": "7.91.6",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.91.6",
+      "date": "2026-12-19",
+      "note": "回放戳每局清零，避免旧记录冒充新局",
+      "noteEn": "Reset the replay stamp per run so an old record can't pose as the last one"
+    },
     {
       "version": "7.91.5",
       "date": "2026-12-19",

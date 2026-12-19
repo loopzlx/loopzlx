@@ -1,6 +1,12 @@
 {
-  "version": "7.91.5",
+  "version": "7.91.6",
   "items": [
+    {
+      "version": "7.91.6",
+      "date": "2026-12-19",
+      "note": "回放戳每局清零，避免旧记录冒充新局",
+      "noteEn": "Reset the replay stamp per run so an old record can't pose as the last one"
+    },
     {
       "version": "7.91.5",
       "date": "2026-12-19",
@@ -12,12 +18,6 @@
       "date": "2026-12-19",
       "note": "编辑器加视图守护：后台曲库任务不再把正在编辑的页面切走",
       "noteEn": "Guard the editor view so background library tasks cannot switch away mid-edit"
-    },
-    {
-      "version": "7.91.3",
-      "date": "2026-12-19",
-      "note": "404 去掉站内搜索只留骨架；谱面编辑器支持长条/拖动刷点/小节与 1/8 细分，std 修画布比例导致的点击错位、加拖动移动与右键删除、试玩完回编辑器",
-      "noteEn": "404 loses its site search; beatmap editor gains hold notes, drag painting, bar count and 1/8 snap, plus a fixed std canvas ratio (clicks landed off-target), drag-to-move, right-click delete and editor round-trips after test play"
     }
   ]
 }
