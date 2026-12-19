@@ -981,3 +981,11 @@ std / catch 的拖尾以前无论有没有皮肤都画站点自己的「渐亮�
 - **开局倒计时整段删除**：`G.start` 原来把 `S.cdFirst` 设成 `S.notes[0].time`，`tickCountdown()` 就在首个物件前 3 秒数 3-2-1-GO。现在 `S.cdFirst = 0`（`skipCountdown` 选项与 retry/reset 分支都不用再管），进局内直接开打；`lead`（音频前导）从 1.6s 收到 0.9s（demo 0.8s），不再有"数完才开始"的空档。实测：进谱面后 16 次采样 `#osu-countdown` 的 class 始终只有 `osu-countdown`，从没加过 `is-on`。
 - **"背景图是不是只有默认的"——确实是 bug**：`G.start` 只读 `chart.bgUrl`，但导入链路里背景图挂在**条目**上（`UI.addChart` 存的是 `item.bgUrl/bgBlob`，`chart` 上没有 `bgUrl`），于是每张谱都落到 `img/osu/mode-<mode>.jpg` 那张站点默认底图，用户看到的永远是同一张。改成 `chart.bgUrl || item.bgUrl || modeBg`，并在 `setPlayBg(url, fallback)` 里加回落：谱面图加载失败（blob 过期 / 图坏了）自动换模式底图，不再留一块纯渐变。实测同一张谱集：DISCO★PRINCE 出的是它的彩虹奶牛图、Senbonzakura 出的是它的樱花立绘，两张完全不同。
 - **顺带**：进局内时 `window.LZXAch.hideAll()` 把已经挂在右上角的成就提示条收掉（`toast()` 的延后闸只挡新弹的，进局前已经在的那张会压住分数）。
+
+## §83 · 7.91.13 工具新增「格式转换」：ICO / SVG / GIF
+- **页面**：`html/tools/convert.html` + `js/tools/convert.js` + `css/tools/convert.css`，走工具页通用套路（`body.tp` + `tool-page.css` + `tool-shared.js` + `tool-i18n.js`），入口是首页工具面板的 `data-tool="convert"` 卡片和 `#convert-frame` 视图。
+- **图片 → ICO**：canvas 逐尺寸重绘（两步降采样，避免 16px 糊成块；圆角用 `destination-in` 裁；留白/铺满/拉伸/底色可选），PGN 写进手搓 ICO 容器（`0x00010000` 头 + 每层 16 字节目录项，`size>=256` 记 0）。实测 400×300 PNG 出 16/32/48/256 四层 10KB，`PIL.Image` 能开、每层 PNG 头正确。
+- **图片 → SVG** 三档：① 色块矢量化（中位切分量化到 N 色，按行合并同名色块成 `<rect>`，`shape-rendering="crispEdges"`，块大小默认按 `max(w,h)/250` 自动取，避免大图一上来就 1MB+）；② 原图嵌入（canvas → PNG/JPEG/WebP base64 塞 `<image>`）；③ SVG 直通（补 `viewBox`、去掉 XML 声明）。位图输入自动切 ①，`.svg` 输入自动切 ③。
+- **视频 → GIF**：逐帧 `currentTime` 精确取帧（不是录屏），自写 GIF89a：中位切分调色板（每帧自适应 / 全局两种）+ 可选 Bayer 4×4 有序抖动 + LZW。单次上限 30 秒 / 900 帧，可取消，完成后给出体积、帧数、耗时与预览。
+- **顺手修的线上 bug**：媒体页和这里的 GIF 都漏了应用扩展前缀 —— 循环块只写了 `NETSCAPE2.0` 而没写 `0x21 0xFF 0x0B`，解码器当它是垃圾块，`PIL` 读出来 `loop=None`，**导出的动图只播一遍**。两处都补上前缀，现在 `loop=0`（无限循环）。
+- **验证**：本地 8770 与线上 7.91.13 各跑一遍：ICO 10KB/4 层、SVG 400×300 出 495 段矩形 10KB、embed 7KB、1.2–2s mp4 出 15–24 帧 GIF 且 `loop=0`；1000×1000 色块转换 0.6s；`check-links` / `check-i18n` 全绿（新增 65 条英文字典）。
