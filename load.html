@@ -24,19 +24,19 @@
 <meta name="twitter:description" content="Cyber portfolio: osu! kernel, game hub, Celeste layer.">
 <meta name="twitter:image" content="https://loopzlx.vercel.app/assets/og.png">
 <script>const OK=['theme-cyber','theme-sweet-pink','theme-sunset','theme-ocean','theme-paper','theme-brutal'];let t=localStorage.getItem('theme');if(t==='auto')t=matchMedia('(prefers-color-scheme: light)').matches?'theme-paper':'theme-cyber';if(!OK.includes(t))t='theme-cyber';document.documentElement.classList.add(t);if(localStorage.getItem('theme')==='auto')document.documentElement.dataset.themeMode='auto';</script>
-<link rel="stylesheet" href="css/style.css?v=7.93.9">
-<link rel="preload" as="style" href="css/style.css?v=7.93.9">
-<link rel="preload" as="style" href="css/tailwind.local.css?v=7.93.9">
-<link rel="preload" as="style" href="css/icons.css?v=7.93.9">
+<link rel="stylesheet" href="css/style.css?v=7.93.10">
+<link rel="preload" as="style" href="css/style.css?v=7.93.10">
+<link rel="preload" as="style" href="css/tailwind.local.css?v=7.93.10">
+<link rel="preload" as="style" href="css/icons.css?v=7.93.10">
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-var.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/orbitron-var.woff2" crossorigin>
-<link rel="stylesheet" href="css/fonts.css?v=7.93.9">
+<link rel="stylesheet" href="css/fonts.css?v=7.93.10">
 <!-- 本地编译的 Tailwind 子集（node tools/build-tailwind.mjs 生成），必须在 style.css 之后：与原 CDN 注入的层叠顺序一致 -->
-<link rel="stylesheet" href="css/tailwind.local.css?v=7.93.9">
-<link rel="stylesheet" href="css/icons.css?v=7.93.9">
+<link rel="stylesheet" href="css/tailwind.local.css?v=7.93.10">
+<link rel="stylesheet" href="css/icons.css?v=7.93.10">
 <!-- 自适应层：先算出 --vw / --vh / --gutter，再上样式，避免首帧按默认宽度排版 -->
-<script src="js/app/adaptive.js?v=7.93.9"></script>
-<link rel="stylesheet" href="css/adaptive.css?v=7.93.9">
+<script src="js/app/adaptive.js?v=7.93.10"></script>
+<link rel="stylesheet" href="css/adaptive.css?v=7.93.10">
 </head>
 <style>
 /* 启动屏：只留一个加载动画。动作按提供的 demo 1:1 移植（80px 等比缩到 72px）：
@@ -51,113 +51,82 @@
 }
 .lzx-skel.is-out { opacity: 0; visibility: hidden; pointer-events: none; }
 
-/* 程序化字符点阵：9×5 个方块从画面外飞入拼成一块实心点阵，成形后一道对角扫描扫过，
-   再整体散开重来。零图片、零外部脚本，尺寸只跟 font-size 走。 */
-.lzx-ldr {
-  margin: 0;
-  font: 18px/18px ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
-  white-space: pre; letter-spacing: 0;
-  color: var(--ldr-c, #ffffff);
-  -webkit-font-smoothing: antialiased;
-  user-select: none;
+.lzx-ldr { width: 180px; height: 180px; display: grid; place-items: center; }
+.lzx-ldr-sq {
+  width: 72px; height: 72px; display: grid; place-items: center;
+  border: var(--ldr-bw, 0) solid var(--ldr-br, #111);
+  animation: lzxLdrSq 2s infinite, lzxLdrSwapOut 2s steps(1, end) infinite;
 }
-@media (max-width: 480px) { .lzx-ldr { font-size: 13px; line-height: 13px; } }
-
+.lzx-ldr-sq i {
+  display: block; width: 36px; height: 36px;
+  animation: lzxLdrCi 2s infinite, lzxLdrSwapIn 2s steps(1, end) infinite;
+}
 .lzx-skel-sr {
   position: absolute; width: 1px; height: 1px; overflow: hidden;
   clip-path: inset(50%); white-space: nowrap;
 }
 
-/* 点阵颜色跟随主题：浅色底用墨黑，深色底用白或主题主色 */
-:root { --ldr-c: #ffffff; }
-html.theme-cyber      { --ldr-c: #ffffff; }
-html.theme-sweet-pink { --ldr-c: #e6397c; }
-html.theme-sunset     { --ldr-c: #ff6b35; }
-html.theme-ocean      { --ldr-c: #00b4d8; }
-html.theme-paper      { --ldr-c: #0a0a0a; }
-html.theme-brutal     { --ldr-c: #111111; }
+/* 配色与形态全部走主题 token：
+   --ldr-a 方块色 / --ldr-b 内芯色 / --ldr-r2 变形后的圆角 / --ldr-m2 变形后的额外转角
+   浅色主题不用圆（方角体系里圆=外来物），改成转 45° 的菱形；深色主题沿用原 demo 的圆。 */
+:root {
+  --ldr-a: #ffffff; --ldr-b: #ff0000;
+  --ldr-bw: 0px; --ldr-br: #111111;
+  --ldr-r2: 50%; --ldr-m2: 0deg; --ldr-sh: none;
+}
+html.theme-cyber      { --ldr-a: #ffffff; --ldr-b: #ff69b4; --ldr-r2: 50%; --ldr-m2: 0deg;   --ldr-sh: none; }
+html.theme-sweet-pink { --ldr-a: #ffffff; --ldr-b: #e6397c; --ldr-r2: 50%; --ldr-m2: 0deg;   --ldr-sh: none; }
+html.theme-sunset     { --ldr-a: #ffffff; --ldr-b: #ff6b35; --ldr-r2: 50%; --ldr-m2: 0deg;   --ldr-sh: none; }
+html.theme-ocean      { --ldr-a: #ffffff; --ldr-b: #00b4d8; --ldr-r2: 50%; --ldr-m2: 0deg;   --ldr-sh: none; }
+/* 瑞士 2.0：纯黑白互转，方↔菱形，零圆角 */
+html.theme-paper      { --ldr-a: #0a0a0a; --ldr-b: #fcfcfc; --ldr-r2: 0;    --ldr-m2: 45deg; --ldr-sh: none; --ldr-bw: 2px; --ldr-br: #0a0a0a; }
+/* 粗野：墨黑方块 + 黄芯，方↔菱形 */
+html.theme-brutal     { --ldr-a: #111111; --ldr-b: #ffd60a; --ldr-r2: 0;    --ldr-m2: 45deg; --ldr-sh: none; }
 html.theme-paper .lzx-skel  { background: #fcfcfc; }
 html.theme-brutal .lzx-skel { background: #f5f3ee; }
+
+.lzx-ldr-sq { box-shadow: var(--ldr-sh, none); }
+
+@keyframes lzxLdrSq {
+  0%   { transform: rotate(0deg) scale(1) translateX(0);                             border-radius: 0;             }
+  25%  { transform: rotate(calc(360deg + var(--ldr-m2))) scale(.5) translateX(45px); border-radius: var(--ldr-r2); }
+  50%  { transform: rotate(calc(360deg + var(--ldr-m2))) scale(.5) translateX(0);    border-radius: var(--ldr-r2); }
+  75%  { transform: rotate(calc(360deg + var(--ldr-m2))) scale(1) translateX(-45px); border-radius: var(--ldr-r2); }
+  100% { transform: rotate(720deg) scale(1) translateX(0);                            border-radius: 0;             }
+}
+@keyframes lzxLdrCi {
+  0%   { transform: rotate(0deg) scale(.5) translateY(0);       border-radius: 50%; }
+  50%  { transform: rotate(-720deg) scale(1.5) translateY(45px); border-radius: 0;   }
+  100% { transform: rotate(0deg) scale(.5) translateY(0);       border-radius: 50%; }
+}
+/* 颜色单独跑 steps 动画，做硬切（黑→黄直接跳，不做渐变）：
+   方块 0~25% 原色、25~75% 强调色、75% 之后回到原色；内芯 0~50% 强调色、50% 之后原色（和原 demo 的反转时机一致） */
+@keyframes lzxLdrSwapOut {
+  0%    { background: var(--ldr-a); }
+  25%   { background: var(--ldr-b); }
+  74.9% { background: var(--ldr-b); }
+  75%   { background: var(--ldr-a); }
+  100%  { background: var(--ldr-a); }
+}
+@keyframes lzxLdrSwapIn {
+  0%    { background: var(--ldr-b); }
+  25%   { background: var(--ldr-a); }
+  75%   { background: var(--ldr-b); }
+  100%  { background: var(--ldr-b); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lzx-ldr-sq { animation: none; background: var(--ldr-a); border-radius: 0; box-shadow: none; }
+  .lzx-ldr-sq i { animation: lzxLdrBreathe 1.6s ease-in-out infinite; transform: none; background: var(--ldr-b); border-radius: 50%; opacity: 1; }
+  @keyframes lzxLdrBreathe { 0%, 100% { opacity: 1; } 50% { opacity: .4; } }
+}
 </style>
 <body>
 <div id="app"></div>
 <div id="lzx-boot" class="lzx-skel" role="status" aria-live="polite">
-  <pre id="lzx-ldr" class="lzx-ldr" aria-hidden="true"></pre>
+  <div class="lzx-ldr" aria-hidden="true"><div class="lzx-ldr-sq"><i></i></div></div>
   <span class="lzx-skel-sr">Loading</span>
 </div>
-<script>
-/* 点阵加载动画：25×13 字符网格里，9×5 个方块从近处飞进来拼合，
-   成形后一道对角扫描（实心点变句点）扫过，再按对角顺序依次擦除。
-   纯计算，每帧只改一次 textContent，不吃图片也不吃外部脚本。 */
-(function () {
-    var el = document.getElementById('lzx-ldr');
-    if (!el) return;
-    var COLS = 25, ROWS = 13, HW = 9, HH = 5, SX = 2, SY = 2;
-    var BX0 = Math.floor((COLS - ((HW - 1) * SX + 1)) / 2);
-    var BY0 = Math.floor((ROWS - ((HH - 1) * SY + 1)) / 2);
-    var CX = BX0 + (HW - 1) * SX / 2, CY = BY0 + (HH - 1) * SY / 2;
-    /* 时间轴：0~0.85s 拼合 / 0.85~1.55s 保持 + 对角扫描 / 1.55~1.95s 依次擦除 / 1.95~2.2s 空一拍 */
-    var T = 2200, HOLD = 850, SCAN = 1550, ERASE = 1950;
-    var cells = [], i, j, c;
-    for (j = 0; j < HH; j++) for (i = 0; i < HW; i++) {
-        c = { x: BX0 + i * SX, y: BY0 + j * SY, i: i, j: j };
-        var ang = Math.atan2(c.y - CY, c.x - CX) + (Math.random() - .5) * .7;
-        var R = 7 + Math.random() * 4;                 /* 入场距离压小，别飞到屏幕边 */
-        c.sx = CX + Math.cos(ang) * R;
-        c.sy = CY + Math.sin(ang) * R * .55;
-        c.delay = Math.sqrt(Math.pow(c.x - CX, 2) + Math.pow((c.y - CY) * 1.7, 2)) * 42 + Math.random() * 45;
-        cells.push(c);
-    }
-    var grid = [], rows = [];
-    function paint() {
-        for (var y = 0; y < ROWS; y++) rows[y] = grid[y].join('').replace(/\s+$/, '');
-        el.textContent = rows.join('\n');
-    }
-    function draw(t) {
-        var ph = t % T;
-        var ready = ph >= HOLD;                                  /* 开始成形后才有扫描/擦除 */
-        var scan = (ph >= HOLD && ph < SCAN) ? Math.floor((ph - HOLD) / 75) : -1;
-        /* 擦除：按 i+j 从小到大依次消失，斜着褪掉 */
-        var erase = ph >= SCAN ? Math.min(1, (ph - ERASE + 260) / 260) : 0;
-        if (ph >= SCAN) erase = Math.max(0, (ph - SCAN) / (ERASE - SCAN - 60));
-        for (var y = 0; y < ROWS; y++) { grid[y] = grid[y] || []; for (var x = 0; x < COLS; x++) grid[y][x] = ' '; }
-        for (var k = 0; k < cells.length; k++) {
-            c = cells[k];
-            var px = c.x, py = c.y;
-            if (!ready) {
-                var e = Math.max(0, Math.min(1, (ph - c.delay) / 330));
-                if (e <= .02) continue;
-                e = 1 + 2.2 * Math.pow(e - 1, 3) + 1.2 * Math.pow(e - 1, 2);  /* 带一点回弹，别像滑轨 */
-                px = c.sx + (c.x - c.sx) * e;
-                py = c.sy + (c.y - c.sy) * e;
-            } else if (erase > 0 && (c.i + c.j) / (HW + HH - 2) < erase * 1.15) {
-                continue;                                        /* 已被擦掉 */
-            }
-            /* 扫描线经过的一列斜格变成句点，形成一道“解析”的波 */
-            var ch = (scan >= 0 && (c.i + c.j) % (HW + HH - 2) === scan % (HW + HH - 2)) ? '·' : '■';
-            px = Math.round(px); py = Math.round(py);
-            if (px >= 0 && px < COLS && py >= 0 && py < ROWS) grid[py][px] = ch;
-        }
-        paint();
-    }
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce) {
-        /* 省电模式：直接画成形的点阵，不做动画 */
-        for (var y2 = 0; y2 < ROWS; y2++) { grid[y2] = []; for (var x2 = 0; x2 < COLS; x2++) grid[y2][x2] = ' '; }
-        for (var k2 = 0; k2 < cells.length; k2++) grid[cells[k2].y][cells[k2].x] = '■';
-        paint();
-        return;
-    }
-    window.__lzxDraw = draw;
-    var t0 = performance.now();
-    draw(0);
-    var timer = setInterval(function () {
-        if (!document.body.contains(el)) { clearInterval(timer); return; }
-        if (window.__lzxPaused) return;
-        draw(performance.now() - t0);
-    }, 40);
-})();
-</script>
 <script>
 /* 加载动画：等 DOM 注入 + 脚本链 + window.load + 字体 + 首屏图片全部就绪才退出（最长 15s 兜底，避免卡死） */
 (function () {
@@ -232,11 +201,11 @@ fetch('html/home/home.html')
       /* 首屏脚本只拉两个包：core（主页各模块 + 主程序 + ⌘K）、loaders（音游 / 游戏中心 / 蔚蓝 / 工具 / 博客）
          原来 13 个脚本串行追加，手机上光排队就吃掉几百毫秒；源码仍在 js/app、js/loaders，改完 npm run build 重拼 */
       const coreScript = document.createElement('script');
-      coreScript.src = 'js/bundles/core.js?v=7.93.9';
+      coreScript.src = 'js/bundles/core.js?v=7.93.10';
       coreScript.onerror = () => showError('core.js 加载失败');
       coreScript.onload = () => {
           const loaderScript = document.createElement('script');
-          loaderScript.src = 'js/bundles/loaders.js?v=7.93.9';
+          loaderScript.src = 'js/bundles/loaders.js?v=7.93.10';
           loaderScript.onerror = () => console.warn('[loaders] 模块包加载失败，音游 / 游戏中心 / 工具跳过');
           loaderScript.onload = () => {
               if (window.__lzxBoot) window.__lzxBoot.chain();
@@ -245,7 +214,7 @@ fetch('html/home/home.html')
               var idle = window.requestIdleCallback || function (fn) { return setTimeout(fn, 900); };
               idle(function () {
                   var extra = document.createElement('script');
-                  extra.src = 'js/bundles/deferred.js?v=7.93.9';
+                  extra.src = 'js/bundles/deferred.js?v=7.93.10';
                   extra.onerror = () => console.warn('[deferred] 增强包加载失败，频谱 / 存档码跳过');
                   document.body.appendChild(extra);
               });

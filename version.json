@@ -1,7 +1,13 @@
 {
-  "version": "7.93.9",
+  "version": "7.93.10",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.10",
+      "date": "2026-12-19",
+      "note": "启动动画回退点阵方案，恢复 demo 1:1 动作并改成主题配色：粗野墨黑方块+黄芯方↔菱形、瑞士2.0黑白反转+2px 黑框、赛博白+粉；颜色改硬切不走渐变",
+      "noteEn": "Boot loader reverted from the dot-matrix experiment back to the 1:1 demo motion, now themed: brutal ink block + yellow core (square↔diamond), paper monochrome inversion with a 2px outline, cyber white + pink. Colors snap instead of blending."
+    },
     {
       "version": "7.93.9",
       "date": "2026-12-19",
