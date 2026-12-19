@@ -35,14 +35,14 @@ body.tools-open #preloader { display: none !important; }
   background: color-mix(in srgb, var(--bg-base) 72%, transparent); backdrop-filter: blur(14px);
 }
 .tools-top-left, .tools-top-actions { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.tools-brand { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 800; letter-spacing: .17em; white-space: nowrap; }
+.tools-brand { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 800; letter-spacing: 0.17em; white-space: nowrap; }
 .tools-brand > i { color: var(--primary); font-size: 18px; }
 .tools-brand b { color: var(--primary); }
-.tools-brand small { margin-left: 6px; font-size: 9px; font-weight: 400; letter-spacing: .2em; color: var(--text-muted); }
+.tools-brand small { margin-left: 6px; font-size: 9px; font-weight: 400; letter-spacing: 0.16em; color: var(--text-muted); }
 .tools-btn {
-  display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 13px; cursor: pointer;
-  font-family: inherit; font-size: 10px; font-weight: 700; line-height: 1; letter-spacing: .16em; text-transform: uppercase;
-  color: var(--text-main); background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 10px;
+  display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; cursor: pointer;
+  font-family: inherit; font-size: 10px; font-weight: 700; line-height: 1; letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--text-main); background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 8px;
   transition: border-color .2s, color .2s, background .2s, transform .2s;
 }
 .tools-btn i { font-size: 12px; color: var(--primary); }
@@ -55,14 +55,14 @@ body.tools-open #preloader { display: none !important; }
 .tools-palette {
   position: absolute; right: 0; top: calc(100% + 8px); z-index: 10; width: 244px; padding: 10px;
   display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px;
-  background: var(--bg-base); border: 1px solid var(--glass-border); border-radius: 14px;
+  background: var(--bg-base); border: 1px solid var(--glass-border); border-radius: 12px;
   box-shadow: 0 18px 48px rgba(0,0,0,.45);
 }
 .tools-palette[hidden] { display: none; }
 .tools-palette button {
-  display: flex; align-items: center; gap: 9px; padding: 8px 10px; cursor: pointer;
-  font-family: inherit; font-size: 10px; font-weight: 700; line-height: 1; letter-spacing: .1em; color: var(--text-main);
-  background: transparent; border: 1px solid transparent; border-radius: 9px; transition: background .15s, border-color .15s;
+  display: flex; align-items: center; gap: 8px; padding: 8px 10px; cursor: pointer;
+  font-family: inherit; font-size: 10px; font-weight: 700; line-height: 1; letter-spacing: 0.12em; color: var(--text-main);
+  background: transparent; border: 1px solid transparent; border-radius: 8px; transition: background .15s, border-color .15s;
 }
 .tools-palette button:hover { background: var(--glass-bg); border-color: var(--glass-border); }
 .tools-palette button.active { border-color: var(--primary); color: var(--primary); }
@@ -81,14 +81,14 @@ body.tools-open #preloader { display: none !important; }
 }
 .tools-home[hidden] { display: none; }
 .tools-hero { text-align: center; }
-.tools-hero h1 { margin: 0; font-size: clamp(28px, 5.4vw, 46px); font-weight: 850; letter-spacing: .34em; padding-left: .34em; text-shadow: 0 0 26px color-mix(in srgb, var(--primary) 50%, transparent); }
-.tools-hero p { margin: 10px 0 0; font-size: 11px; letter-spacing: .38em; color: var(--primary); }
+.tools-hero h1 { margin: 0; font-size: clamp(28px, 5.4vw, 46px); font-weight: 850; letter-spacing: 0.34em; padding-left: .34em; text-shadow: 0 0 26px color-mix(in srgb, var(--primary) 50%, transparent); }
+.tools-hero p { margin: 10px 0 0; font-size: 11px; letter-spacing: 0.38em; color: var(--primary); }
 .tools-cards { width: min(1040px, 100%); margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
 .tools-card {
   position: relative; overflow: hidden; min-height: 190px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
   padding: 24px 22px; text-align: left; cursor: pointer; font: inherit; color: var(--text-main);
   background: linear-gradient(150deg, color-mix(in srgb, var(--primary) 7%, var(--glass-bg)), var(--glass-bg) 70%);
-  border: 1px solid var(--glass-border); border-radius: 18px;
+  border: 1px solid var(--glass-border); border-radius: 16px;
   transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
 }
 .tools-card::after {              /* 右上角的圆环装饰 */
@@ -100,13 +100,13 @@ body.tools-open #preloader { display: none !important; }
 .tools-card:hover { transform: translateY(-3px); border-color: var(--primary); box-shadow: 0 16px 38px color-mix(in srgb, var(--primary) 16%, transparent); }
 .tools-card:hover::after { transform: scale(1.12); }
 .tools-card-ico { display: grid; place-items: center; width: 46px; height: 46px; margin-bottom: 4px; font-size: 22px; color: var(--primary);
-  border: 1px solid color-mix(in srgb, var(--primary) 40%, transparent); border-radius: 13px; background: color-mix(in srgb, var(--primary) 10%, transparent); }
-.tools-card-name { font-size: 15px; font-weight: 800; letter-spacing: .12em; }
-.tools-card-desc { font-size: 11px; line-height: 1.7; letter-spacing: .04em; color: var(--text-muted); }
-.tools-card-status { position: absolute; top: 18px; right: 18px; z-index: 1; display: flex; align-items: center; gap: 6px; font-size: 9px; letter-spacing: .18em; color: var(--primary); }
+  border: 1px solid color-mix(in srgb, var(--primary) 40%, transparent); border-radius: 12px; background: color-mix(in srgb, var(--primary) 10%, transparent); }
+.tools-card-name { font-size: 15px; font-weight: 800; letter-spacing: 0.12em; }
+.tools-card-desc { font-size: 11px; line-height: 1.7; letter-spacing: 0.04em; color: var(--text-muted); }
+.tools-card-status { position: absolute; top: 18px; right: 18px; z-index: 1; display: flex; align-items: center; gap: 6px; font-size: 9px; letter-spacing: 0.16em; color: var(--primary); }
 .tools-card-status i { width: 6px; height: 6px; border-radius: 50%; background: #36c987; box-shadow: 0 0 8px #36c987; }
-.tools-log { width: min(1040px, 100%); margin: 0 auto; padding: 10px 14px; font-size: 10px; letter-spacing: .08em; color: var(--text-muted);
-  border: 1px dashed var(--glass-border); border-radius: 10px; background: color-mix(in srgb, var(--bg-base) 60%, var(--glass-bg)); }
+.tools-log { width: min(1040px, 100%); margin: 0 auto; padding: 10px 14px; font-size: 10px; letter-spacing: 0.08em; color: var(--text-muted);
+  border: 1px dashed var(--glass-border); border-radius: 8px; background: color-mix(in srgb, var(--bg-base) 60%, var(--glass-bg)); }
 .tools-log > span:first-child { color: var(--primary); }
 
 /* 工具视图：iframe 铺满顶栏下方 */
@@ -122,12 +122,12 @@ body.tools-open #preloader { display: none !important; }
 /* 手机：顶栏紧凑，品牌副标题与卡片图标隐藏，按钮保证 42px 触控高度 */
 @media (max-width: 640px) {
   .tools-top { height: auto; min-height: 56px; padding: 8px 12px; }
-  .tools-brand { font-size: 13px; letter-spacing: .1em; }
+  .tools-brand { font-size: 13px; letter-spacing: 0.12em; }
   .tools-brand small, .tools-card-ico, .tools-btn span { display: none; }  /* 手机端 Tools 图标保持隐藏（项目约束） */
   .tools-btn { min-width: 42px; height: 42px; padding: 0 12px; justify-content: center; }
   #tools-back span { display: inline; }
   .tools-home { justify-content: flex-start; padding: 22px 14px calc(22px + env(safe-area-inset-bottom)); }
-  .tools-hero h1 { letter-spacing: .18em; padding-left: .18em; }
+  .tools-hero h1 { letter-spacing: 0.16em; padding-left: .18em; }
   .tools-cards { grid-template-columns: minmax(0, 1fr); }
   .tools-card { min-height: 0; padding: 18px 16px; gap: 8px; }
   .tools-card-name { max-width: calc(100% - 64px); font-size: 13px; }
@@ -145,22 +145,22 @@ body.tools-open #preloader { display: none !important; }
   opacity: .45;
 }
 .tools-top { height: 56px; }
-.tools-brand { font-family: 'Share Tech Mono', Consolas, monospace; font-size: 14px; letter-spacing: .12em; }
+.tools-brand { font-family: 'Share Tech Mono', Consolas, monospace; font-size: 14px; letter-spacing: 0.12em; }
 .tools-brand small { display: none; }
 .tools-btn {
-  height: 32px; padding: 0 11px; border-radius: 8px;
-  font-size: 11px; font-weight: 500; letter-spacing: .02em; text-transform: none;
+  height: 32px; padding: 0 12px; border-radius: 8px;
+  font-size: 11px; font-weight: 500; letter-spacing: 0.02em; text-transform: none;
   background: color-mix(in srgb, var(--bg-base) 55%, transparent);
 }
 
 .tools-home { justify-content: flex-start; gap: 14px; padding: clamp(16px, 2.4vw, 26px) clamp(14px, 2.6vw, 34px) 22px; }
 .tools-hero { text-align: left; display: flex; align-items: baseline; gap: 10px; }
-.tools-hero h1 { font-size: 15px; font-weight: 650; letter-spacing: .06em; text-shadow: none; }
-.tools-hero p { margin: 0; font-size: 11px; letter-spacing: .02em; color: var(--text-muted); }
+.tools-hero h1 { font-size: 15px; font-weight: 650; letter-spacing: 0.08em; text-shadow: none; }
+.tools-hero p { margin: 0; font-size: 11px; letter-spacing: 0.02em; color: var(--text-muted); }
 
 .tools-cards { width: 100%; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
 .tools-card {
-  min-height: 0; padding: 14px 15px 13px; gap: 6px; border-radius: 12px;
+  min-height: 0; padding: 14px 16px 12px; gap: 6px; border-radius: 12px;
   border-color: color-mix(in srgb, var(--glass-border) 70%, transparent);
   background: color-mix(in srgb, #fff 4%, var(--bg-base));
   transition: border-color .18s, background .18s;
@@ -171,9 +171,9 @@ body.tools-open #preloader { display: none !important; }
   background: color-mix(in srgb, var(--primary) 7%, var(--bg-base)); }
 .tools-card-ico { width: 30px; height: 30px; margin: 0 0 2px; font-size: 14px; border-radius: 8px;
   border-color: color-mix(in srgb, var(--primary) 28%, transparent); background: color-mix(in srgb, var(--primary) 9%, transparent); }
-.tools-card-name { font-family: 'Share Tech Mono', Consolas, monospace; font-size: 12.5px; font-weight: 600; letter-spacing: .04em; }
+.tools-card-name { font-family: 'Share Tech Mono', Consolas, monospace; font-size: 12.5px; font-weight: 600; letter-spacing: 0.04em; }
 .tools-card-desc { font-size: 11px; line-height: 1.5; letter-spacing: 0; }
-.tools-card-status { top: 13px; right: 13px; gap: 5px; font-size: 9px; letter-spacing: .1em; font-weight: 500; }
+.tools-card-status { top: 13px; right: 13px; gap: 5px; font-size: 9px; letter-spacing: 0.12em; font-weight: 500; }
 .tools-card-status i { width: 5px; height: 5px; box-shadow: none; }
 .tools-log { display: none; }
 
@@ -182,12 +182,12 @@ body.tools-open #preloader { display: none !important; }
 @media (max-width: 640px) {
   .tools-top { height: 52px; min-height: 0; padding: 10px 12px; }
   .tools-brand { font-size: 12px; }
-  .tools-btn { min-width: 0; height: 32px; padding: 0 9px; font-size: 10px; }
+  .tools-btn { min-width: 0; height: 32px; padding: 0 8px; font-size: 10px; }
   .tools-home { padding: 14px 12px calc(18px + env(safe-area-inset-bottom)); gap: 10px; }
   .tools-hero h1 { font-size: 13px; }
   .tools-hero p { font-size: 10px; }
   .tools-cards { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  .tools-card { padding: 12px 13px; }
+  .tools-card { padding: 12px 12px; }
   .tools-card-name { font-size: 12px; max-width: calc(100% - 54px); }
   .tools-card-desc { font-size: 10.5px; }
 }
@@ -203,10 +203,10 @@ body.tools-open #preloader { display: none !important; }
 }
 
 /* ---- v7.32：顶栏语言键（站点语言唯一入口在导航栏，这里只是快捷开关）---- */
-.tools-lang-btn span { text-transform: none; letter-spacing: .02em; }
+.tools-lang-btn span { text-transform: none; letter-spacing: 0.02em; }
 .tools-lang-btn i { font-size: 12px; }
 @media (max-width: 760px) {
-  #tools-layer .tools-lang-btn span { display: inline; font-size: 10px; letter-spacing: .02em; }
+  #tools-layer .tools-lang-btn span { display: inline; font-size: 10px; letter-spacing: 0.02em; }
   #tools-layer .tools-lang-btn i { display: none; }
   #tools-layer .tools-lang-btn { min-width: 0; padding: 0 10px; }
 }
