@@ -1,7 +1,13 @@
 {
-  "version": "7.91.9",
+  "version": "7.91.10",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.91.10",
+      "date": "2026-12-19",
+      "note": "冷启动不再把正在进行的局（含回放）切回主菜单",
+      "noteEn": "Cold start no longer swaps an in-progress run or replay back to the menu"
+    },
     {
       "version": "7.91.9",
       "date": "2026-12-19",

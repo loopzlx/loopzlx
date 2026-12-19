@@ -49,6 +49,10 @@ var OSU = window.Osu = window.Osu || {};
       if (S.view === 'select') UI.renderSelect();
       return;
     }
+    /* 冷启动时 UI.init() 会在几百毫秒后补一次 showView('menu')：
+       如果这期间已经进了局（含回放），画面会被它切回主菜单，而游戏还在跑 —— 场上一片空白。
+       局内 / 结算中一律不让 menu 顶掉当前视图 */
+    if (name === 'menu' && S.running && S.view === 'play') return;
     S.view = name;
     /* 游玩时进入真全屏：藏掉站点顶栏，画布铺满整屏（和 osu! 一样） */
     var appEl = $('osu-app');
