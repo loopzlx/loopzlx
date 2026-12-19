@@ -956,3 +956,12 @@ std / catch 的拖尾以前无论有没有皮肤都画站点自己的「渐亮�
 - **其它**：移动端高度 bug —— CSS 写的是 `.osu-ed-cell`，实际类名 `.ed-cell`，小屏高度规则从未生效，改 `#ed-grid{--ed-rowh:17px}`；长条用 `margin-top:-2px; height:calc(var(--ed-rowh) + 2px)` 把 2px 行距吃掉，视觉上是一条；`max-height:560px` 的横屏手机把头部收成可横向滑动的单行、std 控制条挪到底部一行；数字输入框去掉 WebKit 上下箭头。
 - **验证**：长条进游戏走 rAF 直调 `Osu.modes.mania.press/release`（合成 KeyboardEvent 时间戳为 0 会算错时刻），1.2s 长按 `holding:true`、松手 PERFECT、无 pageerror；导出 mania 长条为 `x,192,t,128,0,endT:0:0:0:0:`；四模式 demo 冒烟 36/51/72/29 notes 正常；1280×800 与 844×390 各截图看过版式。
 - **补记（7.91.4）**：`UI.showView` 的闸原来只挡 `play / result / running`，编辑器不设防 —— 曲库恢复或经典曲下载完的 `openItem()` 一调 `showView('select')`，人正在编辑器里就被静默切回选曲页（线上实测 `editor → menu/select` 约 350ms 后才发生）。闸条件补 `S.view === 'editor'`。
+
+## §80 · 7.91.5 回放不再放空场 + 回放暂停只留一个键 + 继续不再 3-2-1
+- **回放为什么"什么也没有"**：三条路径都会让回放进得去、场上没东西 / 没分。
+  1. 曲库谱面以前只存 `itemId`，回放时按 id 回曲库取音符；曲库还没恢复完、难度名被重导入改过、条目换了 id 都取不到，`recoverObjects()` 一失败就只剩空轨道。现在 `slimChart()` **一律把音符写进记录**（4 分钟谱 ~100KB，只留两条）；只有对象 JSON 超过 700KB 的滑条怪物才退回 itemId，且此时失败会明确 toast，不再放空气。
+  2. `read()` 以前收下"事件只要 >0 条"的记录，于是**上一次失败局 / 半截局**（只有 1 条 MISS、分数 0）也能被当时那一局的 REPLAY 按钮放出来 —— 这才是"0000000 + 1 MISS + 空轨道"那种截图的来源。现在 `R.save()` 打完先 `read()` 回读核对 `at`，写不进去（配额满时 `setItem` 是静默失败）就 `stamp=0`；结算页 `canReplay` 要求 `S.replayStamp > 0`，不是这一局刚存的记录就不亮按钮。`read()` 另加一条：`noteCount ≥ 20` 而事件少于音符数 15% 的记录直接丢。
+  3. `R.play()` 开局前先 `buildNotes()` 试建一遍，音符为 0 就 toast「回放缺少谱面数据」并留在结算页；`start()` 之后仍为 0 则 `G.quit()` 退出，绝不停在空场景里。
+- **回放暂停重复**：回放时 `#osu-btn-pause`（HUD 暂停）由 `R.syncBar()` 隐藏，只留回放条上的 ❚❚；`G.pause()` 在 `S.replay` 时不再弹 `#osu-pause` 面板，改成 `OSU.replay.setHold(!hold)`（Esc / HUD 键 / 切后台都走这一条），暂停与继续是同一个动作。
+- **继续不再数 3-2-1**：`G.resume()` 去掉 `S.countdown = 3` 与 `resumeTimer` 的 3-2-1 循环，直接 `showPause(false)` + `audio.resume()` + 重新锚定墙钟后进循环。口径统一为：**只有从选曲进谱面时数倒计时**，暂停继续 / reset / retry 都不数。
+- **验证**：合成 26 音符记录（首音 20s）→ `pause()` 后 `hold:true`、`paused:false`、`#osu-pause` 无 `is-on`；`seek(21)` 后 `score 100329`；播放到 `songEnd` 进结算，`#osu-btn-pause` 恢复显示、回放条隐藏、REPLAY 不亮（回放局不给回放）。普通局 `pause()` → 面板 `is-on`，`resume()` 后 `countdown:0`、无倒数文字、时间继续走。无 pageerror。

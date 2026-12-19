@@ -1,7 +1,13 @@
 {
-  "version": "7.91.4",
+  "version": "7.91.5",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.91.5",
+      "date": "2026-12-19",
+      "note": "回放修好空场问题，暂停只有一个暂停键，继续不再数 3-2-1",
+      "noteEn": "Replays no longer play empty; one pause control during replay; resume is instant"
+    },
     {
       "version": "7.91.4",
       "date": "2026-12-19",

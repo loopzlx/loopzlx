@@ -59,15 +59,20 @@ var OSU = window.Osu = window.Osu || {};
 
   function slimChart(chart) {
     if (!chart) return null;
+    var id = itemIdOf(chart);
+    /* 音符一律写进记录：以前曲库谱面只存 itemId、回放时再按 id 回查，
+       曲库没恢复完 / 难度名对不上 / 条目被重导入换了 id 都会查不到，
+       结果就是能点进去但场上一颗音符都没有（用户反复反馈的"回放什么也没有"）。
+       一条 4 分钟谱面 ~100KB，留两条没问题；但滑条极多的硬谱能到 1MB+，
+       超了才退回"只存 itemId"，回放时照旧回曲库查（查不到会明确提示，不会放空场）。 */
+    var objs = cleanObjects(chart.objects);
+    if (id != null && objs.length && JSON.stringify(objs).length > 700000) objs = [];
     return {
       title: chart.title, artist: chart.artist, version: chart.version,
       bpm: chart.bpm, length: chart.length, od: chart.od, cs: chart.cs, hp: chart.hp,
-      /* 曲库里的谱面不存音符：长谱面的滑条路径一串就上兆，两条记录直接顶爆 localStorage
-         （超配额时 setItem 是静默失败的，结果就是"回放按钮永远不出现"）。回放时按 itemId 回曲库取。
-         演示曲 / 不在库里的谱面没有别处可查，才把音符写进记录。 */
-      objects: (!chart.demo && itemIdOf(chart) != null) ? [] : cleanObjects(chart.objects),
+      objects: objs,
       demo: !!chart.demo, replay: 1,
-      itemId: itemIdOf(chart)
+      itemId: id
     };
   }
   function fullChart(sc) {
@@ -89,7 +94,12 @@ var OSU = window.Osu = window.Osu || {};
         if (!r || r.v !== 2 || !r.chart || !(r.events || []).length) return false;
         /* 谱面数据必须能找回来：要么记录里带音符，要么有曲库 itemId 可回查。
            两者都没有的记录点进去只能放空气，直接在读取时丢掉 */
-        return (r.chart.objects || []).length > 0 || r.chart.itemId != null || r.chart.demo;
+        if (!((r.chart.objects || []).length > 0 || r.chart.itemId != null || r.chart.demo)) return false;
+        /* 事件稀得离谱的记录（开局就挂、只录到下几条 MISS）放出来同样是空场：
+           音符数已知时要求至少 15% 的判定，老记录没有 noteCount 就跳过这条检查 */
+        var n = r.noteCount || 0;
+        if (n >= 20 && r.events.length < n * 0.15) return false;
+        return true;
       });
     } catch (e) { return []; }
   }
@@ -115,6 +125,8 @@ var OSU = window.Osu = window.Osu || {};
       acc: meta && meta.acc, maxCombo: (meta && meta.maxCombo) || S.maxCombo || 0,
       mods: S.mods || {}, speed: S.speed || 1,
       dur: Math.round(S.songTime || 0),
+      /* 这一局场上到底有多少颗音符：回放前拿它核对，谱面没存全就直接说，不放空气 */
+      noteCount: (S.notes || []).length,
       events: live.events,
       chart: slimChart(chart)
     };
@@ -122,8 +134,14 @@ var OSU = window.Osu = window.Osu || {};
     arr.unshift(rec);
     write(arr.slice(0, MAX_KEEP));
     live = null;
-    return rec;
+    /* 写完读回来核对：配额满时 setItem 是静默失败的，记录没落盘就不能让 REPLAY 亮着 */
+    var back = read();
+    R.stamp = (back[0] && back[0].at === rec.at) ? rec.at : 0;
+    return R.stamp ? rec : null;
   };
+
+  /* 本次结算对应的回放戳：只有它就是刚才这一局，REPLAY 才有意义 */
+  R.stamp = 0;
 
   R.list = function () { return read(); };
   R.latest = function () { return read()[0] || null; };
@@ -158,10 +176,7 @@ var OSU = window.Osu = window.Osu || {};
         if (t === String(chart.title || '').toLowerCase()) { pool = lib[i].charts || []; break; }
       }
     }
-    for (var k = 0; k < pool.length; k++) {
-      var c = pool[k];
-      if (!c || !(c.objects && c.objects.length)) continue;
-      if (chart.version && c.version && c.version !== chart.version) continue;
+    function take(c) {
       chart.objects = cleanObjects(c.objects);
       chart.bpm = c.bpm || chart.bpm;
       chart.length = c.length || chart.length;
@@ -170,6 +185,24 @@ var OSU = window.Osu = window.Osu || {};
       chart.sliderMultiplier = c.sliderMultiplier;
       return true;
     }
+    var k, c;
+    /* 先按难度名精确对（同名谱面集里挑对那一张） */
+    for (k = 0; k < pool.length; k++) {
+      c = pool[k];
+      if (!c || !(c.objects && c.objects.length)) continue;
+      if (chart.version && c.version && c.version !== chart.version) continue;
+      return take(c);
+    }
+    /* 难度名对不上（重导入改过版本名）：按音符数最接近的那张兜底，
+       总比让人对着一场空气强 */
+    var best = null, bestD = 1e9;
+    for (k = 0; k < pool.length; k++) {
+      c = pool[k];
+      if (!c || !(c.objects && c.objects.length)) continue;
+      var d = chart.noteCount ? Math.abs(c.objects.length - chart.noteCount) : 0;
+      if (d < bestD) { bestD = d; best = c; }
+    }
+    if (best) return take(best);
     return false;
   }
 
@@ -203,10 +236,25 @@ var OSU = window.Osu = window.Osu || {};
       if (it.bufferRef) chart.song = { bufferRef: it.bufferRef };
     }
     S.mods = rec.mods || {};
+    /* 开局前先试建一遍音符：谱面存了一半 / 难度对不上的话，进去就是一整场空气，
+       与其让人盯着空轨道，不如留在结算页说清楚 */
+    var probe = [];
+    try { probe = OSU.bm.buildNotes(chart, rec.mode) || []; } catch (e) { probe = []; }
+    if (!probe.length) {
+      toast(OSU.i18n && OSU.i18n.lang() === 'en' ? 'Replay is missing its beatmap' : '回放缺少谱面数据');
+      return false;
+    }
     /* 回放不数 3-2-1（拖动进度条时更不能每次都重数一遍） */
     OSU.game.start(chart, rec.mode, { skipCountdown: true });
     /* 回放按录制时的速度走，别被当前设置里的播放速度改掉 */
     S.speed = rec.speed || 1;
+    if (!S.notes || !S.notes.length) {
+      /* 兜底：start 之后仍然没有音符，直接退出，别停在空场景里 */
+      G.quit();
+      toast(OSU.i18n && OSU.i18n.lang() === 'en' ? 'That replay has no notes' : '这段回放没有音符');
+      OSU.log && OSU.log('REPLAY // no notes for ' + rec.title);
+      return false;
+    }
     if (chart.song && chart.song.bufferRef) audioAt(0);
     if (it && !it.bufferRef && it.audioBlob) {
       OSU.audio.decode(it.audioBlob).then(function (buf) {
@@ -430,6 +478,10 @@ var OSU = window.Osu = window.Osu || {};
   /* 有回放就显示控制条，没有就藏起来（G.start / endCleanup / play 都会调） */
   R.syncBar = function () {
     var b = buildBar();
+    /* 回放里的暂停只有一个入口：控制条上的 ❚❚。
+       HUD 那个按钮留着会变成"两个暂停键"，按下去还弹暂停菜单 */
+    var pb = document.getElementById('osu-btn-pause');
+    if (pb) pb.hidden = !!S.replay;
     if (!b) return;
     b.hidden = !S.replay;
     dragging = false;

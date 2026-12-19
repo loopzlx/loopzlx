@@ -1302,8 +1302,9 @@ var OSU = window.Osu = window.Osu || {};
     /* 回放按钮：只有这次成绩刚好对应刚录下的回放时才亮 */
     var rpBtn = document.getElementById('osu-btn-replay');
     if (rpBtn) {
-      /* 失败局不给 replay：录到的只有开局一两条判定，点进去就是空白（原版结算也不给） */
-      var canReplay = !isReplayRun && !failed && !!(OSU.replay && OSU.replay.matches(S.score, (S.chart && S.chart.title) || ''));
+      /* 失败局不给 replay：录到的只有开局一两条判定，点进去就是空白（原版结算也不给）。
+         另外必须有本局写入成功的回放戳：写失败或只有旧记录时不亮按钮 */
+      var canReplay = !isReplayRun && !failed && S.replayStamp > 0 && !!(OSU.replay && OSU.replay.matches(S.score, (S.chart && S.chart.title) || ''));
       rpBtn.hidden = !canReplay;
       if (canReplay && !rpBtn.__bound) {
         rpBtn.__bound = 1;

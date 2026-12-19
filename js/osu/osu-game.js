@@ -271,6 +271,7 @@ var OSU = window.Osu = window.Osu || {};
     S.replay = null;
     S.replayMode = false;
     S.wasReplay = false;
+    S.replayStamp = 0;
     if (OSU.replay && OSU.replay.syncBar) OSU.replay.syncBar();
     if (OSU.replay) {
       /* 演示曲同样录：以前把 demo 排除在外，结果四个模式的默认曲打完都没有 REPLAY 按钮 */
@@ -1114,6 +1115,12 @@ var OSU = window.Osu = window.Osu || {};
 
   G.pause = function (force) {
     if (!S.running) return;
+    /* 回放：暂停就是停回放时钟，不弹暂停菜单。
+       回放条上本来就有 ❚❚，再弹一层 PAUSED 面板就是两个暂停键叠在一起 */
+    if (S.replay) {
+      if (OSU.replay && OSU.replay.setHold) OSU.replay.setHold(!S.replay.hold);
+      return;
+    }
     if (S.paused && !force) return G.resume();
     if (resumeTimer) { clearInterval(resumeTimer); resumeTimer = 0; }
     S.countdown = 0;
@@ -1126,34 +1133,24 @@ var OSU = window.Osu = window.Osu || {};
     OSU.ui.showPause(true);
   };
 
-  /* 和 osu! 一样：继续前先 3-2-1 再进入，别一按就砸下来 */
+  /* 继续：原版是秒接（只有从选曲进谱面才数 3-2-1），暂停后继续再数一遍纯属添乱 */
   G.resume = function () {
-    if (!S.running || resumeTimer) return;
+    if (!S.running) return;
+    if (resumeTimer) { clearInterval(resumeTimer); resumeTimer = 0; }
+    S.countdown = 0;
+    OSU.ui.showCountdown(0);
     OSU.ui.showPause(false);
-    var n = 3;
-    S.countdown = n;
-    OSU.ui.showCountdown(n);
-    resumeTimer = setInterval(function () {
-      n--;
-      S.countdown = n;
-      OSU.ui.showCountdown(n);
-      if (n > 0) return;
-      clearInterval(resumeTimer);
-      resumeTimer = 0;
-      S.countdown = 0;
-      S.paused = false;
-      if (bgVideo) { try { bgVideo.play().catch(function () {}); } catch (e) {} }
-      OSU.audio.resume();
-      wakeOn();
-      S.lastFrame = performance.now();
-      /* 暂停倒计时期间不应计入墙钟回退；重新锚定冻结的谱面时间。 */
-      if (S.clockMode === 'wall') {
-        S.wallClockAnchor = S.lastFrame;
-        S.wallSongAnchor = S.songTime || 0;
-      }
-      /* 音频/墙钟在暂停期间都没走，切回音频时钟时由 clockSkew 自动吸收偏差 */
-      requestAnimationFrame(G.loop);
-    }, 1000);
+    S.paused = false;
+    if (bgVideo) { try { bgVideo.play().catch(function () {}); } catch (e) {} }
+    OSU.audio.resume();
+    wakeOn();
+    S.lastFrame = performance.now();
+    /* 暂停期间墙钟/音频都没走，重新锚定，避免继续那一帧跳一大段 */
+    if (S.clockMode === 'wall') {
+      S.wallClockAnchor = S.lastFrame;
+      S.wallSongAnchor = S.songTime || 0;
+    }
+    requestAnimationFrame(G.loop);
   };
 
   G.quit = function () {
@@ -1197,6 +1194,9 @@ var OSU = window.Osu = window.Osu || {};
     /* 回放本身不再补 miss：事件流里已经带着原局补的那些，补第二遍判定数就翻倍 */
     if (OSU.replay && OSU.replay.active()) {
       OSU.replay.save(S.chart, { score: S.score, acc: OSU.acc(), maxCombo: S.maxCombo, failed: isFailed });
+      /* 记下"这局确实存进回放了"：写失败（配额满）时 stamp=0，结算页就不亮 REPLAY，
+         免得点进去放的是上一次的旧记录 —— 那就是一片空场 */
+      S.replayStamp = OSU.replay.stamp || 0;
     }
     OSU.ui.showResult(isFailed);
   };
