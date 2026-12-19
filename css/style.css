@@ -2360,3 +2360,80 @@ body.cmdk-open .lzx-cmdk { pointer-events: auto; }
 
 /* 浅色皮肤里 #4ade80 只有 1.7:1 */
 html.theme-paper { --log-ok: #15803d; }
+
+/* ==================== v7.92 More 菜单：桌面下拉修宽 + 手机/平板改左侧抽屉 ==================== */
+/* 桌面下拉：About me · Guestbook 曾被 168px 挤成两行压住右侧内容 */
+.more-panel { min-width: 216px; width: max-content; }
+.more-item, .more-item > span { white-space: nowrap; }
+
+@media (max-width: 1279px) {
+  /* 遮罩 */
+  #m-backdrop {
+    position: fixed; inset: 0; z-index: 78;
+    background: rgba(0, 0, 0, .55);
+    opacity: 0; visibility: hidden;
+    transition: opacity .26s ease, visibility .26s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body.nav-open #m-backdrop { opacity: 1; visibility: visible; }
+  body.nav-open #home { filter: none !important; }
+
+  /* 抽屉本体：左侧滑出，宽 min(78vw, 320px) */
+  #mobile-menu {
+    position: fixed !important; top: 0 !important; left: 0 !important; bottom: 0 !important; right: auto !important;
+    width: min(78vw, 320px); max-width: 320px; height: 100dvh; max-height: none !important;
+    margin: 0 !important; padding: 16px 0 14px !important;
+    border: 0 !important; border-right: 1px solid var(--glass-border) !important; border-radius: 0 !important;
+    background: color-mix(in srgb, var(--bg-base) 97%, #000) !important;
+    box-shadow: 24px 0 60px rgba(0, 0, 0, .55);
+    z-index: 80; overflow-y: auto; gap: 0 !important;
+    display: none; flex-direction: column;
+    animation: mDrawerIn .26s cubic-bezier(.2, .8, .2, 1);
+  }
+  #mobile-menu.flex { display: flex; }
+  @keyframes mDrawerIn { from { transform: translateX(-100%); } to { transform: none; } }
+
+  /* 单列细线行，和 Tools / GameHub 列表同一套语言 */
+  #mobile-menu > a, #mobile-menu .m-nav-link {
+    display: flex; align-items: center;
+    width: 100%; min-height: 46px; margin: 0; padding: 0 20px;
+    font: 500 13px/1 'Share Tech Mono', Consolas, monospace; letter-spacing: .04em;
+    text-transform: none; text-align: left;
+    color: rgba(255, 255, 255, .84); background: transparent;
+    border: 0; border-bottom: 1px solid rgba(255, 255, 255, .06); border-radius: 0;
+  }
+  #m-nav-list { display: block !important; }
+  #mobile-menu .m-nav-link:hover, #mobile-menu > a:hover { color: #fff; background: rgba(255, 255, 255, .04); }
+  #mobile-menu .m-nav-link:active, #mobile-menu > a:active { background: rgba(255, 255, 255, .07); }
+
+  /* 抽屉头部：MENU + 关闭键 */
+  .m-drawer-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 12px 10px 20px;
+  }
+  .m-drawer-head span {
+    font: 600 10px/1 system-ui, sans-serif; letter-spacing: .16em; color: rgba(255, 255, 255, .38);
+  }
+  .m-drawer-x {
+    width: 34px; height: 34px; display: grid; place-items: center; cursor: pointer;
+    color: rgba(255, 255, 255, .6); background: none; border: 0; border-radius: 8px;
+  }
+  .m-drawer-x:hover { color: #fff; background: rgba(255, 255, 255, .06); }
+
+  /* 底部：语言键贴底，去胶囊；联系单独一行 */
+  #mobile-menu .lang-switch {
+    margin: auto 0 0 !important; padding: 14px 20px 10px;
+    align-self: stretch !important; border: 0 !important; border-top: 1px solid rgba(255, 255, 255, .06);
+    background: none; border-radius: 0;
+  }
+  #mobile-menu .lang-switch .lang-btn { border-radius: 0; padding: 4px 6px; }
+  #mobile-menu > a[href^="mailto"] {
+    min-height: 46px; padding: 0 20px !important;
+    border: 0 !important; border-top: 1px solid rgba(255, 255, 255, .06) !important; border-radius: 0 !important;
+    font: 500 13px/1 'Share Tech Mono', Consolas, monospace;
+    letter-spacing: .04em; text-transform: none;
+  }
+  /* 抽屉打开时把顶栏汉堡键藏掉，避免和抽屉里的 ✕ 重复 */
+  body.nav-open #menu-toggle { visibility: hidden; }
+  html.theme-paper #mobile-menu { border-right: 1px solid rgba(0, 0, 0, .12) !important; }
+}

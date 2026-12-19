@@ -2904,18 +2904,63 @@ window.CyberAudioPlayer = (function () {
     }
 
     function initMenu() {
-        const toggle = $('menu-toggle'), menu = $('mobile-menu');
+        const toggle = $('menu-toggle'), menu = $('mobile-menu'), backdrop = $('m-backdrop');
         if (!toggle || !menu) return;
+        /* 抽屉必须固定在视口左上角：导航栏滚动态带 backdrop-filter 会形成包含块，
+           把留着 #mobile-menu 关在导航盒子里，所以提到 body 下 */
+        if (menu.parentElement !== document.body) document.body.appendChild(menu);
+        const focusables = () => Array.from(menu.querySelectorAll('a, button')).filter(el => el.offsetParent !== null);
+        /* 抽屉头部：MENU 标签 + 关，避免只能靠点遮罩退出 */
+        if (!menu.querySelector('.m-drawer-head')) {
+            const head = document.createElement('div');
+            head.className = 'm-drawer-head';
+            const label = document.createElement('span');
+            label.textContent = 'MENU';
+            const close = document.createElement('button');
+            close.type = 'button';
+            close.className = 'm-drawer-x';
+            close.setAttribute('aria-label', 'Close menu');
+            close.innerHTML = '<i class="fas fa-times"></i>';
+            close.addEventListener('click', () => setMenu(false));
+            head.appendChild(label); head.appendChild(close);
+            menu.insertBefore(head, menu.firstChild);
+        }
         function setMenu(show) {
             menu.classList.toggle('hidden', !show);
             menu.classList.toggle('flex', show);
             toggle.innerHTML = show ? '<i class="fas fa-times"></i>' : '<i class="fas fa-bars"></i>';
             toggle.setAttribute('aria-expanded', String(show));
             document.body.classList.toggle('nav-open', show);
+            /* 左抽屉：模态语义 + 遮罩 + 焦点管理 */
+            menu.setAttribute('role', 'dialog');
+            menu.setAttribute('aria-modal', String(show));
+            menu.setAttribute('aria-label', 'Menu');
+            if (show) {
+                const first = focusables()[0];
+                if (first) setTimeout(() => first.focus({ preventScroll: true }), 60);
+            } else if (document.body.contains(toggle)) {
+                toggle.focus({ preventScroll: true });
+            }
         }
         toggle.addEventListener('click', () => setMenu(menu.classList.contains('hidden')));
-        document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.classList.contains('hidden')) setMenu(false); });
-        menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+        if (backdrop) backdrop.addEventListener('click', () => setMenu(false));
+        document.addEventListener('keydown', e => {
+            const open = !menu.classList.contains('hidden');
+            if (e.key === 'Escape' && open) setMenu(false);
+            /* Tab 在抽屉内循环，别跑到背后内容上 */
+            if (e.key === 'Tab' && open) {
+                const list = focusables();
+                if (!list.length) return;
+                const first = list[0], last = list[list.length - 1];
+                if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+                else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+            }
+        });
+        menu.querySelectorAll('a, button').forEach(el => el.addEventListener('click', () => {
+            /* 语言 / 主题这类页内按钮不关闭抽屉，其余跳转关闭 */
+            if (el.closest('.lang-switch') || el.id === 'mobile-theme-toggle') return;
+            setMenu(false);
+        }));
     }
 
     function init() {
