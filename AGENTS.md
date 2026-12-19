@@ -897,3 +897,15 @@ std / catch 的拖尾以前无论有没有皮肤都画站点自己的「渐亮�
 **皮肤结算评级贴图看不见**（顺带发现的老坑）：`#osu-result-rank.has-skin-rank` 用 `height: 1.06em` 跟着字号走，而皮肤面板规则把该元素 `font-size:0` → em 算成 0，`ranking-S/SS` 那张图被压成 0 高（文字藏起来了、图也没了，结算左上角空一块）。给 `#osu-result.has-skin-panel #osu-result-rank` 补 `height:auto`，交给 `aspect-ratio: 370/482` 撑（232×302），SS 金色大 S 回来了。
 
 截图 `/tmp/a11y/res-1280.png`、`res-1440.png`、`res-1600.png`、`res-mobile.png`、`res-skin.png`（皮肤结算+S 评级）、`catch-play.png`（catch 局内）。
+
+## §75 · 7.90.8 replay 收口：默认曲也能录 / 失败局不给 / 老记录作废 / taiko 300 计分
+用户两张图：taiko 回放里一片空白（`REPLAY · SENBONZAKURA · TAIKO`、分数 0000000、只有 1 MISS），并追问「replay？还有 fail 后还有回放，全部模式都不显示？」
+
+- **根因一：默认演示曲根本不录**。`G.start` 里写的是 `if (!chart.replay && !chart.demo) OSU.replay.begin(...)`，四个模式的默认曲（Neon Drift / Taiko Pulse / Fruit Cascade / Four Lane Rush）全是 `demo:true`，所以打完永远没有 REPLAY 按钮——这就是「全部模式都不显示」。改成只排除 `chart.replay`，演示曲现在也录（音频走 `OSU.audio.demoSynth`，回放照样有声）。
+- **根因二：失败局也存回放**。一失败就只有开局一两条判定，放出来就是那片空白。`R.save` 里判 `meta.failed` 直接丢弃；`showResult` 的 `canReplay` 加 `!failed`。失败结算现在没有 REPLAY 按钮。
+- **老记录一律作废**：存储键 `osu.replay.v1` → `osu.replay.v2`，`read()` 只收 `v === 2 && chart && events.length` 的记录。旧记录（整秒时间戳 / 缺谱面对象 / 失败局那一条）读出来就是空气，与其让按钮亮着放空白，不如当它不存在。
+- **`R.play` 三重兜底**：事件少于 2 条 → toast「这段回放数据不完整」；`chart.objects` 空 → `recoverObjects()` 按 `itemId`、再按标题在 `OSU.library` 里把音符、timing、kiai、breaks 找回来；还找不回 → toast「回放缺少谱面数据」。不再出现"点进去是空画面"。
+- **存盘前洗掉音符运行时字段**：`cleanObjects()` 删 `judged / judgeKey / fadeOut / holding / broken / hits / spins / events / eventIndex...`，既省体积也避免"回放一开局音符全是被判过的"。
+- **taiko 的 300 现在真的算满分**：`weightOf` 对 taiko 用 `{GREAT:1, OK:1/3, MEH:1/6}`（跟 `accWeightOf` 同一口径）。以前 GREAT 按 300/320 算，AT / 回放里全 300 的局只有 937,500 分、命中率还显示 0.00%（因为 AT 与回放送进来的是 `PERFECT`，`counts` 里另立一门，`accWeightOf('PERFECT')` 是 0）。现在 `addHit` 在 taiko 下把 `PERFECT→GREAT`、`GOOD→OK` 归一后再计数。
+- **补 miss 的顺序改了**：`G.finish` 里先补 miss 再 `replay.save`，这样补出来的 MISS 也进事件流；回放结束（`S.wasReplay`）不再补第二遍，否则判定数翻倍（taiko 演示曲实测回放多出 2~3 条 MISS、acc 96.23%）。`markNote` 另加一条：落在长条 `[time, endTime]` 里的事件记 `d=0`，并把同段同类长条一起收掉，鼓滚 / mania hold 不再挂到曲终被误判。
+- 验证：四个 demo 模式都能出 REPLAY 并在回放里看到音符（截图 `/tmp/a11y/rep-demo-std|taiko|catch|mania.png`）；taiko 演示曲原局 `1,000,000 / 100% / {GREAT:51}`，回放跑完同样 `1,000,000 / 100% / {GREAT:51}` 且停在结算、REPLAY 按钮隐藏；`t208`（30 音符全 miss）与 `t211`（catch 真时序）回归仍全等；失败局 `rec=0`、按钮 `hidden=true`；v1 垃圾记录 `list().length === 0`。

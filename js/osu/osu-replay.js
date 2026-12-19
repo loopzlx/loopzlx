@@ -6,7 +6,7 @@ var OSU = window.Osu = window.Osu || {};
 
 (function () {
   'use strict';
-  var KEY = 'osu.replay.v1';
+  var KEY = 'osu.replay.v2';
   var MAX_KEEP = 2;
   var S = OSU.S;
   var G = OSU.game = OSU.game || {};
@@ -39,12 +39,25 @@ var OSU = window.Osu = window.Osu || {};
 
   function clone(v) { try { return JSON.parse(JSON.stringify(v)); } catch (e) { return []; } }
 
+  /* 音符上的运行时字段（judged / fadeOut / holding …）不该进存档：
+     它们占地方、也是"回放里音符一开局就全消失"的来源 */
+  var RUNTIME = ['judged', 'judgeKey', 'fadeOut', 'holding', 'broken', 'hits', 'spins', 'headJudged', 'active', 'lastAngle', 'bonusRotations', 'peakSpeed', 'eventIndex', 'events', 'rotation'];
+  function cleanObjects(list) {
+    var out = clone(list || []);
+    for (var i = 0; i < out.length; i++) {
+      var o = out[i];
+      if (!o || typeof o !== 'object') continue;
+      for (var k = 0; k < RUNTIME.length; k++) { try { delete o[RUNTIME[k]]; } catch (e) {} }
+    }
+    return out;
+  }
+
   function slimChart(chart) {
     if (!chart) return null;
     return {
       title: chart.title, artist: chart.artist, version: chart.version,
       bpm: chart.bpm, length: chart.length, od: chart.od, cs: chart.cs, hp: chart.hp,
-      objects: clone(chart.objects || []), demo: !!chart.demo, replay: 1,
+      objects: cleanObjects(chart.objects), demo: !!chart.demo, replay: 1,
       itemId: (chart.itemId != null ? chart.itemId : (chart.__itemId != null ? chart.__itemId : null))
     };
   }
@@ -53,13 +66,18 @@ var OSU = window.Osu = window.Osu || {};
     return {
       title: sc.title, artist: sc.artist, version: sc.version,
       bpm: sc.bpm, length: sc.length, od: sc.od, cs: sc.cs, hp: sc.hp,
-      objects: clone(sc.objects || []), replay: 1, demo: !!sc.demo,
+      objects: cleanObjects(sc.objects), replay: 1, demo: !!sc.demo,
       itemId: (sc.itemId != null ? sc.itemId : null)
     };
   }
 
+  /* 只认 v2：老记录（整秒时间戳 / 缺谱面对象 / 失败局只录到一两条）读出来就是一片空白，
+     与其让 REPLAY 按钮亮着点进去放空气，不如当它不存在 */
   function read() {
-    try { return JSON.parse(localStorage.getItem(KEY) || '[]') || []; } catch (e) { return []; }
+    try {
+      var arr = JSON.parse(localStorage.getItem(KEY) || '[]') || [];
+      return arr.filter(function (r) { return r && r.v === 2 && r.chart && (r.events || []).length; });
+    } catch (e) { return []; }
   }
   function write(arr) {
     try { localStorage.setItem(KEY, JSON.stringify(arr)); } catch (e) {
@@ -73,8 +91,11 @@ var OSU = window.Osu = window.Osu || {};
 
   R.save = function (chart, meta) {
     if (!live || !live.events.length) return null;
+    /* 失败局不存回放：录到的只有开局那一两条判定，放出来是一片空白，
+       原版结算里失败也不给 replay（用户明确吐槽过） */
+    if (meta && meta.failed) { live = null; return null; }
     var rec = {
-      v: 1, at: live.startedAt, mode: live.mode,
+      v: 2, at: live.startedAt, mode: live.mode,
       title: live.title, version: live.version,
       score: Math.round((meta && meta.score) || S.score || 0),
       acc: meta && meta.acc, maxCombo: (meta && meta.maxCombo) || S.maxCombo || 0,
@@ -107,6 +128,37 @@ var OSU = window.Osu = window.Osu || {};
     OSU.audio.playBuffer(buf, S.speed || 1, Math.max(0, t || 0), OSU.audio.now() + 0.02);
   }
 
+  function toast(m) {
+    if (OSU.ui && OSU.ui.toast) { try { OSU.ui.toast(m); return; } catch (e) {} }
+    OSU.log && OSU.log('REPLAY // ' + m);
+  }
+  /* 记录里的谱面对象丢了（老记录 / 存盘被裁剪）：按 itemId 或 标题+版本 回曲库把音符找回来 */
+  function recoverObjects(chart) {
+    var it = itemOf(chart);
+    var pool = [];
+    if (it && it.charts) pool = it.charts;
+    else {
+      var lib = OSU.library || [];
+      for (var i = 0; i < lib.length; i++) {
+        var t = String(lib[i].title || '').toLowerCase();
+        if (t === String(chart.title || '').toLowerCase()) { pool = lib[i].charts || []; break; }
+      }
+    }
+    for (var k = 0; k < pool.length; k++) {
+      var c = pool[k];
+      if (!c || !(c.objects && c.objects.length)) continue;
+      if (chart.version && c.version && c.version !== chart.version) continue;
+      chart.objects = cleanObjects(c.objects);
+      chart.bpm = c.bpm || chart.bpm;
+      chart.length = c.length || chart.length;
+      chart.timingPoints = c.timingPoints; chart.kiai = c.kiai; chart.breaks = c.breaks;
+      chart.stackLeniency = c.stackLeniency; chart.colours = c.colours;
+      chart.sliderMultiplier = c.sliderMultiplier;
+      return true;
+    }
+    return false;
+  }
+
   R.play = function (idx, opt) {
     opt = opt || {};
     var arr = read();
@@ -121,6 +173,15 @@ var OSU = window.Osu = window.Osu || {};
     var chart = fullChart(rec.chart);
     chart.demo = !!rec.chart.demo;
     chart.replay = 1;
+    /* 一条事件的"回放"等于一片空白，宁可说清楚也不放空气 */
+    if ((rec.events || []).length < 2) {
+      toast(OSU.i18n && OSU.i18n.lang() === 'en' ? 'That replay is incomplete' : '这段回放数据不完整');
+      return false;
+    }
+    if (!chart.objects.length && !recoverObjects(chart)) {
+      toast(OSU.i18n && OSU.i18n.lang() === 'en' ? 'Replay is missing its beatmap' : '回放缺少谱面数据');
+      return false;
+    }
     var it = itemOf(chart);
     if (it) {
       chart.bgUrl = it.bgUrl || chart.bgUrl;
@@ -158,6 +219,9 @@ var OSU = window.Osu = window.Osu || {};
       var n = S.notes[i];
       if (n.judged) continue;
       var d = Math.abs((n.time || 0) - t);
+      /* 长条（taiko 鼓滚 / mania hold）：判定是在尾巴上记的，按起点比时间永远配不上，
+         结果收尾时被当成漏掉补 MISS，回放的 acc 和判定数就比原局多出几条 */
+      if (n.endTime && t >= (n.time || 0) - 0.1 && t <= n.endTime + 0.1) d = 0;
       if (d > 0.3) { if (best) break; continue; }
       /* 时间接近时用击打点横坐标挑：mania 同拍多列、taiko 连打都在同一瞬间，
          只按时间挑会认错音符，回放里就会出现"消失的是另一列" */
@@ -168,6 +232,17 @@ var OSU = window.Osu = window.Osu || {};
       if (s < bestS) { bestS = s; bestD = d; best = n; }
     }
     if (best && bestD <= 0.3) { best.judged = true; best.judgeKey = res; }
+    /* 同一时刻的长条（鼓滚 / hold）：事件可能只配到一个，剩下的同段长条也一并收掉，
+       否则它会一直挂在画面上，直到结尾被当成漏打 */
+    for (i = 0; i < S.notes.length; i++) {
+      var m = S.notes[i];
+      if (m.judged || !m.endTime) continue;
+      if (t < (m.time || 0) - 0.1 || t > m.endTime + 0.1) continue;
+      if (ex != null && impl.hitPoint) {
+        try { if (Math.abs(impl.hitPoint(m).x - ex) > 90) continue; } catch (e) {}
+      }
+      m.judged = true; m.judgeKey = res;
+    }
   }
 
   /* MISS 事件：按时间顺序收掉最早一个"已经过点"的未判音符。

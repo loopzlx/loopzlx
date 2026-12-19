@@ -273,7 +273,8 @@ var OSU = window.Osu = window.Osu || {};
     S.wasReplay = false;
     if (OSU.replay && OSU.replay.syncBar) OSU.replay.syncBar();
     if (OSU.replay) {
-      if (!chart.replay && !chart.demo) OSU.replay.begin(chart, modeKey);
+      /* 演示曲同样录：以前把 demo 排除在外，结果四个模式的默认曲打完都没有 REPLAY 按钮 */
+      if (!chart.replay) OSU.replay.begin(chart, modeKey);
       else OSU.replay.abort();
     }
     S.running = true;
@@ -1180,18 +1181,20 @@ var OSU = window.Osu = window.Osu || {};
     wakeOff();
     OSU.audio.stopBuffer();
     OSU.audio.suspend();
+    /* 未判定的对象补 miss —— 必须在 save 之前，
+       这样这些 MISS 也会被录进事件流，回放才和原局一模一样 */
+    if (!S.replayMode && !S.wasReplay) {
+      for (var i = 0; i < S.notes.length; i++) {
+        var n = S.notes[i];
+        if (n.judged) continue;
+        n.judged = true;
+        if (n.headJudged && n.holding) { n.holding = false; continue; }
+        OSU.addMiss(0, 0);
+      }
+    }
+    /* 回放本身不再补 miss：事件流里已经带着原局补的那些，补第二遍判定数就翻倍 */
     if (OSU.replay && OSU.replay.active()) {
       OSU.replay.save(S.chart, { score: S.score, acc: OSU.acc(), maxCombo: S.maxCombo, failed: isFailed });
-    }
-    /* 未判定的对象补 miss */
-    for (var i = 0; i < S.notes.length; i++) {
-      var n = S.notes[i];
-      if (n.judged) continue;
-      n.judged = true;
-      if (n.headJudged && n.holding) { n.holding = false; continue; }
-      /* 回放里也要补：原局这些没人认领的音符同样算 MISS，
-         少了它们回放的判定统计会和原局对不上（分数不受影响，但 acc / 判定数会变） */
-      OSU.addMiss(0, 0);
     }
     OSU.ui.showResult(isFailed);
   };

@@ -1,7 +1,13 @@
 {
-  "version": "7.90.7",
+  "version": "7.90.8",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.90.8",
+      "date": "2026-12-19",
+      "note": "回放：默认曲也录、失败局不给、旧记录作废并补数据校验；taiko 300 计分修正",
+      "noteEn": "replay: demo charts recorded, no replay after fail, legacy records dropped with data checks; taiko 300 scoring fixed"
+    },
     {
       "version": "7.90.7",
       "date": "2026-12-19",

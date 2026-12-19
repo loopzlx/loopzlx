@@ -280,7 +280,9 @@ var OSU = window.Osu = window.Osu || {};
   /* 判定档位的得分权重（0–1，以 320 为基准）：分数与 acc 共用这一张表，
      全 PERFECT 时 comboPart/accPart 都正好吃满，总分 = 1,000,000 */
   OSU.weightOf = function (key) {
-    var w = OSU.usesStdJudge()
+    /* taiko 的 300 就是满分档（跟 accWeightOf 同一口径）：GREAT 若按 300/320 算，
+       AT / 回放里全 300 的局只有 937,500 分、acc 也不是 100% */
+    var w = (OSU.usesStdJudge() || S.mode === 'taiko')
       ? { GREAT: 1, OK: 1 / 3, MEH: 1 / 6 }
       : { PERFECT: 1, GREAT: 300 / 320, GOOD: 200 / 320, OK: 100 / 320, MEH: 50 / 320 };
     var v = w[key];
@@ -720,6 +722,12 @@ var OSU = window.Osu = window.Osu || {};
        若把折后的名字录下来，回放里再折一次就变成 OK 了（全 300 的局回放成 1/3 acc） */
     var rawRes = res;
     res = OSU.normJudge(res);
+    /* taiko 只有 300 / 100 两档：AT 与回放会把 PERFECT / GOOD 原样送进来，
+       它们会在 counts 里另立一门（accWeightOf 里没有这两档 → 命中率显示 0.00%） */
+    if (S.mode === 'taiko') {
+      if (res === 'PERFECT') res = 'GREAT';
+      else if (res === 'GOOD') res = 'OK';
+    }
     var j = U.judgeOf(res);
     if (!j) return;
     S.combo++; if (S.combo > S.maxCombo) S.maxCombo = S.combo;
