@@ -1,6 +1,12 @@
 {
-  "version": "7.93.6",
+  "version": "7.93.7",
   "items": [
+    {
+      "version": "7.93.7",
+      "date": "2026-12-19",
+      "note": "加载动画换成灵动版：方块↔圆互换、旋转 720°、位移+缩放、双色硬切互换，1.4s 一轮，按主题取 --ldr-a/--ldr-b",
+      "noteEn": "Livelier boot loader: square/circle swap with 720° spin, travel plus scale and a hard two-tone flip, 1.4s cycle, themed via --ldr-a/--ldr-b"
+    },
     {
       "version": "7.93.6",
       "date": "2026-12-19",
@@ -12,12 +18,6 @@
       "date": "2026-12-19",
       "note": "BRUTAL 覆盖工具内页：按钮/输入/面板方角化，修掉白字黑块（songid 分段、lan-share 占位、语言胶囊）",
       "noteEn": "BRUTAL pass over tool pages: square buttons/inputs/panels, fix white-on-cream text and dark chips"
-    },
-    {
-      "version": "7.93.4",
-      "date": "2026-12-19",
-      "note": "新粗野主义方角收尾：顶栏奖杯/调色盘/搜索/更多改方角硬阴影，语言与赞助胶囊改方角块；博客主题下拉方角；顺便补齐 pen-nib / book-open / language / terminal 四个缺失图标，修「更多」与手机抽屉在米白底上的白字不可读",
-      "noteEn": "Neo-brutalism polish: square top-bar icon buttons, search and More triggers, lang and sponsor chips; square blog theme select; added the four missing icons (pen-nib, book-open, language, terminal) and fixed unreadable white text in the More menu and mobile drawer on the cream background."
     }
   ]
 }

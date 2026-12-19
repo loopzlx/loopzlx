@@ -1,7 +1,13 @@
 {
-  "version": "7.93.6",
+  "version": "7.93.7",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.7",
+      "date": "2026-12-19",
+      "note": "加载动画换成灵动版：方块↔圆互换、旋转 720°、位移+缩放、双色硬切互换，1.4s 一轮，按主题取 --ldr-a/--ldr-b",
+      "noteEn": "Livelier boot loader: square/circle swap with 720° spin, travel plus scale and a hard two-tone flip, 1.4s cycle, themed via --ldr-a/--ldr-b"
+    },
     {
       "version": "7.93.6",
       "date": "2026-12-19",
