@@ -1,7 +1,13 @@
 {
-  "version": "7.93.11",
+  "version": "7.93.12",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.12",
+      "date": "2026-12-19",
+      "note": "Gallery 卡片动作改为复用 Projects 的同一套动作表（osu / GameHub / Celeste / 终端 / 版本日志 / Wiki），点击行为与作品卡完全一致",
+      "noteEn": "Gallery cards now reuse the Projects action table (osu / GameHub / Celeste / terminal / changelog / wiki)"
+    },
     {
       "version": "7.93.11",
       "date": "2026-12-19",

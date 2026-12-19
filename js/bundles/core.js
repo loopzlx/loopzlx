@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:core v7.93.11 — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:core v7.93.12 — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/achievements.js、js/app/site-nav.js、js/app/oauth.js、js/app/leaderboard.js、js/app/audio-player.js、js/app/main.js、js/app/gallery.js、js/app/cmdk.js */
 /* ==== js/app/achievements.js ==== */
 /* achievements.js —— 跨模块成就系统
@@ -1892,6 +1892,8 @@ window.CyberAudioPlayer = (function () {
         celeste: () => window.CelesteWarp && window.CelesteWarp.open(),
         gamehub: () => window.GameHubWarp && window.GameHubWarp.open()
     };
+    /* 给首页 Gallery 复用同一套动作，避免两处各写一份 */
+    window.__lzxProjectAction = (k) => { const fn = PROJECT_ACTIONS[k]; if (fn) { try { fn(); } catch (e) {} } };
 
     let typingWords = config.en.words;
     let typeTimer = null, wI = 0, cI = 0, isDeleting = false;
@@ -3357,12 +3359,12 @@ window.CyberAudioPlayer = (function () {
     if (!stage) return;
 
     var ITEMS = [
-        { zh: 'osu! 复刻', en: 'osu! Clone', art: 'osu-kernel', act: function () { window.OsuWarp && window.OsuWarp.open(); } },
-        { zh: 'GameHub', en: 'GameHub', art: 'game-hub', act: function () { window.GameHubWarp && window.GameHubWarp.open(); } },
-        { zh: 'Celeste 复刻 + 编辑器', en: 'Celeste Clone + Editor', art: 'celeste-layer', act: function () { window.CelesteWarp && window.CelesteWarp.open(); } },
-        { zh: 'Tools 工具箱', en: 'Toolbox', art: 'cyber-terminal', act: function () { window.ToolsWarp && window.ToolsWarp.open(); } },
-        { zh: 'Celeste Wiki', en: 'Celeste Wiki', art: 'wiki', act: function () { location.href = 'html/wiki/wiki.html'; } },
-        { zh: '存档码', en: 'Save Code', art: 'neural-matrix', act: function () { location.href = 'html/glyph/index.html'; } }
+        { zh: 'osu! 复刻', en: 'osu! Kernel', art: 'osu-kernel', act: 'osu' },
+        { zh: 'GameHub', en: 'Game Hub', art: 'game-hub', act: 'gamehub' },
+        { zh: 'Celeste 复刻 + 编辑器', en: 'Celeste Layer', art: 'celeste-layer', act: 'celeste' },
+        { zh: 'Cyber Terminal', en: 'Cyber Terminal', art: 'cyber-terminal', act: 'terminal' },
+        { zh: '版本日志', en: 'Build Log', art: 'neural-matrix', act: 'changelog' },
+        { zh: 'Celeste Wiki', en: 'Celeste Wiki', art: 'wiki', act: 'wiki' }
     ];
 
     var N = ITEMS.length;
@@ -3397,7 +3399,7 @@ window.CyberAudioPlayer = (function () {
             var idx = cards.indexOf(el);
             var front = frontIndex();
             if (idx !== front) { goTo(idx); return; }
-            try { it.act(); } catch (err) {}
+            if (window.__lzxProjectAction) window.__lzxProjectAction(it.act);
         });
         el.addEventListener('keydown', function (e) {
             if (e.key !== 'Enter' && e.key !== ' ') return;

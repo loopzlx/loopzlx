@@ -1,6 +1,12 @@
 {
-  "version": "7.93.11",
+  "version": "7.93.12",
   "items": [
+    {
+      "version": "7.93.12",
+      "date": "2026-12-19",
+      "note": "Gallery 卡片动作改为复用 Projects 的同一套动作表（osu / GameHub / Celeste / 终端 / 版本日志 / Wiki），点击行为与作品卡完全一致",
+      "noteEn": "Gallery cards now reuse the Projects action table (osu / GameHub / Celeste / terminal / changelog / wiki)"
+    },
     {
       "version": "7.93.11",
       "date": "2026-12-19",
@@ -12,12 +18,6 @@
       "date": "2026-12-19",
       "note": "启动动画回退点阵方案，恢复 demo 1:1 动作并改成主题配色：粗野墨黑方块+黄芯方↔菱形、瑞士2.0黑白反转+2px 黑框、赛博白+粉；颜色改硬切不走渐变",
       "noteEn": "Boot loader reverted from the dot-matrix experiment back to the 1:1 demo motion, now themed: brutal ink block + yellow core (square↔diamond), paper monochrome inversion with a 2px outline, cyber white + pink. Colors snap instead of blending."
-    },
-    {
-      "version": "7.93.9",
-      "date": "2026-12-19",
-      "note": "启动加载动画改成程序化字符点阵：9×5 方块飞入拼合→对角扫描→依次擦除，零图片零外部脚本，颜色随主题（--ldr-c），省电模式静态化",
-      "noteEn": "Boot loader rebuilt as procedural dot-matrix: 9×5 blocks fly in and assemble, then a diagonal scan and a staggered erase. No images, no external scripts, theme-aware color."
     }
   ]
 }

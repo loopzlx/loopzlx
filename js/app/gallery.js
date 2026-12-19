@@ -8,12 +8,12 @@
     if (!stage) return;
 
     var ITEMS = [
-        { zh: 'osu! 复刻', en: 'osu! Clone', art: 'osu-kernel', act: function () { window.OsuWarp && window.OsuWarp.open(); } },
-        { zh: 'GameHub', en: 'GameHub', art: 'game-hub', act: function () { window.GameHubWarp && window.GameHubWarp.open(); } },
-        { zh: 'Celeste 复刻 + 编辑器', en: 'Celeste Clone + Editor', art: 'celeste-layer', act: function () { window.CelesteWarp && window.CelesteWarp.open(); } },
-        { zh: 'Tools 工具箱', en: 'Toolbox', art: 'cyber-terminal', act: function () { window.ToolsWarp && window.ToolsWarp.open(); } },
-        { zh: 'Celeste Wiki', en: 'Celeste Wiki', art: 'wiki', act: function () { location.href = 'html/wiki/wiki.html'; } },
-        { zh: '存档码', en: 'Save Code', art: 'neural-matrix', act: function () { location.href = 'html/glyph/index.html'; } }
+        { zh: 'osu! 复刻', en: 'osu! Kernel', art: 'osu-kernel', act: 'osu' },
+        { zh: 'GameHub', en: 'Game Hub', art: 'game-hub', act: 'gamehub' },
+        { zh: 'Celeste 复刻 + 编辑器', en: 'Celeste Layer', art: 'celeste-layer', act: 'celeste' },
+        { zh: 'Cyber Terminal', en: 'Cyber Terminal', art: 'cyber-terminal', act: 'terminal' },
+        { zh: '版本日志', en: 'Build Log', art: 'neural-matrix', act: 'changelog' },
+        { zh: 'Celeste Wiki', en: 'Celeste Wiki', art: 'wiki', act: 'wiki' }
     ];
 
     var N = ITEMS.length;
@@ -48,7 +48,7 @@
             var idx = cards.indexOf(el);
             var front = frontIndex();
             if (idx !== front) { goTo(idx); return; }
-            try { it.act(); } catch (err) {}
+            if (window.__lzxProjectAction) window.__lzxProjectAction(it.act);
         });
         el.addEventListener('keydown', function (e) {
             if (e.key !== 'Enter' && e.key !== ' ') return;

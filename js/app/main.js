@@ -275,6 +275,8 @@
         celeste: () => window.CelesteWarp && window.CelesteWarp.open(),
         gamehub: () => window.GameHubWarp && window.GameHubWarp.open()
     };
+    /* 给首页 Gallery 复用同一套动作，避免两处各写一份 */
+    window.__lzxProjectAction = (k) => { const fn = PROJECT_ACTIONS[k]; if (fn) { try { fn(); } catch (e) {} } };
 
     let typingWords = config.en.words;
     let typeTimer = null, wI = 0, cI = 0, isDeleting = false;
