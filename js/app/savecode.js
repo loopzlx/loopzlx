@@ -476,16 +476,12 @@
         });
         document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !wrap.hidden) close(); });
 
-        /* 控制台全屏：面板铺满屏幕，长列表（存档 / 自检）看起来舒服得多 */
-        var FULL_KEY = 'lzx.console.full';
-        function toggleFull(force) {
-            var on = typeof force === 'boolean' ? force : !wrap.classList.contains('is-full');
-            wrap.classList.toggle('is-full', on);
-            try { localStorage.setItem(FULL_KEY, on ? '1' : '0'); } catch (e) {}
-            var b = wrap.querySelector('.lzx-tool-full');
-            if (b) b.textContent = on ? '⤡' : '⛶';
-        }
-        try { if (localStorage.getItem(FULL_KEY) === '1') toggleFull(true); } catch (e) {}
+        /* 控制台固定全屏覆盖：不再有窗口态，也没有缩放按钮 */
+        wrap.classList.add('is-full');
+        var fullBtn = wrap.querySelector('.lzx-tool-full');
+        if (fullBtn) fullBtn.remove();
+        function toggleFull() { wrap.classList.add('is-full'); }
+        try { localStorage.removeItem('lzx.console.full'); } catch (e) {}
 
         switchTab(curTab);
     }

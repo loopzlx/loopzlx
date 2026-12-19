@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:core v7.91.14 — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:core v7.92.0 — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/achievements.js、js/app/site-nav.js、js/app/oauth.js、js/app/leaderboard.js、js/app/audio-player.js、js/app/main.js、js/app/cmdk.js */
 /* ==== js/app/achievements.js ==== */
 /* achievements.js —— 跨模块成就系统
@@ -199,10 +199,10 @@
     var NAV = [
         { icon: 'fa-dice',    en: 'GameHub · osu!',          zh: '游戏中心 · osu!',  href: '#gamehub', attrs: { 'data-gamehub-open': '' } },
         { icon: 'fa-toolbox', en: 'Tools',                   zh: '工具',           type: 'button',   attrs: { 'data-tools-open': '' } },
-        { icon: 'fa-terminal',en: 'Glyph Engine',            zh: '字符引擎',       href: 'html/glyph/index.html', target: '_blank' },
+        { icon: 'fa-terminal',en: 'Glyph Engine',            zh: '字符引擎',       type: 'button',   attrs: { 'data-glyph-open': '' } },
         { icon: 'fa-book',   en: 'Blog',                     zh: '博客',           href: '#blog',    attrs: { 'data-blog-open': '' } },
         { icon: 'fa-book',   en: 'Celeste Wiki',             zh: '蔚蓝百科',       href: 'html/wiki/wiki.html', target: '_blank' },
-        { icon: 'fa-user',   en: 'About me · Guestbook',     zh: '关于我 · 留言板', href: 'html/about/about.html' },
+        { icon: 'fa-user',   en: 'About me · Guestbook',     zh: '关于我 · 留言板', type: 'button',   attrs: { 'data-about-open': '' } },
         { icon: 'fa-sliders',en: 'Console',                  zh: '控制台',         href: '#about',  attrs: { 'data-lzx-tool': 'about' } }
     ];
 
@@ -2500,6 +2500,14 @@ window.CyberAudioPlayer = (function () {
             if (window.BlogWarp) { window.BlogWarp.open(); addLog('Warp: blog mounted (in-page)'); }
             else { addLog('Error: blog offline'); }
         },
+        '/glyph': () => {
+            if (window.GlyphWarp) { window.GlyphWarp.open(); addLog('Warp: glyph engine mounted (in-page)'); }
+            else { addLog('Error: glyph offline'); }
+        },
+        '/about': () => {
+            if (window.AboutWarp) { window.AboutWarp.open(); addLog('Warp: about mounted (in-page)'); }
+            else { addLog('Error: about offline'); }
+        },
         '/s': (arg) => { searchSite(arg); },
         '/search': (arg) => { searchSite(arg); },
         '/admin': () => {
@@ -2790,6 +2798,8 @@ window.CyberAudioPlayer = (function () {
         '/s': '站内搜索：博客文章 + 全站页面（/s 关键词）',
         '/search': '同上，/search 关键词',
         '/blog': '打开博客（文章列表 + 评论）',
+        '/glyph': '打开字符引擎（站内覆盖层）',
+        '/about': '打开关于我与留言板（站内覆盖层）',
         '/admin': '站长入口（本地标记）',
         '/errors': '查看最近的页面错误（/errors clear 清空）',
         '/remind': '存档导出提醒（/remind on|off|天数）',
@@ -3658,6 +3668,10 @@ window.CyberAudioPlayer = (function () {
             } else if (a.type === 'game') {
                 var gm = document.querySelector('[data-gamehub-open]');
                 if (gm) gm.click(); else location.hash = '#gamehub';
+            } else if (a.v === 'html/glyph/index.html' || a.v === 'html/about/about.html') {
+                /* 这两个页面已经改成站内覆盖层：能点入口就点，点不到才退回整页跳转 */
+                var trig = a.v.indexOf('glyph') > -1 ? document.querySelector('[data-glyph-open]') : document.querySelector('[data-about-open]');
+                if (trig) trig.click(); else location.href = a.v;
             } else if (a.type === 'blog') {
                 var b = document.querySelector('[data-blog-open]');
                 if (b) b.click(); else location.href = 'blog/index.html';

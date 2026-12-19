@@ -1,7 +1,13 @@
 {
-  "version": "7.91.14",
+  "version": "7.92.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.92.0",
+      "date": "2026-12-19",
+      "note": "字符引擎与关于我改成站内覆盖层，不再跳页面；字符引擎支持中英文与手机横滑分类；控制台改成常驻全屏",
+      "noteEn": "Glyph Engine and About me now open as in-page overlays; Glyph Engine supports ZH/EN and a mobile tab strip; Console is a full-screen view"
+    },
     {
       "version": "7.91.14",
       "date": "2026-12-19",

@@ -14,6 +14,10 @@
             'guest.desc': 'Messages live in GitHub Issues. Sign in with GitHub to post; you can react (like) and reply. Only the latest 8 show by default — the rest are folded.',
             'guest.total': '{n} messages in total', 'guest.total0': 'No messages yet', 'qr.scan': 'Scan to open: {x}', 'qq.note': 'QQ group {n} (copyable)', 'copy': 'Copy', 'copied': 'Copied', 'qr': 'QR' }
     };
+    /* 站内覆盖层内嵌：?embed=1 隐藏自带头栏（关闭交给父页面的 ✕ / ESC），?lang= 指定语言 */
+    var Q = new URLSearchParams(location.search);
+    if (Q.get('embed') === '1') document.body.classList.add('ab-embed');
+    if (Q.get('lang') && window.BlogI18n) { try { BlogI18n.set(Q.get('lang')); } catch (e) {} }
     var lang = (window.BlogI18n && BlogI18n.lang) || 'zh';
     function t(k, v) { var s = (D[lang] && D[lang][k]) || D.zh[k] || k; if (v) for (var x in v) s = s.split('{' + x + '}').join(v[x]); return s; }
     function applyI18n() {

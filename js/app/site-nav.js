@@ -18,10 +18,10 @@
     var NAV = [
         { icon: 'fa-dice',    en: 'GameHub · osu!',          zh: '游戏中心 · osu!',  href: '#gamehub', attrs: { 'data-gamehub-open': '' } },
         { icon: 'fa-toolbox', en: 'Tools',                   zh: '工具',           type: 'button',   attrs: { 'data-tools-open': '' } },
-        { icon: 'fa-terminal',en: 'Glyph Engine',            zh: '字符引擎',       href: 'html/glyph/index.html', target: '_blank' },
+        { icon: 'fa-terminal',en: 'Glyph Engine',            zh: '字符引擎',       type: 'button',   attrs: { 'data-glyph-open': '' } },
         { icon: 'fa-book',   en: 'Blog',                     zh: '博客',           href: '#blog',    attrs: { 'data-blog-open': '' } },
         { icon: 'fa-book',   en: 'Celeste Wiki',             zh: '蔚蓝百科',       href: 'html/wiki/wiki.html', target: '_blank' },
-        { icon: 'fa-user',   en: 'About me · Guestbook',     zh: '关于我 · 留言板', href: 'html/about/about.html' },
+        { icon: 'fa-user',   en: 'About me · Guestbook',     zh: '关于我 · 留言板', type: 'button',   attrs: { 'data-about-open': '' } },
         { icon: 'fa-sliders',en: 'Console',                  zh: '控制台',         href: '#about',  attrs: { 'data-lzx-tool': 'about' } }
     ];
 

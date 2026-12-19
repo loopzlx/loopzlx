@@ -1,5 +1,5 @@
-/* LOOPZLX bundle:loaders v7.91.14 — 由 tools/build-bundles.mjs 生成，别手改。
-   源码：js/loaders/osu.js、js/loaders/gamehub.js、js/loaders/celeste.js、js/loaders/tools.js、js/loaders/blog.js */
+/* LOOPZLX bundle:loaders v7.92.0 — 由 tools/build-bundles.mjs 生成，别手改。
+   源码：js/loaders/osu.js、js/loaders/gamehub.js、js/loaders/celeste.js、js/loaders/tools.js、js/loaders/blog.js、js/loaders/frames.js */
 /* ==== js/loaders/osu.js ==== */
 /* js/loaders/osu.js —— 把 html/osu/osu.html 片段以覆盖层方式注入主页，不跳转页面
    触发：指令栏 `warp osu` / 任意带 data-osu-open 的入口。 */
@@ -16,7 +16,7 @@
     ];
     var JSZIP = ['js/vendor/jszip.min.js'];   /* 已本地化，不再回退 CDN */
 
-    var VER = '?v=7.91.13';
+    var VER = '?v=7.91.14';
 
     /* 强制横屏模块：loader 一载入就预加载（全屏必须趁用户点击的手势内触发） */
     if (!window.MobileLandscape) {
@@ -35,7 +35,7 @@
     function loadScript(src) {
         return new Promise(function (resolve, reject) {
             var s = document.createElement('script');
-            s.src = src + '?v=7.91.13';  /* 版本号：避免浏览器拿旧的缓存脚本 */
+            s.src = src + '?v=7.91.14';  /* 版本号：避免浏览器拿旧的缓存脚本 */
             s.async = false;
             s.onload = function () { resolve(); };
             s.onerror = function () { reject(new Error('script fail: ' + src)); };
@@ -50,7 +50,7 @@
         if (document.querySelector('link[data-osu-css]')) return;
         var l = document.createElement('link');
         l.rel = 'stylesheet';
-        l.href = CSS_PATH + '?v=7.91.13';
+        l.href = CSS_PATH + '?v=7.91.14';
         l.setAttribute('data-osu-css', '1');
         document.head.appendChild(l);
     }
@@ -251,7 +251,7 @@
     function loadScript(src) {
         return new Promise(function (resolve, reject) {
             var s = document.createElement('script');
-            s.src = src + '?v=7.91.13';  /* 版本号：避免浏览器拿旧的缓存脚本 */
+            s.src = src + '?v=7.91.14';  /* 版本号：避免浏览器拿旧的缓存脚本 */
             s.async = false;
             s.onload = function () { resolve(); };
             s.onerror = function () { reject(new Error('script fail: ' + src)); };
@@ -414,7 +414,7 @@
         'js/celeste/celeste-boot.js',
         'js/celeste/celeste-editor.js'
     ];
-    var VER = '?v=7.91.13';
+    var VER = '?v=7.91.14';
 
     var loaded = false;
     var isOpen = false;
@@ -569,7 +569,7 @@
     if (!layer) return;
 
     var THEMES = ['theme-cyber', 'theme-sweet-pink', 'theme-sunset', 'theme-ocean', 'theme-paper'];
-    var CSS_HREF = 'css/tools.css?v=7.91.13';
+    var CSS_HREF = 'css/tools.css?v=7.91.14';
     var home = document.getElementById('tools-home');
     var backBtn = document.getElementById('tools-back');
     var themeBtn = document.getElementById('tools-theme');
@@ -827,4 +827,161 @@
     });
 
     window.BlogWarp = { open: open, close: close, toggle: toggle, isOpen: function () { return isOpen; } };
+})();
+;
+/* ==== js/loaders/frames.js ==== */
+/* js/loaders/frames.js —— 字符引擎 / About 两个站内覆盖层（同源 iframe，不跳转）
+ *
+ * 与 Blog 覆盖层同一套外壳（#xxx-layer.lzx-layer + 右下角 ✕ / ESC 关闭），
+ * 区别是这两个子页要跟站点同步主题与语言：
+ *   父 → 子  {type:'lzx-vpn-site-palette', theme, vars}   （glyph 直接套用 CSS 变量）
+ *            {type:'lzx-vpn-lang', lang}                  （glyph 就地切中英文）
+ *            {type:'lzx-embed', embedded:true}            （子页隐藏自带的返回 / 头栏）
+ *   子 → 父  {type:'lzx-overlay-close'}                   （子页里的关闭按钮）
+ * About 页自带的 i18n 只在载入时读一次，所以语言 / 主题变化时重载 iframe（4.7K，无感）。
+ *
+ * 对外：window.GlyphWarp | window.AboutWarp = { open, close, toggle, isOpen }
+ */
+(function () {
+    'use strict';
+
+    function lang() { try { return localStorage.getItem('lzx.lang') === 'zh' ? 'zh' : 'en'; } catch (e) { return 'en'; } }
+
+    function vars() {
+        var cs = getComputedStyle(document.documentElement);
+        var g = function (n) { return cs.getPropertyValue(n).trim(); };
+        return {
+            primary: g('--primary'), secondary: g('--secondary'), bg: g('--bg-base'), text: g('--text-main'),
+            muted: g('--text-muted'), glass: g('--glass-bg'), border: g('--glass-border'), grid: g('--grid-color')
+        };
+    }
+
+    function theme() {
+        var T = ['theme-cyber', 'theme-sweet-pink', 'theme-sunset', 'theme-ocean', 'theme-paper'];
+        for (var i = 0; i < T.length; i++) if (document.documentElement.classList.contains(T[i])) return T[i];
+        return 'theme-cyber';
+    }
+
+    /* ---------- 一个覆盖层的通用壳 ---------- */
+    function makeLayer(opt) {
+        var layer = document.getElementById(opt.layerId);
+        var slot = document.getElementById(opt.slotId);
+        if (!layer || !slot) return null;
+
+        var frame = null;
+        var isOpen = false;
+        var lastFocus = null;
+
+        function src() {
+            return opt.src + '?embed=1&lang=' + lang() + (opt.themeQuery ? '&theme=' + theme() : '');
+        }
+
+        function ensure() {
+            if (frame) {
+                if (opt.reloadOnChange && frame.getAttribute('data-src') !== src()) {
+                    frame.setAttribute('data-src', src());
+                    frame.removeAttribute('data-loaded');
+                    frame.src = src();
+                }
+                return frame;
+            }
+            frame = document.createElement('iframe');
+            frame.title = opt.title;
+            frame.setAttribute('allow', 'clipboard-write; fullscreen; autoplay; camera; microphone');
+            frame.style.cssText = 'width:100%;height:100%;border:0;display:block;background:var(--bg-base,#0a0a0b)';
+            frame.addEventListener('load', function () {
+                frame.setAttribute('data-loaded', '1');
+                sync();
+            });
+            frame.setAttribute('data-src', src());
+            frame.src = src();
+            slot.appendChild(frame);
+            return frame;
+        }
+
+        function sync() {
+            if (!frame || !frame.contentWindow) return;
+            if (opt.reloadOnChange) {
+                if (frame.getAttribute('data-src') !== src()) {
+                    frame.setAttribute('data-src', src());
+                    frame.removeAttribute('data-loaded');
+                    frame.src = src();
+                }
+                return;
+            }
+            if (frame.getAttribute('data-loaded') !== '1') return;
+            try {
+                frame.contentWindow.postMessage({ type: 'lzx-vpn-lang', lang: lang() }, '*');
+                /* 字符引擎是深色画布工具，不套站点配色（浅色主题下字幕会看不清），只同步语言 */
+                if (opt.palette) frame.contentWindow.postMessage({ type: 'lzx-vpn-site-palette', theme: theme(), vars: vars() }, '*');
+                frame.contentWindow.postMessage({ type: 'lzx-embed', embedded: true }, '*');
+            } catch (e) {}
+        }
+
+        function open() {
+            if (isOpen) { sync(); return; }
+            lastFocus = document.activeElement;
+            ensure();
+            isOpen = true;
+            layer.classList.add('is-open');
+            layer.setAttribute('aria-hidden', 'false');
+            document.body.classList.add(opt.bodyClass);
+            if (window.LZXNav && window.LZXNav.closeMenu) window.LZXNav.closeMenu(true);
+            var cmd = document.getElementById('danmaku-input');
+            if (cmd) cmd.blur();
+            try { layer.focus({ preventScroll: true }); } catch (e) {}
+            window.dispatchEvent(new CustomEvent('lzx:overlay', { detail: { open: true, by: opt.key } }));
+            if (window.addLog) window.addLog('System: ' + opt.key + ' mounted (in-page)');
+        }
+
+        function close() {
+            if (!isOpen) return;
+            isOpen = false;
+            layer.classList.remove('is-open');
+            layer.setAttribute('aria-hidden', 'true');
+            document.body.classList.remove(opt.bodyClass);
+            window.dispatchEvent(new CustomEvent('lzx:overlay', { detail: { open: false, by: opt.key } }));
+            if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch (e) {} }
+            if (window.addLog) window.addLog('System: ' + opt.key + ' unmounted');
+        }
+
+        function toggle() { isOpen ? close() : open(); }
+
+        document.addEventListener('click', function (e) {
+            var hit = e.target.closest && e.target.closest('[data-' + opt.key + '-open]');
+            if (!hit) return;
+            e.preventDefault();
+            open();
+        });
+        document.addEventListener('click', function (e) {
+            var hit = e.target.closest && e.target.closest('[data-' + opt.key + '-close]');
+            if (!hit) return;
+            e.preventDefault();
+            close();
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key !== 'Escape' || !isOpen) return;
+            var tg = (e.target.tagName || '').toLowerCase();
+            if (tg === 'input' || tg === 'textarea' || e.target.isContentEditable) return;
+            close();
+        });
+        window.addEventListener('message', function (e) {
+            if (e.origin !== location.origin) return;
+            if (e.data && e.data.type === 'lzx-overlay-close') close();
+        });
+        window.addEventListener('lzx-language-change', function () { if (isOpen) sync(); });
+        new MutationObserver(function () { if (isOpen) sync(); })
+            .observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+
+        return { open: open, close: close, toggle: toggle, isOpen: function () { return isOpen; } };
+    }
+
+    window.GlyphWarp = makeLayer({
+        key: 'glyph', layerId: 'glyph-layer', slotId: 'glyph-slot', bodyClass: 'glyph-open',
+        src: 'html/glyph/index.html', title: 'Glyph Engine · 字符引擎', reloadOnChange: false, palette: false
+    });
+    window.AboutWarp = makeLayer({
+        key: 'about', layerId: 'about-layer', slotId: 'about-slot', bodyClass: 'about-open',
+        src: 'html/about/about.html', title: 'About · LOOPZLX', reloadOnChange: true
+    });
 })();

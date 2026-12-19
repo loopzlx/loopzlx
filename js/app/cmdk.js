@@ -319,6 +319,10 @@
             } else if (a.type === 'game') {
                 var gm = document.querySelector('[data-gamehub-open]');
                 if (gm) gm.click(); else location.hash = '#gamehub';
+            } else if (a.v === 'html/glyph/index.html' || a.v === 'html/about/about.html') {
+                /* 这两个页面已经改成站内覆盖层：能点入口就点，点不到才退回整页跳转 */
+                var trig = a.v.indexOf('glyph') > -1 ? document.querySelector('[data-glyph-open]') : document.querySelector('[data-about-open]');
+                if (trig) trig.click(); else location.href = a.v;
             } else if (a.type === 'blog') {
                 var b = document.querySelector('[data-blog-open]');
                 if (b) b.click(); else location.href = 'blog/index.html';

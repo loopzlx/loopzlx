@@ -792,32 +792,30 @@ html.theme-paper .playlist-panel { background-color: #fff; }
 .sleep-opts button:hover { border-color: var(--primary); color: var(--primary); }
 .sleep-opts button.on { color: var(--primary); border-color: color-mix(in srgb, var(--primary) 55%, transparent); background: color-mix(in srgb, var(--primary) 12%, transparent); }
 
-/* ---- v5.2 工具箱（关于 / 存档码 / 自检）+ 无障碍 ---- */
-.lzx-tool { position: fixed; inset: 0; z-index: 9000; display: flex; align-items: center; justify-content: center;
-    background: rgba(0,0,0,.62); backdrop-filter: none; padding: 20px; }
+/* ---- 控制台：常驻全屏覆盖（v7.92 重做，去掉弹窗观感） ---- */
+.lzx-tool { position: fixed; inset: 0; z-index: 9000; display: block; padding: 0; background: var(--bg-base); }
 .lzx-tool[hidden] { display: none; }
-.lzx-tool-box { width: min(680px, 100%); max-height: 86vh; display: flex; flex-direction: column;
-    background: var(--bg-base); border: 1px solid var(--glass-border); border-radius: 16px; overflow: hidden;
-    box-shadow: 0 24px 70px rgba(0,0,0,.55); }
-.lzx-tool-head { display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    padding: 12px 14px; border-bottom: 1px solid var(--glass-border); background: rgba(0,0,0,.18); }
-.lzx-tool-tabs { display: flex; gap: 6px; }
-.lzx-tool-tabs button { font-family: 'Share Tech Mono', monospace; font-size: 11px; letter-spacing: 0.16em;
-    padding: 7px 14px; border-radius: 999px; border: 1px solid transparent; background: transparent;
-    color: var(--text-muted); cursor: pointer; transition: all .2s; }
-.lzx-tool-tabs button.on { border-color: var(--primary); color: var(--primary); background: rgba(138,43,226,.1); }
-.lzx-tool-full { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--glass-border);
-    background: transparent; color: var(--text-muted); font-size: 14px; line-height: 1; cursor: pointer; transition: all .2s; margin-left: auto; }
-.lzx-tool-full:hover { border-color: var(--secondary); color: var(--secondary); }
-/* 全屏控制台：面板铺满屏幕，头栏吸顶、正文自己滚 */
-.lzx-tool.is-full { padding: 0; }
-.lzx-tool.is-full .lzx-tool-box { width: 100%; height: 100%; max-height: none; border-radius: 0; border: 0; }
-.lzx-tool.is-full .lzx-tool-body { padding: 22px clamp(16px, 4vw, 48px) 40px; }
-.lzx-tool.is-full .lzx-code { min-height: 220px; }
-.lzx-tool-x { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--glass-border);
-    background: transparent; color: var(--text-muted); font-size: 18px; line-height: 1; cursor: pointer; transition: all .2s; }
-.lzx-tool-x:hover { border-color: var(--secondary); color: var(--secondary); transform: rotate(90deg); }
-.lzx-tool-body { padding: 18px; overflow: auto; }
+.lzx-tool-box { display: flex; flex-direction: column; width: 100%; height: 100%;
+    background: var(--bg-base); border: 0; border-radius: 0; box-shadow: none; overflow: hidden; }
+.lzx-tool-head { flex: none; display: flex; align-items: center; gap: 20px; height: 56px;
+    padding: 0 clamp(14px, 3vw, 28px); border-bottom: 1px solid var(--glass-border);
+    background: color-mix(in srgb, var(--bg-base) 90%, var(--text-main)); }
+.lzx-co-title { flex: none; font-family: 'Share Tech Mono', monospace; font-size: 12px;
+    letter-spacing: 0.22em; color: var(--text-main); }
+.lzx-tool-tabs { flex: 1; min-width: 0; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+.lzx-tool-tabs::-webkit-scrollbar { display: none; }
+.lzx-tool-tabs button { flex: none; height: 56px; padding: 0 14px; border: 0; border-bottom: 1px solid transparent;
+    border-radius: 0; background: transparent; color: var(--text-muted); cursor: pointer; white-space: nowrap;
+    font-family: 'Share Tech Mono', monospace; font-size: 11px; letter-spacing: 0.14em;
+    transition: color .16s, border-color .16s; }
+.lzx-tool-tabs button:hover { color: var(--text-main); }
+.lzx-tool-tabs button.on { color: var(--primary); border-bottom-color: var(--primary); }
+.lzx-tool-x { flex: none; width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--glass-border);
+    background: transparent; color: var(--text-muted); font-size: 18px; line-height: 1; cursor: pointer;
+    transition: color .16s, border-color .16s; }
+.lzx-tool-x:hover { border-color: var(--primary); color: var(--primary); }
+.lzx-tool-body { flex: 1; width: 100%; max-width: 1080px; margin: 0 auto; overflow: auto;
+    padding: clamp(18px, 3vw, 34px) clamp(14px, 3vw, 40px) 56px; }
 .lzx-tool-pane { display: flex; flex-direction: column; gap: 16px; }
 .lzx-about-hero { display: flex; flex-direction: column; gap: 4px; }
 .lzx-about-hero b { font-family: Orbitron, sans-serif; font-size: 26px; letter-spacing: 0.16em; color: var(--text-main); }
@@ -881,10 +879,10 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, input:focu
 body.lzx-tool-open { overflow: hidden; }
 
 @media (max-width: 640px) {
-    .lzx-tool { padding: 10px; }
-    .lzx-tool-box { max-height: 92vh; border-radius: 12px; }
-    .lzx-tool-body { padding: 14px; }
-    .lzx-tool-tabs button { padding: 6px 10px; font-size: 10px; letter-spacing: 0.12em; }
+    .lzx-tool-head { height: 52px; gap: 12px; }
+    .lzx-co-title { display: none; }
+    .lzx-tool-tabs button { height: 52px; padding: 0 11px; font-size: 10px; letter-spacing: 0.1em; }
+    .lzx-tool-body { padding: 18px 14px 44px; }
     .lzx-diag-row { grid-template-columns: 16px 96px 1fr; font-size: 10px; padding: 7px 10px; }
     .lzx-about-hero b { font-size: 20px; }
 }
@@ -1611,23 +1609,33 @@ html.theme-paper .gh-log, html.theme-paper .tools-log { background: #fff; border
 .gh-stack-name { text-align: left; }
 
 /* ---- Blog 页内覆盖层（不跳转，同源 iframe） ---- */
-#blog-layer {
+#blog-layer, #glyph-layer, #about-layer {
   position: fixed; inset: 0; z-index: 68;
   opacity: 0; visibility: hidden; pointer-events: none;
   transition: opacity .26s ease, visibility .26s ease;
   background: var(--bg-base, #050208);
 }
-#blog-layer.is-open { opacity: 1; visibility: visible; pointer-events: auto; }
-#blog-slot { position: absolute; inset: 0; }
+#blog-layer.is-open, #glyph-layer.is-open, #about-layer.is-open { opacity: 1; visibility: visible; pointer-events: auto; }
+#blog-slot, #glyph-slot, #about-slot { position: absolute; inset: 0; }
+#glyph-slot iframe, #about-slot iframe { display: block; width: 100%; height: 100%; border: 0; }
 .lzx-layer-close {
   position: fixed; right: 16px; bottom: 16px; z-index: 72;
-  width: 36px; height: 36px; border-radius: 50%;
-  border: 1px solid rgba(255,255,255,.18); background: rgba(0,0,0,.45);
-  color: #fff; font-size: 14px; line-height: 1; cursor: pointer;
+  display: flex; align-items: center; gap: 7px; height: 34px; padding: 0 12px;
+  border-radius: 999px; font: 500 12px/1 'Share Tech Mono', ui-monospace, monospace; letter-spacing: .12em;
+  border: 1px solid rgba(255,255,255,.18); background: rgba(0,0,0,.55);
+  color: #fff; cursor: pointer;
   -webkit-backdrop-filter: none; backdrop-filter: none;
 }
+.lzx-layer-close span { font-size: 10px; color: rgba(255,255,255,.5); letter-spacing: .16em; }
+/* 这两个覆盖层的子页自己占满整屏，关闭键放右上角，避开底部正文与提示 */
+#glyph-layer .lzx-layer-close, #about-layer .lzx-layer-close { top: 11px; right: 12px; bottom: auto; }
+.lzx-layer-close i { font-size: 12px; }
 .lzx-layer-close:hover { border-color: var(--primary, #8a2be2); }
-body.blog-open #app > :not(#blog-layer) { content-visibility: hidden; }
+/* 覆盖层打开时把背景内容挂起：省掉后面那些装饰动画的重排重绘 */
+body.blog-open #app > :not(#blog-layer),
+body.glyph-open #app > :not(#glyph-layer),
+body.about-open #app > :not(#about-layer) { content-visibility: hidden; }
+body.blog-open, body.glyph-open, body.about-open { overflow: hidden; }
 
 /* ---- 简洁化：覆盖层去掉装饰性大标题 / 置顶角标 / 调试日志 ---- */
 /* de-ai-ui：大标题换成一行小标题，内容从顶部排，不再垂直漂浮 */
@@ -1719,7 +1727,6 @@ html.theme-paper .lzx-lb-me img, html.theme-paper .lzx-lb li img { border-radius
 
 /* 控制台（原 About / Diag 面板） */
 .lzx-co-title { font-family: 'Share Tech Mono', monospace; letter-spacing: 0.16em; font-size: 12px; color: var(--primary); margin-right: 12px; }
-.lzx-tool-tabs { flex-wrap: wrap; }
 .lzx-co { display: flex; flex-direction: column; gap: 10px; }
 .lzx-co-t { font-family: 'Share Tech Mono', monospace; font-size: 10px; letter-spacing: 0.16em; color: var(--text-muted); margin-top: 6px; }
 .lzx-co-themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }

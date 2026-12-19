@@ -1,6 +1,12 @@
 {
-  "version": "7.91.14",
+  "version": "7.92.0",
   "items": [
+    {
+      "version": "7.92.0",
+      "date": "2026-12-19",
+      "note": "字符引擎与关于我改成站内覆盖层，不再跳页面；字符引擎支持中英文与手机横滑分类；控制台改成常驻全屏",
+      "noteEn": "Glyph Engine and About me now open as in-page overlays; Glyph Engine supports ZH/EN and a mobile tab strip; Console is a full-screen view"
+    },
     {
       "version": "7.91.14",
       "date": "2026-12-19",
@@ -12,12 +18,6 @@
       "date": "2026-12-19",
       "note": "工具新增「格式转换」：图片转 ICO（多尺寸单文件）、图片转 SVG（色块矢量化 / 原图嵌入 / SVG 直通）、视频转 GIF（逐帧精确取帧、色数·抖动·调色板可选、支持取消）；顺手补上 GIF 循环标记，之前导出的动图只播一次",
       "noteEn": "New Convert tool: image to multi-size ICO, image to SVG (colour-block tracing / bitmap embed / pass-through), video to GIF with exact frame grabbing, colour count, dithering and palette options plus cancel; also fixed the missing GIF loop flag so exported clips no longer play once"
-    },
-    {
-      "version": "7.91.12",
-      "date": "2026-12-19",
-      "note": "去掉开局 3-2-1 倒计时；谱面背景改用谱面自己的图（之前一直是默认底图）",
-      "noteEn": "removed the 3-2-1 start countdown; in-game background now uses each beatmap's own image instead of the default one"
     }
   ]
 }

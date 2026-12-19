@@ -298,6 +298,22 @@
     <button type="button" class="lzx-layer-close" data-blog-close aria-label="关闭博客">✕</button>
 </div>
 
+<!-- 字符引擎覆盖层（同源 iframe 内嵌 html/glyph/index.html，不跳转） -->
+<div id="glyph-layer" class="lzx-layer" aria-hidden="true" aria-label="Glyph Engine" role="dialog" tabindex="-1">
+    <div id="glyph-slot"></div>
+    <button type="button" class="lzx-layer-close" data-glyph-close aria-label="关闭字符引擎 / Close">
+        <i class="fas fa-xmark" aria-hidden="true"></i><span>ESC</span>
+    </button>
+</div>
+
+<!-- About 覆盖层（同源 iframe 内嵌 html/about/about.html，不跳转） -->
+<div id="about-layer" class="lzx-layer" aria-hidden="true" aria-label="About me" role="dialog" tabindex="-1">
+    <div id="about-slot"></div>
+    <button type="button" class="lzx-layer-close" data-about-close aria-label="关闭关于我 / Close">
+        <i class="fas fa-xmark" aria-hidden="true"></i><span>ESC</span>
+    </button>
+</div>
+
 <!-- Celeste 覆盖层（片段 html/celeste/celeste.html 由 js/loaders/celeste.js 懒加载注入） -->
 <div id="celeste-layer" aria-hidden="true" aria-label="Celeste">
     <div id="celeste-slot"></div>
@@ -314,7 +330,7 @@
         <div class="log-head">
             <span class="log-dots" aria-hidden="true"><i></i><i></i><i></i></span>
             <span class="log-title" data-i18n="console">CONSOLE</span>
-            <span id="kernel-ver" class="log-ver">KERNEL_V7.91.14_OS</span>
+            <span id="kernel-ver" class="log-ver">KERNEL_V7.92.0_OS</span>
             <span class="log-head-mid" data-i18n="system_output">SYSTEM OUTPUT</span>
             <span id="log-mode">STABLE</span>
             <button type="button" id="log-clear" class="log-clear" data-i18n="clear">CLEAR</button>

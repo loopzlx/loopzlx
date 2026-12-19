@@ -885,6 +885,14 @@
             if (window.BlogWarp) { window.BlogWarp.open(); addLog('Warp: blog mounted (in-page)'); }
             else { addLog('Error: blog offline'); }
         },
+        '/glyph': () => {
+            if (window.GlyphWarp) { window.GlyphWarp.open(); addLog('Warp: glyph engine mounted (in-page)'); }
+            else { addLog('Error: glyph offline'); }
+        },
+        '/about': () => {
+            if (window.AboutWarp) { window.AboutWarp.open(); addLog('Warp: about mounted (in-page)'); }
+            else { addLog('Error: about offline'); }
+        },
         '/s': (arg) => { searchSite(arg); },
         '/search': (arg) => { searchSite(arg); },
         '/admin': () => {
@@ -1175,6 +1183,8 @@
         '/s': '站内搜索：博客文章 + 全站页面（/s 关键词）',
         '/search': '同上，/search 关键词',
         '/blog': '打开博客（文章列表 + 评论）',
+        '/glyph': '打开字符引擎（站内覆盖层）',
+        '/about': '打开关于我与留言板（站内覆盖层）',
         '/admin': '站长入口（本地标记）',
         '/errors': '查看最近的页面错误（/errors clear 清空）',
         '/remind': '存档导出提醒（/remind on|off|天数）',

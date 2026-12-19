@@ -50,3 +50,8 @@ html.theme-paper .ab-hero h1 { letter-spacing: -.04em; }
 html.theme-paper .ab-sec h2 { border-top: 4px solid #0a0a0a; padding-top: 10px; }
 
 .ab-upload[hidden], .ab-tok[hidden], #ab-owner-btn[hidden], .ab-more[hidden], .bl-cm-more[hidden] { display: none !important; }
+
+/* 站内覆盖层内嵌（?embed=1）：隐藏自带头栏，正文直接从顶部开始，底部给关闭按钮留位置 */
+body.ab-embed .bl-top { display: none; }
+body.ab-embed .bl-main { padding-top: clamp(20px, 3.5vw, 44px); }
+body.ab-embed .bl-foot { padding-bottom: 72px; }

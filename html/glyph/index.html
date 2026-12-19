@@ -10,6 +10,7 @@
   --line:rgba(255,255,255,.065);
   --ink:#F4F4F5; --ink2:#A1A1AA; --dim:#71717A;
   --acc:#C3CF6B;
+  --stage:#060607;
   --r-md:10px; --r-sm:8px;
   --font:"Inter","Plus Jakarta Sans","PingFang SC","HarmonyOS Sans SC","Noto Sans SC",system-ui,sans-serif;
   --mono:"DM Mono","JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
@@ -51,7 +52,7 @@ nav button i{font-style:normal;font-size:11px;color:var(--dim);width:20px;flex:n
 nav button.on i{color:var(--acc)}
 nav .sep{margin:16px 8px 4px;font-size:11px;font-weight:500;letter-spacing:.10em;color:var(--dim)}
 
-main{flex:1;position:relative;min-width:0;background:#060607}
+main{flex:1;position:relative;min-width:0;background:var(--stage)}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:none}
 canvas.on{display:block}
 .cap{position:absolute;left:16px;bottom:16px;z-index:4;max-width:min(640px,70%);font-size:12.5px;
@@ -76,6 +77,29 @@ canvas.on{display:block}
   header{gap:8px;padding:0 12px}
   .brand span{display:none}
   .cap{left:12px;right:12px;max-width:none;bottom:12px;font-size:11.5px}
+}
+
+/* ---- 覆盖层内嵌（父页面负责关闭按钮） ---- */
+body.embed .back{display:none}
+body.embed header{padding-left:14px;padding-right:78px}
+body.embed{--shadow:none}
+/* ---- 手机：左侧竖栏改成顶部横扫条 ---- */
+@media(max-width:700px){
+  header{height:auto;min-height:48px;flex-wrap:wrap;padding:6px 12px;gap:8px}
+  .wrap{flex-direction:column}
+  nav{width:auto;flex:none;display:flex;align-items:center;gap:6px;padding:8px 10px;
+    border-right:0;border-bottom:1px solid var(--line);overflow-x:auto;overflow-y:hidden;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none}
+  nav::-webkit-scrollbar{display:none}
+  nav .sep{display:none}
+  nav button{flex:none;width:auto;flex-direction:row;align-items:center;gap:6px;padding:6px 11px;
+    font-size:12px;letter-spacing:0;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+  nav button.on{background:color-mix(in srgb, var(--acc) 16%, transparent);border-color:var(--acc);box-shadow:none}
+  nav button i{width:auto;font-size:10px}
+  main{flex:1;min-height:0}
+  .cap{left:10px;right:10px;bottom:10px;max-width:none;max-height:40%;overflow:auto;font-size:11.5px;padding:10px 12px}
+  .hud{gap:6px}
+  #info{display:none}
 }
 </style>
 </head>
@@ -2971,6 +2995,57 @@ const demos = {
   tunnel: glDemo(FRAG_TUNNEL, 'grid', '<b>合成波网格</b> · 屏幕空间反算地平线与透视深度，地面网格 + 落日光轮 + 扫描线，鼠标横向移动视角 <em>· retrowave grid · perspective depth · scanline</em>')
 };
 
+
+/* ---------- 语言 / 主题（站内覆盖层里由站点同步） ---------- */
+const EN_NAME = {"donut": "Donut", "terrain": "Char Sea", "text": "Particle Text", "galaxy": "Galaxy", "video": "Video → Glyph", "fire": "Fireworks", "ray": "Raymarch", "tunnel": "Synthwave", "terrain3d": "Terrain Flight", "text3d": "Extruded Text", "city": "Wireframe City", "fluid": "Fluid Ink", "audio": "Spectrum", "fractal": "Fractal Zoom", "tess": "Tesseract", "boids": "Boids", "sand": "Falling Sand", "reaction": "Reaction–Diff", "fourier": "Fourier Circles", "dblpend": "Double Pendulum", "crt": "CRT Terminal", "pixsort": "Pixel Sort", "snake": "Snake", "camera": "Camera"};
+const EN_CAP = {"donut": "<b>Donut</b> · the classic donut.c: two loops over θ/φ sample a 3D torus, a z-buffer handles occlusion, brightness ramps to characters <em>· z-buffer · luminance ramp · 60fps</em>", "terrain": "<b>Character Sea</b> · screen cells are back-projected onto a ground grid, three sine waves set the swell, lateral slope picks brightness and depth picks the glyph <em>· height field · perspective · wave shading</em>", "text": "<b>Particle Text</b> · “LOOPZLX” is sampled into particles that spring back into place and repel the cursor; character weight follows speed <em>· particle spring · character by velocity</em>", "galaxy": "<b>Character Galaxy</b> · three spiral arms of points spin around Y with perspective projection; depth drives glyph, color and trail <em>· point cloud · depth ramp · motion trail</em>", "video": "<b>Video → Glyphs</b> · drop a GIF / MP4 / WebM, decode it frame by frame into a character matrix, colors follow the source; decoded locally, never uploaded <em>· local decode · per-cell color</em>", "fire": "<b>Character Fireworks</b> · rockets climb trailing sparks, burst into hundreds of glyph sparks at the apex, then fall under gravity, slowed by drag and fading out; click to launch another <em>· particle · gravity · ascii spark</em>", "ray": "<b>Raymarching</b> · an SDF scene inside a fragment shader: a torus plus floating spheres, per-pixel intersection, soft shadows, AO and a fresnel rim <em>· webgl raymarching · SDF · soft shadow</em>", "tunnel": "<b>Synthwave Grid</b> · horizon and perspective depth rebuilt per pixel: ground grid, sun disc, scanlines; move the cursor sideways to steer <em>· retrowave grid · perspective depth · scanline</em>", "terrain3d": "<b>Infinite Terrain Flight</b> · five parallax ridges, each stacking its own frequency and speed; far layers fade into pink haze, near ones sink into silhouette, the camera never stops <em>· parallax ridges · silhouette · sunset fog</em>", "text3d": "<b>ASCII Extruded Text</b> · the word becomes a slab with thickness: a glyph mask is built offline, then each cell does ray–box intersection; front lit, back dark, sides mid, density follows the normal as it turns <em>· extruded glyph · ray–box · per-cell ramp</em>", "city": "<b>Wireframe City</b> · procedural blocks line both sides of a road, only edges drawn in perspective, darker and thinner with distance; a sun sits on the horizon, drag sideways to shift the view <em>· wireframe city · perspective · neon</em>", "fluid": "<b>Fluid Ink</b> · a velocity field carries itself with semi-Lagrangian advection, three vortices keep stirring, the cursor injects ink and a click bursts a blob — pure CPU grid simulation <em>· advection · curl force · per-cell ink</em>", "audio": "<b>Audio Spectrum</b> · AnalyserNode drives 64 character bars plus a waveform strip; drop an mp3 / wav or click the canvas for a built-in test tone <em>· web audio · fft · local only</em>", "fractal": "<b>Fractal Zoom</b> · Mandelbrot iterated per pixel with smooth coloring, the camera keeps diving in; wheel to zoom, it resets to the start when float precision runs out <em>· escape-time · smooth coloring · infinite zoom</em>", "tess": "<b>Tesseract</b> · 16 vertices and 32 edges rotating in the xw and yz planes at once, 4D→3D→2D projected twice; lines dim with distance <em>· hypercube · 4D rotation · projection</em>", "boids": "<b>Boids</b> · separation / alignment / cohesion, four hundred character birds flock on their own and dodge the cursor; speed sets weight and color <em>· flocking · separation · alignment · cohesion</em>", "sand": "<b>Falling Sand</b> · cellular-automaton grains fall, slide sideways when blocked and pile into cones; move the cursor to pour a stream, click to dump a handful <em>· cellular automaton · falling sand · 60fps</em>", "reaction": "<b>Reaction–Diffusion</b> · Gray–Scott iterated live: two virtual chemicals catalyse and inhibit each other, growing coral and maze patterns out of nothing; the cursor injects perturbations <em>· gray-scott · reaction-diffusion · 60fps</em>", "fourier": "<b>Fourier Epicycles</b> · the target shape is sampled at equal intervals and run through a DFT, giving complex coefficients; each term is a vector spinning on a circle, chained tip to tip to redraw the shape <em>· DFT · epicycles · math</em>", "dblpend": "<b>Double Pendulum Chaos</b> · a dozen pendulums start a thousandth of a degree apart, overlap for two seconds, then diverge completely; each lower bob leaves a trail <em>· chaos · double pendulum · lagrangian</em>", "crt": "<b>CRT Terminal</b> · phosphor-green characters typed line by line, with scanlines, vignette, glow afterimage and the odd jitter; a canvas mimic, not a real terminal <em>· phosphor · scanline · glow</em>", "pixsort": "<b>Pixel Sorting</b> · a procedural sunset sorted row by row by brightness, one sorting band sweeping down, plus horizontal tearing, RGB split and scanlines <em>· pixel sorting · glitch · datamosh</em>", "snake": "<b>Snake</b> · the classic inside a character terminal, an AI walks it with BFS by default; arrow keys / WASD take over any time, it speeds up as it eats <em>· bfs ai · terminal · playable</em>", "camera": "<b>Camera → Glyphs</b> · live camera frames split into a character matrix, all local, nothing uploaded; click the canvas to start the camera or mirror it, a simulated feed stands in when there is none <em>· live camera · local only</em>"};
+let lang = 'zh';
+function T(k){
+  const zh = { pause: '暂停', resume: '继续', rec: '录 5 秒', recording: '录制中…' };
+  const en = { pause: 'Pause', resume: 'Resume', rec: 'Record 5s', recording: 'Recording…' };
+  return (lang === 'en' ? en : zh)[k];
+}
+function capFor(n){ const d = demos[n]; if (!d) return ''; return (lang === 'en' && EN_CAP[n]) ? EN_CAP[n] : (d.cap || ''); }
+function applyLang(l){
+  lang = l === 'en' ? 'en' : 'zh';
+  document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
+  $('#tabs').querySelectorAll('button[data-d]').forEach(b => {
+    if (!b.dataset.zh) b.dataset.zh = b.textContent.replace(/^\s*\d+\s*/, '').trim();
+    const txt = lang === 'en' ? (EN_NAME[b.dataset.d] || b.dataset.zh) : b.dataset.zh;
+    const i = b.querySelector('i');
+    if (i) { if (i.nextSibling) i.nextSibling.nodeValue = txt; else i.insertAdjacentText('afterend', txt); }
+    else b.textContent = txt;
+  });
+  const brand = document.querySelector('.brand');
+  if (brand) {
+    brand.querySelector('b').textContent = lang === 'en' ? 'Glyph Engine' : '字符引擎';
+    brand.querySelector('span').textContent = lang === 'en' ? 'ascii / 3d · 24 demos' : 'glyph engine · ascii / 3d';
+  }
+  $('#pause').textContent = S.paused ? T('resume') : T('pause');
+  $('#rec').textContent = $('#rec').classList.contains('on') ? T('recording') : T('rec');
+  $('#q').title = lang === 'en' ? 'Render resolution' : '渲染分辨率';
+  if (S.name) $('#cap').innerHTML = capFor(S.name);
+}
+function applyPalette(v){
+  if (!v) return;
+  const r = document.documentElement.style;
+  const set = (k, val) => { if (val) r.setProperty(k, val); };
+  set('--bg', v.bg); set('--ink', v.text); set('--acc', v.primary); set('--ink2', v.muted);
+  if (v.bg) {
+    r.setProperty('--panel', 'color-mix(in srgb, var(--bg) 91%, var(--ink))');
+    r.setProperty('--surface', 'color-mix(in srgb, var(--bg) 84%, var(--ink))');
+    r.setProperty('--elev', 'color-mix(in srgb, var(--bg) 76%, var(--ink))');
+    r.setProperty('--stage', 'color-mix(in srgb, var(--bg) 96%, var(--ink))');
+    r.setProperty('--line', 'color-mix(in srgb, var(--ink) 10%, transparent)');
+  }
+}
+window.addEventListener('message', e => {
+  const d = e.data; if (!d || typeof d !== 'object') return;
+  if (d.type === 'lzx-vpn-lang') applyLang(d.lang);
+  else if (d.type === 'lzx-vpn-site-palette') applyPalette(d.vars);
+  else if (d.type === 'lzx-embed') document.body.classList.toggle('embed', !!d.embedded);
+});
+
 /* ---------- 切换 / 循环 ---------- */
 let cur = null;
 function show(name) {
@@ -2983,7 +3058,8 @@ function show(name) {
   });
   c2d.classList.toggle('on', d.type !== 'gl');
   cgl.classList.toggle('on', d.type === 'gl');
-  $('#cap').innerHTML = d.cap || '';
+  S.name = name;
+  $('#cap').innerHTML = capFor(name);
   $('#info').textContent = '';
   if (cur && cur.onHide && cur !== d) cur.onHide();
   cur = d;
@@ -3072,7 +3148,7 @@ $('#q').onchange = e => { S.scale = +e.target.value; if (cur && cur.init) cur.in
 $('#pause').onclick = e => {
   S.paused = !S.paused;
   e.target.classList.toggle('on', S.paused);
-  e.target.textContent = S.paused ? '继续' : '暂停';
+  e.target.textContent = S.paused ? T('resume') : T('pause');
   S.last = 0;
 };
 
@@ -3107,17 +3183,22 @@ $('#rec').onclick = e => {
     a.download = 'flex-recording.webm';
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 6000);
-    e.target.textContent = '录 5 秒';
+    e.target.textContent = T('rec');
     e.target.classList.remove('on');
     toast('已保存 WebM · ' + (blob.size / 1048576).toFixed(1) + ' MB');
   };
   rec.start();
-  e.target.textContent = '录制中…';
+  e.target.textContent = T('recording');
   e.target.classList.add('on');
   setTimeout(() => rec.state !== 'inactive' && rec.stop(), 5000);
 };
 
 /* ---------- 启动 ---------- */
+const params = new URLSearchParams(location.search);
+if (params.get('embed') === '1') document.body.classList.add('embed');
+let preferLang = params.get('lang');
+if (!preferLang) { try { preferLang = localStorage.getItem('lzx.lang'); } catch (e) {} }
+applyLang(preferLang === 'en' ? 'en' : 'zh');
 const hash = (location.hash || '').replace('#', '');
 show(demos[hash] ? hash : 'donut');
 requestAnimationFrame(loop);
