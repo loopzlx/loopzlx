@@ -1,7 +1,13 @@
 {
-  "version": "7.91.1",
+  "version": "7.91.2",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.91.2",
+      "date": "2026-12-19",
+      "note": "offline.html 改成和 404 一样的极简版式：单行字标、一句说明、回主页与重试，去掉深色卡片与说明列表",
+      "noteEn": "offline.html now matches 404: one-line wordmark, one sentence, home and retry links; the dark card layout and its bullet list are gone"
+    },
     {
       "version": "7.91.1",
       "date": "2026-12-19",

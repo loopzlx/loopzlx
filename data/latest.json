@@ -1,6 +1,12 @@
 {
-  "version": "7.91.1",
+  "version": "7.91.2",
   "items": [
+    {
+      "version": "7.91.2",
+      "date": "2026-12-19",
+      "note": "offline.html 改成和 404 一样的极简版式：单行字标、一句说明、回主页与重试，去掉深色卡片与说明列表",
+      "noteEn": "offline.html now matches 404: one-line wordmark, one sentence, home and retry links; the dark card layout and its bullet list are gone"
+    },
     {
       "version": "7.91.1",
       "date": "2026-12-19",
@@ -12,12 +18,6 @@
       "date": "2026-12-19",
       "note": "删局内退出键；下架四首歌并清理仓库音频；More 菜单去图标；下线瞄准练习；反应力计时去掉渲染延迟",
       "noteEn": "drop the in-game exit button; retire four tracks (audio removed from the music repo); icon-free More menu; aim trainer removed; reaction timer no longer includes render delay"
-    },
-    {
-      "version": "7.90.9",
-      "date": "2026-12-19",
-      "note": "mania 长键按住不再消失、谱面居中；回放不再被后台切页打断、记录加可恢复性校验",
-      "noteEn": "mania holds stay on screen and the playfield is centred; replays are no longer interrupted by background view switches, records validated on read"
     }
   ]
 }

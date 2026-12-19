@@ -935,3 +935,10 @@ std / catch 的拖尾以前无论有没有皮肤都画站点自己的「渐亮�
 - 改成 `.stage.wait{background:#1e293b}`（暗蓝）→ `.stage.go{background:#22c55e}`（高饱和亮绿）+ GO! 字号 44px + 文字 `#04240f`；`transition:none`，`touch-action:manipulation`（顺带消掉移动端双击缩放对 pointer 事件的潜在延迟）。
 - 复测：`getComputedStyle(stage).backgroundColor` 在 go 时为 `rgb(34,197,94)`；0ms 反应读数 5ms、模拟 200ms 反应读数 193ms。
 - 口径提醒：浏览器回路本身含 1 帧 + 设备触摸/显示延迟（手机通常比电脑慢 30~60ms），所以人在手机上 250 左右属正常；要与 Human Benchmark 之类对齐，用的是同一套规则（变绿即刻点、五次平均）。
+
+## §78 · 7.91.2 offline.html 收敛成 404 那套极简版式
+- 原来那版是深色品牌页：LOOPZLX 字标 + `OFFLINE // 无网络` + 大标题 + 三条"哪些还能用"的列表 + 紫色 Retry 按钮 + `ALL SYSTEMS OFFLINE` 脚注，52 行里一半是样式。
+- 现在直接沿用 `404.html` 的骨架：`<div align="center">` + 内联 SVG 单行字标（`ui-monospace` 52px 写 `OFFLINE`）+ 一句说明（`No network, this page wasn't cached.` / `网络断了，这个页面也没缓存。`）+ `回到主页 · 重试` 一行 + `<hr>` + EN / 中文 切换。样式只剩 `a` / `hr` / `button` 三条，用 `currentColor` 跟随 `color-scheme: light dark`，不再写死深色主题，不再有卡片、列表、脚注。
+- 逻辑照抄 404：`BASE` 按 `location.hostname` 是否 `*.github.io` 推断 `/loopzlx/` 子路径再拼 `load.html`（写死 `/` 会在子路径下跳空），`lzx.lang` 读写语言、`data-l` 显隐、`data-set` 按钮 `aria-pressed`，Retry 用 `location.reload()`（不用 `javascript:` URL）。
+- 离线场景刻意不带 `#q` 搜索：404 那两个 `fetch(data/cmdk.json / search-index.json)` 断网必失败，放上来只会白占版面。
+- **SW 会缓存它**（`sw.js` 的 `CACHE` 名带版本号，`npm run release` 重新生成即失效旧缓存），所以发完版必须等 Pages 出新 `sw.js` 才看得到新版；`offline.html` 也在 `tools/build.mjs` 的 `skipFile` 之外，正常参与构建。
