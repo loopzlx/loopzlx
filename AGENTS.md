@@ -909,3 +909,15 @@ std / catch 的拖尾以前无论有没有皮肤都画站点自己的「渐亮�
 - **taiko 的 300 现在真的算满分**：`weightOf` 对 taiko 用 `{GREAT:1, OK:1/3, MEH:1/6}`（跟 `accWeightOf` 同一口径）。以前 GREAT 按 300/320 算，AT / 回放里全 300 的局只有 937,500 分、命中率还显示 0.00%（因为 AT 与回放送进来的是 `PERFECT`，`counts` 里另立一门，`accWeightOf('PERFECT')` 是 0）。现在 `addHit` 在 taiko 下把 `PERFECT→GREAT`、`GOOD→OK` 归一后再计数。
 - **补 miss 的顺序改了**：`G.finish` 里先补 miss 再 `replay.save`，这样补出来的 MISS 也进事件流；回放结束（`S.wasReplay`）不再补第二遍，否则判定数翻倍（taiko 演示曲实测回放多出 2~3 条 MISS、acc 96.23%）。`markNote` 另加一条：落在长条 `[time, endTime]` 里的事件记 `d=0`，并把同段同类长条一起收掉，鼓滚 / mania hold 不再挂到曲终被误判。
 - 验证：四个 demo 模式都能出 REPLAY 并在回放里看到音符（截图 `/tmp/a11y/rep-demo-std|taiko|catch|mania.png`）；taiko 演示曲原局 `1,000,000 / 100% / {GREAT:51}`，回放跑完同样 `1,000,000 / 100% / {GREAT:51}` 且停在结算、REPLAY 按钮隐藏；`t208`（30 音符全 miss）与 `t211`（catch 真时序）回归仍全等；失败局 `rec=0`、按钮 `hidden=true`；v1 垃圾记录 `list().length === 0`。
+
+## §76 · 7.90.9 mania 长键不再凭空消失 / 谱面居中 / 后台任务不再把人踢出画面 / 回放记录校验
+用户四点：mania 长键长按一会儿直接消失；mania 谱面往左偏移不居中；replay 每个模式还是用不了；另外「fail 后还有回放」「全部模式都不显示」。
+
+- **长键消失的真凶是绘制，不是判定**：`draw()` 音符循环从 `from = bisect(S.notes, t - 0.35)` 起画，而长条的头一旦被按下就永远落在 `t - 0.35` 之前 —— 于是头刚点上，整条（含还没到的尾巴）就从画面上消失，看起来就是"长按一会儿直接没了"。现在把长条绘制拆成 `drawHold(n, yHead, x0, w0)`，主循环里对 `type==='hold'` 调它，循环后再按 `holds[lane]` 把「已在按、但索引 < from」的长条补画一遍。
+- **判定侧（上一轮已改，本轮保留）**：`release` 只在 `tailDiff < -U.win('MEH')`（放早）时 broken+MISS，晚放算 PERFECT；`update` 的自动收尾从 `endTime` 延到 `endTime + 0.35`，并对 `holds[lane]` 做 `indexOf` 安全 splice。
+- **长条画到判定线为止**：补画用的 yHead 早在判定线下方（头被吃掉很久了），直接画会把整块画面涂成一整条。改成 `yh = min(yHead, jy)` 参与 top/bot 计算，头帽只在 `yHead < jy + nh` 时画。
+- **皮肤图空值兜底**：`SPH.has(bKey)` 为真但 `SPH.img(bKey)` 为 null 时会抛 `Cannot read properties of null (reading 'drawImage')`（偶发，一次 frame 里图还没解码完）。三处皮肤分支都补上 `&& SPH.img(key)`，没图就走渐变兜底。
+- **mania 居中**：`layout()` 里 `stageW = Math.min(l.w, l.h*1.34)` 但 else 分支（无 skin.ini [Mania] 配置）只写 `out.w`、`x0` 恒 0，宽窗口下四列全贴左。补 `out.x0 = (l.w - stageW)/2`；skin 分支的 clamp 改 `Math.max(off, Math.min(start, off + total - sum))`。实测（`laneBox(view,0)` / `laneBox(view,3)`）：1280×800 → 146.9 / 1133.1，1600×1000 → 172.9 / 1427.1，中心偏差均为 0。
+- **"点回放被踢回选曲页"**：`UI.showView('select')` 有几个后台调用方（曲库恢复完成、经典曲目下载完成后的 `openItem`），它们不管当前在干什么都直接切页。正在打/正在放回放/刚结算时被切走，用户看到的就是"回放点进去一片空白/没反应"。`showView` 开头加：`if (name === 'select' && (S.running || S.view === 'play' || S.view === 'result')) return;`（已在选曲页则重渲染）。实测跑图途中强行 `showView('select')`，`S.view` 仍为 `play`、`#osu-play` 的 `is-on` 还在。
+- **回放记录可恢复性校验**：`read()` 现在要求 `(chart.objects||[]).length || chart.itemId != null || chart.demo`。既没有音符又查不到曲库的老残留（正是那些"点进去一片空白"的记录）在读取时直接丢弃，按钮也不再亮。
+- 验证（`/tmp/t229.py` 直接调 `OSU.modes.mania.press/release`，绕开合成 KeyboardEvent 的假时间戳）：hold 2.0–6.0 按下后 `holding` 持续为 true，6.6 松手得 PERFECT，7.0–9.0 同款，全程 `miss: []`，最终 `{PERFECT:4}`，截图 `/tmp/a11y/hold-live.png` 里长条本体一直在、且只画到判定线。四模式 demo 打完点 REPLAY 均 `view:play`、音符数 36/51/72/29、分数在涨、无 pageerror（`/tmp/a11y/four-std|taiko|catch|mania.png`，taiko 那张现在是真背景+真音符，不再空白）。失败局（hp1 全漏）`rec=0`、`#osu-btn-replay` 隐藏、localStorage 无键（`/tmp/t235.py`）。

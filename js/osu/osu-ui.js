@@ -41,6 +41,12 @@ var OSU = window.Osu = window.Osu || {};
   var VIEWS = ['menu', 'select', 'play', 'result', 'settings', 'download', 'editor'];
 
   UI.showView = function (name) {
+    /* 后台任务（曲库恢复、经典曲目下载完成）会顺手切到选曲页；
+       正在打/正看回放/刚结算时绝不能把人踢出画面 —— 用户看到的就是"回放点进去一片空白" */
+    if (name === 'select' && (S.running || S.view === 'play' || S.view === 'result')) {
+      if (S.view === 'select') UI.renderSelect();
+      return;
+    }
     S.view = name;
     /* 游玩时进入真全屏：藏掉站点顶栏，画布铺满整屏（和 osu! 一样） */
     var appEl = $('osu-app');

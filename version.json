@@ -1,7 +1,13 @@
 {
-  "version": "7.90.8",
+  "version": "7.90.9",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.90.9",
+      "date": "2026-12-19",
+      "note": "mania 长键按住不再消失、谱面居中；回放不再被后台切页打断、记录加可恢复性校验",
+      "noteEn": "mania holds stay on screen and the playfield is centred; replays are no longer interrupted by background view switches, records validated on read"
+    },
     {
       "version": "7.90.8",
       "date": "2026-12-19",

@@ -52,13 +52,22 @@ var OSU = window.Osu = window.Osu || {};
     return out;
   }
 
+  function itemIdOf(chart) {
+    if (!chart) return null;
+    return (chart.itemId != null ? chart.itemId : (chart.__itemId != null ? chart.__itemId : null));
+  }
+
   function slimChart(chart) {
     if (!chart) return null;
     return {
       title: chart.title, artist: chart.artist, version: chart.version,
       bpm: chart.bpm, length: chart.length, od: chart.od, cs: chart.cs, hp: chart.hp,
-      objects: cleanObjects(chart.objects), demo: !!chart.demo, replay: 1,
-      itemId: (chart.itemId != null ? chart.itemId : (chart.__itemId != null ? chart.__itemId : null))
+      /* 曲库里的谱面不存音符：长谱面的滑条路径一串就上兆，两条记录直接顶爆 localStorage
+         （超配额时 setItem 是静默失败的，结果就是"回放按钮永远不出现"）。回放时按 itemId 回曲库取。
+         演示曲 / 不在库里的谱面没有别处可查，才把音符写进记录。 */
+      objects: (!chart.demo && itemIdOf(chart) != null) ? [] : cleanObjects(chart.objects),
+      demo: !!chart.demo, replay: 1,
+      itemId: itemIdOf(chart)
     };
   }
   function fullChart(sc) {
@@ -76,7 +85,12 @@ var OSU = window.Osu = window.Osu || {};
   function read() {
     try {
       var arr = JSON.parse(localStorage.getItem(KEY) || '[]') || [];
-      return arr.filter(function (r) { return r && r.v === 2 && r.chart && (r.events || []).length; });
+      return arr.filter(function (r) {
+        if (!r || r.v !== 2 || !r.chart || !(r.events || []).length) return false;
+        /* 谱面数据必须能找回来：要么记录里带音符，要么有曲库 itemId 可回查。
+           两者都没有的记录点进去只能放空气，直接在读取时丢掉 */
+        return (r.chart.objects || []).length > 0 || r.chart.itemId != null || r.chart.demo;
+      });
     } catch (e) { return []; }
   }
   function write(arr) {
@@ -426,6 +440,7 @@ var OSU = window.Osu = window.Osu || {};
   R.matches = function (score, title) {
     var rec = read()[0];
     if (!rec) return false;
-    return Math.abs((rec.score || 0) - (score || 0)) < 2 && (!title || rec.title === title);
+    var rt = String(rec.title || '').trim(), ct = String(title || '').trim();
+    return Math.abs((rec.score || 0) - (score || 0)) < 2 && (!ct || rt === ct);
   };
 })();

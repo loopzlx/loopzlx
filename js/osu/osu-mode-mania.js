@@ -120,14 +120,17 @@ var OSU = window.Osu = window.Osu || {};
         if (!n.holding) continue;
         var p = M.hitPoint(n);
         var tailDiff = (t - n.endTime) * 1000;
-        var tailJudge = U.judge(tailDiff);
-        if (tailJudge === 'MISS' || Math.abs(tailDiff) > U.win('MEH')) {
+        /* 只有"放早了"才罚：早于尾巴超过 MEH 窗口 = 断掉；
+           晚放（甚至按住过了尾巴）按原版就是 300，不能算 MISS */
+        if (tailDiff < -U.win('MEH')) {
           n.holding = false; n.judged = true; n.broken = true;
           OSU.addMiss(p.x, p.y, true);
         } else {
+          var tailJudge = tailDiff <= 0 ? U.judge(tailDiff) : 'PERFECT';
+          if (tailJudge === 'MISS') tailJudge = 'PERFECT';
           n.holding = false; n.judged = true; n.fadeOut = t;
           OSU.addHit(tailJudge, p.x, p.y);
-          OSU.recordHit(tailDiff);
+          OSU.recordHit(Math.min(tailDiff, 0));
         }
       }
       holds[lane] = [];
@@ -158,9 +161,12 @@ var OSU = window.Osu = window.Osu || {};
           if (t > n.time + mw) { n.judged = true; OSU.addMiss(p.x, p.y); }
         } else if (!n.headJudged) {
           if (t > n.time + mw) { n.headJudged = true; n.judged = true; n.broken = true; OSU.addMiss(p.x, p.y); }
-        } else if (n.holding && t >= n.endTime) {
+        } else if (n.holding && t >= n.endTime + 0.35) {
+          /* 以前一到 endTime 就立刻判 300 并消失，手上还按着也照收 ——
+             看起来就是"长按一会儿直接没了"。现在按住不动就继续留着，
+             等松手（release）或确实过尾 0.35s 才收 */
           n.holding = false; n.judged = true; n.fadeOut = t;
-          holds[n.lane].splice(holds[n.lane].indexOf(n), 1);
+          if (holds[n.lane]) { var hi = holds[n.lane].indexOf(n); if (hi >= 0) holds[n.lane].splice(hi, 1); }
           OSU.addHit('PERFECT', p.x, p.y);
         }
       }
@@ -182,7 +188,8 @@ var OSU = window.Osu = window.Osu || {};
         var gap = (cfg.columnSpacing && cfg.columnSpacing.length) ? Math.max(0, cfg.columnSpacing[0] * scale * 0.5) : 0;
         var sum = ws.reduce(function (a, b) { return a + b; }, 0) + gap * (cols - 1);
         if (sum > total) { var k = total / sum; ws = ws.map(function (v) { return v * k; }); gap *= k; sum = total; }
-        out.x0 = Math.max(0, Math.min(start, total - sum));
+        var off = (l.w - stageW) / 2;
+        out.x0 = Math.max(off, Math.min(start, off + total - sum));
         out.w = ws; out.gap = gap;
         /* ColumnLineWidth：原版用它决定列分隔线粗细，全 0 就是"不要分隔线"（Tom94 这套就是） */
         out.lineW = (cfg.columnLineWidth && cfg.columnLineWidth.length)
@@ -190,7 +197,10 @@ var OSU = window.Osu = window.Osu || {};
           : null;
         out.hasSkinCfg = true;
       } else {
+        /* 没皮肤配置就等分舞台，并且必须把舞台摆到画面正中 ——
+           以前 x0 恒为 0，宽窗口下四列全挤在左边（用户看到的"往左偏移"） */
         for (i = 0; i < cols; i++) out.w.push(total / cols);
+        out.x0 = (l.w - stageW) / 2;
       }
       return out;
     },
@@ -368,29 +378,27 @@ var OSU = window.Osu = window.Osu || {};
       /* 音符（只画进入视野的，import 大谱面时省掉大量绘制） */
       var nh = Math.min(26, Math.max(14, (jy / ap) * 0.11));
       var from = OSU.util.bisect(S.notes, t - 0.35);
-      for (var i = from; i < S.notes.length; i++) {
-        var n = S.notes[i];
-        if (n.time - t > ap + 0.6) break;
-        if (n.judged && n.fadeOut == null && n.broken == null) continue;
-        var yHead = jy - (n.time - t) * pps;
-        var lbn = M.laneBox(l, n.lane), x0 = lbn.x + 2, w0 = lbn.w - 4;
 
-        if (n.type === 'hold') {
+      /* 长条按住时，音符头早就越过判定线（索引 < from），按 from 起画会把整条漏掉 ——
+         用户看到的就是"长按一会儿长键自己消失"。所以把 still holding 的长条单独补画。 */
+      function drawHold(n, yHead, x0, w0, lbn) {
           var yEnd = jy - (n.endTime - t) * pps;
-          var top = Math.min(yHead, yEnd), bot = Math.max(yHead, yEnd);
-          if (bot < -60 || top > l.h + 60) continue;
+          /* 按住时音符头早就过了判定线：判定线以下的部分算"已吃掉"，别画成一条盖满整屏的长条 */
+          var yh = Math.min(yHead, jy), tb = Math.max(yHead, jy);
+          var top = Math.min(yh, yEnd), bot = Math.max(yh, yEnd);
+          if (bot < -60 || top > l.h + 60) return;
           var SPH = OSU.skinpack;
           /* 8K 两侧是特殊列（mania-noteS 一套），4–7K 交替 note1/note2 */
           var isSp = M.cols >= 8 && (n.lane === 0 || n.lane === M.cols - 1);
           var hKey = isSp ? 'mania-noteSH' : (M.cols > 4 && SPH && SPH.has('mania-note2h') ? 'mania-note2h' : 'mania-note1h');
           var bKey = isSp ? 'mania-noteSL' : (M.cols > 4 ? 'mania-note2L' : 'mania-note1L');
           var hA = n.broken ? .5 : 1;
-          if (SPH && SPH.has(bKey)) {
+          if (SPH && SPH.has(bKey) && SPH.img(bKey)) {
             /* 长条本体：note1L/2L 是按自身比例纵向平铺（原版就是平铺，不是拉扁） */
             var bim = SPH.img(bKey), th = Math.max(4, w0 * (bim.height / Math.max(1, bim.width)));
             for (var ty = top; ty < bot; ty += th) SPH.draw(ctx, bKey, x0, ty, w0, Math.min(th, bot - ty), hA);
-            if (SPH.has(hKey)) SPH.draw(ctx, hKey, x0, yHead - nh, w0, nh, hA);
-          } else if (SPH && SPH.has(hKey)) {
+            if (SPH.has(hKey) && SPH.img(hKey)) SPH.draw(ctx, hKey, x0, yHead - nh, w0, nh, hA);
+          } else if (SPH && SPH.has(hKey) && SPH.img(hKey)) {
             /* 没有本体图就退回老办法：note1h/2h 直接纵向拉伸 */
             SPH.draw(ctx, hKey, x0, top, w0, Math.max(4, bot - top), hA);
           } else {
@@ -401,13 +409,26 @@ var OSU = window.Osu = window.Osu || {};
             M.roundRect(ctx, x0, top, w0, Math.max(4, bot - top), 6);
             ctx.fill();
           }
-          ctx.fillStyle = n.holding ? '#ffffff' : pal.secondary;
-          M.roundRect(ctx, x0, yHead - nh, w0, nh, 5);
-          ctx.fill();
+          if (yHead < jy + nh) {
+            ctx.fillStyle = n.holding ? '#ffffff' : pal.secondary;
+            M.roundRect(ctx, x0, yHead - nh, w0, nh, 5);
+            ctx.fill();
+          }
           /* 尾端 */
           ctx.fillStyle = pal.primary;
           M.roundRect(ctx, x0, yEnd - 3, w0, 6, 3);
           ctx.fill();
+      }
+
+      for (var i = from; i < S.notes.length; i++) {
+        var n = S.notes[i];
+        if (n.time - t > ap + 0.6) break;
+        if (n.judged && n.fadeOut == null && n.broken == null) continue;
+        var yHead = jy - (n.time - t) * pps;
+        var lbn = M.laneBox(l, n.lane), x0 = lbn.x + 2, w0 = lbn.w - 4;
+
+        if (n.type === 'hold') {
+          drawHold(n, yHead, x0, w0, lbn);
         } else {
           if (yHead < -nh || yHead > l.h + nh) continue;
           var ng = ctx.createLinearGradient(0, yHead - nh / 2, 0, yHead + nh / 2);
@@ -441,6 +462,21 @@ var OSU = window.Osu = window.Osu || {};
             ctx.fillRect(x0 + 1, yHead - nh + 1, w0 - 2, 2);
             ctx.globalAlpha = 1;
           }
+        }
+      }
+
+      /* 补画：已经在按、但音符头已越过 from 的长条（否则长条会在按下后瞬间整条消失） */
+      for (var hi2 = 0; hi2 < holds.length; hi2++) {
+        var harr = holds[hi2];
+        if (!harr || !harr.length) continue;
+        for (var hj = 0; hj < harr.length; hj++) {
+          var hn = harr[hj];
+          if (!hn || hn.judged) continue;
+          var hidx = S.notes.indexOf(hn);
+          if (hidx < 0 || hidx >= from) continue;
+          var hy = jy - (hn.time - t) * pps;
+          var hb = M.laneBox(l, hn.lane);
+          drawHold(hn, hy, hb.x + 2, hb.w - 4, hb);
         }
       }
 
