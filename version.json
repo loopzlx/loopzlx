@@ -1,7 +1,13 @@
 {
-  "version": "7.93.1",
+  "version": "7.93.2",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.2",
+      "date": "2026-12-19",
+      "note": "修浅色主题下播放器/歌单面板发黑：进度槽、面板头、搜索条、tab 底不再吃纯黑边框色；瑞士现代2.0 改白底黑线方角，新粗野主义补 --log-bg 并配米白+3px黑框+硬阴影",
+      "noteEn": "Fix the music bar and playlist panel turning black in light themes: progress track, panel header, search bar and tabs no longer inherit the pure-black border token. Swiss 2.0 now uses white/black rules, Neo-brutalism gets its own cream panel with 3px frames and hard shadows."
+    },
     {
       "version": "7.93.1",
       "date": "2026-12-19",

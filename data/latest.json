@@ -1,6 +1,12 @@
 {
-  "version": "7.93.1",
+  "version": "7.93.2",
   "items": [
+    {
+      "version": "7.93.2",
+      "date": "2026-12-19",
+      "note": "修浅色主题下播放器/歌单面板发黑：进度槽、面板头、搜索条、tab 底不再吃纯黑边框色；瑞士现代2.0 改白底黑线方角，新粗野主义补 --log-bg 并配米白+3px黑框+硬阴影",
+      "noteEn": "Fix the music bar and playlist panel turning black in light themes: progress track, panel header, search bar and tabs no longer inherit the pure-black border token. Swiss 2.0 now uses white/black rules, Neo-brutalism gets its own cream panel with 3px frames and hard shadows."
+    },
     {
       "version": "7.93.1",
       "date": "2026-12-19",
@@ -12,12 +18,6 @@
       "date": "2026-12-19",
       "note": "主题「瑞士」升级为瑞士现代2.0：极白底 #fcfcfc、卡片只留 2px 顶部黑线、零圆角零阴影、纯黑按钮、900 字重标题；全站去网格底纹、去红色强调",
       "noteEn": "Swiss theme rebuilt as Swiss Modernism 2.0: #fcfcfc ground, 2px top rules only, zero radius/shadow, solid black buttons, 900-weight display type; grids and red accent removed site-wide"
-    },
-    {
-      "version": "7.92.3",
-      "date": "2026-12-19",
-      "note": "蔚蓝：移除 1A 两张烘焙地形贴图，改用程序化瓦片绘制",
-      "noteEn": "Celeste: drop the baked 1A terrain textures, render procedural tiles instead"
     }
   ]
 }

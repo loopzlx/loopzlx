@@ -2755,3 +2755,119 @@ html.theme-brutal .lzx-picker-card {
   border-radius: 0 !important;
   box-shadow: 6px 6px 0 #111 !important;
 }
+
+/* =========================================
+   播放器 / 歌单面板 · 浅色适配
+   ---------------------------------------------------------
+   问题根因：浅色主题把 --glass-border 设成了纯黑，而进度槽、
+   歌单头、搜索条、tab 底都直接吃这个变量 → 整片发黑；
+   BRUTAL 又没定义 --log-bg，胶囊/面板继承了根节点的深色。
+   这里统一按各自主题的语言重画：2.0 = 白底 + 1~2px 黑线 + 零圆角；
+   BRUTAL = 米白 + 3px 黑框 + 硬阴影 + 黄色点缀。
+   ========================================= */
+html.theme-paper  { --log-bg: #ffffff; }
+html.theme-brutal { --log-bg: #f5f3ee; }
+
+/* —— 胶囊本体 —— */
+html.theme-paper .audio-player {
+  background: #fff; border: 2px solid #0a0a0a; border-radius: 0; box-shadow: none;
+}
+html.theme-paper .audio-player:hover { border-color: #0a0a0a; box-shadow: none; }
+html.theme-brutal .audio-player {
+  background: #fffdf7; border: 3px solid #111; border-radius: 0; box-shadow: 6px 6px 0 #111;
+}
+html.theme-brutal .audio-player:hover { border-color: #111; box-shadow: 6px 6px 0 #111; }
+
+/* —— 进度条：不再是一整条黑 —— */
+html.theme-paper .progress-bar-bg,
+html.theme-brutal .progress-bar-bg { background: #e7e5df; border-radius: 0; }
+html.theme-paper .progress-bar-fill,
+html.theme-brutal .progress-bar-fill { background: #0a0a0a; border-radius: 0; }
+html.theme-paper .progress-handle { background: #fff; border: 2px solid #0a0a0a; border-radius: 0; }
+html.theme-brutal .progress-handle { background: #ffd60a; border: 2px solid #111; border-radius: 0; }
+
+/* —— 播放键：2.0 方角纯黑，hover 变 #333 不放大 —— */
+html.theme-paper #play-btn { background: #0a0a0a; color: #fcfcfc; border-radius: 0; width: 34px; height: 34px; }
+html.theme-paper #play-btn:hover { background: #333; transform: none; }
+html.theme-brutal #play-btn { background: #111; color: #ffd60a; border-radius: 0; width: 34px; height: 34px; }
+html.theme-brutal #play-btn:hover { background: #333; transform: none; }
+
+/* —— 文字 —— */
+html.theme-paper #current-track-name { color: #0a0a0a; font-weight: 900; letter-spacing: -.01em; }
+html.theme-paper .time-display { color: #8a8a8a; }
+html.theme-brutal #current-track-name { color: #111; font-weight: 900; }
+html.theme-brutal .time-display { color: #6b665c; }
+html.theme-paper .pl-mini:hover,
+html.theme-brutal .pl-mini:hover { color: #0a0a0a; }
+
+/* 贴底细轨 */
+html.theme-brutal #lzx-rail { background: #e7e5df; }
+html.theme-brutal #lzx-rail > i { background: #111; }
+
+/* —— 音量 / 睡眠弹层 —— */
+html.theme-paper :is(#vol-pop, #sleep-pop) { background: #fff; border: 1px solid #0a0a0a; border-radius: 0; }
+html.theme-paper :is(#vol-pop, #sleep-pop) :is(button, .sleep-title) { border-radius: 0; }
+html.theme-brutal :is(#vol-pop, #sleep-pop) { background: #fffdf7; border: 3px solid #111; border-radius: 0; box-shadow: 4px 4px 0 #111; }
+html.theme-brutal :is(#vol-pop, #sleep-pop) button { border-radius: 0; }
+
+/* —— 歌单面板 —— */
+html.theme-paper .playlist-panel {
+  background: #fff !important; border: 2px solid #0a0a0a; border-radius: 0; box-shadow: none;
+}
+html.theme-brutal .playlist-panel {
+  background: #f5f3ee !important; border: 3px solid #111; border-radius: 0; box-shadow: 8px 8px 0 #111;
+}
+html.theme-paper .playlist-header {
+  background: #fff; border-bottom: 2px solid #0a0a0a; color: #0a0a0a; font-weight: 900; letter-spacing: .16em;
+}
+html.theme-brutal .playlist-header {
+  background: #f5f3ee; border-bottom: 3px solid #111; color: #111; font-weight: 900; letter-spacing: .16em;
+}
+html.theme-paper .playlist-head-acts :is(.pl-fav-btn, #close-playlist) { color: #0a0a0a; }
+html.theme-brutal .playlist-head-acts :is(.pl-fav-btn, #close-playlist) { color: #111; }
+
+/* tab：白底 + 选中黑下划线，别做成灰块 */
+html.theme-paper .playlist-tabs { border-bottom: 1px solid rgba(10,10,10,.16); padding: 8px 12px; }
+html.theme-paper .pl-tab { border: 0; border-radius: 0; background: none; color: #8a8a8a; }
+html.theme-paper .pl-tab:hover { background: #f2f2f2; color: #0a0a0a; }
+html.theme-paper .pl-tab.on { border: 0; border-radius: 0; background: none; color: #0a0a0a; font-weight: 900; box-shadow: inset 0 -2px 0 #0a0a0a; }
+html.theme-brutal .playlist-tabs { border-bottom: 3px solid #111; padding: 8px 12px; }
+html.theme-brutal .pl-tab { border: 2px solid transparent; border-radius: 0; background: none; color: #6b665c; }
+html.theme-brutal .pl-tab:hover { background: #eae6db; color: #111; }
+html.theme-brutal .pl-tab.on { border: 2px solid #111; border-radius: 0; background: #111; color: #ffd60a; }
+
+/* 搜索条：白底，不要那层黑灰 */
+html.theme-paper .playlist-search { background: #fff; border-bottom: 1px solid rgba(10,10,10,.16); }
+html.theme-paper .playlist-search i { color: #0a0a0a; opacity: 1; }
+html.theme-paper .playlist-search input { color: #0a0a0a; }
+html.theme-paper .playlist-search input::placeholder { color: #8a8a8a; }
+html.theme-brutal .playlist-search { background: #f5f3ee; border-bottom: 3px solid #111; }
+html.theme-brutal .playlist-search i { color: #111; opacity: 1; }
+html.theme-brutal .playlist-search input { color: #111; }
+html.theme-brutal .playlist-search input::placeholder { color: #6b665c; }
+
+/* 分组 / 曲目行 */
+html.theme-paper .playlist-group-title { border-radius: 0; color: #0a0a0a; }
+html.theme-paper .playlist-group-title:hover { background: #f2f2f2; color: #0a0a0a; }
+html.theme-paper .playlist-group-title.active-group { color: #0a0a0a; font-weight: 900; }
+html.theme-paper .group-badge { background: #fff; color: #0a0a0a; border: 1px solid #0a0a0a; border-radius: 0; }
+html.theme-paper .playlist-item { border-radius: 0; color: #333; }
+html.theme-paper .playlist-item:hover { background: #f2f2f2; color: #0a0a0a; }
+html.theme-paper .playlist-item.active {
+  background: #f2f2f2; color: #0a0a0a; font-weight: 900;
+  border-left: 3px solid #0a0a0a; border-radius: 0;
+}
+html.theme-brutal .playlist-group-title { border-radius: 0; color: #111; }
+html.theme-brutal .playlist-group-title:hover { background: #eae6db; color: #111; }
+html.theme-brutal .playlist-group-title.active-group { color: #111; font-weight: 900; }
+html.theme-brutal .group-badge { background: #ffd60a; color: #111; border: 2px solid #111; border-radius: 0; }
+html.theme-brutal .playlist-item { border-radius: 0; color: #4a4a4a; }
+html.theme-brutal .playlist-item:hover { background: #eae6db; color: #111; }
+html.theme-brutal .playlist-item.active {
+  background: #fffdf7; color: #111; font-weight: 900;
+  border-left: 4px solid #111; border-radius: 0;
+}
+html.theme-brutal .playlist-folder { border-left: 2px solid #111; }
+/* 搜索框在面板里是「行内输入」，不要 2.0 全局输入框那根下划线（会和行分隔线打架） */
+html.theme-paper .playlist-search input,
+html.theme-brutal .playlist-search input { border: 0 !important; padding: 0; background: none; }
