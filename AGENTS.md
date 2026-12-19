@@ -942,3 +942,16 @@ std / catch 的拖尾以前无论有没有皮肤都画站点自己的「渐亮�
 - 逻辑照抄 404：`BASE` 按 `location.hostname` 是否 `*.github.io` 推断 `/loopzlx/` 子路径再拼 `load.html`（写死 `/` 会在子路径下跳空），`lzx.lang` 读写语言、`data-l` 显隐、`data-set` 按钮 `aria-pressed`，Retry 用 `location.reload()`（不用 `javascript:` URL）。
 - 离线场景刻意不带 `#q` 搜索：404 那两个 `fetch(data/cmdk.json / search-index.json)` 断网必失败，放上来只会白占版面。
 - **SW 会缓存它**（`sw.js` 的 `CACHE` 名带版本号，`npm run release` 重新生成即失效旧缓存），所以发完版必须等 Pages 出新 `sw.js` 才看得到新版；`offline.html` 也在 `tools/build.mjs` 的 `skipFile` 之外，正常参与构建。
+
+## §79 · 7.91.3 404 去掉站内搜索 + 谱面编辑器加长条 / 修三处底层 bug
+- **404.html 只留骨架**：删掉 `#q` 搜索框、`#qr` 结果列表、`#sg`「你是不是想找」，连带 `data/cmdk.json` / `data/search-index.json` 的两次 fetch 和整套打分排序（文件从 191 行回到 77 行）。语言按钮补了 `button{border:0;background:none;font:inherit}`，不再露出 UA 默认边框；当前语言加粗。`BASE` / `data-l` / `lzx.lang` 逻辑原样保留。
+- **mania 长条（HOLD）**：数据模型扩成 `S.mania["row:lane"] = 1`（tap）或 `{h:n}`（长条跨 n 行，n≥1），老草稿的 `1` 自动归一化。工具条 `TAP / HOLD`（`H` 键切换）——HOLD 下从起点按住往下拖，松手落一条长条；TAP 下拖动可以连续刷点。点在长条任意一段（任何工具）都删整条，不会叠一条新的。
+- **网格可调**：`BARS` 4–64 小节（默认 16，改小会裁掉越界音符，可撤销）、`SNAP` 1/4 与 1/8 切换（切换时按倍率重排所有行号，长条长度一起缩放）、`CLEAR` 一键清空（Delete 键同效，都进撤销栈）、右上角 `LENGTH` 显示最后一个音符的时刻。
+- **std 修了坐标错位（真 bug）**：原来 `#ed-std-cv` 用 `width/height:100% + object-fit:contain`，元素框是 1130×712 而画的是 512×384，contain 会在框里留黑边，但 `getBoundingClientRect` 按元素框算 —— 点击位置和圈系统性错开（点 40% 处落到了 47%）。改法：画布元素自身严格 4:3（`fitCanvas()` 量容器再按 px 写死宽高 + `ResizeObserver`/`resize`/打开后两帧各补一次），`position:absolute` 居中避免尺寸反馈死循环。实测 click 0.4 → `x=205`。
+- **std 手势**：点空白加圈、按住圈拖动改位置（时间不变）、点一下不动就删、右键删最近的圈。时间轴 `max` 随内容自适应（原写死 30s，超过 30s 的音符永远够不到），加了毫秒数字输入与 ±10ms 步进。
+- **两处底层 bug**：
+  1. `onUp()` 先把 `drag = null` 再调 `stdEnd()`，而 `stdEnd()` 开头 `if (!drag) return` —— 松手删除逻辑永远走不到，"点圈删掉"其实是没反应。改成 std 分支先交给 `stdEnd()` 收尾。
+  2. 页脚 `#ed-foot-hint` 有 `data-o="ed.hint"` 但代码在 std 模式下取 `ed.stdHint`，而字典里**根本没有这个键**，切到 STD 页脚就显示字面量 `ed.stdHint`。补了中英文案，页脚不再挂 `data-o`（改由 `layout()` / `ED.refreshLang()` 管），std 模式页脚留空、提示只放判定区右侧。
+- **试玩往返**：从编辑器点 TEST 出去，`G.quit()`（暂停面板 QUIT）与结算页 `MENU` 都判断 `chart.from === 'editor'` 后回编辑器，不再被丢回主菜单。
+- **其它**：移动端高度 bug —— CSS 写的是 `.osu-ed-cell`，实际类名 `.ed-cell`，小屏高度规则从未生效，改 `#ed-grid{--ed-rowh:17px}`；长条用 `margin-top:-2px; height:calc(var(--ed-rowh) + 2px)` 把 2px 行距吃掉，视觉上是一条；`max-height:560px` 的横屏手机把头部收成可横向滑动的单行、std 控制条挪到底部一行；数字输入框去掉 WebKit 上下箭头。
+- **验证**：长条进游戏走 rAF 直调 `Osu.modes.mania.press/release`（合成 KeyboardEvent 时间戳为 0 会算错时刻），1.2s 长按 `holding:true`、松手 PERFECT、无 pageerror；导出 mania 长条为 `x,192,t,128,0,endT:0:0:0:0:`；四模式 demo 冒烟 36/51/72/29 notes 正常；1280×800 与 844×390 各截图看过版式。

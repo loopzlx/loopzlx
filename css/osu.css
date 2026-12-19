@@ -2315,6 +2315,8 @@ html.theme-paper .osu-classics .cl-box, html.theme-paper .cl-tier { border-radiu
 .osu-ed-meta{display:flex;gap:6px;flex:1 1 260px;min-width:0}
 .osu-ed-input{flex:1 1 0;min-width:0;padding:7px 10px;border-radius:9px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:var(--text);font:500 12px/1.2 inherit}
 .osu-ed-num{display:flex;align-items:center;gap:5px;font:600 9px/1 ui-monospace,monospace;letter-spacing:.12em;color:var(--dim)}
+.osu-ed-num input::-webkit-outer-spin-button,.osu-ed-num input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.osu-ed-num input{-moz-appearance:textfield;appearance:textfield}
 .osu-ed-num input{width:64px;padding:6px 7px;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:var(--text);font:600 11px/1 ui-monospace,monospace}
 .osu-ed-cols{display:flex;gap:4px}
 .osu-ed-act{display:flex;gap:6px;margin-left:auto}
@@ -2323,30 +2325,76 @@ html.theme-paper .osu-classics .cl-box, html.theme-paper .cl-tier { border-radiu
 .ed-lane-head{position:sticky;top:0;z-index:2;background:rgba(10,6,18,.92);text-align:center;font:700 9px/1 ui-monospace,monospace;color:var(--dim);padding:5px 0}
 .ed-row-lab{position:sticky;left:0;z-index:1;display:flex;align-items:center;justify-content:center;font:600 8px/1 ui-monospace,monospace;color:var(--dim);background:rgba(10,6,18,.92)}
 .ed-row-lab.is-bar{color:var(--primary)}
-.ed-cell{height:20px;border-radius:4px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.02);cursor:pointer;padding:0;transition:background .12s,transform .08s}
+.ed-cell{height:var(--ed-rowh,20px);border-radius:4px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.02);cursor:pointer;padding:0;transition:background .12s,transform .08s;touch-action:manipulation}
 .ed-cell.is-beat{border-color:rgba(255,255,255,.12)}
 .ed-cell.odd{background:rgba(255,255,255,.045)}
 .ed-cell:hover{background:rgba(255,102,170,.14)}
 .ed-cell.is-on{background:linear-gradient(135deg,var(--primary),var(--secondary));border-color:transparent;box-shadow:0 0 8px rgba(255,102,170,.35)}
+/* 长条：头尾圆角、中间连成一条（上下各吃掉 2px 行距，看起来是整体） */
+.ed-cell.is-hold{background:rgba(226,84,186,.9);border-color:transparent;border-radius:0;box-shadow:none;margin-top:-2px;height:calc(var(--ed-rowh,20px) + 2px)}
+.ed-cell.is-hold.is-hd{border-radius:4px 4px 0 0;margin-top:0;height:calc(var(--ed-rowh,20px) + 2px);background:linear-gradient(180deg,#ff7ac8,#e254ba);box-shadow:0 0 8px rgba(255,102,170,.3)}
+.ed-cell.is-hold.is-tl{border-radius:0 0 4px 4px}
+.ed-cell.is-hold.is-hd.is-tl{border-radius:4px}
+.ed-cell.is-prev{background:rgba(255,102,170,.45);border-color:rgba(255,255,255,.35)}
 .osu-ed-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;font:500 10px/1.3 inherit;color:var(--dim)}
 .osu-ed-foot b{font:700 10px/1 ui-monospace,monospace;color:var(--text)}
-@media(max-width:700px){.osu-ed-cell{height:17px}.osu-ed-meta{flex-basis:100%}.osu-ed-act{width:100%;justify-content:flex-end}}
+@media(max-width:700px){#ed-grid{--ed-rowh:17px}.osu-ed-meta{flex-basis:100%}.osu-ed-act{width:100%;justify-content:flex-end}}
 .ed-corner{position:sticky;top:0;left:0;z-index:3;background:rgba(10,6,18,.96)}
 .osu-ed-foot{flex-wrap:wrap}
 .osu-ed-foot b{white-space:nowrap}
 
 /* v7.61 编辑器：std 判定区 + 撤销 */
 .osu-ed-tabs{display:flex;gap:4px}
+.osu-ed-sub{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.osu-ed-sub .osu-ed-num input{width:52px;height:24px;padding:0 6px;font-size:10px}
+.osu-ed-tools,.osu-ed-divs{display:flex;gap:4px}
+.osu-ed-sub[hidden]{display:none}
+.osu-ed-len{margin-left:auto;font:600 9px/1 ui-monospace,monospace;letter-spacing:.12em;color:var(--dim)}
+.osu-ed-len b{color:var(--text);font-size:11px}
+body.ed-drag,body.ed-drag *{cursor:crosshair!important;user-select:none}
+.ed-std-tstep{display:flex;align-items:center;gap:6px}
+.ed-std-tstep input::-webkit-outer-spin-button,.ed-std-tstep input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.ed-std-tstep input{flex:1 1 auto;min-width:0;width:100%;padding:6px 8px;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:var(--text);font:600 11px/1 ui-monospace,monospace}
+.osu-ed-std.is-grab #ed-std-cv{cursor:grabbing}
 .osu-ed-std{flex:1 1 auto;min-height:0;display:flex;gap:10px;align-items:stretch}
 .osu-ed-std[hidden]{display:none}
-.ed-std-canvasbox{flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:rgba(0,0,0,.25);padding:6px}
-#ed-std-cv{width:100%;height:100%;max-height:100%;aspect-ratio:4/3;object-fit:contain;border-radius:8px;cursor:crosshair;touch-action:manipulation}
+.ed-std-canvasbox{position:relative;flex:1 1 auto;min-width:0;min-height:0;overflow:hidden;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:rgba(0,0,0,.25);padding:6px}
+#ed-std-cv{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:block;border-radius:8px;cursor:crosshair;touch-action:manipulation;background:transparent}
 .ed-std-side{flex:0 0 190px;display:flex;flex-direction:column;gap:8px;justify-content:center}
 .ed-std-tline{font:600 9px/1 ui-monospace,monospace;letter-spacing:.14em;color:var(--dim)}
 .ed-std-tline b{display:block;margin-top:6px;font-size:18px;color:var(--text);letter-spacing:0}
 .ed-std-timebox{display:flex}
 #ed-std-time{width:100%;accent-color:var(--primary)}
 .ed-std-hint{margin:0;font:500 10px/1.4 inherit;color:var(--dim)}
+/* 横屏手机（高度不够）紧凑头部：省下的高度全给编辑区 */
+@media(max-height:560px){
+  /* 矮屏把头部收成一条可横向滑动的单行，别吃掉一半高度 */
+  .osu-ed-head{gap:6px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding-bottom:2px}
+  .osu-ed-meta{flex:0 0 auto}
+  .osu-ed-input{width:108px}
+  .osu-ed-sub{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden}
+  .osu-ed-act{margin-left:0}
+  .osu-ed-input{padding:5px 8px;font-size:11px}
+  .osu-ed-num{font-size:8px}
+  .osu-ed-num input{width:52px;padding:4px 5px;font-size:10px}
+  .osu-ed-act{gap:5px}
+  .osu-ed-act .osu-btn{padding:5px 10px;font-size:10px}
+  .osu-ed-act .osu-icon-btn{width:26px;height:26px}
+  .osu-ed-sub{gap:6px}
+  .osu-ed-foot{font-size:9px}
+  .osu-ed-wrap{padding:4px}
+}
+
+/* 横屏手机（高度不够）也把 std 的控制条挪到下面一行，判定区别被挤成小方块 */
+@media(max-height:560px){
+  .osu-ed-std{flex-direction:column}
+  .ed-std-side{flex:0 0 auto;flex-direction:row;align-items:center;gap:10px;flex-wrap:wrap}
+  .ed-std-tline b{display:inline;font-size:13px;margin-left:4px}
+  .ed-std-timebox{flex:1 1 160px}
+  .ed-std-tstep{flex:0 0 170px}
+  .ed-std-hint{display:none}
+  .ed-std-canvasbox{padding:4px}
+}
 @media(max-width:760px){
   .osu-ed-std{flex-direction:column}
   .ed-std-side{flex:0 0 auto;flex-direction:row;align-items:center;gap:10px}

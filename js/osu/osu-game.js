@@ -1169,7 +1169,9 @@ var OSU = window.Osu = window.Osu || {};
     wakeOff();
     OSU.audio.stopBuffer();
     OSU.ui.showPause(false);
-    OSU.ui.showView('menu');
+    /* 从编辑器发起的试玩，退出后回到编辑器继续编，而不是被丢回主菜单 */
+    if (S.chart && S.chart.from === 'editor' && window.Osu && Osu.editor) Osu.editor.open();
+    else OSU.ui.showView('menu');
   };
 
   G.finish = function (isFailed) {

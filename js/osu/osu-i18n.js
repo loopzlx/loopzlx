@@ -15,7 +15,10 @@ var OSUN = window.Osu = window.Osu || {};
       'menu.editor': '编辑器',
       'ed.title': '标题', 'ed.artist': '作者',
       'ed.test': '▶ 试玩', 'ed.export': '⤓ 导出 .OSU', 'ed.back': '返回',
-      'ed.hint': '点格子放 / 删音符 · 每行 1/4 拍 · 16 小节',
+      'ed.bars': '小节', 'ed.clear': '清空', 'ed.len': '时长',
+      'ed.hint': '点格子放 / 删音符 · 可拖动连刷 · 每行 1/4 拍',
+      'ed.hintHold': '从起点按住往下拖，松手就是一条长条 · 再点一次删掉',
+      'ed.stdHint': '点空白加圈 · 拖圈移动位置 · 右键删除',
       'mode.std.tag': 'AIM 定位',
       'mode.std.desc': '精准锁定 · 环环命中',
       'mode.taiko.tag': 'DRUM 鼓击',
@@ -159,7 +162,10 @@ var OSUN = window.Osu = window.Osu || {};
       'menu.editor': 'EDITOR',
       'ed.test': '▶ TEST', 'ed.export': '⤓ .OSU', 'ed.back': 'BACK',
       'ed.title': 'Title', 'ed.artist': 'Artist',
-      'ed.hint': 'tap cells to add / remove notes · 1/4 beat per row · 16 bars',
+      'ed.bars': 'BARS', 'ed.clear': 'CLEAR', 'ed.len': 'LENGTH',
+      'ed.hint': 'tap a cell to add / remove · drag to paint · 1/4 beat per row',
+      'ed.hintHold': 'press a cell and drag down to draw a hold · tap again to remove',
+      'ed.stdHint': 'click empty space to add · drag a circle to move · right-click to delete',
       'mode.std.tag': 'AIM',
       'mode.std.desc': 'precision aim · every circle on point',
       'mode.taiko.tag': 'DRUM',
@@ -350,6 +356,7 @@ var OSUN = window.Osu = window.Osu || {};
         b.classList.toggle('active', b.getAttribute('data-olang') === cur);
       });
     }
+    if (OSUN.editor && OSUN.editor.refreshLang) OSUN.editor.refreshLang();
     if (OSUN.settings && OSUN.settings.refresh) OSUN.settings.refresh();
     if (OSUN.classics && OSUN.classics.refresh) OSUN.classics.refresh();
   };

@@ -2405,7 +2405,12 @@ var OSU = window.Osu = window.Osu || {};
     on($('osu-pause-menu'), 'click', function () { OSU.game.quit(); });
     on($('osu-btn-retry'), 'click', function () { OSU.game.start(S.chart, S.mode, retryOpts()); });
     on($('osu-btn-card'), 'click', function () { UI.makeScoreCard(); });
-    on($('osu-btn-tomenu'), 'click', function () { UI.plStop(); UI.showView('menu'); });
+    on($('osu-btn-tomenu'), 'click', function () {
+    UI.plStop();
+    /* 编辑器里试玩完，MENU 回编辑器而不是主菜单 */
+    if (S.chart && S.chart.from === 'editor' && window.Osu && Osu.editor) Osu.editor.open();
+    else UI.showView('menu');
+  });
     on($('osu-settings-back'), 'click', function () { UI.showView('menu'); });
     on($('osu-btn-calib'), 'click', UI.startCalib);
     /* 校准：点轨道 / 敲空格都算一击；按钮和 BPM 调整不吞成判定 */

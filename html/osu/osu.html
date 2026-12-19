@@ -249,6 +249,18 @@
           <button id="ed-back" class="osu-btn ghost small" data-o="ed.back">BACK</button>
         </div>
       </div>
+
+      <!-- 工具条：放点 / 长条、细分、小节数、清空。切到 std 时只留清空 -->
+      <div class="osu-ed-sub">
+        <div id="ed-tools" class="osu-ed-tools" role="group" aria-label="Note tool"></div>
+        <div id="ed-div" class="osu-ed-divs" role="group" aria-label="Snap"></div>
+        <label id="ed-barsbox" class="osu-ed-num"><span data-o="ed.bars">小节</span>
+          <input id="ed-bars" type="number" min="4" max="64" step="4" value="16">
+        </label>
+        <button id="ed-clear" class="osu-btn ghost small" data-o="ed.clear">清空</button>
+        <span class="osu-ed-len"><span data-o="ed.len">时长</span> <b id="ed-len">—</b></span>
+      </div>
+
       <div class="osu-ed-wrap" id="ed-grid-wrap">
         <div id="ed-grid" class="osu-ed-grid" role="grid"></div>
       </div>
@@ -261,10 +273,16 @@
           <div id="ed-std-timebox" class="ed-std-timebox">
             <input id="ed-std-time" type="range" min="0" max="30000" step="10" value="0" aria-label="Time">
           </div>
+          <div class="ed-std-tstep">
+            <button id="ed-std-back" class="osu-icon-btn" aria-label="Time -10ms">−</button>
+            <input id="ed-std-tnum" type="number" min="0" step="10" value="0" aria-label="Time in milliseconds">
+            <button id="ed-std-fwd" class="osu-icon-btn" aria-label="Time +10ms">+</button>
+          </div>
+          <p class="ed-std-hint" id="ed-std-hint" data-o="ed.stdHint">点空白加圈 · 拖圈移动位置 · 右键删除</p>
         </div>
       </div>
       <div class="osu-ed-foot">
-        <span id="ed-foot-hint" data-o="ed.hint">点格子放 / 删音符 · 每行 1/4 拍 · 16 小节</span>
+        <span id="ed-foot-hint">点格子放 / 删音符 · 每行 1/4 拍 · 16 小节</span>
         <b id="ed-count">0 notes</b>
       </div>
     </section>

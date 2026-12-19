@@ -1,7 +1,13 @@
 {
-  "version": "7.91.2",
+  "version": "7.91.3",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.91.3",
+      "date": "2026-12-19",
+      "note": "404 去掉站内搜索只留骨架；谱面编辑器支持长条/拖动刷点/小节与 1/8 细分，std 修画布比例导致的点击错位、加拖动移动与右键删除、试玩完回编辑器",
+      "noteEn": "404 loses its site search; beatmap editor gains hold notes, drag painting, bar count and 1/8 snap, plus a fixed std canvas ratio (clicks landed off-target), drag-to-move, right-click delete and editor round-trips after test play"
+    },
     {
       "version": "7.91.2",
       "date": "2026-12-19",

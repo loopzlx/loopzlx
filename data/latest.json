@@ -1,6 +1,12 @@
 {
-  "version": "7.91.2",
+  "version": "7.91.3",
   "items": [
+    {
+      "version": "7.91.3",
+      "date": "2026-12-19",
+      "note": "404 去掉站内搜索只留骨架；谱面编辑器支持长条/拖动刷点/小节与 1/8 细分，std 修画布比例导致的点击错位、加拖动移动与右键删除、试玩完回编辑器",
+      "noteEn": "404 loses its site search; beatmap editor gains hold notes, drag painting, bar count and 1/8 snap, plus a fixed std canvas ratio (clicks landed off-target), drag-to-move, right-click delete and editor round-trips after test play"
+    },
     {
       "version": "7.91.2",
       "date": "2026-12-19",
@@ -12,12 +18,6 @@
       "date": "2026-12-19",
       "note": "反应力舞台改高饱和亮绿、去淡入过渡，修成绩虚高",
       "noteEn": "reaction stage now flashes a vivid green with no fade, fixing inflated scores"
-    },
-    {
-      "version": "7.91.0",
-      "date": "2026-12-19",
-      "note": "删局内退出键；下架四首歌并清理仓库音频；More 菜单去图标；下线瞄准练习；反应力计时去掉渲染延迟",
-      "noteEn": "drop the in-game exit button; retire four tracks (audio removed from the music repo); icon-free More menu; aim trainer removed; reaction timer no longer includes render delay"
     }
   ]
 }
