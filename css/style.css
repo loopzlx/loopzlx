@@ -3075,18 +3075,20 @@ html.theme-brutal .tp :is(.seg,.chip,.badge,.card,.kpi,.box,.side,.drop,.res) { 
 }
 
 .gal-stage {
-  position: relative; height: clamp(248px, 27vw, 336px);
+  position: relative; height: clamp(268px, 29vw, 344px);
   perspective: 1100px; perspective-origin: 50% 45%;
   touch-action: pan-y; cursor: grab; outline: none; overflow: clip;
   -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 8%, #000 92%, transparent 100%);
   mask-image: linear-gradient(90deg, transparent 0, #000 8%, #000 92%, transparent 100%);
+  opacity: 0; transition: opacity .32s ease;
 }
+.gal-stage.is-ready { opacity: 1; }
 .gal-stage.is-drag { cursor: grabbing; }
 .gal-stage:focus-visible { box-shadow: 0 0 0 1px var(--primary); }
 
 .gal-card {
   position: absolute; left: 50%; top: 50%; cursor: pointer;
-  width: clamp(180px, 21vw, 246px); aspect-ratio: 3 / 2;
+  width: clamp(210px, 25vw, 316px); aspect-ratio: 16 / 9;
   border: 1px solid rgba(255, 255, 255, .16); border-radius: 14px;
   overflow: hidden; background: #0d0d12;
   will-change: transform, opacity;
@@ -3138,10 +3140,18 @@ html.theme-brutal .gal-idx { opacity: .9; }
 
 @media (max-width: 640px) {
   .gal-head { margin-bottom: 1.25rem; align-items: center; }
-  .gal-stage { height: 210px; }
-  .gal-card { width: 146px; }
-  .gal-card .gal-cap { font-size: 9px; letter-spacing: .1em; padding: 6px 7px; gap: .3rem; }
+  .gal-stage { height: 216px; }
+  .gal-card { width: 168px; }
+  .gal-card .gal-cap { font-size: 8px; letter-spacing: .08em; padding: 4px 6px; gap: .3rem; }
+  .gal-card:not(.is-front) .gal-cap { display: none; }
   .gal-card .gal-open { display: none !important; }
+  /* 手机上两端做柔化，别让卡被硬切 */
+  .gal-stage,
+  html.theme-brutal .gal-stage,
+  html:is(.theme-paper, .theme-sneaker) .gal-stage {
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%);
+  }
   .gal-sub { display: none; }
   .gal-btn { width: 34px; height: 34px; }
   .gal-idx { min-width: 62px; font-size: 10px; }

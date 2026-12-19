@@ -1,19 +1,21 @@
-/* 作品墙：椭圆环绕轮播（对应参考站的 elliptical rotation chart）
-   - 6 张本地预览图排在一个浅椭圆轨道上，靠 sin/cos 定位，按深度给缩放 / 透明度 / 层级
-   - 可拖动、可方向键、可点两侧按钮；正面的那张放大并高亮，点它执行对应动作
-   - 每 4.2s 自动前进一格，鼠标悬停 / 聚焦 / 拖动时暂停
-   - 浅色主题（paper / brutal / sneaker）换 -light.svg 版本，和项目卡片同一套图 */
+/* 作品墙：椭圆环绕轮播
+   参考 gitee.com/mao-yongyao/elliptical-rotation-chart 的「椭圆带」思路，但改成真环：
+   - 6 张卡按 angle - i*STEP 排在一个浅椭圆上，x = sin(a)*RX，y = cos(a)*RY
+   - 深度 depth = cos(a) 决定缩放 / 透明度 / 层级，正面那张最大最实
+   - 拖动 / ←→ / 两侧箭头切换，正面的卡片点一下执行动作（复用 Projects 的动作表）
+   - 每 4.2s 自动前进一格，悬停 / 聚焦 / 拖动时暂停
+   占位图：img/gallery/g1..g6.png（取自上面那个 GPL-2.0 仓库的 asset/image，换自己的封面时覆盖同名文件即可） */
 (function () {
     var stage = document.getElementById('gal-stage');
     if (!stage) return;
 
     var ITEMS = [
-        { zh: 'osu! 复刻', en: 'osu! Kernel', art: 'osu-kernel', act: 'osu' },
-        { zh: 'GameHub', en: 'Game Hub', art: 'game-hub', act: 'gamehub' },
-        { zh: 'Celeste 复刻 + 编辑器', en: 'Celeste Layer', art: 'celeste-layer', act: 'celeste' },
-        { zh: 'Cyber Terminal', en: 'Cyber Terminal', art: 'cyber-terminal', act: 'terminal' },
-        { zh: '版本日志', en: 'Build Log', art: 'neural-matrix', act: 'changelog' },
-        { zh: 'Celeste Wiki', en: 'Celeste Wiki', art: 'wiki', act: 'wiki' }
+        { zh: 'osu! 复刻', en: 'osu! Kernel', src: 'img/gallery/g1.png', act: 'osu' },
+        { zh: 'GameHub', en: 'Game Hub', src: 'img/gallery/g2.png', act: 'gamehub' },
+        { zh: 'Celeste 复刻 + 编辑器', en: 'Celeste Layer', src: 'img/gallery/g3.png', act: 'celeste' },
+        { zh: 'Cyber Terminal', en: 'Cyber Terminal', src: 'img/gallery/g4.png', act: 'terminal' },
+        { zh: '版本日志', en: 'Build Log', src: 'img/gallery/g5.png', act: 'changelog' },
+        { zh: 'Celeste Wiki', en: 'Celeste Wiki', src: 'img/gallery/g6.png', act: 'wiki' }
     ];
 
     var N = ITEMS.length;
@@ -21,13 +23,6 @@
     var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
     function isZh() { return (document.documentElement.lang || 'en').indexOf('zh') === 0; }
-    function isLight() {
-        return /theme-(paper|brutal|sneaker)/.test(document.documentElement.className);
-    }
-    function srcOf(it) {
-        var light = isLight();
-        return 'img/projects/' + it.art + '-' + (light ? 'light' : 'cyber') + '.svg';
-    }
 
     /* ---- 建卡 ---- */
     var cards = ITEMS.map(function (it, i) {
@@ -35,72 +30,59 @@
         el.className = 'gal-card';
         el.setAttribute('role', 'group');
         el.setAttribute('aria-roledescription', 'slide');
-        el.tabIndex = -1;
-        el.innerHTML = '<img alt="" decoding="async" loading="lazy" width="600" height="400">' +
+        el.innerHTML = '<img alt="" width="720" height="406">' +
             '<div class="gal-cap"><b></b><span class="gal-open"></span><i></i></div>';
-        el.querySelector('img').src = srcOf(it);
-        el.querySelector('img').alt = isZh() ? it.zh + ' 预览图' : it.en + ' preview';
+        var img = el.querySelector('img');
+        img.src = it.src;
+        img.alt = isZh() ? it.zh + ' 预览图' : it.en + ' preview';
         el.querySelector('.gal-cap b').textContent = isZh() ? it.zh : it.en;
-        el.querySelector('.gal-cap i').textContent = ('0' + (i + 1)).slice(-2);
         el.querySelector('.gal-open').textContent = isZh() ? '打开 →' : 'open →';
-        el.addEventListener('click', function (e) {
-            if (dragged) return;
-            var idx = cards.indexOf(el);
-            var front = frontIndex();
-            if (idx !== front) { goTo(idx); return; }
+        el.querySelector('.gal-cap i').textContent = ('0' + (i + 1)).slice(-2);
+        el.addEventListener('click', function () {
+            if (moved) return;
+            var at = cards.indexOf(el);
+            if (at !== frontIndex()) { goTo(at); return; }
             if (window.__lzxProjectAction) window.__lzxProjectAction(it.act);
-        });
-        el.addEventListener('keydown', function (e) {
-            if (e.key !== 'Enter' && e.key !== ' ') return;
-            e.preventDefault();
-            el.click();
         });
         stage.appendChild(el);
         return el;
     });
 
     var idxEl = document.getElementById('gal-idx');
-    var angle = 0, target = 0, raf = null, timer = null, dragging = false, dragged = false, startX = 0, lastX = 0, hovering = false;
+    var angle = 0, target = 0, timer = null;
+    var dragging = false, moved = false, startX = 0, lastX = 0, hovering = false;
 
     function frontIndex() {
-        /* 第 i 张卡的角度是 angle - i*STEP，等于 0 时在最前面 */
         var a = ((angle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
-        var k = Math.round(a / STEP) % N;
-        return (k + N) % N;
+        return (Math.round(a / STEP) % N + N) % N;
     }
     function goTo(i) {
-        var cur = frontIndex();
-        var d = i - cur;
+        var d = i - frontIndex();
         if (d > N / 2) d -= N;
         if (d < -N / 2) d += N;
         target = angle + d * STEP;
         setTimer();
     }
-    function stepBy(dir) {
-        target += dir * STEP;
-        setTimer();
-    }
+    function stepBy(dir) { target += dir * STEP; setTimer(); }
 
-    function layout() {
+    function metrics() {
         var w = stage.clientWidth || 900;
-        var RX = w < 560 ? w * 0.33 : Math.min(w * 0.36, 372);
-        var RY = w < 560 ? 32 : Math.max(30, Math.min(w * 0.058, 58));
-        return { RX: RX, RY: RY };
+        return { RX: Math.min(w * 0.4, 430), RY: Math.max(28, Math.min(w * 0.075, 82)) };
     }
 
     function paint() {
-        var g = layout();
-        var front = frontIndex();
+        var m = metrics(), front = frontIndex(), narrow = stage.clientWidth < 560;
         for (var i = 0; i < N; i++) {
             var a = angle - i * STEP;
-            var depth = Math.cos(a);                       /* 1 = 最前 */
-            var x = Math.sin(a) * g.RX;
-            var y = depth * g.RY;
-            var k = 0.5 + 0.5 * (depth + 1) / 2;
+            var depth = Math.cos(a), sway = Math.sin(a);
+            var k = 0.55 + 0.45 * (depth + 1) / 2;
             var el = cards[i];
-            el.style.transform = 'translate(-50%,-50%) translate3d(' + x.toFixed(2) + 'px,' + (y - 6).toFixed(2) + 'px,0)' +
-                ' rotateY(' + (-Math.sin(a) * 16).toFixed(2) + 'deg) scale(' + k.toFixed(3) + ')';
-            el.style.opacity = (0.42 + 0.58 * (k - 0.5) / 0.5).toFixed(3);
+            el.style.transform = 'translate(-50%,-50%) translate3d(' + (sway * m.RX).toFixed(2) + 'px,' +
+                (depth * m.RY - 8).toFixed(2) + 'px,0) rotateY(' + (-sway * 12).toFixed(2) + 'deg) scale(' + k.toFixed(3) + ')';
+            /* 手机宽度放不下整圈，后半圈的卡直接藏掉，只留正面 + 左右两张 */
+            var hide = narrow && depth < -0.2;
+            el.style.opacity = hide ? '0' : (0.3 + 0.7 * (k - 0.55) / 0.45).toFixed(3);
+            el.style.pointerEvents = hide ? 'none' : '';
             el.style.zIndex = String(100 + Math.round(depth * 50));
             el.classList.toggle('is-front', i === front);
             el.setAttribute('aria-current', i === front ? 'true' : 'false');
@@ -109,44 +91,48 @@
     }
 
     function tick() {
-        var delta = target - angle;
         if (reduced) angle = target;
         else {
-            angle += delta * 0.14;
-            if (Math.abs(delta) < 0.0015) angle = target;
+            angle += (target - angle) * 0.14;
+            if (Math.abs(target - angle) < 0.0015) angle = target;
         }
         paint();
-        raf = requestAnimationFrame(tick);
+        requestAnimationFrame(tick);
     }
 
     function setTimer() {
         if (timer) clearTimeout(timer);
         if (reduced) return;
         timer = setTimeout(function () {
-            if (!hovering && !dragging && !document.hidden) { target += STEP; setTimer(); }
-            else setTimer();
+            if (!hovering && !dragging && !document.hidden) target += STEP;
+            setTimer();
         }, 4200);
     }
 
-    /* ---- 拖动 ---- */
+    /* ---- 拖动：先看有没有真的移动，再抢指针，避免把点击吃掉 ---- */
     stage.addEventListener('pointerdown', function (e) {
-        dragging = true; dragged = false; startX = lastX = e.clientX;
-        stage.setPointerCapture && stage.setPointerCapture(e.pointerId);
-        stage.classList.add('is-drag');
+        dragging = true; moved = false; startX = lastX = e.clientX;
     });
     stage.addEventListener('pointermove', function (e) {
         if (!dragging) return;
-        var dx = e.clientX - lastX;
-        if (Math.abs(e.clientX - startX) > 4) dragged = true;
+        if (!moved && Math.abs(e.clientX - startX) > 4) {
+            moved = true;
+            stage.classList.add('is-drag');
+            if (stage.setPointerCapture) { try { stage.setPointerCapture(e.pointerId); } catch (err) {} }
+        }
+        if (!moved) return;
+        target -= (e.clientX - lastX) * 0.006;
         lastX = e.clientX;
-        target -= dx * 0.006;
         if (reduced) angle = target;
     });
     function endDrag() {
         if (!dragging) return;
         dragging = false;
         stage.classList.remove('is-drag');
-        target = Math.round(target / STEP) * STEP;       /* 吸附到最近一格 */
+        if (moved) {
+            target = Math.round(target / STEP) * STEP;          /* 吸附到最近一格 */
+            setTimeout(function () { moved = false; }, 0);      /* 拖动结束后别把下一次点击吃掉 */
+        }
         setTimer();
     }
     stage.addEventListener('pointerup', endDrag);
@@ -157,8 +143,7 @@
         else if (e.key === 'ArrowRight') { e.preventDefault(); stepBy(1); }
     });
 
-    var ctrl = document.querySelectorAll('[data-gal]');
-    Array.prototype.forEach.call(ctrl, function (btn) {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-gal]'), function (btn) {
         btn.addEventListener('click', function () { stepBy(btn.dataset.gal === 'next' ? 1 : -1); });
     });
 
@@ -167,29 +152,27 @@
     stage.addEventListener('focusin', function () { hovering = true; });
     stage.addEventListener('focusout', function () { hovering = false; });
 
-    /* ---- 跟随语言 / 主题 ---- */
+    /* 图全部解码完再显示舞台，避免先刷出一片白卡 */
+    Promise.all(cards.map(function (el) {
+        var img = el.querySelector('img');
+        return img.decode ? img.decode().catch(function () {}) : Promise.resolve();
+    })).then(function () { stage.classList.add('is-ready'); });
+
     function relabel() {
+        var zh = isZh();
         cards.forEach(function (el, i) {
             var it = ITEMS[i];
-            el.querySelector('.gal-cap b').textContent = isZh() ? it.zh : it.en;
-            el.querySelector('.gal-open').textContent = isZh() ? '打开 →' : 'open →';
-            el.querySelector('img').alt = isZh() ? it.zh + ' 预览图' : it.en + ' preview';
+            el.querySelector('.gal-cap b').textContent = zh ? it.zh : it.en;
+            el.querySelector('.gal-open').textContent = zh ? '打开 →' : 'open →';
+            el.querySelector('img').alt = zh ? it.zh + ' 预览图' : it.en + ' preview';
         });
     }
-    var wasLight = isLight();
-    function reskin() {
-        var light = isLight();
-        if (light === wasLight) return;          /* 只是别的 class 变了，不重载图 */
-        wasLight = light;
-        cards.forEach(function (el, i) { el.querySelector('img').src = srcOf(ITEMS[i]); });
-    }
     window.addEventListener('lzx-language-change', relabel);
-    window.addEventListener('lzx-theme-change', reskin);
-    /* 主题也可能被别处直接改 class，兜个底 */
-    new MutationObserver(reskin).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    /* 首屏语言是 main.js 后套上去的，lang 一变就跟着换标签 */
+    new MutationObserver(relabel).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    relabel();
 
     paint();
-    raf = requestAnimationFrame(tick);
+    requestAnimationFrame(tick);
     setTimer();
-    document.addEventListener('visibilitychange', function () { if (!document.hidden) paint(); });
 })();

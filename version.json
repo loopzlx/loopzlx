@@ -1,7 +1,13 @@
 {
-  "version": "7.93.12",
+  "version": "7.93.13",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.13",
+      "date": "2026-12-19",
+      "note": "Gallery 换成仓库自带的 6 张占位图（img/gallery/g1..g6.png，16:9），修点击被拖动吃掉、白卡闪烁、中文首屏不生效；手机只显示正面+左右两张并柔化两端",
+      "noteEn": "Gallery now uses the 6 placeholder images (img/gallery/g1..g6.png, 16:9); fixed click-swallow after drag, white flash on decode, zh labels on first load; mobile shows front + two side peeks"
+    },
     {
       "version": "7.93.12",
       "date": "2026-12-19",
