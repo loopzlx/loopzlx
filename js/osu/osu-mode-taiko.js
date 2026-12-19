@@ -400,6 +400,39 @@ var OSU = window.Osu = window.Osu || {};
         }
       }
 
+      /* 敲击那一瞬间：taiko-glow 打底 + drum-outer / drum-inner 两片鼓（原版击中就是这套） */
+      var SKD = OSU.skinpack;
+      var fxq = OSU.fxPopups && OSU.fxPopups();
+      var lp = fxq && fxq[fxq.length - 1];
+      if (SKD && lp && lp.x != null && isFinite(lp.x)) {
+        var hAge = (performance.now() - lp.t) / 1000;
+        if (hAge >= 0 && hAge < 0.18) {
+          var hx = Math.max(jx, Math.min(l.w, lp.x));
+          var k = 1 - hAge / 0.18;
+          if (SKD.img('taikoGlow')) {
+            var gw = r * 5.2 * (0.85 + 0.3 * (1 - k));
+            ctx.globalAlpha = 0.35 * k;
+            ctx.globalCompositeOperation = 'lighter';
+            SKD.draw(ctx, 'taikoGlow', hx - gw / 2, yLine - gw / 2, gw, gw, 1);
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.globalAlpha = 1;
+          }
+          var oIm = SKD.img('taikoDrumOuter'), iIm = SKD.img('taikoDrumInner');
+          if (oIm) {
+            var oh = r * 3.0 * (1 + 0.10 * (1 - k));
+            var ow = oh * (oIm.width / Math.max(1, oIm.height));
+            ctx.globalAlpha = 0.9 * k;
+            SKD.draw(ctx, 'taikoDrumOuter', hx - ow / 2, yLine - oh / 2, ow, oh, 1);
+          }
+          if (iIm) {
+            var ih = r * 2.1 * (1 + 0.14 * (1 - k));
+            var iw = ih * (iIm.width / Math.max(1, iIm.height));
+            ctx.globalAlpha = 0.95 * k;
+            SKD.draw(ctx, 'taikoDrumInner', hx - iw / 2, yLine - ih / 2, iw, ih, 1);
+          }
+          ctx.globalAlpha = 1;
+        }
+      }
       /* 键位提示改到下方 pads，画布内不再重复 */
     }
   };

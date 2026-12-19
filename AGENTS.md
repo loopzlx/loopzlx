@@ -831,3 +831,16 @@ osu!stable 的 `[Events]` 里 `Video,offset,"file.mp4"` 是「有视频就放视
 **皮肤结算页**：以前是「站点结果页 + 面板贴图当卡片底」，页面头尾、recent plays、pp/UR/误差分布全堆在一张面板上，等级还是个 128px 的发光字母 —— 用户说「结算界面 ui hud 很奇怪」就是这个。现在 `has-skin-panel` 时 `#osu-result` 直接 `position: fixed; inset: 0; background: #050308`（原版结算就是一整屏）；面板 `min(650px,92vw) × min(698px,82vh)`、`100% 100%` 铺满卡片；等级换成 `ranking<X>` 贴图（没有 F 图就退纯白细体字母，清掉主题色和光晕）；标题用 `ranking-title` 贴图；只留分数 / accuracy（`ranking-accuracy` 标签贴图）/ 判定数 / 最大连击，`ppline`、`timing`、`hiterr`、`dist` 在皮肤结算里隐藏；三颗按钮**搬进面板右下角**（`applyResult` 里做 DOM 移动，退出皮肤模式再搬回来），有贴图的用贴图、没有的（SCORE CARD / COPY）退成原版那种白字。判定数栅格在皮肤结算里 6 列、std 4 列。
 
 **验证**：`/tmp/t179.py` 四模式局内 + 暂停一次跑完无 pageerror；`/tmp/t176.py` 造成绩看结算（std/mana 两版）；`/tmp/t172.py` 量判定图可见像素（`taikoHit300*` 674 个不透明像素 / 150px 框）；`/tmp/t175.py` 用绿色描边框核对了 `P.draw` 的实参坐标与尺寸。临时脚本都在 `/tmp`，会被清空，重跑按本节参数重写即可。
+
+## §70 · 7.90.3 结算滚动错位 + Break / play-skip / 太鼓鼓面
+用户贴的两张图：一张是新皮肤（绿发二次元）的暂停页，一张是结算页被滚到一半——卡片顶上被切掉、判定数跑到卡片外、RETRY 那排按钮浮在 recent plays 中间。
+
+**结算页错位**：`#osu-result` 是滚动容器，进结算时没复位 `scrollTop`，上一局滚到哪这局就从哪开始；`.osu-result-actions` 又是 `position: sticky; bottom: 0`，粘底以后直接压在 recent plays 上。改成 `UI.showResult` 进来先 `box.scrollTop = 0`，按钮回到正常流（`position: static`）。1600×1000 与 1280×800 都验过：卡片完整、按钮在最下面一行，连打两局第二局 `scrollTop` 仍是 0。皮肤结算（`has-skin-panel`）那套绝对定位不受影响。
+
+**Break 段提示**：`OSU.breakAt(t)` 读 `chart.breaks`（谱面 `Events` 里的 `2,start,end`，毫秒），`G.render` 在 `impl.draw` 之后、光标之前画 `sectionPass` / `sectionFail`（居中、边长取画面短边 0.6、进出各 0.45s 淡入淡出，失败态用 fail 图）。这皮肤的 `section-pass 700×700`、`section-fail 650×650` 从 7.90.1 起就在库里，但一直没人画。
+
+**开场跳过**：原版右下角就一张 `play-skip` 图，点它等于按空格。现在 `G.render` 在 `canSkipIntro()` 期间把图贴在右下角（高 `min(h*0.13,112)`），并把命中矩形存进 `S.skipRect`；`G.attach` 给画布加了一个 `pointerdown`，坐标从 CSS 像素换算回 `G.view`，落在矩形里就 `G.skipIntro()`。截图 `/tmp/a11y/t-drum.png` 右下角那张「Skip」就是皮肤图。
+
+**太鼓鼓面**：`taiko-drum-outer`（73×125）和 `taiko-drum-inner`（55×96）以前只入库不画。现在取 `OSU.fxPopups()` 最新一条的 x，在 180ms 内画：`taiko-glow` 用 `lighter` 打底（`r*5.2`、透明度 0.35→0）、outer `r*3.0`、inner `r*2.1`，随时间放大淡出。判定图（良/可/不可）本来就在同一位置往上飘，两层叠起来就是原版的击中反馈。
+
+**尚未接的**（这皮肤有图）：`taiko-barline`（小节线）、`taiko-flower-group`（大音符花）、`taiko-bar-right-glow`（kiai 时轨道右侧发光）、`play-warningarrow`（这皮肤没图）。taiko/catch/mania 星级仍标 `EST`。

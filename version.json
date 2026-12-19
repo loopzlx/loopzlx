@@ -1,7 +1,13 @@
 {
-  "version": "7.90.2",
+  "version": "7.90.3",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.90.3",
+      "date": "2026-12-19",
+      "note": "结算页滚动复位与按钮回归文档流；新增 Break 段 section-pass/fail、可点击 play-skip、太鼓鼓面 out​er/inner+glow",
+      "noteEn": "Result screen scroll reset and non-sticky actions; section-pass/fail on breaks, clickable play-skip, taiko drum outer/inner with glow"
+    },
     {
       "version": "7.90.2",
       "date": "2026-12-19",

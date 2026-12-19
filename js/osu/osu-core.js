@@ -867,6 +867,14 @@ var OSU = window.Osu = window.Osu || {};
     popups.push({ name: name, color: color, t: performance.now(), x: x, y: y });
     if (popups.length > 6) popups.shift();
   };
+  /* Break 段（谱面 Events 里的 2,start,end）：section-pass / section-fail 就挂在这上面 */
+  OSU.breakAt = function (t) {
+    var bs = OSU.S && OSU.S.chart && OSU.S.chart.breaks;
+    if (!bs || !bs.length || t == null) return null;
+    var ms = t * 1000;
+    for (var i = 0; i < bs.length; i++) if (ms >= bs[i].a && ms <= bs[i].b) return bs[i];
+    return null;
+  };
   OSU.fxPopups = function () { return popups.slice(-3); };
   /* 命中光斑（皮肤 hitlighting）：只在有贴图且开着命中光效时记录 */
   var flashes = [];

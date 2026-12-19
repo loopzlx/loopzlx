@@ -1,6 +1,12 @@
 {
-  "version": "7.90.2",
+  "version": "7.90.3",
   "items": [
+    {
+      "version": "7.90.3",
+      "date": "2026-12-19",
+      "note": "结算页滚动复位与按钮回归文档流；新增 Break 段 section-pass/fail、可点击 play-skip、太鼓鼓面 out​er/inner+glow",
+      "noteEn": "Result screen scroll reset and non-sticky actions; section-pass/fail on breaks, clickable play-skip, taiko drum outer/inner with glow"
+    },
     {
       "version": "7.90.2",
       "date": "2026-12-19",
@@ -12,12 +18,6 @@
       "date": "2026-12-18",
       "note": "皮肤加载重写：按 skin.ini 所在层挑图、@2x 按半尺寸降采样、动画帧优先、HitCirclePrefix 数字图生效、补齐太鼓判定图与 SS 的 ranking-X，清掉整段重复定义",
       "noteEn": "Skin loader rewritten: pick assets from the skin.ini layer, half-scale @2x art, prefer animation frames, make HitCirclePrefix digits work, add taiko judgement art and ranking-X as SS, drop the duplicated block"
-    },
-    {
-      "version": "7.90.0",
-      "date": "2026-12-18",
-      "note": "taiko / catch / mania 真星级（strain 模型）与分模式 pp：太鼓按谱面密度+换色+大音符、接水果按位移速度、mania 按列密度+和弦，pp 分别照 lazer / ppv2 口径",
-      "noteEn": "Real star ratings for taiko/catch/mania via strain models, and per-mode pp (lazer formulas for mania & catch, ppv2 structure for taiko)"
     }
   ]
 }

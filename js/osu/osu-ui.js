@@ -1102,6 +1102,8 @@ var OSU = window.Osu = window.Osu || {};
     var rank = OSU.rankOf(acc, failed);
     var box = $('osu-result');
     if (!box) return;
+    /* 每次进结算都从顶部开始，别接着上局滚到一半的位置（会把卡片顶上切掉、按钮压在列表中间） */
+    try { box.scrollTop = 0; } catch (e) {}
     box.querySelector('#osu-result-rank').textContent = rank;
     box.querySelector('#osu-result-rank').style.color = OSU.rankColor(rank);
     if (OSU.skinpack && OSU.skinpack.applyRank) OSU.skinpack.applyRank(rank);

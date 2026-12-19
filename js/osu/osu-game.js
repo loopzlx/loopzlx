@@ -41,6 +41,15 @@ var OSU = window.Osu = window.Osu || {};
       rank: hudEl && hudEl.querySelector('[data-hud="rank"]')
     };
     dpr = Math.min(window.devicePixelRatio || 1, 2);
+    /* play-skip 那张图在画布里，点它就等于按空格跳过开场（原版也是点图跳过） */
+    cv.addEventListener('pointerdown', function (e) {
+      var r = S.skipRect;
+      if (!r || !G.canSkipIntro()) return;
+      var b = cv.getBoundingClientRect();
+      var x = (e.clientX - b.left) * (G.view.w / Math.max(1, b.width));
+      var y = (e.clientY - b.top) * (G.view.h / Math.max(1, b.height));
+      if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) { G.skipIntro(); e.preventDefault(); }
+    }, { passive: false });
     G.resize();
     window.addEventListener('resize', function () { G.resize(); });
   };
@@ -606,6 +615,30 @@ var OSU = window.Osu = window.Osu || {};
       fg.addColorStop(1, 'rgba(0,0,0,.95)');
       ctx.fillStyle = fg;
       ctx.fillRect(0, 0, l.w, l.h);
+    }
+
+    /* Break 段：原版在这里整块甩出 section-pass / section-fail 提示 */
+    var brk = OSU.breakAt && OSU.breakAt(S.songTime);
+    if (brk && OSU.skinpack && !S.paused && !S.finishedOnce) {
+      var bkey = (S.failed ? 'sectionFail' : 'sectionPass');
+      if (OSU.skinpack.img(bkey)) {
+        var bA = Math.max(0, Math.min(1, Math.min((S.songTime - brk.a / 1000) / 0.45, (brk.b / 1000 - S.songTime) / 0.45)));
+        var bSide = Math.min(l.w, l.h) * 0.6;
+        ctx.globalAlpha = bA * 0.95;
+        OSU.skinpack.draw(ctx, bkey, (l.w - bSide) / 2, (l.h - bSide) / 2, bSide, bSide, 1);
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    /* 开场跳过：原版右下角一张 play-skip，点一下直接从第一个音符开始 */
+    S.skipRect = null;
+    if (!S.paused && !S.finishedOnce && G.canSkipIntro() && OSU.skinpack && OSU.skinpack.img('playSkip')) {
+      var psIm = OSU.skinpack.img('playSkip');
+      var psh = Math.min(l.h * 0.13, 112);
+      var psw = psh * (psIm.width / Math.max(1, psIm.height));
+      var psx = l.w - psw - l.w * 0.015, psy = l.h - psh - l.h * 0.04;
+      S.skipRect = { x: psx, y: psy, w: psw, h: psh };
+      OSU.skinpack.draw(ctx, 'playSkip', psx, psy, psw, psh, 0.9);
     }
 
     /* 光标（std / catch 可视化） */
