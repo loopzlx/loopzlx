@@ -1,7 +1,13 @@
 {
-  "version": "7.93.13",
+  "version": "7.93.14",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.14",
+      "date": "2026-12-19",
+      "note": "Gallery 换回项目卡片那套 SVG 图（浅色主题 -light / 深色 -cyber），卡片回到 3:2；修粗野主题下「打开」和黑底混在一起看不见",
+      "noteEn": "Gallery back to the project SVG art (-light / -cyber per theme), cards back to 3:2; fixed the invisible open label on the brutal theme"
+    },
     {
       "version": "7.93.13",
       "date": "2026-12-19",

@@ -3075,7 +3075,7 @@ html.theme-brutal .tp :is(.seg,.chip,.badge,.card,.kpi,.box,.side,.drop,.res) { 
 }
 
 .gal-stage {
-  position: relative; height: clamp(268px, 29vw, 344px);
+  position: relative; height: clamp(286px, 31vw, 352px);
   perspective: 1100px; perspective-origin: 50% 45%;
   touch-action: pan-y; cursor: grab; outline: none; overflow: clip;
   -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 8%, #000 92%, transparent 100%);
@@ -3088,7 +3088,7 @@ html.theme-brutal .tp :is(.seg,.chip,.badge,.card,.kpi,.box,.side,.drop,.res) { 
 
 .gal-card {
   position: absolute; left: 50%; top: 50%; cursor: pointer;
-  width: clamp(210px, 25vw, 316px); aspect-ratio: 16 / 9;
+  width: clamp(196px, 22vw, 268px); aspect-ratio: 3 / 2;
   border: 1px solid rgba(255, 255, 255, .16); border-radius: 14px;
   overflow: hidden; background: #0d0d12;
   will-change: transform, opacity;
@@ -3133,6 +3133,7 @@ html.theme-brutal .gal-card {
 html.theme-brutal .gal-card.is-front { box-shadow: 10px 10px 0 #111, 13px 13px 0 #ffd60a; }
 html.theme-brutal .gal-card .gal-cap { background: #111; color: #fff; }
 html.theme-brutal .gal-card .gal-cap i { color: #ffd60a; opacity: 1; }
+html.theme-brutal .gal-card .gal-open { color: #ffd60a; }
 html.theme-brutal .gal-btn { border: 2px solid #111; background: #fffdf7; color: #111; }
 html.theme-brutal .gal-btn:hover { background: #111; color: #ffd60a; }
 html.theme-brutal .gal-stage { -webkit-mask-image: none; mask-image: none; }
@@ -3141,7 +3142,7 @@ html.theme-brutal .gal-idx { opacity: .9; }
 @media (max-width: 640px) {
   .gal-head { margin-bottom: 1.25rem; align-items: center; }
   .gal-stage { height: 216px; }
-  .gal-card { width: 168px; }
+  .gal-card { width: 148px; }
   .gal-card .gal-cap { font-size: 8px; letter-spacing: .08em; padding: 4px 6px; gap: .3rem; }
   .gal-card:not(.is-front) .gal-cap { display: none; }
   .gal-card .gal-open { display: none !important; }

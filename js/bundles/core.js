@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:core v7.93.13 — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:core v7.93.14 — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/achievements.js、js/app/site-nav.js、js/app/oauth.js、js/app/leaderboard.js、js/app/audio-player.js、js/app/main.js、js/app/gallery.js、js/app/cmdk.js */
 /* ==== js/app/achievements.js ==== */
 /* achievements.js —— 跨模块成就系统
@@ -3355,18 +3355,18 @@ window.CyberAudioPlayer = (function () {
    - 深度 depth = cos(a) 决定缩放 / 透明度 / 层级，正面那张最大最实
    - 拖动 / ←→ / 两侧箭头切换，正面的卡片点一下执行动作（复用 Projects 的动作表）
    - 每 4.2s 自动前进一格，悬停 / 聚焦 / 拖动时暂停
-   占位图：img/gallery/g1..g6.png（取自上面那个 GPL-2.0 仓库的 asset/image，换自己的封面时覆盖同名文件即可） */
+   用图：img/projects/*-cyber.svg / *-light.svg，跟 Projects 卡同一套（浅色主题自动换 -light） */
 (function () {
     var stage = document.getElementById('gal-stage');
     if (!stage) return;
 
     var ITEMS = [
-        { zh: 'osu! 复刻', en: 'osu! Kernel', src: 'img/gallery/g1.png', act: 'osu' },
-        { zh: 'GameHub', en: 'Game Hub', src: 'img/gallery/g2.png', act: 'gamehub' },
-        { zh: 'Celeste 复刻 + 编辑器', en: 'Celeste Layer', src: 'img/gallery/g3.png', act: 'celeste' },
-        { zh: 'Cyber Terminal', en: 'Cyber Terminal', src: 'img/gallery/g4.png', act: 'terminal' },
-        { zh: '版本日志', en: 'Build Log', src: 'img/gallery/g5.png', act: 'changelog' },
-        { zh: 'Celeste Wiki', en: 'Celeste Wiki', src: 'img/gallery/g6.png', act: 'wiki' }
+        { zh: 'osu! 复刻', en: 'osu! Kernel', art: 'osu-kernel', act: 'osu' },
+        { zh: 'GameHub', en: 'Game Hub', art: 'game-hub', act: 'gamehub' },
+        { zh: 'Celeste 复刻 + 编辑器', en: 'Celeste Layer', art: 'celeste-layer', act: 'celeste' },
+        { zh: 'Cyber Terminal', en: 'Cyber Terminal', art: 'cyber-terminal', act: 'terminal' },
+        { zh: '版本日志', en: 'Build Log', art: 'neural-matrix', act: 'changelog' },
+        { zh: 'Celeste Wiki', en: 'Celeste Wiki', art: 'wiki', act: 'wiki' }
     ];
 
     var N = ITEMS.length;
@@ -3374,6 +3374,8 @@ window.CyberAudioPlayer = (function () {
     var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
     function isZh() { return (document.documentElement.lang || 'en').indexOf('zh') === 0; }
+    function isLight() { return /theme-(paper|brutal|sneaker)/.test(document.documentElement.className); }
+    function srcOf(it) { return 'img/projects/' + it.art + '-' + (isLight() ? 'light' : 'cyber') + '.svg'; }
 
     /* ---- 建卡 ---- */
     var cards = ITEMS.map(function (it, i) {
@@ -3384,7 +3386,7 @@ window.CyberAudioPlayer = (function () {
         el.innerHTML = '<img alt="" width="720" height="406">' +
             '<div class="gal-cap"><b></b><span class="gal-open"></span><i></i></div>';
         var img = el.querySelector('img');
-        img.src = it.src;
+        img.src = srcOf(it);
         img.alt = isZh() ? it.zh + ' 预览图' : it.en + ' preview';
         el.querySelector('.gal-cap b').textContent = isZh() ? it.zh : it.en;
         el.querySelector('.gal-open').textContent = isZh() ? '打开 →' : 'open →';
@@ -3503,6 +3505,18 @@ window.CyberAudioPlayer = (function () {
     stage.addEventListener('focusin', function () { hovering = true; });
     stage.addEventListener('focusout', function () { hovering = false; });
 
+    var wasLight = isLight();
+    function reskin() {
+        if (isLight() === wasLight) return;
+        wasLight = isLight();
+        cards.forEach(function (el, i) {
+            var img = el.querySelector('img'), next = srcOf(ITEMS[i]);
+            var probe = new Image();
+            probe.onload = function () { img.src = next; };
+            probe.src = next;
+        });
+    }
+
     /* 图全部解码完再显示舞台，避免先刷出一片白卡 */
     Promise.all(cards.map(function (el) {
         var img = el.querySelector('img');
@@ -3519,6 +3533,8 @@ window.CyberAudioPlayer = (function () {
         });
     }
     window.addEventListener('lzx-language-change', relabel);
+    window.addEventListener('lzx-theme-change', reskin);
+    new MutationObserver(reskin).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     /* 首屏语言是 main.js 后套上去的，lang 一变就跟着换标签 */
     new MutationObserver(relabel).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
     relabel();
