@@ -1,6 +1,12 @@
 {
-  "version": "7.90.4",
+  "version": "7.90.5",
   "items": [
+    {
+      "version": "7.90.5",
+      "date": "2026-12-19",
+      "note": "光标拖尾改用皮肤 cursortrail，皮肤隐藏拖尾时不再画光点",
+      "noteEn": "Cursor trail now uses skin cursortrail; no fallback dots when the skin hides it"
+    },
     {
       "version": "7.90.4",
       "date": "2026-12-19",
@@ -12,12 +18,6 @@
       "date": "2026-12-19",
       "note": "结算页滚动复位与按钮回归文档流；新增 Break 段 section-pass/fail、可点击 play-skip、太鼓鼓面 out​er/inner+glow",
       "noteEn": "Result screen scroll reset and non-sticky actions; section-pass/fail on breaks, clickable play-skip, taiko drum outer/inner with glow"
-    },
-    {
-      "version": "7.90.2",
-      "date": "2026-12-19",
-      "note": "皮肤模式：暂停层竖排贴图、太鼓判定图按可见区域放大、std 判定文字改原版数值、结算页整屏 ranking-panel 布局",
-      "noteEn": "Skin mode: stacked pause art, taiko judgement art scaled by visible bounds, osu-style judgement digits, fullscreen ranking-panel result screen"
     }
   ]
 }

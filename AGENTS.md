@@ -857,3 +857,12 @@ osu!stable 的 `[Events]` 里 `Video,offset,"file.mp4"` 是「有视频就放视
 **逻辑坑**：`kiai` 的判定不能在 `M.drawPippi` 里复用那个局部变量，它作用域在函数内部；轨道辉光在 `draw` 主体里，单独按 `S.kiai` 重新扫一遍。
 
 **还未接**：`play-warningarrow`（这皮肤没这张图）、taiko / catch / mania 的星级仍 `EST`（只有 std 是实测）。
+
+## §72 · 7.90.5 光标拖尾按皮肤走
+std / catch 的拖尾以前无论有没有皮肤都画站点自己的「渐亮小光点」。原版是 `cursortrail.png` 沿光标路径一路铺；皮肤作者不想要拖尾时，惯例是丢一张 1×1 的 `cursortrail.png` 占位（Firstus 就是这样）。
+
+现在：`P.img('cursortrail')` 有实际图就贴图（每点大小 `h*0.085 * (0.5→1)`、透明度 `0.04→0.46` 随新旧递增）；皮肤已加载且这张图缺/≤1px 时**整条拖尾不画**，不再拿光点顶替。截图 `/tmp/a11y/trail.png`：甩一圈鼠标，光标只剩皮肤那个青绿圆球，后面没有拖尾（原版观感）。
+
+**顺带核过的**（都比较过、已经是原版行为，没有改）：HUD 分数 / 准确率 / 连击走 `ScorePrefix`（这皮肤没有 `score-*.png` 才退文本，属正常）；血条 `scorebar-ki` 在血量 <30% 换 `kidanger`、<10% 换 `kidanger2`（7.88 就有）；mania 的 `mania-stage-light-N` 只点亮按下的那一列 + `mania-stage-hint` 判定线贴图；taiko 的 `taiko-hit*` / 鼓面 / 小节线 / kiai 辉光 / 大音符花；Break 的 `section-pass/fail`；`play-skip` 可点。
+
+**仍未接**：`play-warningarrow`（Firstus 没这张图，倒计时还是站点自绘箭头）；taiko / catch / mania 星级仍 `EST`。

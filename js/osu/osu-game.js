@@ -650,12 +650,25 @@ var OSU = window.Osu = window.Osu || {};
       trailPts.length = 0;
     }
     if ((S.mode === 'std' || S.mode === 'catch') && trailPts.length > 1) {
-      for (var ti = 0; ti < trailPts.length; ti++) {
+      /* 有 cursortrail 皮肤图就贴图（原版拖尾就是这张图沿光标路径一路铺），没有才用光点 */
+      var trIm = OSU.skinpack && OSU.skinpack.img('cursortrail');
+      var trSz = Math.max(9, l.h * 0.085);
+      /* 皮肤自己在 cursortrail 上放 1px 占位 = 作者不想要拖尾，这时原版就是什么都不画，
+         别拿站点默认的光点顶上（有图的皮肤才贴图） */
+      var trHidden = !!(OSU.skinpack && OSU.skinpack.ready && (!trIm || !trIm.width || trIm.width <= 1));
+      for (var ti = 0; !trHidden && ti < trailPts.length; ti++) {
         var tp = trailPts[ti], k = (ti + 1) / trailPts.length;
-        ctx.beginPath();
-        ctx.arc(tp.x, tp.y, 1.5 + 5 * k, 0, 6.283);
-        ctx.fillStyle = U.rgba(pal.secondary, 0.03 + 0.14 * k);
-        ctx.fill();
+        if (trIm && trIm.width > 1) {
+          var ts = trSz * (0.5 + 0.5 * k);
+          ctx.globalAlpha = 0.04 + 0.42 * k;
+          ctx.drawImage(trIm, tp.x - ts / 2, tp.y - ts / 2, ts, ts);
+          ctx.globalAlpha = 1;
+        } else {
+          ctx.beginPath();
+          ctx.arc(tp.x, tp.y, 1.5 + 5 * k, 0, 6.283);
+          ctx.fillStyle = U.rgba(pal.secondary, 0.03 + 0.14 * k);
+          ctx.fill();
+        }
       }
     }
     if (S.mode === 'std' || S.mode === 'catch') {

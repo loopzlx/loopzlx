@@ -1,7 +1,13 @@
 {
-  "version": "7.90.4",
+  "version": "7.90.5",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.90.5",
+      "date": "2026-12-19",
+      "note": "光标拖尾改用皮肤 cursortrail，皮肤隐藏拖尾时不再画光点",
+      "noteEn": "Cursor trail now uses skin cursortrail; no fallback dots when the skin hides it"
+    },
     {
       "version": "7.90.4",
       "date": "2026-12-19",
