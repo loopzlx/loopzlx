@@ -929,3 +929,9 @@ std / catch 的拖尾以前无论有没有皮肤都画站点自己的「渐亮�
 - **瞄准练习下线**：`js/gamehub/game-lab.js` 删掉整段 `AIM`（约 90 行，含 `aimSpawn` / `aimFinish` / 靶场事件）；`gamehub.html` 去掉 `data-tab="aim"` 按钮与 `#p-aim` 面板；`gamehub-i18n.js` 卡片描述改「反应力 · 手速 · 序列记忆 / Reaction · click speed · sequence」；`lib/leaderboard` 去掉 `aim-20` 榜项，`savecode` 不再备份 `lz_aim_20`。实测反射区 tab 只剩 react / cps / seq / hist，`#p-aim` 不存在。
 - **反应力"不准、有延迟"是计时起点错了**：`nextRound()` 原来先 `setStage('go', ...)`（内部 `innerHTML=...` 整块重建，触发一次布局 + 首帧绘制）再 `R.t0 = performance.now()`，相当于把浏览器渲染耗时算进了人的反应时间，成绩稳定偏慢。改法三件：`setStage` 不再重建节点，只切 class 与 `textContent`；到点后先上色、`void stage.offsetWidth` 强制同步布局把它排除掉、再在 `requestAnimationFrame` 里取 `t0`（≈绿色真正上屏的那一帧）；`hit()` 里 `Math.max(0, ...)` 兜住"比 t0 还早"的极端情况。实测页面内模拟 180~200ms 反应，读数 193ms（改前同类操作会到 220ms+）。
 - 需要重建 bundles：`site-nav` / `audio-player` / `leaderboard` / `savecode` 都在 `js/bundles/core.js` 里。
+
+## §77 补记（7.91.1）反应力还是 300ms+：真凶是"绿得太暗"
+7.91.0 只修了计时起点，用户仍反馈「我这 300 多 ms，别处测 100~200」。页面内实测（0ms 反应派发 pointerdown）读数 5ms，计时本身没问题 —— 差在**视觉可辨度**：`.stage.wait` 是 `#2a1d1f`（暗红黑），`.stage.go` 是 `#12351f`（暗绿黑），两者亮度几乎一样，人得盯一小会儿确认"变绿了吗"才敢点，平均多出 100ms 以上；再加 `transition:background .08s` 的淡入，绿色不是一帧到位。
+- 改成 `.stage.wait{background:#1e293b}`（暗蓝）→ `.stage.go{background:#22c55e}`（高饱和亮绿）+ GO! 字号 44px + 文字 `#04240f`；`transition:none`，`touch-action:manipulation`（顺带消掉移动端双击缩放对 pointer 事件的潜在延迟）。
+- 复测：`getComputedStyle(stage).backgroundColor` 在 go 时为 `rgb(34,197,94)`；0ms 反应读数 5ms、模拟 200ms 反应读数 193ms。
+- 口径提醒：浏览器回路本身含 1 帧 + 设备触摸/显示延迟（手机通常比电脑慢 30~60ms），所以人在手机上 250 左右属正常；要与 Human Benchmark 之类对齐，用的是同一套规则（变绿即刻点、五次平均）。

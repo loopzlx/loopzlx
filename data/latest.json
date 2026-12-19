@@ -1,6 +1,12 @@
 {
-  "version": "7.91.0",
+  "version": "7.91.1",
   "items": [
+    {
+      "version": "7.91.1",
+      "date": "2026-12-19",
+      "note": "反应力舞台改高饱和亮绿、去淡入过渡，修成绩虚高",
+      "noteEn": "reaction stage now flashes a vivid green with no fade, fixing inflated scores"
+    },
     {
       "version": "7.91.0",
       "date": "2026-12-19",
@@ -12,12 +18,6 @@
       "date": "2026-12-19",
       "note": "mania 长键按住不再消失、谱面居中；回放不再被后台切页打断、记录加可恢复性校验",
       "noteEn": "mania holds stay on screen and the playfield is centred; replays are no longer interrupted by background view switches, records validated on read"
-    },
-    {
-      "version": "7.90.8",
-      "date": "2026-12-19",
-      "note": "回放：默认曲也录、失败局不给、旧记录作废并补数据校验；taiko 300 计分修正",
-      "noteEn": "replay: demo charts recorded, no replay after fail, legacy records dropped with data checks; taiko 300 scoring fixed"
     }
   ]
 }

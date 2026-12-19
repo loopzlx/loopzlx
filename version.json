@@ -1,7 +1,13 @@
 {
-  "version": "7.91.0",
+  "version": "7.91.1",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.91.1",
+      "date": "2026-12-19",
+      "note": "反应力舞台改高饱和亮绿、去淡入过渡，修成绩虚高",
+      "noteEn": "reaction stage now flashes a vivid green with no fade, fixing inflated scores"
+    },
     {
       "version": "7.91.0",
       "date": "2026-12-19",

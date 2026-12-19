@@ -97,13 +97,17 @@ html.theme-paper .gl button.act { color: #fff; }
 .gl button.ghost.on{border-color:var(--accent);color:var(--accent)}
 .gl button:disabled{opacity:.45;cursor:not-allowed}
 .gl .stage{height:320px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  cursor:pointer;user-select:none;transition:background .08s;border:1px solid var(--line);background:var(--bg3);text-align:center;padding:20px}
-.gl .stage.wait{background:#2a1d1f}
-.gl .stage.go{background:#12351f}
-.gl .stage.bad{background:#3a1c1c}
+  cursor:pointer;user-select:none;transition:none;touch-action:manipulation;border:1px solid var(--line);background:var(--bg3);text-align:center;padding:20px}
+/* 反应力舞台：以前 wait/go 都是"深红底 → 深绿底"（#2a1d1f → #12351f），两个颜色都很暗、
+   肉眼看不出差别，得盯一会儿才敢点，成绩自然虚高到 300ms 上下。改成暗蓝底 → 高饱和亮绿，
+   并去掉淡入过渡，绿色是真的一帧到位的 */
+.gl .stage.wait{background:#1e293b}
+.gl .stage.go{background:#22c55e}
+.gl .stage.bad{background:#b91c1c}
 .gl .stage h2{margin:0 0 8px;font-size:26px;font-weight:600}
 .gl .stage p{margin:0;color:var(--dim);font-size:14px}
-.gl .stage.go p,.gl .stage.go h2{color:#d9ffe8}
+.gl .stage.go p,.gl .stage.go h2{color:#04240f}
+.gl .stage.go h2{font-size:44px;letter-spacing:.02em}
 .gl .ms{font-size:64px;font-weight:700;letter-spacing:-2px;margin:0}
 .gl .bars{display:flex;gap:6px;margin-top:14px;height:86px;align-items:flex-end}
 .gl .bar{flex:1;background:var(--bg3);border-radius:6px 6px 0 0;position:relative;min-height:3px;transition:height .25s}
