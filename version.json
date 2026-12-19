@@ -1,7 +1,13 @@
 {
-  "version": "7.93.20",
+  "version": "7.93.21",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.21",
+      "date": "2026-12-19",
+      "note": "主页作品墙改成「影像」精选图墙：4 张精选照，点任意一张进图片集 html/photos/",
+      "noteEn": "Home gallery is now a 'Photographs' strip: four selected frames, click any to open the photo set"
+    },
     {
       "version": "7.93.20",
       "date": "2026-12-19",

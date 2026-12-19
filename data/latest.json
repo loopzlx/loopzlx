@@ -1,6 +1,12 @@
 {
-  "version": "7.93.20",
+  "version": "7.93.21",
   "items": [
+    {
+      "version": "7.93.21",
+      "date": "2026-12-19",
+      "note": "主页作品墙改成「影像」精选图墙：4 张精选照，点任意一张进图片集 html/photos/",
+      "noteEn": "Home gallery is now a 'Photographs' strip: four selected frames, click any to open the photo set"
+    },
     {
       "version": "7.93.20",
       "date": "2026-12-19",
@@ -12,12 +18,6 @@
       "date": "2026-12-19",
       "note": "照片墙 HUD 加底部暗角、大图遮罩减淡并加轻模糊",
       "noteEn": "Photos wall: bottom scrim for HUD legibility, lighter blurred lightbox backdrop"
-    },
-    {
-      "version": "7.93.18",
-      "date": "2026-12-19",
-      "note": "照片墙：图片请求被掐断时两次兜底补拉 + 大图补拉，避免空卡",
-      "noteEn": "Photos wall: two-stage fallback refetch for dropped image requests"
     }
   ]
 }

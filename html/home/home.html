@@ -177,21 +177,17 @@
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8" id="project-grid"></div>
 </section>
 
-<!-- Gallery：椭圆环绕的作品墙（js/app/gallery.js 渲染卡片，图在 img/projects/） -->
+<!-- 影像：几张精选照，点任意一张进图片集（js/app/gallery.js 渲染，图在 img/photos/） -->
 <section id="gallery" class="py-16 md:py-24 px-5 sm:px-6 max-w-7xl mx-auto">
     <div class="gal-head reveal">
         <div>
-            <h2 class="text-4xl sm:text-5xl font-black text-white mb-2 uppercase italic" data-i18n="gallery">Gallery</h2>
+            <h2 class="text-4xl sm:text-5xl font-black text-white mb-2 uppercase italic" data-i18n="gallery">Photographs</h2>
             <div class="w-20 h-1.5" style="background-color:var(--primary); box-shadow: 0 0 10px var(--primary);"></div>
-            <p class="gal-sub" data-i18n="gallery_hint">Drag or use ← → to orbit · the front card is current</p>
+            <p class="gal-sub" data-i18n="gallery_hint">A few frames · click any to open the set</p>
         </div>
-        <div class="gal-ctrl">
-            <button type="button" class="gal-btn" data-gal="prev" aria-label="Previous"><span class="gal-arw is-prev" aria-hidden="true"></span></button>
-            <span class="gal-idx" id="gal-idx" aria-live="polite">01 / 06</span>
-            <button type="button" class="gal-btn" data-gal="next" aria-label="Next"><span class="gal-arw" aria-hidden="true"></span></button>
-        </div>
+        <a class="gal-all" href="html/photos/index.html" data-i18n="gallery_all">ALL PHOTOS →</a>
     </div>
-    <div class="gal-stage" id="gal-stage" tabindex="0" role="group" aria-roledescription="carousel" aria-label="Project gallery"></div>
+    <div class="gal-wall" id="gal-stage"></div>
 </section>
 
 <!-- Tools 工具箱覆盖层（样式 css/tools.css 与脚本 js/loaders/tools.js 首次打开时才加载；三个工具各自是 html/tools/ 下的独立页面，iframe 懒加载） -->
@@ -343,7 +339,7 @@
         <div class="log-head">
             <span class="log-dots" aria-hidden="true"><i></i><i></i><i></i></span>
             <span class="log-title" data-i18n="console">CONSOLE</span>
-            <span id="kernel-ver" class="log-ver">KERNEL_V7.93.20_OS</span>
+            <span id="kernel-ver" class="log-ver">KERNEL_V7.93.21_OS</span>
             <span class="log-head-mid" data-i18n="system_output">SYSTEM OUTPUT</span>
             <span id="log-mode">STABLE</span>
             <button type="button" id="log-clear" class="log-clear" data-i18n="clear">CLEAR</button>
