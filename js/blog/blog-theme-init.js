@@ -1,7 +1,7 @@
 /* 首屏前执行：把主站保存的主题 / 语言套到 <html>，避免闪一下默认主题。 */
 (function () {
     try {
-        var ALLOW = ['theme-cyber','theme-sweet-pink','theme-sunset','theme-ocean','theme-paper'];
+        var ALLOW = ['theme-cyber','theme-sweet-pink','theme-sunset','theme-ocean','theme-paper','theme-brutal'];
         var raw = localStorage.getItem('theme');
         var t = raw === 'auto' ? (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'theme-paper' : 'theme-cyber') : raw;
         if (ALLOW.indexOf(t) < 0) t = 'theme-cyber';

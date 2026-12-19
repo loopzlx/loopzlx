@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:deferred v7.93.0 — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:deferred v7.93.1 — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/effects.js、js/app/savecode.js */
 /* ==== js/app/effects.js ==== */
 /* v5.0 站点级增强：频谱可视化 / 主题选择器 / 成就墙 / 动效开关 / PWA 注册 */
@@ -7,7 +7,7 @@
 
     var $ = function (id) { return document.getElementById(id); };
     function ZH() { try { return localStorage.getItem('lzx.lang') === 'zh'; } catch (e) { return false; } }
-    var LIGHT = ['theme-sneaker', 'theme-paper'];
+    var LIGHT = ['theme-sneaker', 'theme-paper', 'theme-brutal'];
 
     var THEMES = [
         { id: 'theme-cyber', n: 'CYBER', zh: '赛博紫', en: 'Cyber purple' },
@@ -15,7 +15,7 @@
         { id: 'theme-sunset', n: 'SUNSET', zh: '落日橙', en: 'Sunset orange' },
         { id: 'theme-sweet-pink', n: 'SWEET', zh: '樱粉', en: 'Cherry pink' },
         { id: 'theme-paper', n: 'SWISS', zh: '瑞士现代2.0', en: 'Swiss Modernism 2.0' },
-        { id: 'auto', n: 'AUTO', zh: '跟随系统', en: 'Follow system' }
+        { id: 'theme-brutal', n: 'BRUTAL', zh: '新粗野主义', en: 'Neo-brutalism' }
     ];
 
     /* ---------------- 1. 频谱可视化 ---------------- */
@@ -1783,7 +1783,8 @@
 
     /* ---------- 控制台：概览快捷操作 / 外观 / 账号 / 数据 ---------- */
     var THEME_LIST = [['theme-cyber', 'CYBER', '赛博紫', 'Cyber purple'], ['theme-ocean', 'OCEAN', '深海蓝', 'Deep blue'], ['theme-sunset', 'SUNSET', '落日橙', 'Sunset orange'],
-        ['theme-sweet-pink', 'SWEET', '樱粉', 'Cherry pink'], ['theme-paper', 'SWISS', '瑞士现代2.0', 'Swiss Modernism 2.0'], ];
+        ['theme-sweet-pink', 'SWEET', '樱粉', 'Cherry pink'], ['theme-paper', 'SWISS', '瑞士现代2.0', 'Swiss Modernism 2.0'],
+        ['theme-brutal', 'BRUTAL', '新粗野主义', 'Neo-brutalism'], ];
     function lsg(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }
     function lss(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
     function esc2(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }

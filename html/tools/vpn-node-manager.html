@@ -255,7 +255,7 @@ render();
 <script>
 (function(){
  // VPN palette follows the host website's active theme.
- window.addEventListener('message',e=>{if(e.data&&e.data.type==='lzx-vpn-site-palette'){const root=document.documentElement,themes=['theme-cyber','theme-sweet-pink','theme-sunset','theme-ocean','theme-paper'];root.classList.remove(...themes);root.classList.add(themes.includes(e.data.theme)?e.data.theme:'theme-cyber');root.dataset.siteTheme=e.data.theme||'theme-cyber';root.style.colorScheme=['theme-paper'].includes(e.data.theme)?'light':'dark';}if(e.data&&e.data.type==='lzx-vpn-lang'){if(window.__vpnSetLang)window.__vpnSetLang(e.data.lang==='zh'?'zh':'en')}});
+ window.addEventListener('message',e=>{if(e.data&&e.data.type==='lzx-vpn-site-palette'){const root=document.documentElement,themes=['theme-cyber','theme-sweet-pink','theme-sunset','theme-ocean','theme-paper','theme-brutal'];root.classList.remove(...themes);root.classList.add(themes.includes(e.data.theme)?e.data.theme:'theme-cyber');root.dataset.siteTheme=e.data.theme||'theme-cyber';root.style.colorScheme=['theme-paper','theme-brutal'].includes(e.data.theme)?'light':'dark';}if(e.data&&e.data.type==='lzx-vpn-lang'){if(window.__vpnSetLang)window.__vpnSetLang(e.data.lang==='zh'?'zh':'en')}});
 })();
 </script></body></html>
 

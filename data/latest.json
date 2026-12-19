@@ -1,6 +1,12 @@
 {
-  "version": "7.93.0",
+  "version": "7.93.1",
   "items": [
+    {
+      "version": "7.93.1",
+      "date": "2026-12-19",
+      "note": "主题列表去掉「跟随系统 AUTO」，换成新主题「新粗野主义 BRUTAL」（米白点阵 + 3px 黑框 + 硬阴影 + 黄色强调）；瑞士现代2.0 下 ESC 关闭键与键帽改成白底黑框、头像转黑白",
+      "noteEn": "Replaced the AUTO theme with a new Neo-brutalism theme (cream dot grid, 3px black frames, hard shadows, yellow accent); in Swiss 2.0 the ESC close button and keycaps are now white-on-black-outline and the avatar goes greyscale"
+    },
     {
       "version": "7.93.0",
       "date": "2026-12-19",
@@ -12,12 +18,6 @@
       "date": "2026-12-19",
       "note": "蔚蓝：移除 1A 两张烘焙地形贴图，改用程序化瓦片绘制",
       "noteEn": "Celeste: drop the baked 1A terrain textures, render procedural tiles instead"
-    },
-    {
-      "version": "7.92.2",
-      "date": "2026-12-19",
-      "note": "控制台全站双语（含切语言即时重绘）、关闭按钮移到右上角；Tools 列表去掉 READY/BETA/NEW 状态标；作品页与开源许可页接入中英切换；osu! 与 Celeste（含编辑器/设置）跟随站点语言",
-      "noteEn": "Console is now fully bilingual (re-renders on language switch) with its close button moved top-right; READY/BETA/NEW chips removed from the Tools list; Projects and Licenses pages are now switchable; osu! and Celeste (editor and settings included) follow the site language"
     }
   ]
 }

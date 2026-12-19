@@ -1,7 +1,13 @@
 {
-  "version": "7.93.0",
+  "version": "7.93.1",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.1",
+      "date": "2026-12-19",
+      "note": "主题列表去掉「跟随系统 AUTO」，换成新主题「新粗野主义 BRUTAL」（米白点阵 + 3px 黑框 + 硬阴影 + 黄色强调）；瑞士现代2.0 下 ESC 关闭键与键帽改成白底黑框、头像转黑白",
+      "noteEn": "Replaced the AUTO theme with a new Neo-brutalism theme (cream dot grid, 3px black frames, hard shadows, yellow accent); in Swiss 2.0 the ESC close button and keycaps are now white-on-black-outline and the avatar goes greyscale"
+    },
     {
       "version": "7.93.0",
       "date": "2026-12-19",

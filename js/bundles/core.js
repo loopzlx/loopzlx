@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:core v7.93.0 — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:core v7.93.1 — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/achievements.js、js/app/site-nav.js、js/app/oauth.js、js/app/leaderboard.js、js/app/audio-player.js、js/app/main.js、js/app/cmdk.js */
 /* ==== js/app/achievements.js ==== */
 /* achievements.js —— 跨模块成就系统
@@ -1618,7 +1618,7 @@ window.CyberAudioPlayer = (function () {
 (function () {
     'use strict';
 
-    const themes = ['theme-cyber', 'theme-sweet-pink', 'theme-sunset', 'theme-ocean', 'theme-paper'];
+    const themes = ['theme-cyber', 'theme-sweet-pink', 'theme-sunset', 'theme-ocean', 'theme-paper', 'theme-brutal'];
     /* 7.42：主题收到 5 个，旧存档里的 hacker/sneaker/synthwave 统一回落到 cyber */
     /* theme 存的可能是 'auto'：跟随系统深浅，浅色系统给 SWISS、深色给 CYBER */
     const prefersLight = () => !!(window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches);
@@ -1738,6 +1738,7 @@ window.CyberAudioPlayer = (function () {
         synth: ['合成波', 'Synth'],
         sneaker: ['浅灰', 'Sneaker'],
         swiss: ['瑞士现代2.0', 'Swiss Modernism 2.0'],
+        brutal: ['新粗野主义', 'Neo-brutalism'],
         close: ['关闭', 'CLOSE'],
         tools: ['工具箱', 'TOOLS'],
         select_a_utility: ['选择一项工具', 'SELECT A UTILITY'],
@@ -3378,7 +3379,7 @@ window.CyberAudioPlayer = (function () {
     function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
 
     /* ---------- 命令 ---------- */
-    var THEMES = { cyber: 'theme-cyber', sweet: 'theme-sweet-pink', sunset: 'theme-sunset', ocean: 'theme-ocean', swiss: 'theme-paper' };
+    var THEMES = { cyber: 'theme-cyber', sweet: 'theme-sweet-pink', sunset: 'theme-sunset', ocean: 'theme-ocean', swiss: 'theme-paper', brutal: 'theme-brutal' };
     function setTheme(name) {
         var key = String(name || '').replace(/^theme-/, '').toLowerCase();
         var cls = THEMES[key];

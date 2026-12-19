@@ -1,7 +1,7 @@
 (function () {
     'use strict';
 
-    const themes = ['theme-cyber', 'theme-sweet-pink', 'theme-sunset', 'theme-ocean', 'theme-paper'];
+    const themes = ['theme-cyber', 'theme-sweet-pink', 'theme-sunset', 'theme-ocean', 'theme-paper', 'theme-brutal'];
     /* 7.42：主题收到 5 个，旧存档里的 hacker/sneaker/synthwave 统一回落到 cyber */
     /* theme 存的可能是 'auto'：跟随系统深浅，浅色系统给 SWISS、深色给 CYBER */
     const prefersLight = () => !!(window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches);
@@ -121,6 +121,7 @@
         synth: ['合成波', 'Synth'],
         sneaker: ['浅灰', 'Sneaker'],
         swiss: ['瑞士现代2.0', 'Swiss Modernism 2.0'],
+        brutal: ['新粗野主义', 'Neo-brutalism'],
         close: ['关闭', 'CLOSE'],
         tools: ['工具箱', 'TOOLS'],
         select_a_utility: ['选择一项工具', 'SELECT A UTILITY'],

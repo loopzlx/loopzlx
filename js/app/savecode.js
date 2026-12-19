@@ -586,7 +586,8 @@
 
     /* ---------- 控制台：概览快捷操作 / 外观 / 账号 / 数据 ---------- */
     var THEME_LIST = [['theme-cyber', 'CYBER', '赛博紫', 'Cyber purple'], ['theme-ocean', 'OCEAN', '深海蓝', 'Deep blue'], ['theme-sunset', 'SUNSET', '落日橙', 'Sunset orange'],
-        ['theme-sweet-pink', 'SWEET', '樱粉', 'Cherry pink'], ['theme-paper', 'SWISS', '瑞士现代2.0', 'Swiss Modernism 2.0'], ];
+        ['theme-sweet-pink', 'SWEET', '樱粉', 'Cherry pink'], ['theme-paper', 'SWISS', '瑞士现代2.0', 'Swiss Modernism 2.0'],
+        ['theme-brutal', 'BRUTAL', '新粗野主义', 'Neo-brutalism'], ];
     function lsg(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }
     function lss(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
     function esc2(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }

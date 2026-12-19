@@ -2628,3 +2628,130 @@ html.theme-paper .pj-c h2 {
   border-top: 0 !important;
   padding-top: 0 !important;
 }
+
+/* =========================================
+   2.0 收尾：ESC 徽标 / 头像 / 键帽
+   ========================================= */
+/* 覆盖层右下（或右上）的 ✕ ESC：白底黑框，hover 反色，不再用半透明黑胶囊 */
+html.theme-paper .lzx-layer-close,
+html.theme-paper .lzx-tool-x {
+  background: #fff !important;
+  color: #0a0a0a !important;
+  border: 1px solid #0a0a0a !important;
+  border-radius: 0 !important;
+  font-weight: 600 !important;
+}
+html.theme-paper .lzx-layer-close span { color: #333 !important; font-size: 10px !important; letter-spacing: .16em !important; }
+html.theme-paper .lzx-layer-close:hover,
+html.theme-paper .lzx-tool-x:hover { background: #0a0a0a !important; color: #fff !important; border-color: #0a0a0a !important; }
+html.theme-paper .lzx-layer-close:hover span { color: rgba(255,255,255,.7) !important; }
+
+/* 键帽：白底黑框 + 2px 底边，读起来像实体键 */
+html.theme-paper kbd {
+  background: #fff !important;
+  border: 1px solid #0a0a0a !important;
+  border-bottom-width: 2px !important;
+  border-radius: 0 !important;
+  color: #0a0a0a !important;
+  box-shadow: none !important;
+}
+
+/* 头像：黑白、方角、黑框（原图是彩色草莓，2.0 只留灰度） */
+html.theme-paper #hero-avatar,
+html.theme-brutal #hero-avatar {
+  filter: grayscale(1) contrast(1.15) !important;
+  border-radius: 0 !important;
+  border-color: #0a0a0a !important;
+  background: #fff !important;
+}
+
+/* =========================================
+   NEO-BRUTALISM（新粗野主义）—— 替换掉原来的 AUTO
+   米白底 + 黑 3px 边框 + 硬阴影 6px + 黄 #ffd60a 一点强调
+   ========================================= */
+html.theme-brutal {
+  --primary: #111111;
+  --secondary: #ffd60a;
+  --bg-base: #f5f3ee;
+  --text-main: #111111;
+  --text-muted: #4a4a4a;
+  --glass-bg: #fffdf7;
+  --glass-border: #111111;
+  --grid-color: rgba(17, 17, 17, .07);
+  color-scheme: light;
+  --cursor-arrow: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><rect x='8' y='8' width='8' height='8' fill='%23111'/></svg>") 12 12, auto;
+  --cursor-ptr: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><rect x='7' y='7' width='10' height='10' fill='%23111' stroke='%23ffd60a' stroke-width='1.5'/></svg>") 12 12, pointer;
+}
+html.theme-brutal body { background: #f5f3ee; color: #111; }
+/* 点阵底：铺满整屏的 1px 黑点 */
+html.theme-brutal body::before {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(rgba(17, 17, 17, .17) 1px, transparent 1px) 0 0 / 18px 18px;
+}
+html.theme-brutal .grid-plane { display: none !important; }
+html.theme-brutal :is(h1, h2, .font-black, .logo) { font-weight: 900 !important; letter-spacing: -.03em !important; }
+
+/* 卡片：3px 黑框 + 向右下的硬阴影，零圆角 */
+html.theme-brutal :is(.glass-card, .tools-card, .gh-card, .pj-c, .hl-card, .hu-item, .hero-launch, .hero-updates, .bl-card, .bl-c) {
+  background: #fffdf7 !important;
+  border: 3px solid #111 !important;
+  border-radius: 0 !important;
+  box-shadow: 6px 6px 0 #111 !important;
+}
+html.theme-brutal :is(.glass-card, .tools-card, .gh-card, .pj-c, .hl-card, .hu-item):hover {
+  transform: translate(-2px, -2px) !important;
+  box-shadow: 8px 8px 0 #111 !important;
+  border-color: #111 !important;
+  background: #fffdf7 !important;
+}
+html.theme-brutal :is(.hero-launch, .hero-updates, .more-panel)::before { background: none !important; }
+
+/* 按钮：黑底白字，hover 换黄色强调 */
+html.theme-brutal :is(.tools-btn, .gh-btn, .btn, .bl-btn) {
+  background: #111 !important;
+  color: #fff !important;
+  border: 2px solid #111 !important;
+  border-radius: 0 !important;
+  box-shadow: 3px 3px 0 #111 !important;
+  font-weight: 700 !important;
+}
+html.theme-brutal :is(.tools-btn, .gh-btn, .btn, .bl-btn):hover {
+  background: #ffd60a !important;
+  color: #111 !important;
+  box-shadow: 3px 3px 0 #111 !important;
+}
+html.theme-brutal :is(.lang-btn, #lang-toggle) { background: #fffdf7 !important; color: #111 !important; border: 2px solid #111 !important; border-radius: 0 !important; }
+html.theme-brutal :is(.lang-btn.active) { background: #111 !important; color: #fff !important; }
+
+/* 顶栏 / 分类标签 / 键帽 */
+html.theme-brutal :is(#main-nav, .tools-top, .gh-top, .bl-top) { background: #f5f3ee !important; border-bottom: 3px solid #111 !important; backdrop-filter: none !important; }
+html.theme-brutal :is(.tag, .chip, .badge, .pj-t span) { border: 2px solid #111 !important; background: #fffdf7 !important; color: #111 !important; border-radius: 0 !important; }
+html.theme-brutal kbd { background: #fffdf7 !important; border: 2px solid #111 !important; border-bottom-width: 3px !important; border-radius: 0 !important; color: #111 !important; }
+html.theme-brutal ::selection { background: #ffd60a; color: #111; }
+html.theme-brutal :is(.lzx-layer-close, .lzx-tool-x) { background: #111 !important; color: #fff !important; border-radius: 0 !important; border: 2px solid #111 !important; }
+
+/* 选择器里的小色块 */
+.lzx-pk-prev[data-t="theme-brutal"] b { background: linear-gradient(90deg, #ffd60a 0 34%, #111 34% 68%, #f5f3ee 68%); }
+.lzx-pk-prev[data-t="theme-brutal"] i { background-color: #f5f3ee; }
+
+/* brutal：把写死的 text-white / 灰阶文字拉回墨黑（米白底上不能有白字） */
+html.theme-brutal :is(.text-white, .text-gray-100, .text-gray-200, .text-gray-300, .text-gray-400, .text-gray-500, .text-gray-600) {
+  color: #111 !important;
+}
+html.theme-brutal :is(.text-white\/70, .text-white\/60, .text-white\/50, .text-white\/40) { color: rgba(17, 17, 17, .72) !important; }
+html.theme-brutal .lzx-layer-close :is(i, span) { color: #fff !important; }
+/* 外层面板只留 3px 框，不再叠硬阴影；内层小卡 2px 框，避免“盒子里套盒子” */
+html.theme-brutal :is(.hero-launch, .hero-updates, .more-panel) { box-shadow: none !important; }
+html.theme-brutal :is(.hl-card, .hu-item) { border-width: 2px !important; box-shadow: 3px 3px 0 #111 !important; }
+/* 头像统一灰度：首页 hero 与 About 页都吃这条（原先的部分规则被后来的 filter 覆盖掉了） */
+html.theme-paper :is(#hero-avatar, .ab-av),
+html.theme-brutal :is(#hero-avatar, .ab-av) {
+  filter: grayscale(1) brightness(1.28) contrast(.95) !important;
+  border-radius: 0 !important;
+}
+html.theme-brutal .lzx-picker-card {
+  background: #fffdf7 !important;
+  border: 3px solid #111 !important;
+  border-radius: 0 !important;
+  box-shadow: 6px 6px 0 #111 !important;
+}

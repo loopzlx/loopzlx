@@ -4,7 +4,7 @@
 
     var $ = function (id) { return document.getElementById(id); };
     function ZH() { try { return localStorage.getItem('lzx.lang') === 'zh'; } catch (e) { return false; } }
-    var LIGHT = ['theme-sneaker', 'theme-paper'];
+    var LIGHT = ['theme-sneaker', 'theme-paper', 'theme-brutal'];
 
     var THEMES = [
         { id: 'theme-cyber', n: 'CYBER', zh: '赛博紫', en: 'Cyber purple' },
@@ -12,7 +12,7 @@
         { id: 'theme-sunset', n: 'SUNSET', zh: '落日橙', en: 'Sunset orange' },
         { id: 'theme-sweet-pink', n: 'SWEET', zh: '樱粉', en: 'Cherry pink' },
         { id: 'theme-paper', n: 'SWISS', zh: '瑞士现代2.0', en: 'Swiss Modernism 2.0' },
-        { id: 'auto', n: 'AUTO', zh: '跟随系统', en: 'Follow system' }
+        { id: 'theme-brutal', n: 'BRUTAL', zh: '新粗野主义', en: 'Neo-brutalism' }
     ];
 
     /* ---------------- 1. 频谱可视化 ---------------- */
