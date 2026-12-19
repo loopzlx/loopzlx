@@ -1,7 +1,13 @@
 {
-  "version": "7.93.8",
+  "version": "7.93.9",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.9",
+      "date": "2026-12-19",
+      "note": "启动加载动画改成程序化字符点阵：9×5 方块飞入拼合→对角扫描→依次擦除，零图片零外部脚本，颜色随主题（--ldr-c），省电模式静态化",
+      "noteEn": "Boot loader rebuilt as procedural dot-matrix: 9×5 blocks fly in and assemble, then a diagonal scan and a staggered erase. No images, no external scripts, theme-aware color."
+    },
     {
       "version": "7.93.8",
       "date": "2026-12-19",

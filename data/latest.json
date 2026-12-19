@@ -1,6 +1,12 @@
 {
-  "version": "7.93.8",
+  "version": "7.93.9",
   "items": [
+    {
+      "version": "7.93.9",
+      "date": "2026-12-19",
+      "note": "启动加载动画改成程序化字符点阵：9×5 方块飞入拼合→对角扫描→依次擦除，零图片零外部脚本，颜色随主题（--ldr-c），省电模式静态化",
+      "noteEn": "Boot loader rebuilt as procedural dot-matrix: 9×5 blocks fly in and assemble, then a diagonal scan and a staggered erase. No images, no external scripts, theme-aware color."
+    },
     {
       "version": "7.93.8",
       "date": "2026-12-19",
@@ -12,12 +18,6 @@
       "date": "2026-12-19",
       "note": "加载动画换成灵动版：方块↔圆互换、旋转 720°、位移+缩放、双色硬切互换，1.4s 一轮，按主题取 --ldr-a/--ldr-b",
       "noteEn": "Livelier boot loader: square/circle swap with 720° spin, travel plus scale and a hard two-tone flip, 1.4s cycle, themed via --ldr-a/--ldr-b"
-    },
-    {
-      "version": "7.93.6",
-      "date": "2026-12-19",
-      "note": "加载骨架屏删掉所有字样，只留「方块⇄圆」加载动画（全主题 token 化、0.9s 一轮、reduced-motion 退化）",
-      "noteEn": "The boot skeleton now shows only the square/circle loader — no logo, status or progress bar — themed by tokens"
     }
   ]
 }
