@@ -1,6 +1,12 @@
 {
-  "version": "7.93.3",
+  "version": "7.93.4",
   "items": [
+    {
+      "version": "7.93.4",
+      "date": "2026-12-19",
+      "note": "新粗野主义方角收尾：顶栏奖杯/调色盘/搜索/更多改方角硬阴影，语言与赞助胶囊改方角块；博客主题下拉方角；顺便补齐 pen-nib / book-open / language / terminal 四个缺失图标，修「更多」与手机抽屉在米白底上的白字不可读",
+      "noteEn": "Neo-brutalism polish: square top-bar icon buttons, search and More triggers, lang and sponsor chips; square blog theme select; added the four missing icons (pen-nib, book-open, language, terminal) and fixed unreadable white text in the More menu and mobile drawer on the cream background."
+    },
     {
       "version": "7.93.3",
       "date": "2026-12-19",
@@ -12,12 +18,6 @@
       "date": "2026-12-19",
       "note": "修浅色主题下播放器/歌单面板发黑：进度槽、面板头、搜索条、tab 底不再吃纯黑边框色；瑞士现代2.0 改白底黑线方角，新粗野主义补 --log-bg 并配米白+3px黑框+硬阴影",
       "noteEn": "Fix the music bar and playlist panel turning black in light themes: progress track, panel header, search bar and tabs no longer inherit the pure-black border token. Swiss 2.0 now uses white/black rules, Neo-brutalism gets its own cream panel with 3px frames and hard shadows."
-    },
-    {
-      "version": "7.93.1",
-      "date": "2026-12-19",
-      "note": "主题列表去掉「跟随系统 AUTO」，换成新主题「新粗野主义 BRUTAL」（米白点阵 + 3px 黑框 + 硬阴影 + 黄色强调）；瑞士现代2.0 下 ESC 关闭键与键帽改成白底黑框、头像转黑白",
-      "noteEn": "Replaced the AUTO theme with a new Neo-brutalism theme (cream dot grid, 3px black frames, hard shadows, yellow accent); in Swiss 2.0 the ESC close button and keycaps are now white-on-black-outline and the avatar goes greyscale"
     }
   ]
 }

@@ -2880,3 +2880,75 @@ html.theme-brutal :is(#hero-avatar, .ab-av) {
   border: 3px solid #111 !important;
   border-radius: 0 !important;
 }
+
+/* =========================================
+   BRUTAL 方角收尾②：顶栏圆形控件 / 语言胶囊 / 赞助胶囊
+   这些是 js 或旧样式里写死的 999px / 50% 圆，单独收一下
+   ========================================= */
+html.theme-brutal :is(.theme-toggle, #menu-toggle, .cmdk-btn, #more-btn) {
+  border-radius: 0 !important;
+  border: 2px solid #111 !important;
+  background: #f5f3ee !important;
+  color: #111 !important;
+  box-shadow: 2px 2px 0 #111 !important;
+}
+html.theme-brutal :is(.theme-toggle, #menu-toggle, .cmdk-btn, #more-btn):hover {
+  background: #111 !important; color: #ffd60a !important;
+  border-color: #111 !important; transform: none !important;
+}
+html.theme-brutal .cmdk-btn kbd {
+  background: #111 !important; color: #ffd60a !important;
+  border: 0 !important; border-radius: 0 !important; padding: 1px 4px;
+}
+html.theme-brutal .lang-switch {
+  border-radius: 0 !important; border: 2px solid #111 !important;
+  background: #f5f3ee !important; padding: 1px 3px;
+}
+html.theme-brutal .lang-switch > span { color: #111 !important; }
+
+/* 赞助：胶囊 → 方角硬阴影小块 */
+html.theme-brutal #home .hero-sponsor {
+  border-radius: 0 !important;
+  border: 2px solid #111 !important;
+  background: #fffdf7 !important;
+  color: #111 !important;
+  box-shadow: 3px 3px 0 #111 !important;
+  transform: none;
+}
+html.theme-brutal #home .hero-sponsor i { color: #111 !important; }
+html.theme-brutal #home .hero-sponsor:hover {
+  background: #111 !important; color: #ffd60a !important;
+  box-shadow: 3px 3px 0 #111 !important; transform: none !important;
+}
+html.theme-brutal #home .hero-sponsor:hover i { color: #ffd60a !important; }
+/* Blog 头部的主题下拉在 BRUTAL 下也收成方角 */
+html.theme-brutal .bl-select { border-radius: 0 !important; border: 2px solid #111 !important; background: #f5f3ee !important; }
+html.theme-brutal .bl-select select { color: #111 !important; }
+
+/* BRUTAL 深色文字收尾：这些菜单项原本是 rgba(255,255,255,.7)，在米白面板上几乎看不见 */
+html.theme-brutal .more-panel {
+  background: #fffdf7 !important; border: 3px solid #111 !important;
+  border-radius: 0 !important; box-shadow: 6px 6px 0 #111 !important; padding: 4px;
+}
+html.theme-brutal .more-item { color: #111 !important; border-radius: 0 !important; }
+html.theme-brutal .more-item:hover { background: #111 !important; color: #ffd60a !important; }
+html.theme-brutal .more-item:hover i { color: #ffd60a !important; }
+html.theme-brutal #mobile-menu {
+  background: #f5f3ee !important; border: 3px solid #111 !important;
+  border-radius: 0 !important; box-shadow: 6px 6px 0 #111 !important;
+}
+html.theme-brutal .m-nav-link { color: #111 !important; }
+html.theme-brutal .m-nav-link:hover { background: #eae6db !important; color: #111 !important; }
+html.theme-brutal .m-nav-icon { color: #111 !important; }
+/* BRUTAL 抽屉内部：MENU 标签 / 关闭键 / 行线 / 联系按钮原来是浅色，在米白底上看不见 */
+html.theme-brutal #mobile-menu { border-right: 3px solid #111 !important; }
+html.theme-brutal .m-drawer-head span { color: #6b665c !important; }
+html.theme-brutal .m-drawer-x { color: #111 !important; }
+html.theme-brutal #mobile-menu > a,
+html.theme-brutal #mobile-menu .m-nav-link { border-bottom: 1px solid rgba(17,17,17,.16) !important; }
+html.theme-brutal #mobile-menu > a:hover,
+html.theme-brutal #mobile-menu .m-nav-link:hover { background: #eae6db !important; color: #111 !important; }
+html.theme-brutal #mobile-menu a[href^="mailto"] {
+  color: #111 !important; border: 2px solid #111 !important; border-radius: 0 !important;
+  background: #fffdf7 !important;
+}

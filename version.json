@@ -1,7 +1,13 @@
 {
-  "version": "7.93.3",
+  "version": "7.93.4",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.4",
+      "date": "2026-12-19",
+      "note": "新粗野主义方角收尾：顶栏奖杯/调色盘/搜索/更多改方角硬阴影，语言与赞助胶囊改方角块；博客主题下拉方角；顺便补齐 pen-nib / book-open / language / terminal 四个缺失图标，修「更多」与手机抽屉在米白底上的白字不可读",
+      "noteEn": "Neo-brutalism polish: square top-bar icon buttons, search and More triggers, lang and sponsor chips; square blog theme select; added the four missing icons (pen-nib, book-open, language, terminal) and fixed unreadable white text in the More menu and mobile drawer on the cream background."
+    },
     {
       "version": "7.93.3",
       "date": "2026-12-19",
