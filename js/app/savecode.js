@@ -592,7 +592,7 @@
         add('2048', n('gh_2048_best')); add('snake', n('gh_snake_best'));
         [3, 4, 5].forEach(function (z) { try { var o = JSON.parse(lsg('lz_pz_' + z, 'null')); if (o && o.moves) add('puzzle-' + z, o.moves, { sec: o.sec }); } catch (e) {} add('schulte-' + z, n('lz_sc_' + z)); });
         [4, 5].forEach(function (z) { add('mem-' + z, n('lz_mem_' + z)); });
-        add('reaction', n('lz_reaction_best')); add('aim-20', n('lz_aim_20')); add('seq', n('lz_seq_best'));
+        add('reaction', n('lz_reaction_best')); add('seq', n('lz_seq_best'));
         return out;
     }
     function renderAccount(body) {

@@ -1,7 +1,13 @@
 {
-  "version": "7.90.9",
+  "version": "7.91.0",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.91.0",
+      "date": "2026-12-19",
+      "note": "删局内退出键；下架四首歌并清理仓库音频；More 菜单去图标；下线瞄准练习；反应力计时去掉渲染延迟",
+      "noteEn": "drop the in-game exit button; retire four tracks (audio removed from the music repo); icon-free More menu; aim trainer removed; reaction timer no longer includes render delay"
+    },
     {
       "version": "7.90.9",
       "date": "2026-12-19",

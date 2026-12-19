@@ -55,11 +55,7 @@
         if (item.target === '_blank') el.rel = 'noopener';
         applyAttrs(el, item.attrs);
 
-        if (item.icon) {
-            var i = document.createElement('i');
-            i.className = 'fas ' + item.icon;
-            el.appendChild(i);
-        }
+        /* 菜单项不再带左侧小图标：More 面板只留纯文字，行高也对齐 */
         var span = document.createElement('span');
         span.setAttribute('data-nav', item.en);
         span.textContent = currentLang() === 'zh' ? item.zh : item.en;
@@ -76,11 +72,7 @@
         if (item.target === '_blank') el.rel = 'noopener';
         applyAttrs(el, item.attrs);
 
-        if (item.icon) {
-            var i = document.createElement('i');
-            i.className = 'fas ' + item.icon + ' m-nav-icon';
-            el.appendChild(i);
-        }
+        /* 手机上同样不带图标 */
         var span = document.createElement('span');
         span.setAttribute('data-nav', item.en);
         span.textContent = currentLang() === 'zh' ? item.zh : item.en;

@@ -301,6 +301,8 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
 #osu-play .osu-play-top .osu-btn:active { opacity: 1; }
 #osu-play .osu-play-top .osu-btn:hover { opacity: 1; }
 #osu-play .osu-play-top > * { pointer-events: auto; }
+/* 退出键删掉后模式名会贴到屏幕左边缘，补一档内缩（和右侧暂停键对称） */
+#osu-play .osu-play-top .osu-play-mode { margin-left: 6px; }
 
 #osu-play .osu-board-wrap {
   position: relative; inset: auto; padding: 0; margin: 0; min-height: 0;

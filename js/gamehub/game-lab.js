@@ -328,9 +328,15 @@ renderHist();
 const R = { running: false, go: false, t0: 0, timer: 0, round: 0, list: [], total: 5 };
 const stage = $('#rStage');
 
+/* 只改 class 与文字，不重建节点：重建 innerHTML 会让浏览器先做一次布局，
+   反应力的计时若跨过这次布局，成绩会被凭空抬高十几到几十毫秒 */
 function setStage(cls, title, desc){
   stage.className = 'stage ' + (cls || '');
-  stage.innerHTML = `<h2>${title}</h2><p>${desc || ''}</p>`;
+  let h = stage.querySelector('h2'), p = stage.querySelector('p');
+  if (!h) { stage.innerHTML = `<h2></h2><p></p>`; h = stage.querySelector('h2'); p = stage.querySelector('p'); }
+  if (h.textContent !== title) h.textContent = title;
+  const d = desc || '';
+  if (p.textContent !== d) p.textContent = d;
 }
 
 
@@ -369,8 +375,12 @@ function nextRound(){
   $('#rRound').textContent = L('第 ' + (R.round + 1) + ' / ' + R.total + ' 轮', 'Round ' + (R.round + 1) + ' / ' + R.total);
   const delay = 1200 + Math.random() * 2800;
   R.timer = setTimeout(() => {
-    R.go = true; R.t0 = performance.now();
+    R.go = true;
     setStage('go', L('点！', 'GO!'), '');
+    /* 先把绿色画到屏幕上，再取计时起点：否则布局 + 首帧绘制都算进反应时间，
+       测出来的成绩会稳定偏慢（用户反馈"不准、有延迟"就是这个） */
+    void stage.offsetWidth;          // 强制同步布局，把它排除在计时之外
+    requestAnimationFrame(() => { R.t0 = performance.now(); });
   }, delay);
 }
 function finish(){
@@ -391,7 +401,7 @@ function hit(){
     setTimeout(() => { if (R.running) nextRound(); }, 900);
     return;
   }
-  const ms = Math.round(performance.now() - R.t0);
+  const ms = Math.max(0, Math.round(performance.now() - (R.t0 || performance.now())));
   R.go = false;
   R.list.push(ms);
   R.round++;
@@ -511,81 +521,7 @@ document.querySelectorAll('[data-dur]').forEach(b => b.onclick = () => {
 drawChart();
 window.addEventListener('resize', drawChart);
 
-/* ================= 瞄准 ================= */
-const AIM = { running: false, total: 20, hits: 0, miss: 0, times: [], spawnT: 0 };
-const arena = $('#aimArena');
-
-function aimSpawn(){
-  arena.querySelectorAll('.target').forEach(n => n.remove());
-  const size = Number($('#aimSize').value);
-  const w = arena.clientWidth, h = arena.clientHeight;
-  const d = document.createElement('div');
-  d.className = 'target';
-  d.style.width = d.style.height = size + 'px';
-  d.style.left = (Math.random() * Math.max(1, w - size - 8) + 4) + 'px';
-  d.style.top = (Math.random() * Math.max(1, h - size - 8) + 4) + 'px';
-  d.addEventListener('pointerdown', e => {
-    e.stopPropagation();
-    if (!AIM.running) return;
-    AIM.times.push(performance.now() - AIM.spawnT);
-    AIM.hits++;
-    d.remove();
-    if (AIM.hits >= AIM.total) aimFinish();
-    else aimSpawn();
-  });
-  arena.appendChild(d);
-  AIM.spawnT = performance.now();
-}
-function aimRipple(x, y){
-  const m = document.createElement('div');
-  m.className = 'miss';
-  m.style.left = (x - 13) + 'px';
-  m.style.top = (y - 13) + 'px';
-  arena.appendChild(m);
-  setTimeout(() => m.remove(), 320);
-}
-arena.addEventListener('pointerdown', e => {
-  if (!AIM.running) return;
-  AIM.miss++;
-  const r = arena.getBoundingClientRect();
-  aimRipple(e.clientX - r.left, e.clientY - r.top);
-});
-function aimFinish(){
-  AIM.running = false;
-  arena.querySelectorAll('.target').forEach(n => n.remove());
-  const avg = Math.round(AIM.times.reduce((a, b) => a + b, 0) / AIM.times.length);
-  const best = Math.round(Math.min(...AIM.times));
-  const acc = Math.round(AIM.hits / (AIM.hits + AIM.miss) * 100);
-  $('#aimAvg').textContent = avg + ' ms';
-  $('#aimBest').textContent = best + ' ms';
-  $('#aimAcc').textContent = acc + '%';
-  const key = 'lz_aim_' + AIM.total;
-  const hist = store.get(key, 0);
-  if (!hist || avg < hist) store.set(key, avg);
-  $('#aimHist').textContent = Math.min(hist || 1e9, avg) + ' ms';
-  $('#aimState').textContent = L('完成 ' + AIM.hits + ' 个 · 平均 ' + avg + 'ms', 'Done · ' + AIM.hits + ' targets · avg ' + avg + ' ms');
-  pushHist(L('瞄准 · ' + AIM.total + ' 个', 'Aim · ' + AIM.total + ' targets'), avg + ' ms', L('命中率 ' + acc + '% · 最快 ' + best + 'ms', 'Accuracy ' + acc + '% · Best ' + best + ' ms'));
-}
-$('#aimStart').onclick = () => {
-  if (AIM.running) return;
-  AIM.running = true; AIM.hits = 0; AIM.miss = 0; AIM.times = [];
-  $('#aimAvg').textContent = $('#aimBest').textContent = $('#aimAcc').textContent = '--';
-  $('#aimState').textContent = `0 / ${AIM.total}`;
-  aimSpawn();
-  const t = setInterval(() => {
-    if (!AIM.running) { clearInterval(t); return; }
-    $('#aimState').textContent = `${AIM.hits} / ${AIM.total}`;
-  }, 150);
-};
-document.querySelectorAll('[data-targets]').forEach(b => b.onclick = () => {
-  if (AIM.running) return;
-  document.querySelectorAll('[data-targets]').forEach(x => x.classList.toggle('on', x === b));
-  AIM.total = Number(b.dataset.targets);
-});
-{
-  const h = store.get('lz_aim_20', 0);
-  $('#aimHist').textContent = h ? h + ' ms' : '--';
-}
+/* 瞄准练习已下线（用户要求删除），保留序列记忆以下内容 */
 
 /* ================= 序列记忆 ================= */
 const SEQ = { size: 3, seq: [], input: [], level: 0, playing: false, running: false };

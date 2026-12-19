@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:deferred v7.90.9 — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:deferred v7.91.0 — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/effects.js、js/app/savecode.js */
 /* ==== js/app/effects.js ==== */
 /* v5.0 站点级增强：频谱可视化 / 主题选择器 / 成就墙 / 动效开关 / PWA 注册 */
@@ -1783,7 +1783,7 @@
         add('2048', n('gh_2048_best')); add('snake', n('gh_snake_best'));
         [3, 4, 5].forEach(function (z) { try { var o = JSON.parse(lsg('lz_pz_' + z, 'null')); if (o && o.moves) add('puzzle-' + z, o.moves, { sec: o.sec }); } catch (e) {} add('schulte-' + z, n('lz_sc_' + z)); });
         [4, 5].forEach(function (z) { add('mem-' + z, n('lz_mem_' + z)); });
-        add('reaction', n('lz_reaction_best')); add('aim-20', n('lz_aim_20')); add('seq', n('lz_seq_best'));
+        add('reaction', n('lz_reaction_best')); add('seq', n('lz_seq_best'));
         return out;
     }
     function renderAccount(body) {

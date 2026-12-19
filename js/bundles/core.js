@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:core v7.90.9 — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:core v7.91.0 — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/achievements.js、js/app/site-nav.js、js/app/oauth.js、js/app/leaderboard.js、js/app/audio-player.js、js/app/main.js、js/app/cmdk.js */
 /* ==== js/app/achievements.js ==== */
 /* achievements.js —— 跨模块成就系统
@@ -220,11 +220,7 @@
         if (item.target === '_blank') el.rel = 'noopener';
         applyAttrs(el, item.attrs);
 
-        if (item.icon) {
-            var i = document.createElement('i');
-            i.className = 'fas ' + item.icon;
-            el.appendChild(i);
-        }
+        /* 菜单项不再带左侧小图标：More 面板只留纯文字，行高也对齐 */
         var span = document.createElement('span');
         span.setAttribute('data-nav', item.en);
         span.textContent = currentLang() === 'zh' ? item.zh : item.en;
@@ -241,11 +237,7 @@
         if (item.target === '_blank') el.rel = 'noopener';
         applyAttrs(el, item.attrs);
 
-        if (item.icon) {
-            var i = document.createElement('i');
-            i.className = 'fas ' + item.icon + ' m-nav-icon';
-            el.appendChild(i);
-        }
+        /* 手机上同样不带图标 */
         var span = document.createElement('span');
         span.setAttribute('data-nav', item.en);
         span.textContent = currentLang() === 'zh' ? item.zh : item.en;
@@ -366,7 +358,6 @@
         'mem-4': { name: T('记忆翻牌 4 对', 'Memory 4 pairs'), dir: 'lo', min: 4, max: 200, unit: T(' 步', ' moves') },
         'mem-5': { name: T('记忆翻牌 5 对', 'Memory 5 pairs'), dir: 'lo', min: 5, max: 300, unit: T(' 步', ' moves') },
         'reaction': { name: T('反应力', 'Reaction'), dir: 'lo', min: 90, max: 2000, unit: ' ms' },
-        'aim-20': { name: T('瞄准 20 靶', 'Aim 20'), dir: 'lo', min: 4000, max: 600000, unit: ' ms' },
         'seq': { name: T('序列记忆', 'Sequence'), dir: 'hi', min: 1, max: 60, unit: '' }
     };
     function boardDef(id) {
@@ -643,19 +634,15 @@ window.CyberAudioPlayer = (function () {
                         { title: "In Your Heart", artist: "", src: "https://loopzlx.github.io/loopzlx-music/audio/in-your-heart.m4a", duration: "02:50" },
                         { title: "Haunted Love", artist: "SØRIXEN", src: "https://loopzlx.github.io/loopzlx-music/audio/haunted-love.m4a", duration: "02:21" },
                         { title: "DNA.", artist: "", src: "https://loopzlx.github.io/loopzlx-music/audio/dna.m4a", duration: "03:06" },
-                        { title: "BEAUTIFUL MOON FUNK", artist: "SEKIMANE、Sunji", src: "https://loopzlx.github.io/loopzlx-music/audio/beautiful-moon-funk.m4a", duration: "01:28" },
                         { title: "BrooklynBloodPop Beat!", artist: "Trispect", src: "https://loopzlx.github.io/loopzlx-music/audio/brooklynbloodpop-beat.m4a", duration: "01:48" },
                         { title: "Fallen Down (Øneheart Remix)", artist: "Øneheart、Toby Fox", src: "https://loopzlx.github.io/loopzlx-music/audio/fallen-down-oneheart-remix.m4a", duration: "02:04" },
                         { title: "Headlock (Slowed+Reverb)", artist: "Pasítea", src: "https://loopzlx.github.io/loopzlx-music/audio/headlock-slowed-reverb.m4a", duration: "03:33" },
                         { title: "Knights Corpse", artist: "Milord、juno", src: "https://loopzlx.github.io/loopzlx-music/audio/knights-corpse.m4a", duration: "03:08" },
                         { title: "Kwik Flip / YTPMV", artist: "pinkprada", src: "https://loopzlx.github.io/loopzlx-music/audio/kwik-flip-ytpmv.m4a", duration: "02:50" },
-                        { title: "MONTAGEM SEM PARA (Slap House)", artist: "我叫小白李", src: "https://loopzlx.github.io/loopzlx-music/audio/montagem-sem-para.m4a", duration: "01:47" },
                         { title: "NEW START", artist: "OAO", src: "https://loopzlx.github.io/loopzlx-music/audio/new-start.m4a", duration: "02:12" },
                         { title: "nightexpress", artist: "Kim、Øneheart", src: "https://loopzlx.github.io/loopzlx-music/audio/nightexpress.m4a", duration: "02:41" },
-                        { title: "Sinos De Natal（我叫小白李 remix）", artist: "我叫小白李", src: "https://loopzlx.github.io/loopzlx-music/audio/sinos-de-natal-remix.m4a", duration: "03:13" },
                         { title: "wy so seriouxx_", artist: "HeyAkimbo", src: "https://loopzlx.github.io/loopzlx-music/audio/wy-so-seriouxx.m4a", duration: "01:37" },
                         { title: "Next to You", artist: "Øneheart", src: "https://loopzlx.github.io/loopzlx-music/audio/next-to-you.m4a", duration: "02:04" },
-                        { title: "Sleepwalker", artist: "Young God", src: "https://loopzlx.github.io/loopzlx-music/audio/sleepwalker-young-god.m4a", duration: "03:32" },
                         { title: "SMOKE IT OFF!", artist: "Lumi Athena、jnhygs", src: "https://loopzlx.github.io/loopzlx-music/audio/smoke-it-off.m4a", duration: "01:58" },
                         { title: "doodle (Slowed)", artist: "Zachz Winner", src: "https://loopzlx.github.io/loopzlx-music/audio/doodle-slowed.m4a", duration: "01:33" },
                         { title: "moths (slowed + reverb)", artist: "Navjaxx、Staarz", src: "https://loopzlx.github.io/loopzlx-music/audio/moths-slowed-reverb.m4a", duration: "03:32" },

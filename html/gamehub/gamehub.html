@@ -51,7 +51,7 @@
         <button type="button" class="gh-card" data-game="reflex">
           <span class="gh-card-ico">◎</span>
           <span class="gh-card-name">REFLEX</span>
-          <span class="gh-card-desc" data-i18n="card.reflex.desc">反应力 · 手速 · 瞄准 · 序列记忆</span>
+          <span class="gh-card-desc" data-i18n="card.reflex.desc">反应力 · 手速 · 序列记忆</span>
         </button>
         <button type="button" class="gh-card" data-game="rank">
           <span class="gh-card-ico">🏆</span>
@@ -308,9 +308,9 @@ console.log('[LZX] toy unlocked');})();</pre>
 </section>
     </div></section>
 
-    <!-- 反应：反应力 / 手速 / 瞄准 / 序列记忆 / 成绩 -->
+    <!-- 反应：反应力 / 手速 / 序列记忆 / 成绩 -->
     <section class="gh-view gl-view" id="gh-reflex"><div class="gl" id="gl-reflex">
-      <div class="gl-nav"><button type="button" class="on" data-tab="react">反应力</button><button type="button" class="" data-tab="cps">手速</button><button type="button" class="" data-tab="aim">瞄准</button><button type="button" class="" data-tab="seq">序列记忆</button><button type="button" class="" data-tab="hist">成绩</button></div>
+      <div class="gl-nav"><button type="button" class="on" data-tab="react">反应力</button><button type="button" class="" data-tab="cps">手速</button><button type="button" class="" data-tab="seq">序列记忆</button><button type="button" class="" data-tab="hist">成绩</button></div>
       <section class="panel on" id="p-react">
   <div class="card">
     <div class="row" style="justify-content:space-between">
@@ -371,30 +371,7 @@ console.log('[LZX] toy unlocked');})();</pre>
     <div class="hint" style="margin-top:10px">峰值按每 1 秒的点击桶取最大；图表是每秒点击数的柱状图。手速别用连点器，测出来也没意义。</div>
   </div>
 </section>
-<section class="panel" id="p-aim">
-  <div class="card">
-    <div class="row" style="justify-content:space-between">
-      <div class="row">
-        <button class="act" id="aimStart">开始</button>
-        <button class="ghost on" data-targets="20">20 个</button>
-        <button class="ghost" data-targets="40">40 个</button>
-        <button class="ghost" data-targets="60">60 个</button>
-        <select id="aimSize" style="background:var(--bg3);border:1px solid var(--line);color:var(--fg);border-radius:7px;padding:7px 10px;font-size:13px">
-          <option value="28">目标小</option><option value="40" selected>目标中</option><option value="56">目标大</option>
-        </select>
-      </div>
-      <span class="badge" id="aimState">点开始</span>
-    </div>
-    <div id="aimArena" style="position:relative;height:360px;border-radius:14px;border:1px solid var(--line);background:var(--bg3);overflow:hidden;margin-top:14px;cursor:crosshair"></div>
-    <div class="grid3" style="margin-top:12px">
-      <div class="kpi"><i>平均命中</i><b id="aimAvg">--</b></div>
-      <div class="kpi"><i>最快</i><b id="aimBest">--</b></div>
-      <div class="kpi"><i>命中率</i><b id="aimAcc">--</b></div>
-      <div class="kpi"><i>历史最佳</i><b id="aimHist">--</b></div>
-    </div>
-    <div class="hint" style="margin-top:10px">目标会随机出现在区域里，点中立刻生成下一个；点空处记一次失手。平均命中时间是「出现到点中」的间隔。</div>
-  </div>
-</section>
+
 <section class="panel" id="p-seq">
   <div class="card">
     <div class="row" style="justify-content:space-between">

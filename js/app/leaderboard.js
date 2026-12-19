@@ -27,7 +27,6 @@
         'mem-4': { name: T('记忆翻牌 4 对', 'Memory 4 pairs'), dir: 'lo', min: 4, max: 200, unit: T(' 步', ' moves') },
         'mem-5': { name: T('记忆翻牌 5 对', 'Memory 5 pairs'), dir: 'lo', min: 5, max: 300, unit: T(' 步', ' moves') },
         'reaction': { name: T('反应力', 'Reaction'), dir: 'lo', min: 90, max: 2000, unit: ' ms' },
-        'aim-20': { name: T('瞄准 20 靶', 'Aim 20'), dir: 'lo', min: 4000, max: 600000, unit: ' ms' },
         'seq': { name: T('序列记忆', 'Sequence'), dir: 'hi', min: 1, max: 60, unit: '' }
     };
     function boardDef(id) {

@@ -2392,7 +2392,8 @@ var OSU = window.Osu = window.Osu || {};
     on($('osu-share'), 'click', function (e) { if (e.target.id === 'osu-share') UI.closeShare(); });
 
     on($('osu-btn-pause'), 'click', function () { OSU.game.pause(); });
-    on($('osu-btn-quit'), 'click', function () { OSU.game.quit(); });
+    /* 局内不再留退出键：左上角只放模式名与暂停，退出走暂停面板的 BACK / 顶栏返回 */
+    if ($('osu-btn-quit')) on($('osu-btn-quit'), 'click', function () { OSU.game.quit(); });
     on($('osu-pause-resume'), 'click', function () { OSU.game.resume(); });
     /* reset / retry 直接重开，不再数 3-2-1（只有从选曲进谱面才数） */
     function retryOpts() {
