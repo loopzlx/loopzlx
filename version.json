@@ -1,7 +1,13 @@
 {
-  "version": "7.93.10",
+  "version": "7.93.11",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.11",
+      "date": "2026-12-19",
+      "note": "首页新增「作品墙 Gallery」：6 张预览图沿椭圆轨道环绕排布，近大远小、可拖动/方向键/箭头切换，正面卡片可点开；适配 6 套主题（粗野方角+硬阴影+黄、瑞士白底标签条、赛博紫色发光）",
+      "noteEn": "New home Gallery: 6 preview cards orbiting on an ellipse, drag / arrow keys / buttons, front card opens; styled for all 6 themes"
+    },
     {
       "version": "7.93.10",
       "date": "2026-12-19",

@@ -1,6 +1,12 @@
 {
-  "version": "7.93.10",
+  "version": "7.93.11",
   "items": [
+    {
+      "version": "7.93.11",
+      "date": "2026-12-19",
+      "note": "首页新增「作品墙 Gallery」：6 张预览图沿椭圆轨道环绕排布，近大远小、可拖动/方向键/箭头切换，正面卡片可点开；适配 6 套主题（粗野方角+硬阴影+黄、瑞士白底标签条、赛博紫色发光）",
+      "noteEn": "New home Gallery: 6 preview cards orbiting on an ellipse, drag / arrow keys / buttons, front card opens; styled for all 6 themes"
+    },
     {
       "version": "7.93.10",
       "date": "2026-12-19",
@@ -12,12 +18,6 @@
       "date": "2026-12-19",
       "note": "启动加载动画改成程序化字符点阵：9×5 方块飞入拼合→对角扫描→依次擦除，零图片零外部脚本，颜色随主题（--ldr-c），省电模式静态化",
       "noteEn": "Boot loader rebuilt as procedural dot-matrix: 9×5 blocks fly in and assemble, then a diagonal scan and a staggered erase. No images, no external scripts, theme-aware color."
-    },
-    {
-      "version": "7.93.8",
-      "date": "2026-12-19",
-      "note": "加载动画按原 demo 1:1 重做：白方块 2s 内转 720°、缩到 0.5、左右各甩 45px、方↔圆、白↔红互换；浅色主题给方块描 2px 黑边",
-      "noteEn": "Boot loader is now a 1:1 port of the reference demo: white square spins 720°, scales to 0.5, throws 45px each way, morphs square/circle and flips white/red; light themes outline the square in 2px ink"
     }
   ]
 }

@@ -107,6 +107,8 @@
         full_log: ['全部更新记录 ↗', 'FULL LOG ↗'],
         code_shapes_the_logic_movement: ['代码塑造逻辑，运动对抗重力。', 'Code shapes the logic. Movement defies gravity.'],
         selected_works: ['精选作品', 'Selected Works'],
+        gallery: ['作品墙', 'Gallery'],
+        gallery_hint: ['拖动或按 ← → 环视 · 正面的那张就是当前作品', 'Drag or use ← → to orbit · the front card is current'],
         all: ['全部', 'All'],
         dev: ['开发', 'Dev'],
         parkour: ['跑酷', 'Parkour'],

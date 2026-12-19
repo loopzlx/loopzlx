@@ -18,6 +18,7 @@ const BUNDLES = {
     'js/app/leaderboard.js',
     'js/app/audio-player.js',
     'js/app/main.js',
+    'js/app/gallery.js',
     'js/app/cmdk.js',
   ],
   /* 首帧用不到：频谱/主题挑submenu/离线小标（effects）+ 存档码面板与自检（savecode） */
