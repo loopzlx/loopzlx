@@ -120,7 +120,7 @@
         ocean: ['深海', 'Ocean'],
         synth: ['合成波', 'Synth'],
         sneaker: ['浅灰', 'Sneaker'],
-        swiss: ['瑞士', 'Swiss'],
+        swiss: ['瑞士现代2.0', 'Swiss Modernism 2.0'],
         close: ['关闭', 'CLOSE'],
         tools: ['工具箱', 'TOOLS'],
         select_a_utility: ['选择一项工具', 'SELECT A UTILITY'],

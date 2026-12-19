@@ -1,6 +1,12 @@
 {
-  "version": "7.92.3",
+  "version": "7.93.0",
   "items": [
+    {
+      "version": "7.93.0",
+      "date": "2026-12-19",
+      "note": "主题「瑞士」升级为瑞士现代2.0：极白底 #fcfcfc、卡片只留 2px 顶部黑线、零圆角零阴影、纯黑按钮、900 字重标题；全站去网格底纹、去红色强调",
+      "noteEn": "Swiss theme rebuilt as Swiss Modernism 2.0: #fcfcfc ground, 2px top rules only, zero radius/shadow, solid black buttons, 900-weight display type; grids and red accent removed site-wide"
+    },
     {
       "version": "7.92.3",
       "date": "2026-12-19",
@@ -12,12 +18,6 @@
       "date": "2026-12-19",
       "note": "控制台全站双语（含切语言即时重绘）、关闭按钮移到右上角；Tools 列表去掉 READY/BETA/NEW 状态标；作品页与开源许可页接入中英切换；osu! 与 Celeste（含编辑器/设置）跟随站点语言",
       "noteEn": "Console is now fully bilingual (re-renders on language switch) with its close button moved top-right; READY/BETA/NEW chips removed from the Tools list; Projects and Licenses pages are now switchable; osu! and Celeste (editor and settings included) follow the site language"
-    },
-    {
-      "version": "7.92.1",
-      "date": "2026-12-19",
-      "note": "GameHub/Tools 内容超出屏幕时可滚动、列表改为靠左；搜索面板重做视觉；控制台改成左侧分区栏",
-      "noteEn": "GameHub/Tools now scroll when content overflows and lists align left; refreshed search panel; Console uses a left section rail"
     }
   ]
 }

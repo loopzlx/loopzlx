@@ -11,7 +11,7 @@
         { id: 'theme-ocean', n: 'OCEAN', zh: '深海蓝', en: 'Deep blue' },
         { id: 'theme-sunset', n: 'SUNSET', zh: '落日橙', en: 'Sunset orange' },
         { id: 'theme-sweet-pink', n: 'SWEET', zh: '樱粉', en: 'Cherry pink' },
-        { id: 'theme-paper', n: 'SWISS', zh: '瑞士', en: 'Swiss' },
+        { id: 'theme-paper', n: 'SWISS', zh: '瑞士现代2.0', en: 'Swiss Modernism 2.0' },
         { id: 'auto', n: 'AUTO', zh: '跟随系统', en: 'Follow system' }
     ];
 
@@ -168,7 +168,7 @@
             box.innerHTML =
                 '<div class="lzx-picker-card">' +
                   '<div class="lzx-picker-head"><span>' + (ZH() ? '外观 ' : 'APPEARANCE ') + '<b id="lzx-pk-cur">' +
-                    (window.CyberTheme ? (window.CyberTheme.mode && window.CyberTheme.mode() === 'auto' ? 'AUTO' : window.CyberTheme.current().replace('theme-', '').toUpperCase()) : '') +
+                    (window.CyberTheme ? (window.CyberTheme.mode && window.CyberTheme.mode() === 'auto' ? 'AUTO' : (window.CyberTheme.current() === 'theme-paper' ? 'SWISS 2.0' : window.CyberTheme.current().replace('theme-', '').toUpperCase())) : '') +
                   '</b></span><i class="fas fa-times" id="lzx-pk-x"></i></div>' +
                   '<div class="lzx-pk-grid">' +
                     THEMES.map(function (t) {

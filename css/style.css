@@ -593,7 +593,7 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; -moz-user
 .lzx-pk-prev[data-t="theme-sunset"] i { background-color: #1a0b0b; }
 .lzx-pk-prev[data-t="theme-sweet-pink"] b { background: linear-gradient(90deg,#f472b6,#a855f7); }
 .lzx-pk-prev[data-t="theme-sweet-pink"] i { background-color: #1A1A1D; }
-.lzx-pk-prev[data-t="theme-paper"] b { background: linear-gradient(90deg,#e10600 0 34%,#111 34% 68%,#fff 68%); }
+.lzx-pk-prev[data-t="theme-paper"] b { background: linear-gradient(90deg,#0a0a0a 0 34%,#333 34% 68%,#fcfcfc 68%); }
 .lzx-pk-prev[data-t="theme-paper"] i { background-color: #ffffff; }
 .lzx-pk-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .lzx-pk-meta em { font-style: normal; font-family: monospace; font-size: 10px; letter-spacing: 0.16em; color: var(--text-main); }
@@ -2481,4 +2481,150 @@ html.theme-paper { --log-ok: #15803d; }
   /* 抽屉打开时把顶栏汉堡键藏掉，避免和抽屉里的 ✕ 重复 */
   body.nav-open #menu-toggle { visibility: hidden; }
   html.theme-paper #mobile-menu { border-right: 1px solid rgba(0, 0, 0, .12) !important; }
+}
+
+/* =========================================
+   SWISS MODERNISM 2.0（瑞士现代2.0）
+   极白底 #fcfcfc · 只有 2px 顶部黑线 · 零圆角零阴影
+   纯黑按钮 #0a0a0a（hover #333）· 900 字重 · 副文本 #333
+   这一段放在最后，覆盖前面所有 theme-paper 的旧瑞士（红点）写法。
+   ========================================= */
+html.theme-paper {
+  --primary: #0a0a0a;
+  --secondary: #333333;
+  --bg-base: #fcfcfc;
+  --text-main: #0a0a0a;
+  --text-muted: #333333;
+  --glass-bg: #ffffff;
+  --glass-border: #0a0a0a;
+  --grid-color: rgba(10, 10, 10, .05);
+  --cursor-arrow: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><circle cx='12' cy='12' r='4' fill='%230a0a0a'/></svg>") 12 12, auto;
+  --cursor-ptr: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><circle cx='12' cy='12' r='5' fill='%230a0a0a'/><circle cx='12' cy='12' r='10' fill='none' stroke='%230a0a0a' stroke-width='1' opacity='.45'/></svg>") 12 12, pointer;
+}
+html.theme-paper body { background: #fcfcfc; color: #0a0a0a; }
+
+/* 标题：900 字重、更紧的行高与字距（正文仍 400/450） */
+html.theme-paper :is(h1, .font-black, .logo) { font-weight: 900 !important; letter-spacing: -.045em !important; }
+/* 大标题（页面首屏那种）才吃 4rem / 0.88 行高；工具索引那类小号 h1 保持原尺寸，避免压住副标题 */
+html.theme-paper :is(#projects h1, .bl-friends h1, .bl-listhead h1, .bl-ahead h1, .ab-hero h1, .hero-left h1, .hero-teaser h1) {
+  font-size: clamp(2.6rem, 6.2vw, 4rem) !important;
+  line-height: .88 !important;
+}
+html.theme-paper :is(h2, h3) { letter-spacing: -.03em !important; }
+
+/* 卡片：没有四边框，只有 2px 顶部黑线 */
+html.theme-paper :is(.glass-card, .tools-card, .gh-card, .lzx-tool-card, .pl-card) {
+  background: #fff !important;
+  border: 0 !important;
+  border-top: 2px solid #0a0a0a !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+html.theme-paper :is(.glass-card, .tools-card, .gh-card, .lzx-tool-card):hover {
+  background: #fff !important;
+  border-top-color: #0a0a0a !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+/* 卡片里的小标签：细线，无填充 */
+html.theme-paper :is(.tag, .chip, .badge, .tools-card-tag, .gh-card-tag) {
+  background: #fff !important;
+  border: 1px solid #0a0a0a !important;
+  color: #0a0a0a !important;
+  border-radius: 0 !important;
+}
+
+/* 按钮：纯黑底白字，hover 变 #333 */
+html.theme-paper :is(.tools-btn, .gh-btn, .lzx-tool-btn, .btn, .pk-btn) {
+  background: #0a0a0a !important;
+  border: 1px solid #0a0a0a !important;
+  color: #fff !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  letter-spacing: .06em;
+}
+html.theme-paper :is(.tools-btn, .gh-btn, .lzx-tool-btn, .btn, .pk-btn):hover {
+  background: #333 !important;
+  border-color: #333 !important;
+  color: #fff !important;
+}
+html.theme-paper :is(.tools-btn, .gh-btn, .lzx-tool-btn) :is(i, svg) { color: inherit !important; }
+
+/* 顶栏：2px 底线，无背景模糊 */
+html.theme-paper :is(#main-nav, .tools-top, .gh-top, .bl-top) { background: #fcfcfc !important; border-bottom: 2px solid #0a0a0a !important; backdrop-filter: none !important; }
+html.theme-paper :is(#main-nav, .tools-top, .gh-top) a { color: #0a0a0a; }
+html.theme-paper :is(#main-nav, .tools-top, .gh-top, .bl-top) :is(a, button):hover { color: #333 !important; }
+
+/* 语言键 / 圆形小按钮：方角描边，文字不再被挤掉 */
+html.theme-paper .lang-btn, html.theme-paper #lang-toggle {
+  border: 1px solid #0a0a0a !important;
+  border-radius: 0 !important;
+  background: #fff !important;
+  color: #0a0a0a !important;
+  letter-spacing: .04em !important;
+  min-width: 0 !important;
+  width: auto !important;
+  padding: 6px 10px !important;
+  overflow: visible !important;
+  white-space: nowrap !important;
+}
+html.theme-paper :is(.icon-btn, .tools-ico-btn, .gh-ico-btn, .round-btn) { border-radius: 0 !important; border: 1px solid #0a0a0a !important; background: #fff !important; color: #0a0a0a !important; }
+
+/* 分割线与强调：只用黑，不再有红 */
+html.theme-paper :is(hr, .rule) { border-color: #0a0a0a !important; }
+html.theme-paper ::selection { background: #0a0a0a; color: #fff; }
+html.theme-paper :is(.accent, .primary-text, [class*="text-primary"]) { color: #0a0a0a !important; }
+
+/* 输入框：只有下边线 */
+html.theme-paper :is(input[type="text"], input[type="search"], input[type="email"], input:not([type]), textarea, select) {
+  background: #fff !important;
+  border: 0 !important;
+  border-bottom: 1px solid #0a0a0a !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+/* 作品页卡片（.pj-c）同样只留顶部 2px 线 */
+html.theme-paper .pj-c {
+  border: 0 !important;
+  border-top: 2px solid #0a0a0a !important;
+  border-radius: 0 !important;
+  background: #fff !important;
+  box-shadow: none !important;
+}
+html.theme-paper .pj-c:hover { box-shadow: none !important; transform: none !important; }
+html.theme-paper .pj-t span { border: 1px solid #0a0a0a !important; background: #fff !important; color: #0a0a0a !important; border-radius: 0 !important; }
+html.theme-paper :is(.bl-friends h1, .bl-listhead h1, .bl-ahead h1) { border-top-width: 2px !important; }
+
+/* 2.0：去掉全屏网格（极白底上不再有辅助线），语言键基线不再被裁 */
+html.theme-paper body::before { background: none !important; }
+html.theme-paper .bl-btn { line-height: 1.15 !important; height: auto !important; min-height: 34px; display: inline-flex; align-items: center; justify-content: center; padding: 6px 14px !important; }
+
+/* 2.0：首页/工具页的方框一律收成「顶部 2px 线」，网格层关掉 */
+html.theme-paper .grid-plane { display: none !important; }
+html.theme-paper :is(.hero-launch, .hero-updates, .more-panel, .hero-teaser) {
+  border: 0 !important; border-top: 2px solid #0a0a0a !important;
+  background: transparent !important; box-shadow: none !important; backdrop-filter: none !important;
+}
+html.theme-paper :is(.hl-card, .hu-item) {
+  border: 0 !important; border-top: 2px solid #0a0a0a !important;
+  background: #fff !important; box-shadow: none !important; border-radius: 0 !important;
+}
+html.theme-paper :is(.hl-card, .hu-item):hover { background: #f4f4f4 !important; box-shadow: none !important; transform: none !important; }
+html.theme-paper :is(.bl-btn, .bl-brand, .bl-nav a) { font-size: 13px; }
+/* 2.0：面板上的黑色径向渐隐（旧瑞士的“阴影感”）去掉 */
+html.theme-paper :is(.hero-launch, .hero-updates, .more-panel, .glass-card)::before,
+html.theme-paper :is(.hero-launch, .hero-updates, .more-panel, .glass-card)::after {
+  background: none !important;
+  box-shadow: none !important;
+}
+/* 2.0：工具/游戏中心的表格网格底纹关掉（极白底） */
+html.theme-paper .tools-shell::before, html.theme-paper #gamehub-app::before { background: none !important; }
+/* 2.0：工具/游戏中心标题下的副标题不再挂 4px 短横线（旧瑞士残留） */
+html.theme-paper :is(.tools-hero, .gh-hero) p { border-top: 0 !important; padding-top: 0 !important; margin-top: 0 !important; }
+/* 2.0：卡片内部标题不再自带顶部线（外面那 2px 已经是唯一的分割线），避免双线 */
+html.theme-paper :is(.pj-c, .hl-card, .hu-item, .tools-card, .gh-card, .glass-card, .hero-launch, .hero-updates) :is(h1, h2, h3),
+html.theme-paper .pj-c h2 {
+  border-top: 0 !important;
+  padding-top: 0 !important;
 }
