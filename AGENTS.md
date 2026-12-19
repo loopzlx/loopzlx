@@ -876,3 +876,24 @@ std / catch 的拖尾以前无论有没有皮肤都画站点自己的「渐亮�
 - **皮肤配色只留默认**：`OSU.SKINS` 只剩 `auto`（`custom` 仍由导入 .osk 动态挂上），`addSkin` 只出一颗 `AUTO` chip；`css/osu.css` 里 frost/ember/neon/mono 四条 `#osu-app[data-skin=...]` 规则一并删掉。CUSTOM 的强调色本来就由 `OSU.pal()` 直读 `skin.accent`，不依赖那批 CSS 变量。
 
 截图 `/tmp/a11y/set-gfx.png`（Skin palette 只剩 AUTO、`Import .osk skin BETA`）、`/tmp/a11y/set-maint.png`（EXPORT/IMPORT 并排）、`/tmp/a11y/sel-foot.png`（底栏无 speed/practice）。
+
+## §74 · 7.90.7 catch 不再分档 / replay 六处硬伤 / 结算一屏不滚动 / 皮肤评级贴图补高
+用户三句抱怨：「catch 默认曲目简单好像 perfect 无解」「replay 功能很多 bug」「结算界面紧凑点，不要能滑动」。
+
+**catch 判定改成原版口径**：`js/osu/osu-mode-catch.js` 的 `judgeOne` 原来把接住位置分三档——偏离中心 `≤ plateHalf*0.55`（=3.6% 画宽）才 PERFECT、`0.95` GREAT、`plateHalf+fruitRadius`（≈±9.8%）GOOD。键盘根本打不到 3.6%，所以「PERFECT 无解」。原版 osu!catch 没有分档：接到就是 300，没接到就是 MISS。现在 `d <= overlapLimit` 直接 `OSU.addHit('PERFECT')`、`d <= plateHalf` 给满档果音，否则 `addMiss` + `missAt`。注意 std/catch 走 `usesStdJudge()`，`normJudge` 会把 PERFECT 折成 GREAT（结算/弹窗显示 GREAT 就是本站的 300），所以实数里看到的是 `{GREAT:n}`、`acc=100`，这是既有映射，不是又分档了。
+
+**replay 六处**（`js/osu/osu-replay.js` 为主，配套 `osu-core.js` / `osu-game.js` / `osu-ui.js`）：
+1. 判定名被记成 PERFECT：`addHit` 用 `C.JUDGE.indexOf(j)` 记下标，但 std/catch 的判定名走的是 `C.JUDGE_STD`，indexOf 恒 -1 → 全记 0。改为归一化**之前**存 `rawRes` 并按它记录（记归一化名会在回放里再折一次，31 个全变 OK、acc 33.33%）。
+2. 时间戳只有整秒：`R.record` 存的是秒还 `Math.round`，0.5s 内的连打挤在同一时刻，`markNote` 的 ±0.3s 窗口配不上。改为存毫秒；`R.tick` / `markNote` / `markMiss` 全按毫秒比；读旧记录时末条 <900 视为秒、整体 ×1000 兼容。
+3. 回放没声音没背景：`slimChart` 不存音频/背景。改为带上 `demo` 与 `__itemId`（`UI.recordPlay` 里打），`R.play` 用新增的 `UI.itemById(id)` 找回库条目、接回 `chart.song.bufferRef` / `chart.bgUrl`；只有 `audioBlob` 就 `OSU.audio.decode` 异步接上。新增 `audioAt(t)` 按 `S.speed` 从当前位置起播。
+4. 每次拖进度条都重数 3-2-1、设置里的 rate 会盖掉回放速度、暂停不停音：`R.play` 改 `OSU.game.start(..., {skipCountdown:true})`，start 之后再赋 `S.speed = rec.speed||1` 并 `audioAt(0)`；新增 `R.setHold(on)`（暂停停 buffer、继续 `audioAt(r.t)`），回放条 ❚❚ 和空格都走它；`R.seek` 里 tick 完再同步音频。
+5. 播完直接回主菜单：`G.loop` 里超时分支从 `endCleanup(); G.quit()` 改成 `endCleanup(); G.finish(false)`，现在进结算并显示这次回放的分数。
+6. 回放污染成绩、REPLAY 按钮乱亮：`showResult` 用 `S.wasReplay` 判 `isReplayRun`，屏蔽 PB、榜单上报、`board.push`、`history.unshift`，并让 `osu-btn-replay` 只在这局不是回放时才出现。
+另两处配套：`markNote` 加了横向距离打分（mania 同拍多列会认错列）；新增 `markMiss(t)` 按时间收掉最早一个已过点的未判音符，**替代**原来「miss 也走 markNote」——否则漏配的音符收尾会被再补一次 miss，判定数翻倍（实测 MISS 34 ↔ 25）。`G.finish` 里补 miss 的循环保留（回放也要补，不然 acc 跟原局对不上）。
+验证：14 音符真时序 AT —— 原局 `1,000,000 / 100% / {GREAT:14} / combo 14`，回放四项全等、结束停在 result、REPLAY 按钮隐藏；30 音符全 miss 局修 `markMiss` 后原局与回放四项也全等。
+
+**结算一屏装完**（`css/osu.css` 末尾新增「v7.90.7 结算：一屏装完，不滚动」整段）：`#osu-result.is-on:not(.has-skin-panel)` 改 `display:grid`，两列 `minmax(0,410px) / minmax(0,520px)`、两行 `"card extra" / "actions actions"`、居中、`overflow:hidden`；卡内收成单列（评级横排 `clamp(38px,7vh,64px)`、分数 `clamp(22px,3.2vh,32px)`、判定栅格和 hiterr / acc 曲线都压矮），右栏 `#osu-result-extra` 两列、榜单整行铺开。`@media(max-height:700px)` 收掉 recent plays 与 acc 曲线；`@media(max-width:860px)` 单列三行居中；`@media(max-height:560px)` 再收 hiterr 和图例。皮肤整屏面板（`has-skin-panel`）显式排除，仍走原来那套。实测 1280×800 / 1440×900 / 1600×1000 / 390×844 四种视口 `scrollHeight === clientHeight`、`overflow:hidden`。
+
+**皮肤结算评级贴图看不见**（顺带发现的老坑）：`#osu-result-rank.has-skin-rank` 用 `height: 1.06em` 跟着字号走，而皮肤面板规则把该元素 `font-size:0` → em 算成 0，`ranking-S/SS` 那张图被压成 0 高（文字藏起来了、图也没了，结算左上角空一块）。给 `#osu-result.has-skin-panel #osu-result-rank` 补 `height:auto`，交给 `aspect-ratio: 370/482` 撑（232×302），SS 金色大 S 回来了。
+
+截图 `/tmp/a11y/res-1280.png`、`res-1440.png`、`res-1600.png`、`res-mobile.png`、`res-skin.png`（皮肤结算+S 评级）、`catch-play.png`（catch 局内）。

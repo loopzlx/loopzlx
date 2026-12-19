@@ -716,6 +716,9 @@ var OSU = window.Osu = window.Osu || {};
   };
 
   OSU.addHit = function (res, x, y) {
+    /* 记回放要用归一化之前的名字：std/catch 会把 PERFECT 折成 GREAT，
+       若把折后的名字录下来，回放里再折一次就变成 OK 了（全 300 的局回放成 1/3 acc） */
+    var rawRes = res;
     res = OSU.normJudge(res);
     var j = U.judgeOf(res);
     if (!j) return;
@@ -740,8 +743,9 @@ var OSU = window.Osu = window.Osu || {};
     if (S.combo > 0 && S.combo % 50 === 0 && OSU.audio.milestone) OSU.audio.milestone(S.combo);
     OSU.buzz(j.key === 'MEH' || j.key === 'OK' ? 12 : 7);
     if (OSU.replay && OSU.replay.active()) {
-      var ji = C.JUDGE.indexOf(j);
-      OSU.replay.record(ji < 0 ? 0 : ji, x, y, S.songTime);
+      /* 记判定名。以前记的是 C.JUDGE 里的下标，std/catch 走的是 JUDGE_STD 表，
+         indexOf 恒为 -1 → 全部回放成 PERFECT，回放看着像开挂。 */
+      OSU.replay.record(rawRes, x, y, S.songTime);
     }
   };
 

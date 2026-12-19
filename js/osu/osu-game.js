@@ -270,6 +270,7 @@ var OSU = window.Osu = window.Osu || {};
 
     S.replay = null;
     S.replayMode = false;
+    S.wasReplay = false;
     if (OSU.replay && OSU.replay.syncBar) OSU.replay.syncBar();
     if (OSU.replay) {
       if (!chart.replay && !chart.demo) OSU.replay.begin(chart, modeKey);
@@ -454,8 +455,9 @@ var OSU = window.Osu = window.Osu || {};
       G.render();
       G.updateHud();
       if (S.songTime > S.songEnd) {
+        /* 回放播完要进结算页（和真打一样看成绩），以前直接 quit 回主菜单了 */
         OSU.replay.endCleanup();
-        G.quit();
+        G.finish(false);
       }
       return;
     }
@@ -1187,6 +1189,8 @@ var OSU = window.Osu = window.Osu || {};
       if (n.judged) continue;
       n.judged = true;
       if (n.headJudged && n.holding) { n.holding = false; continue; }
+      /* 回放里也要补：原局这些没人认领的音符同样算 MISS，
+         少了它们回放的判定统计会和原局对不上（分数不受影响，但 acc / 判定数会变） */
       OSU.addMiss(0, 0);
     }
     OSU.ui.showResult(isFailed);

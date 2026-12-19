@@ -2618,7 +2618,9 @@ body[data-osu-mode="catch"] .osu-hud .hud-hits { bottom: calc(78px + env(safe-ar
   display: flex; flex-direction: column; align-items: center; gap: 6px;
 }
 #osu-result.has-skin-panel #osu-result-rank {
-  width: 100%; max-width: 232px; aspect-ratio: 370 / 482;
+  /* height 必须是 auto：上面 has-skin-rank 写了 1.06em，而这里 font-size:0 会把 em 算成 0，
+     评级贴图就被压成 0 高看不见了；交给 aspect-ratio 撑开 */
+  width: 100%; max-width: 232px; height: auto; aspect-ratio: 370 / 482;
   font-size: 0; line-height: 0; color: transparent; text-shadow: none;
   background: var(--skin-rank) center / contain no-repeat;
 }
@@ -2677,4 +2679,93 @@ body[data-osu-mode="catch"] .osu-hud .hud-hits { bottom: calc(78px + env(safe-ar
   border-radius: 3px; vertical-align: 2px;
   color: #ffd166; border: 1px solid rgba(255,209,102,.55);
   background: rgba(255,209,102,.10);
+}
+
+/* v7.90.7 结算：一屏装完，不滚动。
+   左：评级 + 分数 + 判定；右：BEST / 本地榜 / 最近几局；下面一排按钮。
+   皮肤面板模式（has-skin-panel）是整屏黑底 + 面板贴图，另有规则，这里排除。 */
+#osu-result.is-on:not(.has-skin-panel) {
+  display: grid;
+  grid-template-columns: minmax(0, 410px) minmax(0, 520px);
+  grid-template-rows: auto auto;
+  grid-template-areas: "card extra" "actions actions";
+  justify-content: center; align-items: start; align-content: center;
+  gap: 10px 20px; overflow: hidden; text-align: left;
+  padding: 8px 18px calc(6px + env(safe-area-inset-bottom, 0px));
+}
+#osu-result.is-on:not(.has-skin-panel) > .osu-res-card {
+  grid-area: card; width: 100%; margin: 0; padding: 10px 16px 12px;
+  grid-template-columns: minmax(0, 1fr); gap: 4px; align-content: start;
+  overflow: hidden; background: rgba(10, 6, 16, .5);
+}
+#osu-result.is-on:not(.has-skin-panel) > .osu-res-card > .osu-result-head {
+  flex-direction: row; align-items: baseline; justify-content: flex-start; gap: 10px;
+}
+#osu-result.is-on:not(.has-skin-panel) #osu-result-rank {
+  font-size: clamp(38px, 7vh, 64px); line-height: 1; text-shadow: 0 0 28px currentColor;
+}
+#osu-result.is-on:not(.has-skin-panel) .osu-result-title { font-size: 10px; letter-spacing: .3em; }
+#osu-result.is-on:not(.has-skin-panel) .osu-res-score { font-size: clamp(22px, 3.2vh, 32px); }
+#osu-result.is-on:not(.has-skin-panel) .osu-res-ppline { margin: 0; font-size: 11px; justify-content: flex-start; }
+#osu-result.is-on:not(.has-skin-panel) .osu-res-pp { font-size: 18px; }
+#osu-result.is-on:not(.has-skin-panel) .osu-res-acc { font-size: 13px; margin: 0 0 4px; }
+#osu-result.is-on:not(.has-skin-panel) .osu-res-grid { gap: 4px; margin-bottom: 4px; }
+#osu-result.is-on:not(.has-skin-panel) .osu-res-grid > div { padding: 2px 2px; }
+#osu-result.is-on:not(.has-skin-panel) .osu-res-grid b { font-size: 13px; }
+#osu-result.is-on:not(.has-skin-panel) .osu-res-grid span { font-size: 7.5px; }
+#osu-result.is-on:not(.has-skin-panel) .osu-res-dist { margin: 2px 0 0; }
+#osu-result.is-on:not(.has-skin-panel) .osu-res-dist-legend { font-size: 9px; gap: 8px; margin-top: 2px; }
+#osu-result.is-on:not(.has-skin-panel) .osu-res-hiterr { margin: 4px 0 0; max-width: none; }
+#osu-result.is-on:not(.has-skin-panel) .osu-res-he-bars { height: 20px; }
+#osu-result.is-on:not(.has-skin-panel) .osu-res-timing { margin: 4px 0 0; justify-content: flex-start; gap: 4px 12px; font-size: 10px; }
+#osu-result.is-on:not(.has-skin-panel) .osu-res-curve { margin: 4px 0 0; }
+#osu-result.is-on:not(.has-skin-panel) .osu-res-curve svg { height: 34px; }
+#osu-result.is-on:not(.has-skin-panel) .osu-res-sub { font-size: 10px; }
+
+#osu-result.is-on:not(.has-skin-panel) > #osu-result-extra {
+  grid-area: extra; width: auto; margin: 0; min-height: 0; overflow: hidden;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: min-content; gap: 4px 14px; align-content: start;
+  font-size: 10px;
+}
+#osu-result.is-on:not(.has-skin-panel) #osu-result-extra > .osu-res-pb,
+#osu-result.is-on:not(.has-skin-panel) #osu-result-extra > .osu-res-delta,
+#osu-result.is-on:not(.has-skin-panel) #osu-result-extra > .osu-res-board,
+#osu-result.is-on:not(.has-skin-panel) #osu-result-extra > .osu-res-chal,
+#osu-result.is-on:not(.has-skin-panel) #osu-result-extra > .osu-res-share { grid-column: 1 / -1; }
+#osu-result.is-on:not(.has-skin-panel) #osu-result-extra .osu-res-pb { padding: 5px 9px; }
+#osu-result.is-on:not(.has-skin-panel) #osu-result-extra .osu-res-pb b { font-size: 17px; }
+#osu-result.is-on:not(.has-skin-panel) #osu-result-extra .osu-res-delta { margin: 0; font-size: 10.5px; }
+#osu-result.is-on:not(.has-skin-panel) #osu-result-extra .osu-res-board { margin: 0; padding: 4px 0 0; }
+#osu-result.is-on:not(.has-skin-panel) #osu-result-extra .osu-res-board > span { font-size: 8.5px; letter-spacing: .16em; }
+#osu-result.is-on:not(.has-skin-panel) #osu-result-extra .osu-res-row { padding: 1px 0; font-size: 10px; }
+#osu-result.is-on:not(.has-skin-panel) #osu-result-extra .osu-res-row i { white-space: nowrap; }
+#osu-result.is-on:not(.has-skin-panel) #osu-result-extra .osu-res-share { margin: 0; padding: 5px 14px; font-size: 10px; justify-self: start; }
+#osu-result.is-on:not(.has-skin-panel) #osu-result-extra .osu-res-chal { margin: 0; padding: 6px 10px; }
+#osu-result.is-on:not(.has-skin-panel) > .osu-result-actions { border-top: 1px solid rgba(255,255,255,.06); }
+
+#osu-result.is-on:not(.has-skin-panel) > .osu-result-actions {
+  grid-area: actions; margin: 0; padding: 2px 0 0; justify-content: center;
+}
+
+/* 矮屏 / 竖屏：右栏收成一列，历史成绩先收起，保证一屏装得下 */
+@media (max-height: 700px) {
+  #osu-result.is-on:not(.has-skin-panel) { align-content: start; }
+  #osu-result.is-on:not(.has-skin-panel) #osu-result-extra .osu-res-history { display: none; }
+  #osu-result.is-on:not(.has-skin-panel) .osu-res-curve { display: none; }
+}
+@media (max-width: 860px) {
+  #osu-result.is-on:not(.has-skin-panel) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    grid-template-areas: "card" "extra" "actions";
+    align-content: center;
+    padding: 6px 12px calc(6px + env(safe-area-inset-bottom, 0px));
+  }
+  #osu-result.is-on:not(.has-skin-panel) > .osu-res-card > .osu-result-head { justify-content: center; }
+  #osu-result.is-on:not(.has-skin-panel) > #osu-result-extra { grid-template-columns: minmax(0, 1fr); gap: 2px 0; }
+}
+@media (max-height: 560px) {
+  #osu-result.is-on:not(.has-skin-panel) .osu-res-hiterr,
+  #osu-result.is-on:not(.has-skin-panel) .osu-res-dist-legend { display: none; }
 }

@@ -143,9 +143,10 @@ var OSU = window.Osu = window.Osu || {};
         return;
       }
       var p = M.hitPoint(n);
-      if (d <= plateHalf * 0.55) { OSU.addHit('PERFECT', p.x, p.y); OSU.audio.catchFruit(1); }
-      else if (d <= plateHalf * 0.95) { OSU.addHit('GREAT', p.x, p.y); OSU.audio.catchFruit(0); }
-      else if (d <= overlapLimit) { OSU.addHit('GOOD', p.x, p.y); }
+      /* 原版 osu!catch 不吃分档：接到就是 300（PERFECT），没接到就是 MISS。
+         以前按接盘中心分了 PERFECT/GREAT/GOOD 三档，±3.5% 画宽才算 PERFECT，
+         键盘几乎打不出来——简单难度也永远拿不到 PERFECT。 */
+      if (d <= overlapLimit) { OSU.addHit('PERFECT', p.x, p.y); OSU.audio.catchFruit(d <= plateHalf ? 1 : 0); }
       else { OSU.addMiss(p.x, p.y); M.missAt = performance.now(); }
     },
 

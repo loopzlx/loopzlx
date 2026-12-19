@@ -19,7 +19,7 @@ var OSU = window.Osu = window.Osu || {};
   var favorites = readSet(FAVORITES_KEY), recentPlays = readSet(RECENT_KEY);
   function isFavorite(it) { return !!favorites[String(it.id)]; }
   function toggleFavorite(it) { var id = String(it.id); if (favorites[id]) delete favorites[id]; else favorites[id] = Date.now(); try { localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites)); } catch (e) {} UI.renderSelect(); }
-  function recordPlay(it, chart) { var id = String(it.id); recentPlays[id] = { at: Date.now(), mode: chart.mode || S.mode, title: chart.title || '' }; try { localStorage.setItem(RECENT_KEY, JSON.stringify(recentPlays)); } catch (e) {} }
+  function recordPlay(it, chart) { var id = String(it.id); if (chart) chart.__itemId = id; recentPlays[id] = { at: Date.now(), mode: chart.mode || S.mode, title: chart.title || '' }; try { localStorage.setItem(RECENT_KEY, JSON.stringify(recentPlays)); } catch (e) {} }
 
   function $(id) { return document.getElementById(id); }
   function on(el, ev, fn) { if (el) el.addEventListener(ev, fn); }
@@ -1208,7 +1208,8 @@ var OSU = window.Osu = window.Osu || {};
     var key = chartKey();
     var pbs = readJson(PB_KEY_(), {});
     var prev = pbs[key];
-    var isPB = !failed && !S.practiceMode && (!prev || S.score > prev.score);
+    var isReplayRun = !!S.wasReplay;
+    var isPB = !isReplayRun && !failed && !S.practiceMode && (!prev || S.score > prev.score);
     if (isPB) {
       pbs[key] = {
         score: S.score, acc: acc, rank: rank, combo: S.maxCombo,
@@ -1217,10 +1218,10 @@ var OSU = window.Osu = window.Osu || {};
       writeJson(PB_KEY_(), pbs);
     }
 
-    var lbId = (!failed && !S.practiceMode) ? lbBoard(selected, S.chart) : '';
+    var lbId = (!isReplayRun && !failed && !S.practiceMode) ? lbBoard(selected, S.chart) : '';
     if (lbId && window.LZXLB) LZXLB.report(lbId, S.score, { acc: Math.round(acc * 100) / 100, rank: rank, combo: S.maxCombo, mods: modIds().join('') || 'NM' });
     var board = readJson(BOARD_KEY_(), []);
-    if (!failed && !S.practiceMode) {
+    if (!isReplayRun && !failed && !S.practiceMode) {
       board.push({
         key: key, title: (S.chart && S.chart.title) || '', ver: (S.chart && S.chart.version) || '',
         mode: S.mode, score: S.score, acc: acc, rank: rank, combo: S.maxCombo, at: Date.now()
@@ -1231,7 +1232,7 @@ var OSU = window.Osu = window.Osu || {};
     }
     /* osu! 本地个人成绩历史：包含失败局，按谱面保存最近 100 次记录。 */
     var history = readJson(HISTORY_KEY_(), []);
-    if (!S.practiceMode) history.unshift({ key: key, title: (S.chart && S.chart.title) || '', ver: (S.chart && S.chart.version) || '',
+    if (!isReplayRun && !S.practiceMode) history.unshift({ key: key, title: (S.chart && S.chart.title) || '', ver: (S.chart && S.chart.version) || '',
       mode: S.mode, score: S.score, acc: acc, rank: rank, combo: S.maxCombo, failed: !!failed,
       mods: modIds().join('') || 'NM', at: Date.now() });
     history = history.slice(0, 100);
@@ -1293,7 +1294,7 @@ var OSU = window.Osu = window.Osu || {};
     /* 回放按钮：只有这次成绩刚好对应刚录下的回放时才亮 */
     var rpBtn = document.getElementById('osu-btn-replay');
     if (rpBtn) {
-      var canReplay = !!(OSU.replay && OSU.replay.matches(S.score, (S.chart && S.chart.title) || ''));
+      var canReplay = !isReplayRun && !!(OSU.replay && OSU.replay.matches(S.score, (S.chart && S.chart.title) || ''));
       rpBtn.hidden = !canReplay;
       if (canReplay && !rpBtn.__bound) {
         rpBtn.__bound = 1;
@@ -1428,6 +1429,11 @@ var OSU = window.Osu = window.Osu || {};
       var cs = library[i].charts || [];
       for (var k = 0; k < cs.length; k++) if (cs[k] === chart) return library[i];
     }
+    return null;
+  };
+  UI.itemById = function (id) {
+    if (id == null) return null;
+    for (var i = 0; i < library.length; i++) if (String(library[i].id) === String(id)) return library[i];
     return null;
   };
   UI.videoUrlFor = function (chart) {

@@ -1,7 +1,13 @@
 {
-  "version": "7.90.6",
+  "version": "7.90.7",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.90.7",
+      "date": "2026-12-19",
+      "note": "catch 接到即满分、replay 六处修复、结算一屏不滚动、皮肤结算评级贴图",
+      "noteEn": "catch judges flat, replay fixed, result fits one screen, skin rank art restored"
+    },
     {
       "version": "7.90.6",
       "date": "2026-12-19",

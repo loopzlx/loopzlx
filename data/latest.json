@@ -1,6 +1,12 @@
 {
-  "version": "7.90.6",
+  "version": "7.90.7",
   "items": [
+    {
+      "version": "7.90.7",
+      "date": "2026-12-19",
+      "note": "catch 接到即满分、replay 六处修复、结算一屏不滚动、皮肤结算评级贴图",
+      "noteEn": "catch judges flat, replay fixed, result fits one screen, skin rank art restored"
+    },
     {
       "version": "7.90.6",
       "date": "2026-12-19",
@@ -12,12 +18,6 @@
       "date": "2026-12-19",
       "note": "光标拖尾改用皮肤 cursortrail，皮肤隐藏拖尾时不再画光点",
       "noteEn": "Cursor trail now uses skin cursortrail; no fallback dots when the skin hides it"
-    },
-    {
-      "version": "7.90.4",
-      "date": "2026-12-19",
-      "note": "太鼓：小节线、kiai 轨道辉光、大音符花接上皮肤贴图",
-      "noteEn": "Taiko: barline, kiai bar glow, big-note flowers from skin"
     }
   ]
 }

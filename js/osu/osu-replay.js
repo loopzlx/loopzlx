@@ -9,6 +9,7 @@ var OSU = window.Osu = window.Osu || {};
   var KEY = 'osu.replay.v1';
   var MAX_KEEP = 2;
   var S = OSU.S;
+  var G = OSU.game = OSU.game || {};
   var live = null;
 
   var R = OSU.replay = {};
@@ -26,8 +27,12 @@ var OSU = window.Osu = window.Osu || {};
   R.record = function (code, x, y, t) {
     if (!live) return;
     if (live.events.length > 6000) return;
-    var tt = Math.round(t != null ? t : (S.songTime || 0));
-    live.events.push([tt, code, Math.round(x || 0), Math.round(y || 0)]);
+    /* 时间存毫秒：以前四舍五入到整数秒，0.5s 内的连打全挤在同一时刻，
+       回放判定、音符配对全歪（markNote 只认 ±0.3s） */
+    var tt = Math.round((t != null ? t : (S.songTime || 0)) * 1000);
+    /* 新记录存判定名（'GREAT' / 'MISS' …）；旧记录存的是数字下标，读取时兼容 */
+    var c = (typeof code === 'string') ? code : (CODE[code] || 'PERFECT');
+    live.events.push([tt, c, Math.round(x || 0), Math.round(y || 0)]);
   };
   R.active = function () { return !!live; };
   R.abort = function () { live = null; };
@@ -39,7 +44,8 @@ var OSU = window.Osu = window.Osu || {};
     return {
       title: chart.title, artist: chart.artist, version: chart.version,
       bpm: chart.bpm, length: chart.length, od: chart.od, cs: chart.cs, hp: chart.hp,
-      objects: clone(chart.objects || []), demo: false, replay: 1
+      objects: clone(chart.objects || []), demo: !!chart.demo, replay: 1,
+      itemId: (chart.itemId != null ? chart.itemId : (chart.__itemId != null ? chart.__itemId : null))
     };
   }
   function fullChart(sc) {
@@ -47,7 +53,8 @@ var OSU = window.Osu = window.Osu || {};
     return {
       title: sc.title, artist: sc.artist, version: sc.version,
       bpm: sc.bpm, length: sc.length, od: sc.od, cs: sc.cs, hp: sc.hp,
-      objects: clone(sc.objects || []), replay: 1, demo: false
+      objects: clone(sc.objects || []), replay: 1, demo: !!sc.demo,
+      itemId: (sc.itemId != null ? sc.itemId : null)
     };
   }
 
@@ -88,19 +95,54 @@ var OSU = window.Osu = window.Osu || {};
   R.clear = function () { try { localStorage.removeItem(KEY); } catch (e) {} };
 
   /* ---------------- 回放 ---------------- */
+  /* 谱面只有对象数据，音频 / 背景要按导入时的库条目找回来，否则回放是无声的 */
+  function itemOf(chart) {
+    var id = chart && chart.itemId;
+    if (id == null || !OSU.ui || !OSU.ui.itemById) return null;
+    return OSU.ui.itemById(id);
+  }
+  function audioAt(t) {
+    var buf = S.chart && S.chart.song && S.chart.song.bufferRef;
+    if (!buf) return;
+    OSU.audio.playBuffer(buf, S.speed || 1, Math.max(0, t || 0), OSU.audio.now() + 0.02);
+  }
+
   R.play = function (idx, opt) {
     opt = opt || {};
     var arr = read();
     var rec = arr[idx || 0];
     if (!rec || !rec.chart) { OSU.log && OSU.log('REPLAY // 没有可回放的记录'); return false; }
+    /* 旧记录记的是整数秒，读出来乘 1000 就当毫秒用，别让老回放直接失效 */
+    var evs = rec.events || [];
+    if (evs.length && evs[evs.length - 1][0] < 900) {
+      evs = evs.map(function (e) { var c = e.slice(); c[0] = Math.round(c[0] * 1000); return c; });
+      rec.events = evs;
+    }
     var chart = fullChart(rec.chart);
-    chart.demo = false;
-    S.speed = rec.speed || 1;
+    chart.demo = !!rec.chart.demo;
+    chart.replay = 1;
+    var it = itemOf(chart);
+    if (it) {
+      chart.bgUrl = it.bgUrl || chart.bgUrl;
+      chart.bgBlob = it.bgBlob || null;
+      if (it.bufferRef) chart.song = { bufferRef: it.bufferRef };
+    }
     S.mods = rec.mods || {};
-    OSU.game.start(chart, rec.mode);
+    /* 回放不数 3-2-1（拖动进度条时更不能每次都重数一遍） */
+    OSU.game.start(chart, rec.mode, { skipCountdown: true });
+    /* 回放按录制时的速度走，别被当前设置里的播放速度改掉 */
+    S.speed = rec.speed || 1;
+    if (chart.song && chart.song.bufferRef) audioAt(0);
+    if (it && !it.bufferRef && it.audioBlob) {
+      OSU.audio.decode(it.audioBlob).then(function (buf) {
+        it.bufferRef = buf;
+        if (S.chart === chart && S.replay) { chart.song = { bufferRef: buf }; audioAt(S.replay.t); }
+      }).catch(function () {});
+    }
     S.replay = { ev: rec.events, i: 0, rec: rec, idx: idx || 0, meta: { title: rec.title, version: rec.version },
                  t: S.songTime || 0, lastPerf: 0, rate: opt.rate || 1, hold: !!opt.hold };
     S.replayMode = true;
+    S.wasReplay = true;
     R.syncBar();
     var lbl = document.getElementById('osu-play-mode');
     if (lbl) lbl.textContent = 'REPLAY · ' + (rec.title || '') + ' · ' + (rec.mode || '').toUpperCase();
@@ -109,16 +151,35 @@ var OSU = window.Osu = window.Osu || {};
   };
 
   /* 回放中把已判定的音符标记为 consumed，让画面正确消失 */
-  function markNote(t, res) {
-    var best = null, bestD = 1e9, i;
+  function markNote(t, res, ex, ey) {
+    var impl = OSU.modes[S.mode] || {};
+    var best = null, bestS = 1e9, bestD = 1e9, i;
     for (i = 0; i < S.notes.length; i++) {
       var n = S.notes[i];
       if (n.judged) continue;
       var d = Math.abs((n.time || 0) - t);
-      if (d < bestD) { bestD = d; best = n; }
-      if (d > 0.26) break;
+      if (d > 0.3) { if (best) break; continue; }
+      /* 时间接近时用击打点横坐标挑：mania 同拍多列、taiko 连打都在同一瞬间，
+         只按时间挑会认错音符，回放里就会出现"消失的是另一列" */
+      var s = d;
+      if (ex != null && impl.hitPoint) {
+        try { s = d + Math.abs(impl.hitPoint(n).x - ex) / 700; } catch (e) {}
+      }
+      if (s < bestS) { bestS = s; bestD = d; best = n; }
     }
-    if (best && bestD < 0.3) { best.judged = true; best.judgeKey = res; }
+    if (best && bestD <= 0.3) { best.judged = true; best.judgeKey = res; }
+  }
+
+  /* MISS 事件：按时间顺序收掉最早一个"已经过点"的未判音符。
+     用按时间找最近的做法会漏（判定被拖到 0.3s 以外时找不到），
+     漏下的音符会在收尾时再补一次 miss，判定数就翻倍了。 */
+  function markMiss(t) {
+    for (var i = 0; i < S.notes.length; i++) {
+      var n = S.notes[i];
+      if (n.judged) continue;
+      if ((n.time || 0) <= t + 0.06) { n.judged = true; n.judgeKey = 'MISS'; return; }
+      return;
+    }
   }
 
   R.tick = function (t, drainAll) {
@@ -128,14 +189,23 @@ var OSU = window.Osu = window.Osu || {};
     var guard = 0, limit = drainAll ? 6000 : 200;
     /* Normal frames stay bounded; seek reconstruction must consume every event up to target.
        Saved recordings are capped at 6000 events, so this synchronous drain is finite. */
-    while (r.i < r.ev.length && r.ev[r.i][0] <= t && guard++ < limit) {
+    var tms = t * 1000;
+    while (r.i < r.ev.length && r.ev[r.i][0] <= tms && guard++ < limit) {
       var e = r.ev[r.i++];
-      var res = CODE[e[1]] || 'PERFECT';
-      if (e[1] >= 5) {
-        markNote(e[0], e[1] === 6 ? 'BREAK' : 'MISS');
-        OSU.addMiss(e[2], e[3], e[1] === 6);
+      var et = e[0] / 1000;
+      var raw = e[1];
+      var res = (typeof raw === 'string') ? raw : (CODE[raw] || 'PERFECT');
+      var miss = (res === 'MISS' || res === 'BREAK' || raw === 5 || raw === 6);
+      /* 回放里接盘跟着录制到的击打位置走，不然水果全接住了接盘却纹丝不动 */
+      var vw = OSU.game && OSU.game.view && OSU.game.view.w;
+      if (S.mode === 'catch' && e[2] && vw) {
+        S.plateX = Math.max(0, Math.min(1, e[2] / vw));
+      }
+      if (miss) {
+        markMiss(et);
+        OSU.addMiss(e[2], e[3], res === 'BREAK');
       } else {
-        markNote(e[0], res);
+        markNote(et, res, e[2], e[3]);
         OSU.addHit(res, e[2], e[3]);
       }
     }
@@ -176,6 +246,16 @@ var OSU = window.Osu = window.Osu || {};
     }
   }
 
+  /* 暂停 / 继续：回放时钟停住时音频也要停，否则画面停了歌还在放 */
+  R.setHold = function (on) {
+    var r = S.replay;
+    if (!r) return;
+    r.hold = !!on;
+    if (r.hold) { try { OSU.audio.stopBuffer(); } catch (e) {} }
+    else audioAt(r.t);
+    updateBar(true);
+  };
+
   /* 跳到 t 秒：往回跳要重建整局状态，所以统一重开 + 把 t 之前的录制事件静音重演一遍 */
   R.seek = function (t) {
     var r = S.replay;
@@ -186,8 +266,10 @@ var OSU = window.Osu = window.Osu || {};
     try {
       if (!R.play(idx, keep)) return;
       var n = S.replay;
-      n.t = tgt; S.songTime = tgt;
+      n.t = tgt; S.songTime = tgt; n.lastPerf = 0;
       R.tick(tgt, true);
+      /* 音频跟着跳：不重放 buffer 的话，拖完进度条画面在 1:20，歌还在 0:00 */
+      if (!n.hold) audioAt(tgt); else { try { OSU.audio.stopBuffer(); } catch (e) {} }
     } finally { quiet(false); }
     if (OSU.resetFx) OSU.resetFx();
     S.displayHealth = S.health;
@@ -221,7 +303,7 @@ var OSU = window.Osu = window.Osu || {};
       bar.querySelector('#orp-time').textContent = fmt(posToTime()) + ' / ' + fmt(S.songEnd || 0);
     });
     seek.addEventListener('change', function () { dragging = false; R.seek(posToTime()); seek.blur(); });
-    tog.addEventListener('click', function () { if (S.replay) { S.replay.hold = !S.replay.hold; updateBar(true); } });
+    tog.addEventListener('click', function () { if (S.replay) R.setHold(!S.replay.hold); });
     bar.querySelector('#orp-rates').addEventListener('click', function (e) {
       var b = e.target.closest('.orp-rate');
       if (b && S.replay) { S.replay.rate = parseFloat(b.dataset.rate) || 1; updateBar(true); }
@@ -234,7 +316,7 @@ var OSU = window.Osu = window.Osu || {};
         R.seek(S.replay.t + (e.code === 'ArrowLeft' ? -5 : 5));
       } else if (e.code === 'Space') {
         e.preventDefault(); e.stopImmediatePropagation();
-        S.replay.hold = !S.replay.hold; updateBar(true);
+        R.setHold(!S.replay.hold);
       }
     }, true);
     return bar;
