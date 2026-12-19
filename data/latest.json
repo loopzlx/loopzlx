@@ -1,6 +1,12 @@
 {
-  "version": "7.91.3",
+  "version": "7.91.4",
   "items": [
+    {
+      "version": "7.91.4",
+      "date": "2026-12-19",
+      "note": "编辑器加视图守护：后台曲库任务不再把正在编辑的页面切走",
+      "noteEn": "Guard the editor view so background library tasks cannot switch away mid-edit"
+    },
     {
       "version": "7.91.3",
       "date": "2026-12-19",
@@ -12,12 +18,6 @@
       "date": "2026-12-19",
       "note": "offline.html 改成和 404 一样的极简版式：单行字标、一句说明、回主页与重试，去掉深色卡片与说明列表",
       "noteEn": "offline.html now matches 404: one-line wordmark, one sentence, home and retry links; the dark card layout and its bullet list are gone"
-    },
-    {
-      "version": "7.91.1",
-      "date": "2026-12-19",
-      "note": "反应力舞台改高饱和亮绿、去淡入过渡，修成绩虚高",
-      "noteEn": "reaction stage now flashes a vivid green with no fade, fixing inflated scores"
     }
   ]
 }

@@ -43,7 +43,9 @@ var OSU = window.Osu = window.Osu || {};
   UI.showView = function (name) {
     /* 后台任务（曲库恢复、经典曲目下载完成）会顺手切到选曲页；
        正在打/正看回放/刚结算时绝不能把人踢出画面 —— 用户看到的就是"回放点进去一片空白" */
-    if (name === 'select' && (S.running || S.view === 'play' || S.view === 'result')) {
+    /* 后台任务（曲库恢复、经典曲下载完的 openItem）会调 showView('select')，
+       打图 / 回放 / 结算 / 编辑中途把人切走什么都不剩，一律挡住 */
+    if (name === 'select' && (S.running || S.view === 'play' || S.view === 'result' || S.view === 'editor')) {
       if (S.view === 'select') UI.renderSelect();
       return;
     }

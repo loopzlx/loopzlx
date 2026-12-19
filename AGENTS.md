@@ -955,3 +955,4 @@ std / catch 的拖尾以前无论有没有皮肤都画站点自己的「渐亮�
 - **试玩往返**：从编辑器点 TEST 出去，`G.quit()`（暂停面板 QUIT）与结算页 `MENU` 都判断 `chart.from === 'editor'` 后回编辑器，不再被丢回主菜单。
 - **其它**：移动端高度 bug —— CSS 写的是 `.osu-ed-cell`，实际类名 `.ed-cell`，小屏高度规则从未生效，改 `#ed-grid{--ed-rowh:17px}`；长条用 `margin-top:-2px; height:calc(var(--ed-rowh) + 2px)` 把 2px 行距吃掉，视觉上是一条；`max-height:560px` 的横屏手机把头部收成可横向滑动的单行、std 控制条挪到底部一行；数字输入框去掉 WebKit 上下箭头。
 - **验证**：长条进游戏走 rAF 直调 `Osu.modes.mania.press/release`（合成 KeyboardEvent 时间戳为 0 会算错时刻），1.2s 长按 `holding:true`、松手 PERFECT、无 pageerror；导出 mania 长条为 `x,192,t,128,0,endT:0:0:0:0:`；四模式 demo 冒烟 36/51/72/29 notes 正常；1280×800 与 844×390 各截图看过版式。
+- **补记（7.91.4）**：`UI.showView` 的闸原来只挡 `play / result / running`，编辑器不设防 —— 曲库恢复或经典曲下载完的 `openItem()` 一调 `showView('select')`，人正在编辑器里就被静默切回选曲页（线上实测 `editor → menu/select` 约 350ms 后才发生）。闸条件补 `S.view === 'editor'`。

@@ -1,7 +1,13 @@
 {
-  "version": "7.91.3",
+  "version": "7.91.4",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.91.4",
+      "date": "2026-12-19",
+      "note": "编辑器加视图守护：后台曲库任务不再把正在编辑的页面切走",
+      "noteEn": "Guard the editor view so background library tasks cannot switch away mid-edit"
+    },
     {
       "version": "7.91.3",
       "date": "2026-12-19",
