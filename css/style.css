@@ -1710,7 +1710,7 @@ html.theme-paper #lzx-theme-fade { background-image: linear-gradient(120deg,#fff
 @media (prefers-reduced-motion: reduce) { #lzx-theme-fade { display: none !important; } }
 html.theme-paper .grid-plane { transform: none !important; animation: none !important; width: 100%; height: 100%; top: 0; left: 0; background-size: 64px 64px; }
 html.theme-paper .grid-container { perspective: none; }
-html.theme-paper :is(.lzx-skel-bar i, .load-bar-inner, .gh-stack-fill) { background-image: none !important; background-color: var(--primary) !important; }
+html.theme-paper :is(.load-bar-inner, .gh-stack-fill) { background-image: none !important; background-color: var(--primary) !important; }
 html.theme-paper .gh-stack-fill { background-color: #0a0a0a !important; }
 html.theme-paper .gh-stack-fill:first-child { background-color: var(--primary) !important; }
 html.theme-paper #live-clock, html.theme-paper #live-clock + *, html.theme-paper #main-nav ~ * .text-right { position: relative; z-index: 60; }

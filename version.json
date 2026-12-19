@@ -1,7 +1,13 @@
 {
-  "version": "7.93.5",
+  "version": "7.93.6",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.6",
+      "date": "2026-12-19",
+      "note": "加载骨架屏删掉所有字样，只留「方块⇄圆」加载动画（全主题 token 化、0.9s 一轮、reduced-motion 退化）",
+      "noteEn": "The boot skeleton now shows only the square/circle loader — no logo, status or progress bar — themed by tokens"
+    },
     {
       "version": "7.93.5",
       "date": "2026-12-19",

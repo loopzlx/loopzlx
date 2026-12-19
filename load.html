@@ -24,78 +24,75 @@
 <meta name="twitter:description" content="Cyber portfolio: osu! kernel, game hub, Celeste layer.">
 <meta name="twitter:image" content="https://loopzlx.vercel.app/assets/og.png">
 <script>const OK=['theme-cyber','theme-sweet-pink','theme-sunset','theme-ocean','theme-paper','theme-brutal'];let t=localStorage.getItem('theme');if(t==='auto')t=matchMedia('(prefers-color-scheme: light)').matches?'theme-paper':'theme-cyber';if(!OK.includes(t))t='theme-cyber';document.documentElement.classList.add(t);if(localStorage.getItem('theme')==='auto')document.documentElement.dataset.themeMode='auto';</script>
-<link rel="stylesheet" href="css/style.css?v=7.93.5">
-<link rel="preload" as="style" href="css/style.css?v=7.93.5">
-<link rel="preload" as="style" href="css/tailwind.local.css?v=7.93.5">
-<link rel="preload" as="style" href="css/icons.css?v=7.93.5">
+<link rel="stylesheet" href="css/style.css?v=7.93.6">
+<link rel="preload" as="style" href="css/style.css?v=7.93.6">
+<link rel="preload" as="style" href="css/tailwind.local.css?v=7.93.6">
+<link rel="preload" as="style" href="css/icons.css?v=7.93.6">
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-var.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/orbitron-var.woff2" crossorigin>
-<link rel="stylesheet" href="css/fonts.css?v=7.93.5">
+<link rel="stylesheet" href="css/fonts.css?v=7.93.6">
 <!-- 本地编译的 Tailwind 子集（node tools/build-tailwind.mjs 生成），必须在 style.css 之后：与原 CDN 注入的层叠顺序一致 -->
-<link rel="stylesheet" href="css/tailwind.local.css?v=7.93.5">
-<link rel="stylesheet" href="css/icons.css?v=7.93.5">
+<link rel="stylesheet" href="css/tailwind.local.css?v=7.93.6">
+<link rel="stylesheet" href="css/icons.css?v=7.93.6">
 <!-- 自适应层：先算出 --vw / --vh / --gutter，再上样式，避免首帧按默认宽度排版 -->
-<script src="js/app/adaptive.js?v=7.93.5"></script>
-<link rel="stylesheet" href="css/adaptive.css?v=7.93.5">
+<script src="js/app/adaptive.js?v=7.93.6"></script>
+<link rel="stylesheet" href="css/adaptive.css?v=7.93.6">
 </head>
 <style>
 /* 启动屏：和 index.html 的标题卡同一套版式——左下角起手、左对齐、同样的字标与进度轨，
    这样从启动页切过来只是字号缩小，不会跳一下。 */
 .lzx-skel {
-  position: fixed; inset: 0; display: flex; flex-direction: column;
-  align-items: flex-start; justify-content: center;
-  gap: 14px; z-index: 9999;
-  padding: clamp(18px, 3.4vw, 34px) clamp(18px, 4vw, 48px);
+  position: fixed; inset: 0; display: grid; place-items: center;
+  z-index: 9999;
   background: var(--bg-base, #050507);
   transition: opacity .45s ease, visibility .45s;
 }
 .lzx-skel.is-out { opacity: 0; visibility: hidden; pointer-events: none; }
-.lzx-skel-logo {
-  font-family: Orbitron, 'Share Tech Mono', ui-monospace, monospace;
-  font-size: clamp(26px, 4.8vw, 44px); font-weight: 800;
-  letter-spacing: -.01em;
-  color: var(--text-main, #fff); text-shadow: none;
-  animation: lzxSkelPulse 2.6s ease-in-out infinite;
+/* 只有动画：外框方 -> 转 90°，内芯 圆 -> 方，两段同步 0.9s */
+.lzx-skel-anim {
+  width: 46px; height: 46px; display: grid; place-items: center;
+  border: 2px solid var(--text-main, #eceef5);
+  background: transparent;
+  animation: lzxSkelSq .9s cubic-bezier(.65,0,.35,1) infinite;
 }
-.lzx-skel-sub {
-  font-family: 'Share Tech Mono', ui-monospace, monospace;
-  font-size: 9px; letter-spacing: .32em; text-transform: uppercase;
-  color: var(--text-muted, rgba(255,255,255,.45)); opacity: .85;
+.lzx-skel-anim i {
+  display: block; width: 18px; height: 18px;
+  background: var(--primary, #a78bfa);
+  animation: lzxSkelCi .9s cubic-bezier(.65,0,.35,1) infinite;
 }
-.lzx-skel-bar {
-  width: min(300px, 64vw); height: 3px; margin-top: 6px; border-radius: 99px;
-  background: color-mix(in srgb, var(--text-main, #fff) 13%, transparent);
-  overflow: hidden;
+.lzx-skel-sr {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
 }
-.lzx-skel-bar i {
-  display: block; height: 100%; width: 34%; border-radius: 99px;
-  background: var(--primary, #8a2be2);
-  animation: lzxSkelBar 1.5s cubic-bezier(.5,0,.5,1) infinite;
+/* 粗野：黑框 + 米白底 + 黄芯，3px 硬边 */
+html.theme-brutal .lzx-skel { background: #f5f3ee; }
+html.theme-brutal .lzx-skel-anim { border: 3px solid #111; background: #fffdf7; box-shadow: 6px 6px 0 #111; }
+html.theme-brutal .lzx-skel-anim i { background: #ffd60a; box-shadow: 0 0 0 1px #111; }
+/* 瑞士 2.0：纯白底、2px 黑框、纯黑芯 */
+html.theme-paper .lzx-skel { background: #fcfcfc; }
+html.theme-paper .lzx-skel-anim { border: 2px solid #0a0a0a; background: #fff; box-shadow: none; }
+html.theme-paper .lzx-skel-anim i { background: #0a0a0a; box-shadow: none; }
+@keyframes lzxSkelSq { 0% { transform: rotate(0deg); } 50% { transform: rotate(90deg); } 100% { transform: rotate(180deg); } }
+@keyframes lzxSkelCi {
+  0%, 100% { border-radius: 50%; transform: scale(1); }
+  50% { border-radius: 0; transform: scale(1.45); }
 }
-.lzx-skel-hint {
-  font-family: 'Share Tech Mono', ui-monospace, monospace;
-  font-size: 10px; letter-spacing: .14em; text-transform: uppercase;
-  color: var(--text-muted, rgba(255,255,255,.4)); opacity: .8;
-}
-html.theme-paper .lzx-skel { background: #fff; }
-html.theme-paper .lzx-skel-logo { color: #0a0a0a; font-family: Inter, Helvetica, Arial, sans-serif; font-weight: 800; letter-spacing: -.02em; }
-html.theme-paper .lzx-skel-bar i { background: #e10600; }
-@keyframes lzxSkelPulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
-@keyframes lzxSkelBar { 0% { transform: translateX(-110%); } 100% { transform: translateX(300%); } }
+@media (prefers-reduced-motion: reduce) {
+  .lzx-skel-anim { animation: lzxSkelBreathe 1.6s ease-in-out infinite; }
+  .lzx-skel-anim i { animation: none; border-radius: 0; }
+  @keyframes lzxSkelBreathe { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+} 100% { transform: translateX(300%); } }
 </style>
 <body>
 <div id="app"></div>
 <div id="lzx-boot" class="lzx-skel" role="status" aria-live="polite">
-  <div class="lzx-skel-logo">LOOPZLX</div>
-  <div class="lzx-skel-sub">CYBER NEXUS TERMINAL</div>
-  <div class="lzx-skel-bar"><i></i></div>
-  <div class="lzx-skel-hint">booting kernel…</div>
+  <div class="lzx-skel-anim" aria-hidden="true"><i></i></div>
+  <span class="lzx-skel-sr">Loading</span>
 </div>
 <script>
 /* 加载动画：等 DOM 注入 + 脚本链 + window.load + 字体 + 首屏图片全部就绪才退出（最长 15s 兜底，避免卡死） */
 (function () {
     var t0 = Date.now(), flags = { load: document.readyState === 'complete', chain: false, fonts: false }, done = false;
-    var hint = function (t) { var h = document.querySelector('.lzx-skel-hint'); if (h) h.textContent = t; };
     /* 只等首屏（非懒加载）图片：以前连懒加载图都等，图多时会白屏很久 */
     function imgsReady() {
         var im = document.querySelectorAll('#app img:not([loading="lazy"])');
@@ -114,7 +111,7 @@ html.theme-paper .lzx-skel-bar i { background: #e10600; }
             var wait = Math.max(0, 450 - (Date.now() - t0)); setTimeout(finish, wait);
         }
     }
-    window.__lzxBoot = { chain: function () { flags.chain = true; hint('ready'); check(); }, check: check };
+    window.__lzxBoot = { chain: function () { flags.chain = true; check(); }, check: check };
     if (!flags.load) window.addEventListener('load', function () { flags.load = true; check(); });
     (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () { flags.fonts = true; check(); });
     setInterval(function () { if (!done) check(); }, 300);
@@ -166,11 +163,11 @@ fetch('html/home/home.html')
       /* 首屏脚本只拉两个包：core（主页各模块 + 主程序 + ⌘K）、loaders（音游 / 游戏中心 / 蔚蓝 / 工具 / 博客）
          原来 13 个脚本串行追加，手机上光排队就吃掉几百毫秒；源码仍在 js/app、js/loaders，改完 npm run build 重拼 */
       const coreScript = document.createElement('script');
-      coreScript.src = 'js/bundles/core.js?v=7.93.5';
+      coreScript.src = 'js/bundles/core.js?v=7.93.6';
       coreScript.onerror = () => showError('core.js 加载失败');
       coreScript.onload = () => {
           const loaderScript = document.createElement('script');
-          loaderScript.src = 'js/bundles/loaders.js?v=7.93.5';
+          loaderScript.src = 'js/bundles/loaders.js?v=7.93.6';
           loaderScript.onerror = () => console.warn('[loaders] 模块包加载失败，音游 / 游戏中心 / 工具跳过');
           loaderScript.onload = () => {
               if (window.__lzxBoot) window.__lzxBoot.chain();
@@ -179,7 +176,7 @@ fetch('html/home/home.html')
               var idle = window.requestIdleCallback || function (fn) { return setTimeout(fn, 900); };
               idle(function () {
                   var extra = document.createElement('script');
-                  extra.src = 'js/bundles/deferred.js?v=7.93.5';
+                  extra.src = 'js/bundles/deferred.js?v=7.93.6';
                   extra.onerror = () => console.warn('[deferred] 增强包加载失败，频谱 / 存档码跳过');
                   document.body.appendChild(extra);
               });
