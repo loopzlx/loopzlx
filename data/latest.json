@@ -1,6 +1,12 @@
 {
-  "version": "7.91.12",
+  "version": "7.91.13",
   "items": [
+    {
+      "version": "7.91.13",
+      "date": "2026-12-19",
+      "note": "工具新增「格式转换」：图片转 ICO（多尺寸单文件）、图片转 SVG（色块矢量化 / 原图嵌入 / SVG 直通）、视频转 GIF（逐帧精确取帧、色数·抖动·调色板可选、支持取消）；顺手补上 GIF 循环标记，之前导出的动图只播一次",
+      "noteEn": "New Convert tool: image to multi-size ICO, image to SVG (colour-block tracing / bitmap embed / pass-through), video to GIF with exact frame grabbing, colour count, dithering and palette options plus cancel; also fixed the missing GIF loop flag so exported clips no longer play once"
+    },
     {
       "version": "7.91.12",
       "date": "2026-12-19",
@@ -12,12 +18,6 @@
       "date": "2026-12-19",
       "note": "std 长滑条不再中途消失；局内不再弹成就卡挡分数",
       "noteEn": "std sliders no longer vanish mid-hold; achievement toasts no longer cover the HUD during play"
-    },
-    {
-      "version": "7.91.10",
-      "date": "2026-12-19",
-      "note": "冷启动不再把正在进行的局（含回放）切回主菜单",
-      "noteEn": "Cold start no longer swaps an in-progress run or replay back to the menu"
     }
   ]
 }

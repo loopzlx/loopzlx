@@ -4,7 +4,7 @@
  *   lzx-assets    图片、字体、图标      —— 跨版本保留
  *   lzx-media     音频、WASM、大体积资源 —— 跨版本保留，按条数封顶，先进先出
  */
-var CACHE = 'lzx-v7.91.12';
+var CACHE = 'lzx-v7.91.13';
 var CORE = [
   "./",
   "./admin.html",
@@ -71,6 +71,7 @@ var CORE = [
   "./css/style.css",
   "./css/tailwind.local.css",
   "./css/tools/ascii.css",
+  "./css/tools/convert.css",
   "./css/tools/desk.css",
   "./css/tools/media.css",
   "./css/tools/songid.css",
@@ -96,6 +97,7 @@ var CORE = [
   "./html/osu/osu.html",
   "./html/projects/projects.html",
   "./html/tools/ascii.html",
+  "./html/tools/convert.html",
   "./html/tools/desk.html",
   "./html/tools/lan-share.html",
   "./html/tools/media.html",
@@ -176,6 +178,7 @@ var CORE = [
   "./js/osu/osu-storyboard.js",
   "./js/osu/osu-touch.js",
   "./js/tools/ascii.js",
+  "./js/tools/convert.js",
   "./js/tools/desk.js",
   "./js/tools/media.js",
   "./js/tools/songid.js",

@@ -1,7 +1,13 @@
 {
-  "version": "7.91.12",
+  "version": "7.91.13",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.91.13",
+      "date": "2026-12-19",
+      "note": "工具新增「格式转换」：图片转 ICO（多尺寸单文件）、图片转 SVG（色块矢量化 / 原图嵌入 / SVG 直通）、视频转 GIF（逐帧精确取帧、色数·抖动·调色板可选、支持取消）；顺手补上 GIF 循环标记，之前导出的动图只播一次",
+      "noteEn": "New Convert tool: image to multi-size ICO, image to SVG (colour-block tracing / bitmap embed / pass-through), video to GIF with exact frame grabbing, colour count, dithering and palette options plus cancel; also fixed the missing GIF loop flag so exported clips no longer play once"
+    },
     {
       "version": "7.91.12",
       "date": "2026-12-19",

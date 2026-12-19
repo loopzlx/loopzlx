@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>格式转换 · LOOPZLX</title>
+<script src="../../js/blog/blog-theme-init.js"></script>
+<link rel="stylesheet" href="../../css/fonts.css"><link rel="stylesheet" href="../../css/style.css">
+<link rel="stylesheet" href="../../css/tools/tool-page.css"><link rel="stylesheet" href="../../css/tools/convert.css">
+<link rel="canonical" href="https://loopzlx.vercel.app/html/tools/convert.html">
+</head><body class="tp">
+<header>
+  <h1>格式转换</h1>
+  <div class="sub">图片转 ICO、图片转 SVG、视频转 GIF。全部在浏览器里算，文件不会离开这台机器。</div>
+</header>
+<nav>
+  <button class="on" data-tab="ico">图片 → ICO</button>
+  <button data-tab="svg">图片 → SVG</button>
+  <button data-tab="gif">视频 → GIF</button>
+</nav>
+<main>
+
+<!-- ============================ ICO ============================ -->
+<section class="panel on" id="p-ico">
+  <div class="card">
+    <div class="drop" id="iDrop">拖入一张图片，或点击选择（png / jpg / webp / avif / gif 首帧）</div>
+    <input type="file" id="iFile" accept="image/*" hidden>
+    <div class="meta" id="iMeta" style="margin-top:12px"></div>
+    <img class="thumb" id="iThumb" alt="" style="display:none">
+  </div>
+  <div class="card" id="iWork" style="display:none">
+    <h3>输出尺寸</h3>
+    <div class="chips" id="iSizes">
+      <label class="chip on"><input type="checkbox" value="16" checked>16</label>
+      <label class="chip"><input type="checkbox" value="24">24</label>
+      <label class="chip on"><input type="checkbox" value="32" checked>32</label>
+      <label class="chip on"><input type="checkbox" value="48" checked>48</label>
+      <label class="chip"><input type="checkbox" value="64">64</label>
+      <label class="chip"><input type="checkbox" value="128">128</label>
+      <label class="chip on"><input type="checkbox" value="256" checked>256</label>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <label class="field">圆角（%）<input type="range" id="iRadius" min="0" max="50" value="0"></label>
+      <label class="field">留白（%）<input type="range" id="iPad" min="0" max="25" value="0"></label>
+      <label class="field">画布
+        <select id="iFit"><option value="contain">保持比例 · 透明补边</option><option value="cover">铺满裁切</option><option value="stretch">拉伸</option></select>
+      </label>
+      <label class="field">底色
+        <select id="iBg"><option value="">透明</option><option value="#ffffff">白</option><option value="#000000">黑</option></select>
+      </label>
+      <button class="act" id="iGo">生成 ICO</button>
+    </div>
+    <div class="progress"><i id="iProg"></i></div>
+    <div class="ico-preview" id="iPreview"></div>
+    <div class="out" id="iOut"></div>
+    <div class="hint" style="margin-top:10px">
+      图标直接写在 ICO 容器里，一张图能带多档尺寸，Windows 资源管理器和网站 favicon 都认。<br>
+      网站 favicon 至少带 16 / 32 / 48；要当桌面快捷方式图标，再加 256。
+    </div>
+  </div>
+</section>
+
+<!-- ============================ SVG ============================ -->
+<section class="panel" id="p-svg">
+  <div class="card">
+    <div class="drop" id="sDrop">拖入图片（png / jpg / webp / gif）或现成的 .svg</div>
+    <input type="file" id="sFile" accept="image/*,.svg" hidden>
+    <div class="meta" id="sMeta" style="margin-top:12px"></div>
+    <img class="thumb" id="sThumb" alt="" style="display:none">
+  </div>
+  <div class="card" id="sWork" style="display:none">
+    <h3>转换方式</h3>
+    <div class="seg" id="sMode">
+      <button data-mode="trace" class="on">矢量色块</button>
+      <button data-mode="embed">原图嵌入</button>
+      <button data-mode="passthrough">SVG 直通</button>
+    </div>
+    <div class="hint" style="margin-top:8px" id="sModeHint">色块：把图压成有限种颜色，用矩形拼出来，是真正可缩放的矢量图形。</div>
+    <div class="row" style="margin-top:14px" id="sTraceOpts">
+      <label class="field">色数
+        <select id="sColors"><option value="2">2 色</option><option value="4">4 色</option><option value="6">6 色</option><option value="8" selected>8 色</option><option value="12">12 色</option><option value="16">16 色</option></select>
+      </label>
+      <label class="field">块大小（px）<input type="number" id="sBlock" value="2" min="1" max="16" step="1"></label>
+      <label class="field">描边合并
+        <select id="sMerge"><option value="1" selected>开（体积更小）</option><option value="0">关（逐块输出）</option></select>
+      </label>
+      <label class="hint" style="align-self:center"><input type="checkbox" id="sAlpha" checked> 保留透明</label>
+    </div>
+    <div class="row" style="margin-top:14px;display:none" id="sEmbedOpts">
+      <label class="field">最大边长（px，0 = 原始）<input type="number" id="sMax" value="0" min="0" max="4096" step="16"></label>
+      <label class="field">位图格式
+        <select id="sFmt"><option value="image/png">PNG（无损，可透明）</option><option value="image/jpeg">JPEG（更小，无透明）</option><option value="image/webp">WebP（更小）</option></select>
+      </label>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <button class="act" id="sGo">生成 SVG</button>
+      <span class="badge" id="sStat">未处理</span>
+    </div>
+    <div class="progress"><i id="sProg"></i></div>
+    <div class="out" id="sOut"></div>
+    <div class="hint" style="margin-top:10px">
+      浏览器里没有描摹引擎：位图转矢量只能按颜色分块，适合图标、logo、扁平插画；照片转出来会很大，不如直接嵌入。<br>
+      要真正的曲线描边（potrace 那种），得用 Inkscape 或命令行工具，网页里做不到还不失真。
+    </div>
+  </div>
+</section>
+
+<!-- ============================ GIF ============================ -->
+<section class="panel" id="p-gif">
+  <div class="card">
+    <div class="drop" id="gDrop">拖入视频文件（mp4 / webm / mov / mkv）</div>
+    <input type="file" id="gFile" accept="video/*" hidden>
+    <div class="meta" id="gMeta" style="margin-top:12px"></div>
+    <video id="gPrev" controls playsinline style="display:none;margin-top:12px"></video>
+  </div>
+  <div class="card" id="gWork" style="display:none">
+    <div class="row">
+      <label class="field">开始（秒）<input type="number" id="gStart" value="0" step="0.1" min="0"></label>
+      <label class="field">结束（秒）<input type="number" id="gEnd" value="0" step="0.1" min="0"></label>
+      <label class="field">宽度
+        <select id="gW"><option value="240">240</option><option value="320" selected>320</option><option value="480">480</option><option value="640">640</option><option value="800">800</option></select>
+      </label>
+      <label class="field">帧率
+        <select id="gFps"><option value="8">8</option><option value="10">10</option><option value="12" selected>12</option><option value="15">15</option><option value="20">20</option><option value="24">24</option></select>
+      </label>
+      <label class="field">颜色
+        <select id="gColors"><option value="64">64</option><option value="128">128</option><option value="256" selected>256</option></select>
+      </label>
+      <label class="field">调色板
+        <select id="gPal"><option value="frame" selected>每帧自适应（画质好）</option><option value="global">全局（体积小）</option></select>
+      </label>
+      <label class="field">抖动
+        <select id="gDither"><option value="0" selected>关</option><option value="1">有序抖动</option></select>
+      </label>
+      <button class="act" id="gGo">开始转换</button>
+      <button class="ghost" id="gStop" disabled>取消</button>
+    </div>
+    <div class="progress"><i id="gProg"></i></div>
+    <div class="meta" id="gInfo" style="margin-top:2px"></div>
+    <div class="out" id="gOut"></div>
+    <div class="hint" style="margin-top:10px">
+      按时间轴逐帧截取再编码，所以是精确取帧，不跟播放速度走。单次最多 30 秒、900 帧，超了会自动截断。<br>
+      体积主要看宽度、帧率和颜色数：宽度砍一半体积降到四分之一，颜色从 256 降到 64 大概再省三成。<br>
+      照片、渐变多的画面开抖动更顺眼，纯色或文字界面关抖动更干净、体积也更小。
+    </div>
+  </div>
+</section>
+
+</main>
+<script src="../../js/tools/tool-shared.js"></script>
+<script src="../../js/tools/tool-i18n.js"></script>
+<script src="../../js/tools/convert.js"></script>
+</body></html>

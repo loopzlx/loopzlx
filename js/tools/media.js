@@ -635,7 +635,7 @@ function gifEncode(frames, w, h, delayMs){
   str('GIF89a');
   u16(w); u16(h);
   out.push(0x70, 0, 0);
-  str('NETSCAPE2.0'); out.push(3, 1); u16(0); out.push(0);
+  out.push(0x21, 0xFF, 0x0B); str('NETSCAPE2.0'); out.push(3, 1); u16(0); out.push(0);
   const delay = Math.max(2, Math.round(delayMs / 10));
   for (const fr of frames){
     out.push(0x21, 0xF9, 4, 0x04); u16(delay); out.push(0, 0);

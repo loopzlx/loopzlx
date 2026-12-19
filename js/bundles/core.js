@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:core v7.91.12 — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:core v7.91.13 — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/achievements.js、js/app/site-nav.js、js/app/oauth.js、js/app/leaderboard.js、js/app/audio-player.js、js/app/main.js、js/app/cmdk.js */
 /* ==== js/app/achievements.js ==== */
 /* achievements.js —— 跨模块成就系统
@@ -1752,6 +1752,8 @@ window.CyberAudioPlayer = (function () {
         type_css: ['字体与 CSS', 'TYPE & CSS'],
         font_specimens_and_css_gradients: ['字体展示 · 字符集 · 字号阶梯 · CSS 渐变', 'Font specimens · glyphs · type scale · gradients'],
         audio_video: ['音视频处理', 'AUDIO / VIDEO'],
+        convert_title: ['格式转换', 'CONVERT'],
+        ico_svg_gif_convert: ['图片转 ICO / SVG · 视频转 GIF，全程本地', 'Image → ICO / SVG · video → GIF, all local'],
         trim_convert_compress_gif_batch: ['裁剪 · 转码 · 压缩 · GIF · 批量，全程本地', 'Trim · convert · compress · GIF · batch (local only)'],
         song_id: ['识歌', 'SONG ID'],
         record_or_drop_a_clip: ['录一段或丢个文件，识别是什么歌', 'Record or drop a clip, identify the track'],
