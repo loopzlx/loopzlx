@@ -1,6 +1,12 @@
 {
-  "version": "7.92.0",
+  "version": "7.92.1",
   "items": [
+    {
+      "version": "7.92.1",
+      "date": "2026-12-19",
+      "note": "GameHub/Tools 内容超出屏幕时可滚动、列表改为靠左；搜索面板重做视觉；控制台改成左侧分区栏",
+      "noteEn": "GameHub/Tools now scroll when content overflows and lists align left; refreshed search panel; Console uses a left section rail"
+    },
     {
       "version": "7.92.0",
       "date": "2026-12-19",
@@ -12,12 +18,6 @@
       "date": "2026-12-19",
       "note": "字符引擎 ASCII/3D 演示进站（More → Glyph Engine，24 个演示）；搜索面板性能修复（打字重排 221ms → 27ms）；tools / gamehub 改极简目录列表；手机与平板导航改左侧抽屉",
       "noteEn": "Glyph Engine joins the site (24 ASCII/3D demos under More); command palette performance fixed; minimal tools/GameHub lists; left drawer nav on mobile"
-    },
-    {
-      "version": "7.91.13",
-      "date": "2026-12-19",
-      "note": "工具新增「格式转换」：图片转 ICO（多尺寸单文件）、图片转 SVG（色块矢量化 / 原图嵌入 / SVG 直通）、视频转 GIF（逐帧精确取帧、色数·抖动·调色板可选、支持取消）；顺手补上 GIF 循环标记，之前导出的动图只播一次",
-      "noteEn": "New Convert tool: image to multi-size ICO, image to SVG (colour-block tracing / bitmap embed / pass-through), video to GIF with exact frame grabbing, colour count, dithering and palette options plus cancel; also fixed the missing GIF loop flag so exported clips no longer play once"
     }
   ]
 }

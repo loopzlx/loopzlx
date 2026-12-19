@@ -75,7 +75,8 @@ body.tools-open #preloader { display: none !important; }
 
 /* 首页：标题 + 卡片 */
 .tools-home {
-  position: relative; z-index: 2; flex: 1; min-height: 0; overflow: auto;
+  position: relative; z-index: 2; flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden;
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
   display: flex; flex-direction: column; justify-content: center; gap: clamp(22px, 4vh, 40px);
   padding: clamp(22px, 4vw, 56px) clamp(16px, 4vw, 64px);
 }
@@ -222,12 +223,12 @@ body.tools-open #preloader { display: none !important; }
 /* ==== de-ai-ui v7.93：极简目录列表（无卡片 / 无图标框 / 无光晕） ==== */
 .tools-shell::before { background: none; opacity: 0; }
 .tools-home { justify-content: flex-start; gap: 0; padding-top: clamp(22px, 3.6vh, 36px); }
-.tools-hero { width: min(880px, 100%); margin: 0 auto 8px; }
+.tools-hero { width: 100%; max-width: 1080px; margin: 0 0 8px; }
 .tools-hero h1 { font-size: 12px; font-weight: 600; letter-spacing: .14em; color: var(--text-muted); }
 .tools-hero p { display: none; }
 .tools-cards {
   display: flex; flex-direction: column; gap: 0;
-  width: min(880px, 100%); margin: 0 auto;
+  width: 100%; max-width: 1080px; margin: 0;
   border-top: 1px solid rgba(255,255,255,.07);
 }
 .tools-card {

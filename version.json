@@ -1,7 +1,13 @@
 {
-  "version": "7.92.0",
+  "version": "7.92.1",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.92.1",
+      "date": "2026-12-19",
+      "note": "GameHub/Tools 内容超出屏幕时可滚动、列表改为靠左；搜索面板重做视觉；控制台改成左侧分区栏",
+      "noteEn": "GameHub/Tools now scroll when content overflows and lists align left; refreshed search panel; Console uses a left section rail"
+    },
     {
       "version": "7.92.0",
       "date": "2026-12-19",

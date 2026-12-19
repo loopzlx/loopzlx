@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:deferred v7.92.0 — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:deferred v7.92.1 — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/effects.js、js/app/savecode.js */
 /* ==== js/app/effects.js ==== */
 /* v5.0 站点级增强：频谱可视化 / 主题选择器 / 成就墙 / 动效开关 / PWA 注册 */
@@ -1713,7 +1713,7 @@
             '    <div><span>架构</span><b>静态单页 + 按需注入覆盖层</b></div>' +
             '    <div><span>模块</span><b>osu! · gamehub · celeste</b></div>' +
             '    <div><span>存储</span><b>localStorage（无服务端）</b></div>' +
-            '    <div><span>字体</span><b>Orbitron / Share Tech Mono</b></div>' +
+            '    <div><span>字体</span><b>Inter / Share Tech Mono</b></div>' +
             '  </div>' +
             '  <div class="lzx-about-keys">' +
             '    <div class="lzx-about-keys-t">快捷键</div>' +

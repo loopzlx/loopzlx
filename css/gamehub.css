@@ -806,13 +806,20 @@ body.gamehub-open #log-window { opacity: 0; pointer-events: none; }
 
 /* ==== de-ai-ui v7.93：极简目录列表（与 tools 同一套语言） ==== */
 #gamehub-app::before { background-image: none; opacity: 0; }
-#gh-hub.gh-view, .gh-view { padding-top: clamp(22px, 3.6vh, 36px); }
-.gh-hero { width: min(880px, 100%); margin: 0 auto 8px; }
+/* 内容比屏幕高时要能在覆盖层里滚动：flex 居中会把顶部裁掉且滚不到，改回顶对齐 + 自身滚动 */
+#gh-hub.gh-view, .gh-view {
+  padding-top: clamp(22px, 3.6vh, 36px);
+  justify-content: flex-start;
+  overflow-y: auto; overflow-x: hidden;
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+.gh-hero { width: 100%; max-width: 1080px; margin: 0 0 8px; }
 .gh-hero h1 { font-size: 12px; font-weight: 600; letter-spacing: .14em; color: var(--text-muted); }
 .gh-hero p { display: none; }
 .gh-cards, .gh-cards-toy {
   display: flex; flex-direction: column; gap: 0;
-  width: min(880px, 100%); max-width: 880px; margin: 0 auto;
+  width: 100%; max-width: 1080px; margin: 0;
   border-top: 1px solid rgba(255,255,255,.07);
 }
 .gh-card, .gh-cards-toy .gh-card, .gh-card.gh-card-toy {
@@ -837,7 +844,7 @@ body.gamehub-open #log-window { opacity: 0; pointer-events: none; }
 .gh-card-osu::before { display: none; }
 .gh-card-osu .gh-card-txt { display: grid; grid-template-columns: minmax(150px, 210px) minmax(0, 1fr); gap: 12px; align-items: center; }
 .gh-card-osu .gh-card-name { font-size: 13px; }
-.gh-group-head { width: min(880px, 100%); margin: 26px auto 6px; }
+.gh-group-head { width: 100%; max-width: 1080px; margin: 26px 0 6px; }
 .gh-group-tag { font-size: 10px; letter-spacing: .14em; color: var(--text-muted); }
 .gh-group-note { font-size: 10px; color: var(--text-muted); opacity: .7; }
 @media (max-width: 640px) {

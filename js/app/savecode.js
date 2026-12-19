@@ -517,7 +517,7 @@
             '    <div><span>架构</span><b>静态单页 + 按需注入覆盖层</b></div>' +
             '    <div><span>模块</span><b>osu! · gamehub · celeste</b></div>' +
             '    <div><span>存储</span><b>localStorage（无服务端）</b></div>' +
-            '    <div><span>字体</span><b>Orbitron / Share Tech Mono</b></div>' +
+            '    <div><span>字体</span><b>Inter / Share Tech Mono</b></div>' +
             '  </div>' +
             '  <div class="lzx-about-keys">' +
             '    <div class="lzx-about-keys-t">快捷键</div>' +
