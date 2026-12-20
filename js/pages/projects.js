@@ -139,6 +139,9 @@
     }
 
     var page = document.body.getAttribute('data-page') === 'project' ? 'detail' : 'index';
+    var isEmbed = false;
+    try { isEmbed = new URLSearchParams(location.search).get('embed') === '1'; } catch (e) {}
+    if (isEmbed) document.body.classList.add('is-embed');
 
     function applyChrome() {
         document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
@@ -173,7 +176,7 @@
         }
         list.innerHTML = P.map(function (p) {
             var tags = p.stack.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('');
-            return '<a class="pr-row" href="' + detailHref(p.id) + '">' +
+            return '<a class="pr-row" href="' + detailHref(p.id) + '" data-pid="' + esc(p.id) + '" aria-haspopup="dialog">' +
                 '<span class="pr-num">' + esc(p.num) + '</span>' +
                 '<div class="pr-row-main">' +
                     '<div class="pr-row-top"><span class="pr-kicker">' + esc(tr(p.kicker)) + '</span>' +
@@ -188,6 +191,14 @@
         }).join('');
         var foot = document.getElementById('pr-foot');
         if (foot) foot.textContent = c.foot;
+        list.onclick = function (e) {
+            var a = e.target && e.target.closest ? e.target.closest('.pr-row') : null;
+            if (!a) return;
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+            e.preventDefault();
+            var id = a.getAttribute('data-pid');
+            openProject(id, { push: true });
+        };
     }
 
     /* ---------------- 详情页 ---------------- */
@@ -210,6 +221,9 @@
         if (md) md.setAttribute('content', tr(p.tagline));
         syncShareMeta(p);
         markProjectSeen(p);
+        if (window.parent && window.parent !== window) {
+            try { window.parent.postMessage({ type: 'lzx-project-win', id: p.id }, location.origin); } catch (e) {}
+        }
         var prev = P[(idx - 1 + P.length) % P.length], next = P[(idx + 1) % P.length];
         var links = [p.primary].concat(p.links || []).filter(Boolean);
 
@@ -266,6 +280,14 @@
                 '<a href="' + detailHref(next.id) + '" class="pr-pn-next"><small>' + esc(c.next) + ' →</small><b>' + esc(tr(next.title)) + '</b></a>' +
             '</nav>';
 
+        if (isEmbed) root.addEventListener('click', function (e) {
+            var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+            if (!a) return;
+            var h = a.getAttribute('href') || '';
+            if (/^project-/.test(h) || h.charAt(0) === '#' || a.target === '_blank') return;
+            e.preventDefault();
+            try { window.open(a.href, '_blank', 'noopener,noreferrer'); } catch (err) {}
+        });
         initViews(p);
         initRelated(p);
 
@@ -339,6 +361,112 @@
             .catch(function () {});
     }
 
+    /* ---------------- 站内项目窗口：列表页点击不跳转，详情用同源 iframe 引入；顶栏提供新标签页打开 ---------------- */
+    var win = null, winId = '', winFocusBack = null, winOpen = false;
+    function findProject(id) { for (var i = 0; i < P.length; i++) if (P[i].id === id) return P[i]; return null; }
+    function embedLabels() {
+        return lang === 'zh'
+            ? { kicker: '项目', ext: '新标签页 ↗', close: '关闭', dialog: '项目详情' }
+            : { kicker: 'PROJECT', ext: 'New tab ↗', close: 'Close', dialog: 'Project details' };
+    }
+    function ensureWin() {
+        if (win) return win;
+        win = document.createElement('div');
+        win.className = 'pr-win';
+        win.setAttribute('role', 'dialog');
+        win.setAttribute('aria-modal', 'true');
+        win.setAttribute('aria-labelledby', 'pr-win-title');
+        win.innerHTML = '<div class="pr-win-box"><div class="pr-win-bar">' +
+            '<b class="pr-win-kicker"></b><span class="pr-win-title" id="pr-win-title"></span>' +
+            '<button type="button" class="pr-win-lang"></button>' +
+            '<a class="pr-win-ext" target="_blank" rel="noopener noreferrer"></a>' +
+            '<button type="button" class="pr-win-x">✕</button></div>' +
+            '<iframe class="pr-win-frame" loading="lazy"></iframe></div>';
+        document.body.appendChild(win);
+        win.addEventListener('click', function (e) { if (e.target === win) closeProject(true); });
+        win.querySelector('.pr-win-x').addEventListener('click', function () { closeProject(true); });
+        win.querySelector('.pr-win-lang').addEventListener('click', function () {
+            lang = lang === 'en' ? 'zh' : 'en';
+            try { localStorage.setItem('lzx.lang', lang); } catch (e) {}
+            render();
+            if (winOpen) openProject(winId, { push: false, reload: true });
+        });
+        return win;
+    }
+    function setPageInert(on) {
+        var els = document.querySelectorAll('.pr-main, .bl-top');
+        for (var i = 0; i < els.length; i++) {
+            if (on) els[i].setAttribute('inert', ''); else els[i].removeAttribute('inert');
+        }
+    }
+    function openProject(id, opts) {
+        opts = opts || {};
+        var p = findProject(id);
+        if (!p) return false;
+        var w = ensureWin(), L = embedLabels();
+        if (!winOpen) winFocusBack = document.activeElement;
+        var changed = id !== winId || !!opts.reload;
+        winId = id;
+        w.setAttribute('aria-label', L.dialog);
+        w.querySelector('.pr-win-kicker').textContent = L.kicker + ' // ' + p.num;
+        w.querySelector('.pr-win-title').textContent = tr(p.title);
+        var ext = w.querySelector('.pr-win-ext');
+        ext.href = detailHref(id);
+        ext.textContent = L.ext;
+        ext.setAttribute('aria-label', tr(p.title) + ' — ' + L.ext);
+        var lb = w.querySelector('.pr-win-lang');
+        lb.textContent = lang === 'en' ? '中文' : 'EN';
+        lb.setAttribute('aria-label', lang === 'en' ? '切换到中文' : 'Switch to English');
+        var x = w.querySelector('.pr-win-x');
+        x.setAttribute('aria-label', L.close);
+        var f = w.querySelector('.pr-win-frame');
+        f.title = tr(p.title);
+        var src = detailHref(id) + '?embed=1&lang=' + lang;
+        if (changed && f.getAttribute('src') !== src) f.setAttribute('src', src);
+        if (!winOpen) {
+            winOpen = true;
+            w.classList.add('open');
+            document.documentElement.classList.add('pr-win-open');
+            setPageInert(true);
+            setTimeout(function () { if (winOpen && win) win.querySelector('.pr-win-x').focus(); }, 30);
+        }
+        document.title = tr(p.title) + ' · Projects · LOOPZLX';
+        var url = new URL(location.href);
+        url.searchParams.set('project', id);
+        history.replaceState({ prWin: id }, '', url.href);
+        return true;
+    }
+    function closeProject(touchUrl) {
+        if (!winOpen) return;
+        winOpen = false; winId = '';
+        if (win) win.classList.remove('open');
+        document.documentElement.classList.remove('pr-win-open');
+        setPageInert(false);
+        document.title = (S.index[lang] || S.index.en).title || document.title;
+        if (touchUrl !== false) {
+            var url = new URL(location.href);
+            url.searchParams.delete('project');
+            history.replaceState(null, '', url.href);
+        }
+        var back = winFocusBack; winFocusBack = null;
+        if (back && back.focus) { try { back.focus({ preventScroll: true }); } catch (e) {} }
+    }
+    function getParam(k) { try { return new URLSearchParams(location.search).get(k) || ''; } catch (e) { return ''; } }
+    if (page === 'index') {
+        window.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && winOpen) closeProject(true);
+        });
+        window.addEventListener('popstate', function () {
+            var id = getParam('project');
+            if (id && findProject(id)) openProject(id, { push: false });
+            else closeProject(false);
+        });
+        window.addEventListener('message', function (e) {
+            if (e.origin !== location.origin || !e.data || e.data.type !== 'lzx-project-win') return;
+            if (winOpen && e.data.id && findProject(e.data.id) && e.data.id !== winId) openProject(e.data.id, { push: false });
+        });
+    }
+
     function render() {
         applyChrome();
         if (page === 'index') renderIndex(); else renderDetail();
@@ -346,11 +474,16 @@
 
     function boot() {
         render();
+        if (page === 'index') {
+            var pid = getParam('project');
+            if (pid && findProject(pid)) openProject(pid, { push: false });
+        }
         var btn = document.getElementById('st-lang');
         if (btn) btn.addEventListener('click', function () {
             lang = lang === 'en' ? 'zh' : 'en';
             try { localStorage.setItem('lzx.lang', lang); } catch (e) {}
             render();
+            if (page === 'index' && winOpen) openProject(winId, { push: false, reload: true });
         });
     }
 

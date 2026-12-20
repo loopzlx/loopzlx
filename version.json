@@ -1,7 +1,13 @@
 {
-  "version": "7.93.47",
+  "version": "7.93.48",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.48",
+      "date": "2026-12-20",
+      "note": "作品页改为站内窗口引入详情：点击项目不跳转页面，窗口内可切换上下篇、切换语言，顶栏提供新标签页打开",
+      "noteEn": "Projects open inline in an in-page window without leaving the list; prev/next and language toggle work inside, with a new-tab button"
+    },
     {
       "version": "7.93.47",
       "date": "2026-12-20",

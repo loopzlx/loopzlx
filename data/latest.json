@@ -1,6 +1,12 @@
 {
-  "version": "7.93.47",
+  "version": "7.93.48",
   "items": [
+    {
+      "version": "7.93.48",
+      "date": "2026-12-20",
+      "note": "作品页改为站内窗口引入详情：点击项目不跳转页面，窗口内可切换上下篇、切换语言，顶栏提供新标签页打开",
+      "noteEn": "Projects open inline in an in-page window without leaving the list; prev/next and language toggle work inside, with a new-tab button"
+    },
     {
       "version": "7.93.47",
       "date": "2026-12-20",
@@ -12,12 +18,6 @@
       "date": "2026-12-20",
       "note": "项目独立分享页与 OG 图；博客首页建站实录系列入口；照片灯箱信息层与 ?photo= 复制链接；音乐唱片架与方形播放条；六主题对比度与打印样式；新成就「四种目光 / 连载读完 / 全线浏览」",
       "noteEn": "Standalone project share pages with OG images; build-log series index on blog; photo lightbox metadata and copy link; music record shelf and square player bar; contrast and print styles; three new achievements"
-    },
-    {
-      "version": "7.93.45",
-      "date": "2026-12-20",
-      "note": "首页新增 Recently 三栏（最新文章/照片/更新）；作品详情新增实机截图、状态标签、相关文章与阅读量；照片墙支持 ?photo= 直达；建站实录新增照片墙文章",
-      "noteEn": "Recently strip on home; project pages get live screenshots, status pills, related posts and views; photo deep links; new build-log post"
     }
   ]
 }
