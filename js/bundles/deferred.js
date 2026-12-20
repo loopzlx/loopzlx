@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:deferred v7.93.40 — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:deferred v7.93.41 — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/effects.js、js/app/savecode.js */
 /* ==== js/app/effects.js ==== */
 /* v5.0 站点级增强：频谱可视化 / 主题选择器 / 成就墙 / 动效开关 / PWA 注册 */
@@ -368,6 +368,19 @@
         document.body.classList.remove('lzx-modal');
         wallOpen = false;
     }
+    /* 给终端 /open achievements、深链 ?ach 与 More 菜单用 */
+    window.LZXAchWall = {
+        open: openAchWall,
+        close: closeAchWall,
+        isOpen: function () { return wallOpen; }
+    };
+    document.addEventListener('click', function (e) {
+        var hit = e.target && e.target.closest && e.target.closest('[data-ach-open]');
+        if (!hit) return;
+        e.preventDefault();
+        if (window.LZXNav && window.LZXNav.closeMenu) window.LZXNav.closeMenu(true);
+        openAchWall();
+    });
 
     var wallLang = 'en';
 

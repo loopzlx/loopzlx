@@ -4,7 +4,7 @@
  *   lzx-assets    图片、字体、图标      —— 跨版本保留
  *   lzx-media     音频、WASM、大体积资源 —— 跨版本保留，按条数封顶，先进先出
  */
-var CACHE = 'lzx-v7.93.40';
+var CACHE = 'lzx-v7.93.41';
 var CORE = [
   "./",
   "./admin.html",
@@ -76,6 +76,7 @@ var CORE = [
   "./css/icons.css",
   "./css/osu.css",
   "./css/photos.css",
+  "./css/projects.css",
   "./css/style.css",
   "./css/tailwind.local.css",
   "./css/tools/ascii.css",
@@ -104,6 +105,7 @@ var CORE = [
   "./html/licenses/licenses.html",
   "./html/osu/osu.html",
   "./html/photos/index.html",
+  "./html/projects/project.html",
   "./html/projects/projects.html",
   "./html/tools/ascii.html",
   "./html/tools/convert.html",
@@ -136,12 +138,16 @@ var CORE = [
   "./img/projects/game-hub-brutal.svg",
   "./img/projects/game-hub-cyber.svg",
   "./img/projects/game-hub-light.svg",
+  "./img/projects/glyph-engine-cyber.svg",
+  "./img/projects/glyph-engine-light.svg",
   "./img/projects/neural-matrix-brutal.svg",
   "./img/projects/neural-matrix-cyber.svg",
   "./img/projects/neural-matrix-light.svg",
   "./img/projects/osu-kernel-brutal.svg",
   "./img/projects/osu-kernel-cyber.svg",
   "./img/projects/osu-kernel-light.svg",
+  "./img/projects/tools-suite-cyber.svg",
+  "./img/projects/tools-suite-light.svg",
   "./img/projects/wiki-brutal.svg",
   "./img/projects/wiki-cyber.svg",
   "./img/projects/wiki-light.svg",
@@ -197,6 +203,8 @@ var CORE = [
   "./js/osu/osu-skin.js",
   "./js/osu/osu-storyboard.js",
   "./js/osu/osu-touch.js",
+  "./js/pages/projects-data.js",
+  "./js/pages/projects.js",
   "./js/pages/static-i18n.js",
   "./js/photos.js",
   "./js/tools/ascii.js",

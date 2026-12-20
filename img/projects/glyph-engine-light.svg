@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400"><rect width="600" height="400" fill="#f5f6ef"/>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="15" fill="#111">
+<text x="70" y="92" opacity=".35">      .:-=+*#%@@%#*+=-:.        </text>
+<text x="70" y="110" opacity=".5">   .:=*#%@@@@@@@@@@@@@%#*+=-.   </text>
+<text x="70" y="128" opacity=".65"> .-+#%@@@@@@@@@@@@@@@@@@@#*=-.  </text>
+<text x="70" y="146" opacity=".8">:*%@@@@@@@@@@@@@@@@@@@@@@@@@#*: </text>
+<text x="70" y="164" opacity=".45">+@@@@@@@@@@@%+-..-=%@@@@@@@@@@@+</text>
+<text x="70" y="182" opacity=".85">#@@@@@@@@@*:   ..   :*@@@@@@@@@#</text>
+<text x="70" y="200" opacity=".45">+@@@@@@@@@@@%+-..-=%@@@@@@@@@@@+</text>
+<text x="70" y="218" opacity=".8">:*%@@@@@@@@@@@@@@@@@@@@@@@@@#*: </text>
+<text x="70" y="236" opacity=".65"> .-+#%@@@@@@@@@@@@@@@@@@@#*=-.  </text>
+<text x="70" y="254" opacity=".5">   .:=*#%@@@@@@@@@@@@@%#*+=-.   </text>
+<text x="70" y="272" opacity=".35">      .:-=+*#%@@%#*+=-:.        </text>
+</g>
+<text x="430" y="120" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" fill="#111" opacity=".7">01 · DONUT.C</text>
+<text x="430" y="138" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" fill="#111" opacity=".45">Z-BUFFER · 60 FPS</text>
+<rect x="40" y="336" width="240" height="28" rx="6" fill="#fff" opacity=".9"/><text x="52" y="355" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" letter-spacing="3" fill="#111">07 / GLYPH ENGINE</text></svg>

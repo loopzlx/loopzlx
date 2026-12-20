@@ -365,6 +365,19 @@
         document.body.classList.remove('lzx-modal');
         wallOpen = false;
     }
+    /* 给终端 /open achievements、深链 ?ach 与 More 菜单用 */
+    window.LZXAchWall = {
+        open: openAchWall,
+        close: closeAchWall,
+        isOpen: function () { return wallOpen; }
+    };
+    document.addEventListener('click', function (e) {
+        var hit = e.target && e.target.closest && e.target.closest('[data-ach-open]');
+        if (!hit) return;
+        e.preventDefault();
+        if (window.LZXNav && window.LZXNav.closeMenu) window.LZXNav.closeMenu(true);
+        openAchWall();
+    });
 
     var wallLang = 'en';
 

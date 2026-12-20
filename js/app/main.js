@@ -213,7 +213,7 @@
 
     /* act: 点击卡片时的动作（打开覆盖层 / 聚焦终端 / 滚动到贡献墙）；封面在 img/projects/ */
     const projectList = [
-        { cat: 'dev', act: 'terminal', title: 'Cyber Terminal', en: 'CLI Portfolio · 27 commands', zh: '终端作品集 · 27 条命令',
+        { cat: 'dev', act: 'terminal', title: 'Cyber Terminal', en: 'CLI Portfolio · 37 commands', zh: '终端作品集 · 37 条命令',
           imgCyber: 'img/projects/cyber-terminal-cyber.svg', imgSneaker: 'img/projects/cyber-terminal-light.svg' },
         { cat: 'dev', act: 'osu', title: 'osu! Kernel', en: 'Four-mode rhythm game, .osz import', zh: '四模式音游 · 支持导入 .osz',
           imgCyber: 'img/projects/osu-kernel-cyber.svg', imgSneaker: 'img/projects/osu-kernel-light.svg' },
@@ -252,7 +252,9 @@
         wikiWin.querySelector('.lzx-wiki-x').setAttribute('aria-label', currentLang === 'zh' ? '关闭' : 'Close');
         if (f.getAttribute('src') !== url) f.setAttribute('src', url);
         wikiWin.classList.add('open'); document.body.classList.add('wiki-open');
-        wikiWin.querySelector('.lzx-wiki-x').focus();
+        /* 从终端回车打开时焦点留在输入框：若立刻把焦点移到关闭按钮，回车 keyup 会触发点击把自己关掉 */
+        const ae = document.activeElement;
+        if (!ae || !/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) wikiWin.querySelector('.lzx-wiki-x').focus();
     }
     function closeWiki() {
         if (!wikiWin) return;
@@ -865,6 +867,22 @@
         }, 4000);
     })();
 
+    /* /open 与 /goto 共用的目标表：返回 true 表示已打开，false 表示模块尚未就绪 */
+    const OPEN_TARGETS = {
+        osu: () => { commands['/warp']('osu'); return true; },
+        gamehub: () => { commands['/warp']('gamehub'); return true; },
+        celeste: () => { commands['/warp']('celeste'); return true; },
+        tools: () => !!(window.ToolsWarp && window.ToolsWarp.open) && (window.ToolsWarp.open(), true),
+        photos: () => !!(window.PhotosWarp && window.PhotosWarp.open) && (window.PhotosWarp.open(), true),
+        blog: () => !!(window.BlogWarp && window.BlogWarp.open) && (window.BlogWarp.open(), true),
+        glyph: () => !!(window.GlyphWarp && window.GlyphWarp.open) && (window.GlyphWarp.open(), true),
+        wiki: () => { openWiki(); return true; },
+        about: () => !!(window.AboutWarp && window.AboutWarp.open) && (window.AboutWarp.open(), true),
+        achievements: () => !!(window.LZXAchWall && window.LZXAchWall.open) && (window.LZXAchWall.open(), true),
+        save: () => !!(window.LZXTool && window.LZXTool.open) && (window.LZXTool.open('save'), true),
+        projects: () => { location.href = 'html/projects/projects.html'; return true; }
+    };
+
     const commands = {
         '/errors': (arg) => {
             if (String(arg || '').trim() === 'clear') { try { localStorage.removeItem('lzx.errlog'); } catch (e) {} addLog('Errors: cleared'); return; }
@@ -997,35 +1015,71 @@
 
         /* ---- 实用命令（v4.9） ---- */
         '/ls': () => {
-            addLog('Modules: osu! · gamehub · celeste');
-            addLog('Jump with /goto <osu|gamehub|celeste|home>');
+            addLog('Modules: osu! · gamehub · celeste · tools · photos · glyph · wiki · about');
+            addLog('Jump with /open <target> or /goto <target>');
         },
         '/goto': (arg) => {
             const t = String(arg || '').toLowerCase().replace('!', '').trim();
             if (t === 'home' || t === 'top') { resetAll(); window.scrollTo({ top: 0, behavior: 'smooth' }); addLog('Warp: home'); return; }
             if (t === 'game') { commands['/warp']('gamehub'); return; }
             if (t === 'osu' || t === 'gamehub' || t === 'celeste') { commands['/warp'](t); return; }
-            addLog('Error: /goto <osu|gamehub|celeste|home>');
+            if (OPEN_TARGETS[t]) { commands['/open'](t); return; }
+            addLog('Error: /goto <osu|gamehub|celeste|tools|photos|blog|glyph|wiki|about|achievements|projects|home>');
+        },
+        '/open': (arg) => {
+            const t = String(arg || '').toLowerCase().replace(/^#/, '').replace('!', '').trim();
+            if (!t || !OPEN_TARGETS[t]) {
+                addLog('Usage: /open <' + Object.keys(OPEN_TARGETS).join('|') + '>');
+                return;
+            }
+            const ok = OPEN_TARGETS[t]();
+            if (!ok) addLog('Error: ' + t + ' offline');
+        },
+        '/play': (arg) => {
+            const P = window.CyberAudioPlayer;
+            if (!P || !P.tracks) { addLog('Error: player offline'); return; }
+            const list = P.tracks();
+            if (!list.length) { addLog('Error: playlist empty'); return; }
+            const q = String(arg || '').trim().toLowerCase();
+            if (!q) {
+                const cur = P.state ? P.state().title : '';
+                addLog('Now: ' + (cur || '—'));
+                addLog('Usage: /play <song or artist>');
+                return;
+            }
+            const i = list.findIndex(x => String(x).toLowerCase().includes(q));
+            if (i < 0) {
+                addLog('No track matches "' + q + '"');
+                addLog('Tracks: ' + list.slice(0, 6).join(' · ') + (list.length > 6 ? ' …' : ''));
+                return;
+            }
+            P.playIndex(i);
+            addLog('Playing: ' + list[i]);
         },
         '/theme': (arg) => {
-            const names = ['cyber', 'ocean', 'sunset', 'sweet', 'swiss'];
-            const alias = { swiss: 'paper', paper: 'paper', sweet: 'sweet-pink' };   /* swiss 的内部 id 仍是 theme-paper */
+            const ids = { cyber: 'theme-cyber', ocean: 'theme-ocean', sunset: 'theme-sunset', sweet: 'theme-sweet-pink', paper: 'theme-paper', brutal: 'theme-brutal' };
+            const alias = { swiss: 'paper', 'sweet-pink': 'sweet', pink: 'sweet', 'neo-brutalism': 'brutal' };
             let t = String(arg || '').toLowerCase().replace('theme-', '').trim();
-            if (!t) { addLog('Themes: ' + names.join(' · ')); return; }
-            if (!names.includes(t) && t !== 'paper') { addLog('Error: unknown theme, try /theme ' + names.join('|')); return; }
-            const shown = t;
-            t = alias[t] || t;
-            switchThemeTo('theme-' + t);
-            addLog('Theme: Switched to ' + shown.toUpperCase());
+            if (alias[t]) t = alias[t];
+            if (!t) { addLog('Themes: ' + Object.keys(ids).join(' · ')); return; }
+            if (!ids[t]) { addLog('Error: unknown theme, try /theme ' + Object.keys(ids).join('|')); return; }
+            switchThemeTo(ids[t]);
+            addLog('Theme: Switched to ' + t.toUpperCase());
         },
         '/lang': (arg) => {
             const t = String(arg || '').toLowerCase().trim();
             if (t !== 'zh' && t !== 'en') { addLog('Usage: /lang zh|en'); return; }
             setLang(t);
         },
-        '/ach': () => {
+        '/ach': (arg) => {
             if (!window.LZXAch) { addLog('Error: achievements offline'); return; }
             const n = window.LZXAch.count(), total = window.LZXAch.total();
+            const plain = String(arg || '').trim().toLowerCase() === 'list' || !window.LZXAchWall;
+            if (!plain) {
+                window.LZXAchWall.open();
+                addLog('Achievements: ' + n + '/' + total + TL(' · 已打开成就墙（/ach list 看文本列表）', ' · wall opened (/ach list for text)'));
+                return;
+            }
             addLog('Achievements: ' + n + '/' + total);
             window.LZXAch.list().forEach(a => {
                 if (a.at) addLog('  [' + a.id + '] ' + a.zh + ' — ' + a.desc);
@@ -1202,10 +1256,12 @@
         '/projects': ['作品页', 'Projects page'],
         '/warp': ['进入一个模块（osu / gamehub / celeste）', 'Enter a module (osu / gamehub / celeste)'],
         '/goto': ['跳到模块或回到首页', 'Jump to a module or home'],
+        '/open': ['打开任意模块（tools / photos / blog / glyph / wiki / achievements / projects…）', 'Open any view (tools / photos / blog / glyph / wiki / achievements / projects…)'],
+        '/play': ['按关键词播放歌单里的歌（/play 歌名）', 'Play a playlist track by keyword (/play title)'],
         '/ls': ['列出所有模块', 'List all modules'],
-        '/theme': ['切换主题（/theme paper 等）', 'Switch theme (e.g. /theme paper)'],
+        '/theme': ['切换主题（cyber / ocean / sunset / sweet / paper / brutal）', 'Switch theme (cyber / ocean / sunset / sweet / paper / brutal)'],
         '/lang': ['切换语言（/lang zh|en）', 'Switch language (/lang zh|en)'],
-        '/ach': ['查看成就进度', 'Show achievement progress'],
+        '/ach': ['打开成就墙（/ach list 看文本列表）', 'Open the achievement wall (/ach list for text)'],
         '/stats': ['查看本地最佳记录', 'Show local bests'],
         '/clear': ['清空终端日志', 'Clear the terminal log'],
         '/whoami': ['显示来访身份与会话信息', 'Show visitor and session info'],
@@ -1708,21 +1764,34 @@
         const themeObs=new MutationObserver(()=>{cur.style.display=document.documentElement.classList.contains('theme-synthwave')?'block':'none';});themeObs.observe(document.documentElement,{attributes:true,attributeFilter:['class']});cur.style.display=document.documentElement.classList.contains('theme-synthwave')?'block':'none';
     })();
 
-    /* 深链：404 页与外部链接用 ?tools / ?gamehub / ?osu / ?celeste 直开对应模块 */
+    /* 深链：404 页、作品详情页与外部链接用 ?tools / ?gamehub / ?osu / ?save 等直开对应模块 */
     (function deepLink() {
         var q;
         try { q = new URLSearchParams(location.search); } catch (e) { return; }
         var want = null;
-        ['tools', 'gamehub', 'osu', 'celeste'].some(function (k) { if (q.has(k)) { want = k; return true; } return false; });
+        ['tools', 'gamehub', 'osu', 'celeste', 'blog', 'glyph', 'photos', 'about', 'save', 'ach', 'wiki'].some(function (k) { if (q.has(k)) { want = k; return true; } return false; });
         /* osu 谱面深链要等曲库（IndexedDB）读完才用得上，先存一份再清地址栏 */
         if (q.has('osu')) { try { sessionStorage.setItem('osu_deeplink', location.search); } catch (e) {} }
         if (!want) return;
         var tries = 0, tick = setInterval(function () {
-            var W = want === 'tools' ? window.ToolsWarp : want === 'gamehub' ? window.GameHubWarp : want === 'osu' ? window.OsuWarp : window.CelesteWarp;
-            if (W && W.open) { clearInterval(tick); try { W.open(); } catch (e) {} }
-            else if (++tries > 40) clearInterval(tick);
-            else return;
-            try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
+            var ok = false;
+            try {
+                if (want === 'tools') ok = !!(window.ToolsWarp && window.ToolsWarp.open) && (window.ToolsWarp.open(), true);
+                else if (want === 'gamehub') ok = !!(window.GameHubWarp && window.GameHubWarp.open) && (window.GameHubWarp.open(), window.LZXAch && window.LZXAch.visit('gamehub'), true);
+                else if (want === 'osu') ok = !!(window.OsuWarp && window.OsuWarp.open) && (window.OsuWarp.open(), window.LZXAch && window.LZXAch.visit('osu'), true);
+                else if (want === 'celeste') ok = !!(window.CelesteWarp && window.CelesteWarp.open) && (window.CelesteWarp.open(), window.LZXAch && window.LZXAch.visit('celeste'), true);
+                else if (want === 'blog') ok = !!(window.BlogWarp && window.BlogWarp.open) && (window.BlogWarp.open(), true);
+                else if (want === 'glyph') ok = !!(window.GlyphWarp && window.GlyphWarp.open) && (window.GlyphWarp.open(), true);
+                else if (want === 'photos') ok = !!(window.PhotosWarp && window.PhotosWarp.open) && (window.PhotosWarp.open(), true);
+                else if (want === 'about') ok = !!(window.AboutWarp && window.AboutWarp.open) && (window.AboutWarp.open(), true);
+                else if (want === 'save') ok = !!(window.LZXTool && window.LZXTool.open) && (window.LZXTool.open('save'), true);
+                else if (want === 'ach') ok = !!(window.LZXAchWall && window.LZXAchWall.open) && (window.LZXAchWall.open(), true);
+                else if (want === 'wiki') { openWiki(); ok = true; }
+            } catch (e) { ok = false; }
+            if (ok) {
+                clearInterval(tick);
+                try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
+            } else if (++tries > 40) clearInterval(tick);
         }, 200);
     })();
 

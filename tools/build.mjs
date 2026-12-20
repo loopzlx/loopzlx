@@ -115,6 +115,7 @@ const PAGES = [
   ['', 'weekly', '1.0'],
   ['blog/', 'weekly', '0.7'],
   ['html/changelog/changelog.html', 'weekly', '0.6'],
+  ['html/projects/projects.html', 'monthly', '0.6'],
   ['html/wiki/wiki.html', 'monthly', '0.6'],
   ['html/about/about.html', 'monthly', '0.5'],
   ['html/licenses/licenses.html', 'yearly', '0.3'],

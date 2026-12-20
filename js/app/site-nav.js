@@ -15,7 +15,7 @@
 (function () {
     'use strict';
 
-    /* 分组：More 面板 8 项按「实验室 / 阅读 / 关于」分组显示，组名也可中英切换 */
+    /* 分组：More 面板 10 项按「实验室 / 阅读 / 关于」分组显示，组名也可中英切换 */
     var GROUPS = {
         lab:  { en: 'LAB',   zh: '实验室' },
         read: { en: 'READ',  zh: '阅读' },
@@ -23,6 +23,7 @@
     };
 
     var NAV = [
+        { group: 'lab',  icon: 'fa-folder-open', en: 'All Projects',   zh: '作品详情',       href: 'html/projects/projects.html' },
         { group: 'lab',  icon: 'fa-dice',    en: 'GameHub · osu!',      zh: '游戏中心 · osu!',  href: '#gamehub', attrs: { 'data-gamehub-open': '' } },
         { group: 'lab',  icon: 'fa-toolbox', en: 'Tools',               zh: '工具',           type: 'button',   attrs: { 'data-tools-open': '' } },
         { group: 'lab',  icon: 'fa-terminal',en: 'Glyph Engine',        zh: '字符引擎',       type: 'button',   attrs: { 'data-glyph-open': '' } },
@@ -30,6 +31,7 @@
         { group: 'read', icon: 'fa-star',    en: 'Photographs',         zh: '影像',           type: 'button',   attrs: { 'data-photos-open': '' } },
         { group: 'read', icon: 'fa-book',    en: 'Celeste Wiki',        zh: '蔚蓝百科',       href: 'html/wiki/wiki.html', target: '_blank' },
         { group: 'me',   icon: 'fa-user',    en: 'About me · Guestbook', zh: '关于我 · 留言板', type: 'button',   attrs: { 'data-about-open': '' } },
+        { group: 'me',   icon: 'fa-trophy',  en: 'Achievements',        zh: '成就墙',         type: 'button',   attrs: { 'data-ach-open': '' } },
         { group: 'me',   icon: 'fa-sliders', en: 'Console',             zh: '控制台',         href: '#about',  attrs: { 'data-lzx-tool': 'about' } }
     ];
 

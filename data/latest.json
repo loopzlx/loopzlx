@@ -1,6 +1,12 @@
 {
-  "version": "7.93.40",
+  "version": "7.93.41",
   "items": [
+    {
+      "version": "7.93.41",
+      "date": "2026-12-20",
+      "note": "作品页重做：新增 8 个项目详情页；成就墙加入 More 菜单与 /ach 打开；终端新增 /open、/play，主题与深链扩展",
+      "noteEn": "Projects index rebuilt with 8 case-study pages; Achievements added to More and opened by /ach; new /open and /play console commands, wider theme and deep-link support"
+    },
     {
       "version": "7.93.40",
       "date": "2026-12-20",
@@ -12,12 +18,6 @@
       "date": "2026-12-20",
       "note": "一轮优化：照片墙只留 10 张真图并转 WebP；type 工具字体本地化；More 分组；首页更新只留 2 条；手机底部给播放器留位；留言板限流走缓存兜底；作品加短注",
       "noteEn": "Polish pass: 10 real WebP photos only, local fonts for the type tool, grouped More menu, 2 updates on home, mobile player safe area, cached guestbook fallback, artwork captions"
-    },
-    {
-      "version": "7.93.38",
-      "date": "2026-12-20",
-      "note": "主页影像区第一张换成枯叶",
-      "noteEn": "Home gallery: first tile is now the leaf photo"
     }
   ]
 }
