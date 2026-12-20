@@ -1,7 +1,13 @@
 {
-  "version": "7.93.28",
+  "version": "7.93.29",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.29",
+      "date": "2026-12-20",
+      "note": "照片页：取消手动缩放，改成移动时轻微放大、停下回弹；手机适配与性能优化（副本减半、去掉逐节点 will-change、rAF 合并绘制）",
+      "noteEn": "Photos: motion-based zoom instead of manual zoom; mobile polish + perf (fewer copies, rAF batching)"
+    },
     {
       "version": "7.93.28",
       "date": "2026-12-20",

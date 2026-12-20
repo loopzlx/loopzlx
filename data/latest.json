@@ -1,6 +1,12 @@
 {
-  "version": "7.93.28",
+  "version": "7.93.29",
   "items": [
+    {
+      "version": "7.93.29",
+      "date": "2026-12-20",
+      "note": "照片页：取消手动缩放，改成移动时轻微放大、停下回弹；手机适配与性能优化（副本减半、去掉逐节点 will-change、rAF 合并绘制）",
+      "noteEn": "Photos: motion-based zoom instead of manual zoom; mobile polish + perf (fewer copies, rAF batching)"
+    },
     {
       "version": "7.93.28",
       "date": "2026-12-20",
@@ -12,12 +18,6 @@
       "date": "2026-12-20",
       "note": "照片集新增 2 张插画（红叶古树 / 焰发骑士），共 25 张",
       "noteEn": "Photos: add 2 illustrations (scarlet tree / flame knight)"
-    },
-    {
-      "version": "7.93.26",
-      "date": "2026-12-20",
-      "note": "照片集新增 3 张插画（秋林 / 雪山星空 / 羽翼草莓），数量 23 张",
-      "noteEn": "Photos: add 3 illustrations (autumn woods / starry peaks / winged berry)"
     }
   ]
 }

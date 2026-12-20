@@ -1,4 +1,6 @@
-/* 照片墙交互：拖动平移 + 惯性 + 滚轮平移 / Ctrl+滚轮缩放 + 点开大图
+/* 照片墙交互：拖动平移 + 惯性 + 滚轮平移 + 点开大图
+   缩放不做手动控制：只在「动起来」的时候整体放大一点点（MOTION_AMP），停下平滑回弹到 1
+   —— 手感上像镜头跟着手推，比让人自己捏更好看，也省掉整页缩放导致的闪屏
    两个方向都无限：横向上整面墙按「总宽 Wt」首尾相接，纵向每一列按「本列高度 h」首尾相接
    —— 拖到哪都不会露出边界、也不会看到尽头。列高用真实布局量出来（offsetHeight），
    不做浮点累加，所以副本之间不会有 1px 级错位、更不会重叠。
@@ -15,7 +17,8 @@
         return { src: '../../img/photos/' + it[0] + '.jpg', rw: it[1], rh: it[2], i: i };
     });
 
-    var MIN_SCALE = 0.72, MAX_SCALE = 1.8;
+    var MOTION_AMP = 0.055;            /* 移动时最多放大 5.5% */
+    var sNow = 1, mv = 0, ticking = false;
 
     var wall = document.getElementById('wall');
     var stage = document.getElementById('stage');
@@ -31,13 +34,11 @@
     var lbCap = document.getElementById('lb-cap');
 
     /* m：横向循环相位（屏幕 px，0 ≤ m < P）　sy：纵向滚动量（未缩放 px，各列按自己高度取模） */
-    var m = 0, sy = 0, scale = 1;
+    var m = 0, sy = 0;
     var Wt = 0, step = 0, colW = 0, gap = 0, colsN = 0, maxH = 0;
     var cols_ = [];
     var vx = 0, vy = 0, raf = null, dragging = false, captured = false, moved = 0, lastX = 0, lastY = 0, lastT = 0, cur = 0;
     var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    /* 双指缩放：自己接管，别让浏览器整体缩放（那会触发 resize → 重建整墙，屏幕就闪） */
-    var pts = {}, pinch = null, pinchN = 0;
 
     function mod(v, n) { return ((v % n) + n) % n; }
 
@@ -81,11 +82,11 @@
 
         /* 关键：用真实布局高度，别用估算值——估算差 1px，副本叠三层就是看得见的错位
            注意周期是「列高 + 间距」：列高里不含末尾那道 gap，直接用 h 会让接缝处少一条 51px 的缝 */
-        var h = first.getBoundingClientRect().height / (scale || 1) || 1;
+        var h = first.getBoundingClientRect().height / (sNow || 1) || 1;
         var period = h + gap;
 
         /* 份数：缩到最小时首尾也接得上（不用多，多一份就是多一批 DOM） */
-        var need = (window.innerHeight / MIN_SCALE) + 16;
+        var need = window.innerHeight + 40;
         var copiesY = Math.max(2, Math.min(4, Math.ceil(need / period) + 1));
         for (var k = 1; k < copiesY; k++) {
             var col = document.createElement('div');
@@ -150,8 +151,8 @@
             heights[low] += colW * pick.rh / pick.rw + gap;
         }
 
-        /* 横向份数：缩到最小时一屏也要铺满，再留一份当接缝 */
-        var copiesX = Math.max(2, Math.min(4, Math.ceil(vw / (Wt * MIN_SCALE)) + 1));
+        /* 横向份数：只要保证「移动放大到最大时」右边也不露空就够，份数越少越省 */
+        var copiesX = Math.max(2, Math.min(4, Math.ceil(1 + vw / (Wt * (1 + MOTION_AMP))) + 0));
 
         maxH = 0;
         for (var kx = 0; kx < copiesX; kx++) {
@@ -177,7 +178,7 @@
         });
 
         /* 初始：整墙左右各溢出一半余量（照片咬边），纵向从顶开始 */
-        m = Math.max(0, (Wt * scale - vw) / 2);
+        m = Math.max(0, (Wt * sNow - vw) / 2);
         sy = 0;
         apply();
         relayout();
@@ -186,7 +187,7 @@
     /* 用真实渲染高度（含小数）重算副本位移：
        首次测量可能早于图片/字体完成，一旦列高有变化就重排，避免副本叠在一起或裂开 */
     function relayout() {
-        var s = scale || 1;
+        var s = sNow || 1;
         for (var i = 0; i < cols_.length; i++) {
             var c = cols_[i];
             var h = c.first.getBoundingClientRect().height / s;
@@ -208,9 +209,9 @@
     }
 
     function apply() {
-        var P = Wt * scale;
+        var P = Wt * sNow;
         m = mod(m, P);
-        stage.style.transform = 'translate3d(' + (-m).toFixed(2) + 'px,0,0) scale(' + scale.toFixed(4) + ')';
+        stage.style.transform = 'translate3d(' + (-m).toFixed(2) + 'px,0,0) scale(' + sNow.toFixed(4) + ')';
         for (var i = 0; i < cols_.length; i++) {
             var c = cols_[i];
             var y = -mod(sy, c.p);
@@ -224,29 +225,31 @@
         countEl.textContent = ('0' + (i + 1)).slice(-2) + ' / ' + PHOTOS.length;
     }
 
-    /* ---------- 惯性 ---------- */
-    function glide() {
-        if (reduced) return;
-        vx *= 0.93; vy *= 0.93;
-        if (Math.abs(vx) < 0.08 && Math.abs(vy) < 0.08) { raf = null; return; }
-        m -= vx; sy -= vy;
+    /* ---------- 帧循环：惯性 + 「动起来就放大一点」 ---------- */
+    function loop() {
+        var active = false;
+        if (!dragging && (Math.abs(vx) > 0.06 || Math.abs(vy) > 0.06)) {
+            vx *= 0.93; vy *= 0.93;
+            m -= vx; sy -= vy;
+            active = true;
+        } else if (!dragging) {
+            vx = vy = 0;
+        }
+
+        /* 拖动中 / 还在滑行 → 放大；停下 → 回弹 */
+        var target = (!reduced && (dragging || active)) ? 1 : 0;
+        mv += (target - mv) * (target > mv ? 0.20 : 0.085);
+        if (Math.abs(mv - target) < 0.003) mv = target;
+        sNow = 1 + MOTION_AMP * mv;
+
         apply();
-        raf = requestAnimationFrame(glide);
+        if (dragging || active || mv !== target) raf = requestAnimationFrame(loop);
+        else raf = null;
     }
+    function kick() { if (!raf) { raf = requestAnimationFrame(loop); } }
 
     /* ---------- 拖动 ---------- */
     wall.addEventListener('pointerdown', function (e) {
-        pts[e.pointerId] = { x: e.clientX, y: e.clientY };
-        pinchN = Object.keys(pts).length;
-        if (pinchN >= 2) {
-            /* 双指：停掉拖拽与惯性，改成以两指中点为锚点缩放 */
-            dragging = false; captured = false; wall.classList.remove('is-drag');
-            vx = vy = 0;
-            if (raf) { cancelAnimationFrame(raf); raf = null; }
-            var a = Object.keys(pts).slice(0, 2).map(function (k) { return pts[k]; });
-            pinch = { d0: Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) || 1, s0: scale };
-            return;
-        }
         if (e.button !== 0 && e.pointerType === 'mouse') return;
         dragging = true; moved = 0; lastX = e.clientX; lastY = e.clientY; lastT = performance.now();
         vx = vy = 0; captured = false;
@@ -254,14 +257,6 @@
     });
 
     wall.addEventListener('pointermove', function (e) {
-        if (pts[e.pointerId]) { pts[e.pointerId] = { x: e.clientX, y: e.clientY }; }
-        if (pinch && Object.keys(pts).length >= 2) {
-            var a = Object.keys(pts).slice(0, 2).map(function (k) { return pts[k]; });
-            var d = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) || 1;
-            zoomAt(Math.min(MAX_SCALE, Math.max(MIN_SCALE, pinch.s0 * d / pinch.d0)), (a[0].x + a[1].x) / 2, (a[0].y + a[1].y) / 2);
-            apply();
-            return;
-        }
         if (!dragging) return;
         var dx = e.clientX - lastX, dy = e.clientY - lastY;
         moved += Math.abs(dx) + Math.abs(dy);
@@ -276,75 +271,51 @@
         lastT = now;
         vx = dx / dt * 16; vy = dy / dt * 16;
         m -= dx; sy -= dy;
-        apply();
+        kick();                      /* 不在事件里直接写样式，统一交给 rAF */
     });
 
     function endDrag() {
         if (!dragging) return;
         dragging = false;
         wall.classList.remove('is-drag');
-        if (!reduced && (Math.abs(vx) > 0.2 || Math.abs(vy) > 0.2)) raf = requestAnimationFrame(glide);
+        kick();                       /* 交给帧循环：滑行 + 回弹到 1 */
         setTimeout(function () { moved = 0; }, 0);   /* 拖完的那一下别当成点击 */
     }
-    function dropPtr(e) {
-        delete pts[e.pointerId];
-        if (Object.keys(pts).length < 2) pinch = null;
-    }
-    wall.addEventListener('pointerup', function (e) { dropPtr(e); endDrag(); });
-    wall.addEventListener('pointercancel', function (e) { dropPtr(e); endDrag(); });
+    wall.addEventListener('pointerup', endDrag);
+    wall.addEventListener('pointercancel', endDrag);
 
-    /* ---------- 滚轮：默认平移，Ctrl/⌘ 缩放（以光标为锚点） ---------- */
-    function zoomAt(next, cx, cy) {
-        if (next === scale) return;
-        /* 横向：保持光标下的那一点不动 */
-        var P0 = Wt * scale;
-        var xContent = (cx + m) / scale;
-        /* 纵向：找到光标所在的那一列，用它的当前偏移把光标下的内容钉住 */
-        var xc = (cx + m) / scale;                        /* 屏幕 → 内容坐标 */
-        var kx = Math.floor(xc / Wt);
-        var ci = Math.max(0, Math.min(colsN - 1, Math.floor((xc - kx * Wt) / step)));
-        var h = cols_[ci] ? cols_[ci].h : maxH;
-        var yOffset = -mod(sy, h);
-        var yContent = (cy - yOffset) / scale;
-
-        scale = next;
-        var P1 = Wt * scale;
-        m = mod(xContent * scale - cx, P1);
-        var yNew = cy - yContent * scale;
-        sy = -yNew;
-    }
-
+    /* ---------- 滚轮：纯平移（不做缩放） ---------- */
     wall.addEventListener('wheel', function (e) {
         e.preventDefault();
-        if (e.ctrlKey || e.metaKey) {
-            var k = Math.exp(-e.deltaY * 0.0018);
-            zoomAt(Math.min(MAX_SCALE, Math.max(MIN_SCALE, scale * k)), e.clientX, e.clientY);
-        } else {
-            m -= e.deltaX;
-            sy -= e.deltaY;
-        }
-        apply();
+        m -= e.deltaX;
+        sy -= e.deltaY;
+        if (Math.abs(e.deltaX) + Math.abs(e.deltaY) > 4) { vx = 0; vy = 0; }
+        kick();
     }, { passive: false });
 
     /* ---------- 键盘 / 双击复位 ---------- */
     window.addEventListener('keydown', function (e) {
         if (!lb.hidden) return;
         var s = 90;
-        if (e.key === 'ArrowLeft') { m += s; apply(); }
-        else if (e.key === 'ArrowRight') { m -= s; apply(); }
-        else if (e.key === 'ArrowUp') { sy += s; apply(); }
-        else if (e.key === 'ArrowDown') { sy -= s; apply(); }
-        else if (e.key === '0') { scale = 1; apply(); }
+        if (e.key === 'ArrowLeft') { m += s; kick(); }
+        else if (e.key === 'ArrowRight') { m -= s; kick(); }
+        else if (e.key === 'ArrowUp') { sy += s; kick(); }
+        else if (e.key === 'ArrowDown') { sy -= s; kick(); }
+        else if (e.key === '0') { reset(); }
     });
     wall.addEventListener('dblclick', function (e) {
         if (e.target.closest('.shot')) return;
-        scale = 1; apply();
+        reset();
     });
+    function reset() {
+        m = Math.max(0, (Wt * sNow - window.innerWidth) / 2);
+        sy = 0;
+        vx = vy = 0;
+        kick();
+    }
 
     var rzTimer = null, lastVW = window.innerWidth, lastVH = window.innerHeight;
     window.addEventListener('resize', function () {
-        /* 手指缩放时浏览器也会发 resize，这里直接吞掉，避免重建造成闪屏 */
-        if (pinch) return;
         var vv = window.visualViewport;
         if (vv && Math.abs(vv.scale - 1) > 0.02) return;
         if (rzTimer) clearTimeout(rzTimer);
@@ -356,9 +327,9 @@
             var nCol = narrow ? Math.round((vw - 14) / 2) : Math.round(Math.min(285, Math.max(210, vw * 0.185)));
             lastVW = vw; lastVH = window.innerHeight;
             if (nCol === colW && (narrow ? 2 : colsN) === colsN) { relayout(); return; }
-            var keepScale = scale, keepM = m, keepSy = sy;
+            var keepM = m, keepSy = sy;
             build();
-            scale = keepScale; m = keepM; sy = keepSy; apply();
+            m = keepM; sy = keepSy; apply();
         }, 220);
     });
 
