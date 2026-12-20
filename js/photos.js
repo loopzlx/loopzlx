@@ -313,7 +313,7 @@
             vx = vy = 0;
         }
 
-        var moving = !reduced && (dragging || active);
+        var moving = !reduced && (dragging || active) && ptN <= 1;
         if (moving !== isMoving) {
             isMoving = moving;
             zoomEl.classList.toggle('is-move', moving);
@@ -325,16 +325,41 @@
     }
     function kick() { if (!raf) { raf = requestAnimationFrame(loop); } }
 
-    /* ---------- 拖动 ---------- */
+    /* ---------- 拖动 ----------
+       只认一根手指：第一根手指按下才开始拖；第二根手指一落，立刻冻结（不拖、不滑、不放大），
+       等全部手指抬起后才重新接受拖动。之前只用一个 lastX/lastY，两指的坐标交替覆盖，
+       算出来的 dx 是「两指间距」——一帧能跳几百像素，看上去就是闪屏 */
+    var pts = Object.create(null);       /* pointerId -> true，当前按在屏幕上的指针 */
+    var ptN = 0;
+    var afterPinch = false;              /* 两指过之后，剩下的那根手指不接管拖动，避免二次跳动 */
+
     wall.addEventListener('pointerdown', function (e) {
-        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        if (pts[e.pointerId]) return;
+        pts[e.pointerId] = 1;
+        ptN++;
+        if (ptN > 1) {
+            /* 第二根手指落下：立即冻结 */
+            afterPinch = true;
+            moved = 999;                              /* 这次松手不算点击，别误开大图 */
+            dragging = false;
+            captured = false;
+            vx = vy = 0;
+            wall.classList.remove('is-drag');
+            if (raf) { cancelAnimationFrame(raf); raf = null; }
+            isMoving = false;
+            zoomEl.classList.remove('is-move');       /* 平滑回到 1，不再触发「移动放大」 */
+            return;
+        }
+        if (afterPinch) return;
         dragging = true; glideT0 = 0; moved = 0; lastX = e.clientX; lastY = e.clientY; lastT = performance.now();
         vx = vy = 0; captured = false;
         if (raf) { cancelAnimationFrame(raf); raf = null; }
     });
 
     wall.addEventListener('pointermove', function (e) {
-        if (!dragging) return;
+        if (!pts[e.pointerId]) return;
+        if (!dragging || ptN !== 1) return;          /* 多指状态下一律不动画面 */
         var dx = e.clientX - lastX, dy = e.clientY - lastY;
         moved += Math.abs(dx) + Math.abs(dy);
         /* 真的动起来之后才抢指针，否则 click 会被画布吃掉，点不开大图 */
@@ -351,7 +376,10 @@
         kick();                      /* 不在事件里直接写样式，统一交给 rAF */
     });
 
-    function endDrag() {
+    function onUp(e) {
+        if (pts[e.pointerId]) { delete pts[e.pointerId]; ptN = Math.max(0, ptN - 1); }
+        if (ptN > 0) return;                         /* 还有手指在屏幕上：不收尾、不滑行 */
+        afterPinch = false;
         if (!dragging) return;
         dragging = false;
         wall.classList.remove('is-drag');
@@ -359,12 +387,18 @@
         kick();                       /* 交给帧循环：滑行 + 回弹到 1 */
         setTimeout(function () { moved = 0; }, 0);   /* 拖完的那一下别当成点击 */
     }
-    wall.addEventListener('pointerup', endDrag);
-    wall.addEventListener('pointercancel', endDrag);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+    window.addEventListener('blur', function () {    /* 切后台/通知栏拉下：指针全丢，直接复位 */
+        pts = Object.create(null); ptN = 0; afterPinch = false;
+        if (dragging) { dragging = false; wall.classList.remove('is-drag'); }
+        vx = vy = 0; isMoving = false; zoomEl.classList.remove('is-move');
+    });
 
     /* ---------- 滚轮：纯平移（不做缩放） ---------- */
     wall.addEventListener('wheel', function (e) {
         e.preventDefault();
+        if (e.ctrlKey) return;          /* 触控板双指捏合 / Ctrl+滚轮 = 放大手势：直接吞掉，既不缩放也不平移 */
         m -= e.deltaX;
         sy -= e.deltaY;
         if (Math.abs(e.deltaX) + Math.abs(e.deltaY) > 4) { vx = 0; vy = 0; }

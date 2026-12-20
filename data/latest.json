@@ -1,6 +1,12 @@
 {
-  "version": "7.93.32",
+  "version": "7.93.33",
   "items": [
+    {
+      "version": "7.93.33",
+      "date": "2026-12-20",
+      "note": "照片墙：多指手势完全惰性（第二指落下即冻结，不再互相覆盖坐标乱跳）；吞掉触控板捏合",
+      "noteEn": "Photos: pinch is now inert (freeze on 2nd finger, no interleaved-pointer jumps); swallow trackpad pinch"
+    },
     {
       "version": "7.93.32",
       "date": "2026-12-20",
@@ -12,12 +18,6 @@
       "date": "2026-12-20",
       "note": "照片墙图片改走 gh-proxy 镜像，超时自动回退官方 raw / 站内副本；换上去水印高清人像",
       "noteEn": "Photo wall now streams from gh-proxy mirror with timeout fallback; swapped in the watermark-free portrait"
-    },
-    {
-      "version": "7.93.30",
-      "date": "2026-12-20",
-      "note": "照片页：缩放改由单一合成层过渡，消除闪屏；副本懒加载与合成层瘦身；新增 3 张超分插画（共 28 张）",
-      "noteEn": "Photos: single-layer zoom transition (no flicker); lazy duplicate copies; +3 upscaled artworks"
     }
   ]
 }

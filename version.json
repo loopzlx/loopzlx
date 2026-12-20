@@ -1,7 +1,13 @@
 {
-  "version": "7.93.32",
+  "version": "7.93.33",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.33",
+      "date": "2026-12-20",
+      "note": "照片墙：多指手势完全惰性（第二指落下即冻结，不再互相覆盖坐标乱跳）；吞掉触控板捏合",
+      "noteEn": "Photos: pinch is now inert (freeze on 2nd finger, no interleaved-pointer jumps); swallow trackpad pinch"
+    },
     {
       "version": "7.93.32",
       "date": "2026-12-20",
