@@ -1,7 +1,13 @@
 {
-  "version": "7.93.24",
+  "version": "7.93.25",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.25",
+      "date": "2026-12-20",
+      "note": "照片墙：横向循环接缝补齐，列间距统一",
+      "noteEn": "Photos wall: uniform horizontal gutters across loop seam"
+    },
     {
       "version": "7.93.24",
       "date": "2026-12-20",

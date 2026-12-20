@@ -1,6 +1,12 @@
 {
-  "version": "7.93.24",
+  "version": "7.93.25",
   "items": [
+    {
+      "version": "7.93.25",
+      "date": "2026-12-20",
+      "note": "照片墙：横向循环接缝补齐，列间距统一",
+      "noteEn": "Photos wall: uniform horizontal gutters across loop seam"
+    },
     {
       "version": "7.93.24",
       "date": "2026-12-20",
@@ -12,12 +18,6 @@
       "date": "2026-12-20",
       "note": "照片集改成二维无缝循环：横向整墙首尾相接、纵向每列按真实列高接续（列高改为量测，不再有 1px 累积错位/重叠）；手机两列刚好铺满",
       "noteEn": "Photo set is now a seamless 2D loop: horizontal wrap by wall width, vertical wrap by measured column height (no drift/overlap); mobile fits exactly two columns"
-    },
-    {
-      "version": "7.93.22",
-      "date": "2026-12-20",
-      "note": "照片集支持纵向无缝循环（每列首尾相接），拖到底也不会看到尽头；顺手把你发的两张照片排进最前面",
-      "noteEn": "Photo set now loops seamlessly on the vertical axis (each column wraps into itself); the two uploaded shots are placed first"
     }
   ]
 }

@@ -112,7 +112,8 @@
         /* 列数取「刚好铺满并溢出一点」，让照片在左右两边咬边，墙才像没边 */
         colsN = narrow ? 2 : Math.max(3, Math.ceil((vw + gap) / (colW + gap)));
         step = colW + gap;
-        Wt = colsN * colW + (colsN - 1) * gap;
+        /* 周期必须带上末尾那道 gap：否则副本首尾相接时，最后一列与下一份第一列之间会贴死（0 间隙） */
+        Wt = colsN * step;
 
         stage.style.setProperty('--col', colW + 'px');
         stage.style.setProperty('--gap', gap + 'px');
