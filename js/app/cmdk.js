@@ -17,14 +17,14 @@
             empty: 'No match. Try "dash", "subpixel", "ascii" — or / for commands.',
             tip: '↑↓ move · Enter open · Esc close · / commands',
             recent: 'RECENT',
-            groups: { wiki: 'WIKI', tool: 'TOOL', post: 'POST', page: 'PAGE', game: 'GAME', cmd: 'CMD' },
+            groups: { wiki: 'WIKI', tool: 'TOOL', post: 'POST', project: 'CASE', photo: 'PHOTO', page: 'PAGE', game: 'GAME', cmd: 'CMD' },
         },
         zh: {
             ph: '搜技巧、工具、文章…  输入 / 用命令',
             empty: '没有匹配，试试「冲刺」「亚像素」——或者输入 / 看命令',
             tip: '↑↓ 移动 · Enter 执行 · Esc 关闭 · / 命令',
             recent: '最近',
-            groups: { wiki: '百科', tool: '工具', post: '文章', page: '页面', game: '游戏', cmd: '命令' },
+            groups: { wiki: '百科', tool: '工具', post: '文章', project: '作品', photo: '影像', page: '页面', game: '游戏', cmd: '命令' },
         },
     };
     function lang() { try { return localStorage.getItem('lzx.lang') === 'zh' ? 'zh' : 'en'; } catch (e) { return 'en'; } }
@@ -32,9 +32,10 @@
     function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
 
     /* ---------- 命令 ---------- */
-    var THEMES = { cyber: 'theme-cyber', sweet: 'theme-sweet-pink', sunset: 'theme-sunset', ocean: 'theme-ocean', swiss: 'theme-paper', brutal: 'theme-brutal' };
+    var THEMES = { cyber: 'theme-cyber', sweet: 'theme-sweet-pink', sunset: 'theme-sunset', ocean: 'theme-ocean', swiss: 'theme-paper', paper: 'theme-paper', brutal: 'theme-brutal' };
     function setTheme(name) {
         var key = String(name || '').replace(/^theme-/, '').toLowerCase();
+        if (key === 'sweet-pink') key = 'sweet';
         var cls = THEMES[key];
         if (!cls) return false;
         if (window.CyberTheme && window.CyberTheme.set) window.CyberTheme.set(cls);
@@ -55,10 +56,30 @@
     }
     var COMMANDS = [
         {
-            id: 'theme', arg: '<cyber|sweet|sunset|ocean|swiss>',
+            id: 'theme', arg: '<cyber|sweet|sunset|ocean|swiss|brutal>',
             en: 'Switch theme', zh: '切换主题',
-            hintEn: 'cyber · sweet · sunset · ocean · swiss', hintZh: 'cyber · sweet · sunset · ocean · swiss',
+            hintEn: 'cyber · sweet · sunset · ocean · swiss · brutal', hintZh: 'cyber · sweet · sunset · ocean · swiss · brutal',
             run: function (a) { return setTheme(a) ? 'theme → ' + a : 'unknown theme: ' + a; },
+        },
+        {
+            id: 'open', arg: '<target>',
+            en: 'Open a view', zh: '打开一个视图',
+            hintEn: '/open photos · /open tools · /open gamehub', hintZh: '/open photos · /open tools · /open gamehub',
+            run: function (a) {
+                if (!window.__lzxRun) return 'terminal not ready';
+                window.__lzxRun('/open ' + (a || ''));
+                return 'console ← /open ' + (a || '');
+            },
+        },
+        {
+            id: 'play', arg: '<song>',
+            en: 'Play a track', zh: '播放歌单里的歌',
+            hintEn: '/play love', hintZh: '/play love',
+            run: function (a) {
+                if (!window.__lzxRun) return 'terminal not ready';
+                window.__lzxRun('/play ' + (a || ''));
+                return 'console ← /play ' + (a || '');
+            },
         },
         {
             id: 'lang', arg: '<en|zh>',
@@ -251,14 +272,32 @@
         trimRows(hits.length);
     }
 
+    function scoreCmd(c, q) {
+        var id = String(c.id || '').toLowerCase();
+        if (id === q) return 95;
+        if (id.indexOf(q) === 0) return 78;
+        var hay = [c.id, c.en, c.zh, c.hintEn, c.hintZh].join(' ').toLowerCase();
+        return hay.indexOf(q) >= 0 ? 34 : 0;
+    }
+
     function renderSearch(q, scope) {
         q = String(q || '').trim().toLowerCase();
         var pool = (items || []).filter(function (it) { return !scope || it.k === scope; });
         if (q) {
-            hits = pool.map(function (it) { return { it: it, s: score(it, q) }; })
-                .filter(function (x) { return x.s > 0; })
+            var ih = pool.map(function (it) { return { it: it, s: score(it, q) }; })
+                .filter(function (x) { return x.s > 0; });
+            /* 搜「主题 / play / open / save」也把终端命令带出来，直接回车执行 */
+            var kh = [];
+            if (!scope) {
+                COMMANDS.forEach(function (c) {
+                    var s = scoreCmd(c, q);
+                    if (s) kh.push({ cmd: c, arg: '', s: s });
+                });
+            }
+            hits = kh.concat(ih)
                 .sort(function (a, b) { return b.s - a.s; })
-                .slice(0, 9).map(function (x) { return { it: x.it }; });
+                .slice(0, 9)
+                .map(function (x) { return x.cmd ? { cmd: x.cmd, arg: '' } : { it: x.it }; });
         } else if (scope) {
             hits = pool.slice(0, 9).map(function (it) { return { it: it }; });
         } else {
@@ -277,9 +316,16 @@
         if (!hits.length) { showEmpty(T('empty')); return; }
         hideEmpty();
         ensureRows(hits.length);
+        var zh = lang() === 'zh';
         for (var i = 0; i < hits.length; i++) {
-            var n = names(hits[i].it);
-            paintRow(i, hits[i].recent ? T('recent') : (g[hits[i].it.k] || hits[i].it.k), n.title, n.sub, i === 0);
+            if (hits[i].cmd) {
+                var c = hits[i].cmd;
+                var sub = zh ? c.zh + (c.hintZh ? ' · ' + c.hintZh : '') : c.en + (c.hintEn ? ' · ' + c.hintEn : '');
+                paintRow(i, g.cmd, '/' + c.id + (c.arg ? ' ' + c.arg : ''), sub, i === 0);
+            } else {
+                var n = names(hits[i].it);
+                paintRow(i, hits[i].recent ? T('recent') : (g[hits[i].it.k] || hits[i].it.k), n.title, n.sub, i === 0);
+            }
         }
         trimRows(hits.length);
     }
@@ -319,6 +365,11 @@
             } else if (a.type === 'game') {
                 var gm = document.querySelector('[data-gamehub-open]');
                 if (gm) gm.click(); else location.hash = '#gamehub';
+            } else if (a.type === 'photo' || a.type === 'photos') {
+                if (window.PhotosWarp) {
+                    if (a.type === 'photo' && a.v && window.PhotosWarp.openAt) window.PhotosWarp.openAt(a.v);
+                    else window.PhotosWarp.open();
+                } else location.href = 'html/photos/index.html';
             } else if (a.v === 'html/glyph/index.html' || a.v === 'html/about/about.html') {
                 /* 这两个页面已经改成站内覆盖层：能点入口就点，点不到才退回整页跳转 */
                 var trig = a.v.indexOf('glyph') > -1 ? document.querySelector('[data-glyph-open]') : document.querySelector('[data-about-open]');

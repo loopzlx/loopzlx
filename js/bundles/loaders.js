@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:loaders v7.93.41 — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:loaders v7.93.42 — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/loaders/osu.js、js/loaders/gamehub.js、js/loaders/celeste.js、js/loaders/tools.js、js/loaders/blog.js、js/loaders/frames.js */
 /* ==== js/loaders/osu.js ==== */
 /* js/loaders/osu.js —— 把 html/osu/osu.html 片段以覆盖层方式注入主页，不跳转页面
@@ -16,7 +16,7 @@
     ];
     var JSZIP = ['js/vendor/jszip.min.js'];   /* 已本地化，不再回退 CDN */
 
-    var VER = '?v=7.93.40';
+    var VER = '?v=7.93.41';
 
     /* 强制横屏模块：loader 一载入就预加载（全屏必须趁用户点击的手势内触发） */
     if (!window.MobileLandscape) {
@@ -35,7 +35,7 @@
     function loadScript(src) {
         return new Promise(function (resolve, reject) {
             var s = document.createElement('script');
-            s.src = src + '?v=7.93.40';  /* 版本号：避免浏览器拿旧的缓存脚本 */
+            s.src = src + '?v=7.93.41';  /* 版本号：避免浏览器拿旧的缓存脚本 */
             s.async = false;
             s.onload = function () { resolve(); };
             s.onerror = function () { reject(new Error('script fail: ' + src)); };
@@ -50,7 +50,7 @@
         if (document.querySelector('link[data-osu-css]')) return;
         var l = document.createElement('link');
         l.rel = 'stylesheet';
-        l.href = CSS_PATH + '?v=7.93.40';
+        l.href = CSS_PATH + '?v=7.93.41';
         l.setAttribute('data-osu-css', '1');
         document.head.appendChild(l);
     }
@@ -251,7 +251,7 @@
     function loadScript(src) {
         return new Promise(function (resolve, reject) {
             var s = document.createElement('script');
-            s.src = src + '?v=7.93.40';  /* 版本号：避免浏览器拿旧的缓存脚本 */
+            s.src = src + '?v=7.93.41';  /* 版本号：避免浏览器拿旧的缓存脚本 */
             s.async = false;
             s.onload = function () { resolve(); };
             s.onerror = function () { reject(new Error('script fail: ' + src)); };
@@ -415,7 +415,7 @@
         'js/celeste/celeste-boot.js',
         'js/celeste/celeste-editor.js'
     ];
-    var VER = '?v=7.93.40';
+    var VER = '?v=7.93.41';
 
     var loaded = false;
     var isOpen = false;
@@ -570,7 +570,7 @@
     if (!layer) return;
 
     var THEMES = ['theme-cyber', 'theme-sweet-pink', 'theme-sunset', 'theme-ocean', 'theme-paper'];
-    var CSS_HREF = 'css/tools.css?v=7.93.40';
+    var CSS_HREF = 'css/tools.css?v=7.93.41';
     var home = document.getElementById('tools-home');
     var backBtn = document.getElementById('tools-back');
     var themeBtn = document.getElementById('tools-theme');
@@ -996,6 +996,31 @@
         key: 'photos', layerId: 'photos-layer', slotId: 'photos-slot', bodyClass: 'photos-open',
         src: 'html/photos/index.html', title: 'Photographs · LOOPZLX', reloadOnChange: false, palette: false
     });
+    /* openAt(n)：打开照片墙并直接弹第 n 张（1 起始）的大图，给 ⌘K 搜索用 */
+    (function () {
+        var pw = window.PhotosWarp;
+        if (!pw) return;
+        var pending = 0;
+        function frame() { return document.querySelector('#photos-slot iframe'); }
+        function send(index) {
+            var f = frame();
+            if (!f || f.getAttribute('data-loaded') !== '1') return false;
+            try { f.contentWindow.postMessage({ type: 'lzx-photo-open', index: index }, location.origin); return true; }
+            catch (e) { return false; }
+        }
+        function flush() {
+            if (!pending) return;
+            if (send(pending)) pending = 0;
+        }
+        pw.openAt = function (index) {
+            pending = parseInt(index, 10) || 0;
+            pw.open();
+            var f = frame();
+            if (!f) return;
+            if (f.getAttribute('data-loaded') === '1') setTimeout(flush, 80);
+            else f.addEventListener('load', function () { setTimeout(flush, 140); }, { once: true });
+        };
+    })();
 
     /* 主页影像墙 / 「看全部照片」等 <a href="html/photos/index.html"> 一律在当前页开覆盖层；
        Ctrl / ⌘ / Shift 点击或中键仍按浏览器默认开新标签页（覆盖层里也有「新标签页」按钮） */

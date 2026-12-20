@@ -1,7 +1,13 @@
 {
-  "version": "7.93.41",
+  "version": "7.93.42",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.42",
+      "date": "2026-12-20",
+      "note": "搜索面板扩容：8 个作品详情、10 张照片（回车直开大图）与终端命令都能搜到；More 菜单支持键盘开合与方向键；终端 Tab 补全参数；跨页淡入过渡",
+      "noteEn": "Search palette now indexes 8 case studies, 10 photographs (Enter opens the photo) and terminal commands; More menu gains keyboard support; Tab completes command arguments; light cross-page fade"
+    },
     {
       "version": "7.93.41",
       "date": "2026-12-20",

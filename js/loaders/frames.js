@@ -157,6 +157,31 @@
         key: 'photos', layerId: 'photos-layer', slotId: 'photos-slot', bodyClass: 'photos-open',
         src: 'html/photos/index.html', title: 'Photographs · LOOPZLX', reloadOnChange: false, palette: false
     });
+    /* openAt(n)：打开照片墙并直接弹第 n 张（1 起始）的大图，给 ⌘K 搜索用 */
+    (function () {
+        var pw = window.PhotosWarp;
+        if (!pw) return;
+        var pending = 0;
+        function frame() { return document.querySelector('#photos-slot iframe'); }
+        function send(index) {
+            var f = frame();
+            if (!f || f.getAttribute('data-loaded') !== '1') return false;
+            try { f.contentWindow.postMessage({ type: 'lzx-photo-open', index: index }, location.origin); return true; }
+            catch (e) { return false; }
+        }
+        function flush() {
+            if (!pending) return;
+            if (send(pending)) pending = 0;
+        }
+        pw.openAt = function (index) {
+            pending = parseInt(index, 10) || 0;
+            pw.open();
+            var f = frame();
+            if (!f) return;
+            if (f.getAttribute('data-loaded') === '1') setTimeout(flush, 80);
+            else f.addEventListener('load', function () { setTimeout(flush, 140); }, { once: true });
+        };
+    })();
 
     /* 主页影像墙 / 「看全部照片」等 <a href="html/photos/index.html"> 一律在当前页开覆盖层；
        Ctrl / ⌘ / Shift 点击或中键仍按浏览器默认开新标签页（覆盖层里也有「新标签页」按钮） */

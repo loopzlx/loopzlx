@@ -424,6 +424,7 @@ a, button, input, .filter-btn, .theme-toggle, .lang-btn, summary { cursor: var(-
 /* 按钮与面板之间 10px 的空隙：用透明桥接住悬停，鼠标从 MORE 移到面板时不会中途收起 */
 .more-panel::before { content: ''; position: absolute; left: 0; right: 0; top: -12px; height: 12px; }
 .more-menu:hover .more-panel, .more-menu.is-open .more-panel, .more-menu:focus-within .more-panel { opacity: 1; visibility: visible; transform: none; }
+.more-menu.is-dismissed .more-panel { opacity: 0 !important; visibility: hidden !important; pointer-events: none; }
 /* 分组标题：细字 + 后面接一根渐隐细线 */
 .more-group { display: flex; align-items: center; gap: 8px; margin: 10px 0 4px; padding: 0 12px; font-size: 8.5px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: rgba(255,255,255,.36); }
 .more-group:first-child { margin-top: 2px; }
@@ -3227,4 +3228,11 @@ html.theme-brutal .gal-all:hover { color: #111; background: #ffd60a; }
   .gal-shot.g-a { aspect-ratio: 4 / 3; }
   .gal-cap, .gal-go { left: 8px; right: auto; bottom: 8px; font-size: 9px; padding: 3px 6px; }
   .gal-go { left: auto; right: 8px; }
+}
+
+/* 跨页轻过渡：支持的浏览器在整页导航时淡入淡出；不支持或 reduced-motion 时等同普通跳转 */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .18s; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
 }

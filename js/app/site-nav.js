@@ -127,9 +127,78 @@
             });
             list.dataset.rendered = '1';
         }
+        wireMore();
     }
 
-    window.LZXNav = { render: render, NAV: NAV };
+    window.LZXNav = { render: render, NAV: NAV, closeMenu: function () {} };
+
+    /* 桌面 More 菜单的键盘可达性：点击开合、↑↓ 在条目间移动、Esc 收起并回到按钮、点外面关闭 */
+    function wireMore() {
+        var btn = document.getElementById('more-btn');
+        var menu = btn && btn.closest ? btn.closest('.more-menu') : null;
+        var panel = document.getElementById('more-panel');
+        if (!btn || !menu || !panel || menu.dataset.wired) return;
+        menu.dataset.wired = '1';
+        panel.setAttribute('role', 'menu');
+        btn.setAttribute('aria-haspopup', 'true');
+        btn.setAttribute('aria-expanded', 'false');
+        function items() { return Array.prototype.slice.call(panel.querySelectorAll('.more-item')); }
+        function isOpen() { return menu.classList.contains('is-open'); }
+        function open(focusFirst) {
+            menu.classList.remove('is-dismissed');
+            menu.classList.add('is-open');
+            btn.setAttribute('aria-expanded', 'true');
+            if (focusFirst) {
+                /* 面板刚加上 is-open，visibility 过渡还没走完时 focus() 会落空，等一帧再聚焦 */
+                setTimeout(function () { var first = items()[0]; if (first && isOpen()) first.focus(); }, 30);
+            }
+        }
+        function close(focusBtn, dismiss) {
+            menu.classList.remove('is-open');
+            btn.setAttribute('aria-expanded', 'false');
+            if (dismiss) menu.classList.add('is-dismissed');
+            if (focusBtn) { try { btn.focus({ preventScroll: true }); } catch (e) { btn.focus(); } }
+        }
+        window.LZXNav.closeMenu = function () { close(false, false); };
+        btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            if (isOpen()) close(false, true);
+            else open(false);
+        });
+        /* 悬停显示不算“固定”；指针离开时清掉 Esc 留下的隐藏标记 */
+        menu.addEventListener('mouseleave', function () { menu.classList.remove('is-dismissed'); });
+        menu.addEventListener('focusin', function (e) {
+            if (e.target && e.target.id === 'more-btn' && !menu.dataset.justEsc) menu.classList.remove('is-dismissed');
+            delete menu.dataset.justEsc;
+        });
+        menu.addEventListener('keydown', function (e) {
+            var list = items();
+            if (!list.length) return;
+            if (e.key === 'Escape') {
+                e.preventDefault(); e.stopPropagation();
+                menu.dataset.justEsc = '1';   /* 先标记再聚焦按钮，否则 focusin 会把 is-dismissed 清掉 */
+                close(true, true);
+                return;
+            }
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                if (!isOpen()) { open(true); return; }
+                var i = list.indexOf(document.activeElement);
+                var next = e.key === 'ArrowDown' ? (i + 1) % list.length : (i <= 0 ? list.length - 1 : i - 1);
+                list[next].focus();
+            } else if (e.key === 'Home' || e.key === 'End') {
+                if (!isOpen()) return;
+                e.preventDefault();
+                list[e.key === 'Home' ? 0 : list.length - 1].focus();
+            }
+        });
+        panel.addEventListener('click', function (e) {
+            if (e.target.closest && e.target.closest('.more-item')) close(false, true);
+        });
+        document.addEventListener('click', function (e) {
+            if (!menu.contains(e.target)) close(false, false);
+        });
+    }
 
     /* 容器已存在就直接渲染；否则等 main.js init 里再兜底调用一次 */
     if (document.getElementById('more-panel') || document.getElementById('m-nav-list')) {

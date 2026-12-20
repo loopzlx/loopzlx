@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:core v7.93.41 — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:core v7.93.42 — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/achievements.js、js/app/site-nav.js、js/app/oauth.js、js/app/leaderboard.js、js/app/audio-player.js、js/app/main.js、js/app/gallery.js、js/app/cmdk.js */
 /* ==== js/app/achievements.js ==== */
 /* achievements.js —— 跨模块成就系统
@@ -308,9 +308,78 @@
             });
             list.dataset.rendered = '1';
         }
+        wireMore();
     }
 
-    window.LZXNav = { render: render, NAV: NAV };
+    window.LZXNav = { render: render, NAV: NAV, closeMenu: function () {} };
+
+    /* 桌面 More 菜单的键盘可达性：点击开合、↑↓ 在条目间移动、Esc 收起并回到按钮、点外面关闭 */
+    function wireMore() {
+        var btn = document.getElementById('more-btn');
+        var menu = btn && btn.closest ? btn.closest('.more-menu') : null;
+        var panel = document.getElementById('more-panel');
+        if (!btn || !menu || !panel || menu.dataset.wired) return;
+        menu.dataset.wired = '1';
+        panel.setAttribute('role', 'menu');
+        btn.setAttribute('aria-haspopup', 'true');
+        btn.setAttribute('aria-expanded', 'false');
+        function items() { return Array.prototype.slice.call(panel.querySelectorAll('.more-item')); }
+        function isOpen() { return menu.classList.contains('is-open'); }
+        function open(focusFirst) {
+            menu.classList.remove('is-dismissed');
+            menu.classList.add('is-open');
+            btn.setAttribute('aria-expanded', 'true');
+            if (focusFirst) {
+                /* 面板刚加上 is-open，visibility 过渡还没走完时 focus() 会落空，等一帧再聚焦 */
+                setTimeout(function () { var first = items()[0]; if (first && isOpen()) first.focus(); }, 30);
+            }
+        }
+        function close(focusBtn, dismiss) {
+            menu.classList.remove('is-open');
+            btn.setAttribute('aria-expanded', 'false');
+            if (dismiss) menu.classList.add('is-dismissed');
+            if (focusBtn) { try { btn.focus({ preventScroll: true }); } catch (e) { btn.focus(); } }
+        }
+        window.LZXNav.closeMenu = function () { close(false, false); };
+        btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            if (isOpen()) close(false, true);
+            else open(false);
+        });
+        /* 悬停显示不算“固定”；指针离开时清掉 Esc 留下的隐藏标记 */
+        menu.addEventListener('mouseleave', function () { menu.classList.remove('is-dismissed'); });
+        menu.addEventListener('focusin', function (e) {
+            if (e.target && e.target.id === 'more-btn' && !menu.dataset.justEsc) menu.classList.remove('is-dismissed');
+            delete menu.dataset.justEsc;
+        });
+        menu.addEventListener('keydown', function (e) {
+            var list = items();
+            if (!list.length) return;
+            if (e.key === 'Escape') {
+                e.preventDefault(); e.stopPropagation();
+                menu.dataset.justEsc = '1';   /* 先标记再聚焦按钮，否则 focusin 会把 is-dismissed 清掉 */
+                close(true, true);
+                return;
+            }
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                if (!isOpen()) { open(true); return; }
+                var i = list.indexOf(document.activeElement);
+                var next = e.key === 'ArrowDown' ? (i + 1) % list.length : (i <= 0 ? list.length - 1 : i - 1);
+                list[next].focus();
+            } else if (e.key === 'Home' || e.key === 'End') {
+                if (!isOpen()) return;
+                e.preventDefault();
+                list[e.key === 'Home' ? 0 : list.length - 1].focus();
+            }
+        });
+        panel.addEventListener('click', function (e) {
+            if (e.target.closest && e.target.closest('.more-item')) close(false, true);
+        });
+        document.addEventListener('click', function (e) {
+            if (!menu.contains(e.target)) close(false, false);
+        });
+    }
 
     /* 容器已存在就直接渲染；否则等 main.js init 里再兜底调用一次 */
     if (document.getElementById('more-panel') || document.getElementById('m-nav-list')) {
@@ -3149,9 +3218,27 @@ window.CyberAudioPlayer = (function () {
                     if (e.key === 'Tab') {
                         e.preventDefault();
                         const v = di.value.trim();
-                        if (!v.startsWith('/') || v.includes(' ')) return;
-                        const hits = Object.keys(commands).filter(k => k.startsWith(v));
-                        if (hits.length === 1) di.value = hits[0] + ' ';
+                        if (!v.startsWith('/')) return;
+                        const sp = v.indexOf(' ');
+                        if (sp < 0) {
+                            const hits = Object.keys(commands).filter(k => k.startsWith(v));
+                            if (hits.length === 1) di.value = hits[0] + ' ';
+                            else if (hits.length > 1) addLog('Match: ' + hits.join(' · '));
+                            return;
+                        }
+                        /* 参数补全：/theme、/open、/goto、/lang */
+                        const name = v.slice(0, sp);
+                        const arg = v.slice(sp + 1).toLowerCase();
+                        const SETS = {
+                            '/theme': ['cyber', 'ocean', 'sunset', 'sweet', 'paper', 'brutal'],
+                            '/open': Object.keys(OPEN_TARGETS),
+                            '/goto': ['home'].concat(Object.keys(OPEN_TARGETS)),
+                            '/lang': ['zh', 'en']
+                        };
+                        const opts = SETS[name];
+                        if (!opts) return;
+                        const hits = opts.filter(o => o.startsWith(arg));
+                        if (hits.length === 1) di.value = name + ' ' + hits[0] + ' ';
                         else if (hits.length > 1) addLog('Match: ' + hits.join(' · '));
                     }
                 });
@@ -3538,14 +3625,14 @@ window.CyberAudioPlayer = (function () {
             empty: 'No match. Try "dash", "subpixel", "ascii" — or / for commands.',
             tip: '↑↓ move · Enter open · Esc close · / commands',
             recent: 'RECENT',
-            groups: { wiki: 'WIKI', tool: 'TOOL', post: 'POST', page: 'PAGE', game: 'GAME', cmd: 'CMD' },
+            groups: { wiki: 'WIKI', tool: 'TOOL', post: 'POST', project: 'CASE', photo: 'PHOTO', page: 'PAGE', game: 'GAME', cmd: 'CMD' },
         },
         zh: {
             ph: '搜技巧、工具、文章…  输入 / 用命令',
             empty: '没有匹配，试试「冲刺」「亚像素」——或者输入 / 看命令',
             tip: '↑↓ 移动 · Enter 执行 · Esc 关闭 · / 命令',
             recent: '最近',
-            groups: { wiki: '百科', tool: '工具', post: '文章', page: '页面', game: '游戏', cmd: '命令' },
+            groups: { wiki: '百科', tool: '工具', post: '文章', project: '作品', photo: '影像', page: '页面', game: '游戏', cmd: '命令' },
         },
     };
     function lang() { try { return localStorage.getItem('lzx.lang') === 'zh' ? 'zh' : 'en'; } catch (e) { return 'en'; } }
@@ -3553,9 +3640,10 @@ window.CyberAudioPlayer = (function () {
     function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
 
     /* ---------- 命令 ---------- */
-    var THEMES = { cyber: 'theme-cyber', sweet: 'theme-sweet-pink', sunset: 'theme-sunset', ocean: 'theme-ocean', swiss: 'theme-paper', brutal: 'theme-brutal' };
+    var THEMES = { cyber: 'theme-cyber', sweet: 'theme-sweet-pink', sunset: 'theme-sunset', ocean: 'theme-ocean', swiss: 'theme-paper', paper: 'theme-paper', brutal: 'theme-brutal' };
     function setTheme(name) {
         var key = String(name || '').replace(/^theme-/, '').toLowerCase();
+        if (key === 'sweet-pink') key = 'sweet';
         var cls = THEMES[key];
         if (!cls) return false;
         if (window.CyberTheme && window.CyberTheme.set) window.CyberTheme.set(cls);
@@ -3576,10 +3664,30 @@ window.CyberAudioPlayer = (function () {
     }
     var COMMANDS = [
         {
-            id: 'theme', arg: '<cyber|sweet|sunset|ocean|swiss>',
+            id: 'theme', arg: '<cyber|sweet|sunset|ocean|swiss|brutal>',
             en: 'Switch theme', zh: '切换主题',
-            hintEn: 'cyber · sweet · sunset · ocean · swiss', hintZh: 'cyber · sweet · sunset · ocean · swiss',
+            hintEn: 'cyber · sweet · sunset · ocean · swiss · brutal', hintZh: 'cyber · sweet · sunset · ocean · swiss · brutal',
             run: function (a) { return setTheme(a) ? 'theme → ' + a : 'unknown theme: ' + a; },
+        },
+        {
+            id: 'open', arg: '<target>',
+            en: 'Open a view', zh: '打开一个视图',
+            hintEn: '/open photos · /open tools · /open gamehub', hintZh: '/open photos · /open tools · /open gamehub',
+            run: function (a) {
+                if (!window.__lzxRun) return 'terminal not ready';
+                window.__lzxRun('/open ' + (a || ''));
+                return 'console ← /open ' + (a || '');
+            },
+        },
+        {
+            id: 'play', arg: '<song>',
+            en: 'Play a track', zh: '播放歌单里的歌',
+            hintEn: '/play love', hintZh: '/play love',
+            run: function (a) {
+                if (!window.__lzxRun) return 'terminal not ready';
+                window.__lzxRun('/play ' + (a || ''));
+                return 'console ← /play ' + (a || '');
+            },
         },
         {
             id: 'lang', arg: '<en|zh>',
@@ -3772,14 +3880,32 @@ window.CyberAudioPlayer = (function () {
         trimRows(hits.length);
     }
 
+    function scoreCmd(c, q) {
+        var id = String(c.id || '').toLowerCase();
+        if (id === q) return 95;
+        if (id.indexOf(q) === 0) return 78;
+        var hay = [c.id, c.en, c.zh, c.hintEn, c.hintZh].join(' ').toLowerCase();
+        return hay.indexOf(q) >= 0 ? 34 : 0;
+    }
+
     function renderSearch(q, scope) {
         q = String(q || '').trim().toLowerCase();
         var pool = (items || []).filter(function (it) { return !scope || it.k === scope; });
         if (q) {
-            hits = pool.map(function (it) { return { it: it, s: score(it, q) }; })
-                .filter(function (x) { return x.s > 0; })
+            var ih = pool.map(function (it) { return { it: it, s: score(it, q) }; })
+                .filter(function (x) { return x.s > 0; });
+            /* 搜「主题 / play / open / save」也把终端命令带出来，直接回车执行 */
+            var kh = [];
+            if (!scope) {
+                COMMANDS.forEach(function (c) {
+                    var s = scoreCmd(c, q);
+                    if (s) kh.push({ cmd: c, arg: '', s: s });
+                });
+            }
+            hits = kh.concat(ih)
                 .sort(function (a, b) { return b.s - a.s; })
-                .slice(0, 9).map(function (x) { return { it: x.it }; });
+                .slice(0, 9)
+                .map(function (x) { return x.cmd ? { cmd: x.cmd, arg: '' } : { it: x.it }; });
         } else if (scope) {
             hits = pool.slice(0, 9).map(function (it) { return { it: it }; });
         } else {
@@ -3798,9 +3924,16 @@ window.CyberAudioPlayer = (function () {
         if (!hits.length) { showEmpty(T('empty')); return; }
         hideEmpty();
         ensureRows(hits.length);
+        var zh = lang() === 'zh';
         for (var i = 0; i < hits.length; i++) {
-            var n = names(hits[i].it);
-            paintRow(i, hits[i].recent ? T('recent') : (g[hits[i].it.k] || hits[i].it.k), n.title, n.sub, i === 0);
+            if (hits[i].cmd) {
+                var c = hits[i].cmd;
+                var sub = zh ? c.zh + (c.hintZh ? ' · ' + c.hintZh : '') : c.en + (c.hintEn ? ' · ' + c.hintEn : '');
+                paintRow(i, g.cmd, '/' + c.id + (c.arg ? ' ' + c.arg : ''), sub, i === 0);
+            } else {
+                var n = names(hits[i].it);
+                paintRow(i, hits[i].recent ? T('recent') : (g[hits[i].it.k] || hits[i].it.k), n.title, n.sub, i === 0);
+            }
         }
         trimRows(hits.length);
     }
@@ -3840,6 +3973,11 @@ window.CyberAudioPlayer = (function () {
             } else if (a.type === 'game') {
                 var gm = document.querySelector('[data-gamehub-open]');
                 if (gm) gm.click(); else location.hash = '#gamehub';
+            } else if (a.type === 'photo' || a.type === 'photos') {
+                if (window.PhotosWarp) {
+                    if (a.type === 'photo' && a.v && window.PhotosWarp.openAt) window.PhotosWarp.openAt(a.v);
+                    else window.PhotosWarp.open();
+                } else location.href = 'html/photos/index.html';
             } else if (a.v === 'html/glyph/index.html' || a.v === 'html/about/about.html') {
                 /* 这两个页面已经改成站内覆盖层：能点入口就点，点不到才退回整页跳转 */
                 var trig = a.v.indexOf('glyph') > -1 ? document.querySelector('[data-glyph-open]') : document.querySelector('[data-about-open]');

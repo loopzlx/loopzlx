@@ -85,6 +85,43 @@ try {
     }
 } catch { }
 
+/* ---------- 3.5 作品详情页（8 个 case study） ---------- */
+const PROJECTS = [
+    ['osu', 'osu! Kernel', 'osu! 内核', '四模式音游引擎 · 判定 / 皮肤 / 回放', 'Four-mode rhythm engine · timing, skins, replays'],
+    ['gamehub', 'GameHub', '游戏中心', '2048 / 贪吃蛇 / 扫雷 · WASM 加载器', '2048, Snake, Minesweeper · WASM loader'],
+    ['celeste', 'Celeste Layer', '蔚蓝复刻', '320×180 固定 60 fps 平台跳跃 + 关卡编辑器', '320×180 60 fps platformer + level editor'],
+    ['wiki', 'Celeste Wiki', '蔚蓝百科', '77 项技巧 · 帧数 · 源码佐证', '77 techniques · frame data · source evidence'],
+    ['tools', 'Tools Suite', '工具箱', '11 个本地小工具 · 网络 / 媒体 / 文字', '11 local utilities · network, media, text'],
+    ['blog', 'Blog & Notes', '博客与笔记', 'Markdown 博客 · Swiss 版式 · GitHub Issues 评论', 'Markdown blog · Swiss layout · GitHub Issues comments'],
+    ['glyph', 'Glyph Engine', '字符引擎', '24 个实时 ASCII 演示 · 视频 / 摄像头转字符', '24 live ASCII demos · video and camera to glyphs'],
+    ['save', 'Save Code', '存档码', '本地进度打包 · AES-GCM 加密 · 合并', 'Portable progress · AES-GCM · merge'],
+];
+for (const [id, en, zh, zhDesc, enDesc] of PROJECTS) {
+    items.push({
+        t: en, tz: zh, d: zhDesc, de: enDesc, k: 'project',
+        a: { type: 'url', v: 'html/projects/project.html?id=' + id },
+        x: 'project case study 作品 项目详情 ' + en + ' ' + zh + ' ' + zhDesc,
+    });
+}
+items.push(
+    { t: 'Projects', tz: '作品', d: '8 个项目的详情与实现笔记', de: 'Case studies for 8 projects', k: 'page', a: { type: 'url', v: 'html/projects/projects.html' }, x: 'projects portfolio works 作品 项目 详情 作品集' },
+);
+
+/* ---------- 3.6 照片墙（10 张，从 js/photos.js 的 PHOTOS 读标题） ---------- */
+try {
+    const ph = fs.readFileSync(path.join(ROOT, 'js/photos.js'), 'utf8');
+    let n = 0;
+    for (const m of ph.matchAll(/\['(p\d+)',\s*\d+,\s*\d+,\s*'([^']+)',\s*'([^']+)'\]/g)) {
+        n += 1;
+        items.push({
+            t: m[3], tz: m[2], d: 'Photograph · ' + m[2], de: 'Photograph on the wall',
+            k: 'photo', a: { type: 'photo', v: n },
+            x: 'photograph photo 照片 影像 照片墙 ' + m[3] + ' ' + m[2],
+        });
+    }
+    if (n) items.push({ t: 'Photographs', tz: '影像', d: '10 张照片的整屏影像墙', de: 'A full-screen wall of 10 photographs', k: 'page', a: { type: 'photos', v: 0 }, x: 'photos photographs gallery 照片 影像' });
+} catch { }
+
 /* ---------- 4. 核心页面 ---------- */
 items.push(
     { t: 'Celeste Wiki', tz: '蔚蓝百科', d: '蔚蓝技巧百科 · 77 项技巧', de: 'Celeste tech encyclopedia · 77 entries', k: 'page', a: { type: 'wiki', v: '' } },

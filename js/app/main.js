@@ -1498,9 +1498,27 @@
                     if (e.key === 'Tab') {
                         e.preventDefault();
                         const v = di.value.trim();
-                        if (!v.startsWith('/') || v.includes(' ')) return;
-                        const hits = Object.keys(commands).filter(k => k.startsWith(v));
-                        if (hits.length === 1) di.value = hits[0] + ' ';
+                        if (!v.startsWith('/')) return;
+                        const sp = v.indexOf(' ');
+                        if (sp < 0) {
+                            const hits = Object.keys(commands).filter(k => k.startsWith(v));
+                            if (hits.length === 1) di.value = hits[0] + ' ';
+                            else if (hits.length > 1) addLog('Match: ' + hits.join(' · '));
+                            return;
+                        }
+                        /* 参数补全：/theme、/open、/goto、/lang */
+                        const name = v.slice(0, sp);
+                        const arg = v.slice(sp + 1).toLowerCase();
+                        const SETS = {
+                            '/theme': ['cyber', 'ocean', 'sunset', 'sweet', 'paper', 'brutal'],
+                            '/open': Object.keys(OPEN_TARGETS),
+                            '/goto': ['home'].concat(Object.keys(OPEN_TARGETS)),
+                            '/lang': ['zh', 'en']
+                        };
+                        const opts = SETS[name];
+                        if (!opts) return;
+                        const hits = opts.filter(o => o.startsWith(arg));
+                        if (hits.length === 1) di.value = name + ' ' + hits[0] + ' ';
                         else if (hits.length > 1) addLog('Match: ' + hits.join(' · '));
                     }
                 });

@@ -494,6 +494,13 @@
         if (!EMBED || e.key !== 'Escape' || !lb.hidden) return;
         try { parent.postMessage({ type: 'lzx-overlay-close' }, location.origin); } catch (err) {}
     });
+    /* 搜索面板（⌘K）点某张照片：父页发来 1 起始的序号，直接开这张的大图 */
+    window.addEventListener('message', function (e) {
+        if (e.origin !== location.origin || !e.data || e.data.type !== 'lzx-photo-open') return;
+        var i = parseInt(e.data.index, 10) - 1;
+        if (!(i >= 0 && i < PHOTOS.length)) return;
+        cur = i; openLb(i);
+    });
     window.addEventListener('keydown', function (e) {
         if (lb.hidden) return;
         if (e.key === 'Escape') closeLb();
