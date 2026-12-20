@@ -1,6 +1,12 @@
 {
-  "version": "7.93.31",
+  "version": "7.93.32",
   "items": [
+    {
+      "version": "7.93.32",
+      "date": "2026-12-20",
+      "note": "照片墙图源加载：限并发 + 排队时跳过已判死的镜像，镜像卡住时 1.3s 即回退",
+      "noteEn": "Photo loader: capped concurrency, skip dead mirror in queue, 1.3s failover"
+    },
     {
       "version": "7.93.31",
       "date": "2026-12-20",
@@ -12,12 +18,6 @@
       "date": "2026-12-20",
       "note": "照片页：缩放改由单一合成层过渡，消除闪屏；副本懒加载与合成层瘦身；新增 3 张超分插画（共 28 张）",
       "noteEn": "Photos: single-layer zoom transition (no flicker); lazy duplicate copies; +3 upscaled artworks"
-    },
-    {
-      "version": "7.93.29",
-      "date": "2026-12-20",
-      "note": "照片页：取消手动缩放，改成移动时轻微放大、停下回弹；手机适配与性能优化（副本减半、去掉逐节点 will-change、rAF 合并绘制）",
-      "noteEn": "Photos: motion-based zoom instead of manual zoom; mobile polish + perf (fewer copies, rAF batching)"
     }
   ]
 }

@@ -1,7 +1,13 @@
 {
-  "version": "7.93.31",
+  "version": "7.93.32",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.32",
+      "date": "2026-12-20",
+      "note": "照片墙图源加载：限并发 + 排队时跳过已判死的镜像，镜像卡住时 1.3s 即回退",
+      "noteEn": "Photo loader: capped concurrency, skip dead mirror in queue, 1.3s failover"
+    },
     {
       "version": "7.93.31",
       "date": "2026-12-20",

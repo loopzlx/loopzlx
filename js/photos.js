@@ -27,8 +27,8 @@
         'https://raw.githubusercontent.com/loopzlx/photos/main/photos/',
         '../../img/photos/'
     ];
-    var HEAD_TIMEOUT = 2200, BODY_TIMEOUT = 20000;
-    var MAX_FETCH = 8;                            /* 同时只放 6 个头请求：28 张一起挤，镜像反而排队超时 */
+    var HEAD_TIMEOUT = 1300, BODY_TIMEOUT = 20000;
+    var MAX_FETCH = 6;                            /* 同时只放 6 个头请求：28 张一起挤，镜像反而排队超时 */
     var hostDead = [false, false, false], mirrorMiss = 0;
     var photoUrl = {};                            /* name -> Promise<可用地址>，一次就够 */
     var running = 0, waiters = [];
@@ -41,11 +41,6 @@
     }
     function release() { running--; var n = waiters.shift(); if (n) n(); }
 
-    function hostOrder() {
-        var o = [], i;
-        for (i = 0; i < HOSTS.length; i++) if (!hostDead[i]) o.push(i);
-        return o.length ? o : [1, 2];             /* 全判死也留条路 */
-    }
 
     function grab(url, headMs, bodyMs) {
         var ctl = window.AbortController ? new AbortController() : null;
@@ -61,6 +56,7 @@
     /* 只在原始 raw 拿不到时才没收镜像：镜像不能用时本页不再等它，避免每张图都白等 1.6s */
     function grabFrom(p, h) {
         return slot().then(function () {
+            if (hostDead[h]) { release(); throw new Error('host dead'); }   /* 排队期间被判死了，轮到它就直接跳 */
             return grab(HOSTS[h] + p.name + '.jpg', HEAD_TIMEOUT, BODY_TIMEOUT);
         }).then(function (b) {
             release();
@@ -68,20 +64,22 @@
             return URL.createObjectURL(b);
         }, function (e) {
             release();
-            if (h === 0 && ++mirrorMiss >= 8) hostDead[0] = true;
+            if (h === 0 && ++mirrorMiss >= 4) hostDead[0] = true;
             throw e;
         });
     }
 
     function photoSrc(p) {
         if (photoUrl[p.name]) return photoUrl[p.name];
-        var order = hostOrder(), chain = null;
+        var chain = null;
         if (!window.fetch || !window.URL || !URL.createObjectURL) {
             photoUrl[p.name] = Promise.resolve(HOSTS[2] + p.name + '.jpg');
             return photoUrl[p.name];
         }
-        order.forEach(function (h) {
-            chain = chain ? chain.catch(function () { return grabFrom(p, h); }) : grabFrom(p, h);
+        /* 判死是「用到那一刻」才判：排在队列里等着的图，轮到它时镜像已经被判死就跳过，不再白等一轮 */
+        [0, 1, 2].forEach(function (h) {
+            var go = function () { return grabFrom(p, h); };
+            chain = chain ? chain.catch(go) : go();
         });
         /* 三条路都断：退回站内直连（浏览器原生加载，最后一道） */
         photoUrl[p.name] = chain.catch(function () { return HOSTS[2] + p.name + '.jpg'; });
