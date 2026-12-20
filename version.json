@@ -1,7 +1,13 @@
 {
-  "version": "7.93.44",
+  "version": "7.93.45",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.45",
+      "date": "2026-12-20",
+      "note": "首页新增 Recently 三栏（最新文章/照片/更新）；作品详情新增实机截图、状态标签、相关文章与阅读量；照片墙支持 ?photo= 直达；建站实录新增照片墙文章",
+      "noteEn": "Recently strip on home; project pages get live screenshots, status pills, related posts and views; photo deep links; new build-log post"
+    },
     {
       "version": "7.93.44",
       "date": "2026-12-20",

@@ -4,7 +4,7 @@
  *   lzx-assets    图片、字体、图标      —— 跨版本保留
  *   lzx-media     音频、WASM、大体积资源 —— 跨版本保留，按条数封顶，先进先出
  */
-var CACHE = 'lzx-v7.93.44';
+var CACHE = 'lzx-v7.93.45';
 var CORE = [
   "./",
   "./admin.html",
@@ -93,6 +93,7 @@ var CORE = [
   "./data/latest.json",
   "./data/osu-classics.json",
   "./data/precache-wiki.json",
+  "./data/recent.json",
   "./data/repos.json",
   "./data/search-index.json",
   "./html/about/about.html",
@@ -146,6 +147,14 @@ var CORE = [
   "./img/projects/osu-kernel-brutal.svg",
   "./img/projects/osu-kernel-cyber.svg",
   "./img/projects/osu-kernel-light.svg",
+  "./img/projects/shots/blog.webp",
+  "./img/projects/shots/celeste.webp",
+  "./img/projects/shots/gamehub.webp",
+  "./img/projects/shots/glyph.webp",
+  "./img/projects/shots/osu.webp",
+  "./img/projects/shots/save.webp",
+  "./img/projects/shots/tools.webp",
+  "./img/projects/shots/wiki.webp",
   "./img/projects/tools-suite-cyber.svg",
   "./img/projects/tools-suite-light.svg",
   "./img/projects/wiki-brutal.svg",

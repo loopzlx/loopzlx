@@ -161,6 +161,20 @@
     </div>
 </section>
 
+<!-- Recently：最近写的一篇 / 拍的一张 / 改的一处（读 data/recent.json，构建期生成） -->
+<section id="recently" class="rc-band" aria-labelledby="rc-title">
+    <div class="rc-inner reveal">
+        <div class="rc-head">
+            <div class="rc-head-l">
+                <h2 id="rc-title" class="rc-title" data-i18n="recently">Recently</h2>
+                <span class="rc-line" aria-hidden="true"></span>
+            </div>
+            <p class="rc-sub" data-i18n="recently_sub">One recent post, one recent frame, one recent change.</p>
+        </div>
+        <div class="rc-grid" id="rc-grid"><div class="rc-empty">loading…</div></div>
+    </div>
+</section>
+
 <!-- Projects -->
 <section id="projects" class="py-20 md:py-32 px-5 sm:px-6 max-w-7xl mx-auto">
     <div class="flex flex-col md:flex-row justify-between md:items-end mb-10 md:mb-16 gap-6 reveal">
@@ -352,7 +366,7 @@
         <div class="log-head">
             <span class="log-dots" aria-hidden="true"><i></i><i></i><i></i></span>
             <span class="log-title" data-i18n="console">CONSOLE</span>
-            <span id="kernel-ver" class="log-ver">KERNEL_V7.93.44_OS</span>
+            <span id="kernel-ver" class="log-ver">KERNEL_V7.93.45_OS</span>
             <span class="log-head-mid" data-i18n="system_output">SYSTEM OUTPUT</span>
             <span id="log-mode">STABLE</span>
             <button type="button" id="log-clear" class="log-clear" data-i18n="clear">CLEAR</button>

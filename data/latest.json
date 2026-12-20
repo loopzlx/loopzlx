@@ -1,6 +1,12 @@
 {
-  "version": "7.93.44",
+  "version": "7.93.45",
   "items": [
+    {
+      "version": "7.93.45",
+      "date": "2026-12-20",
+      "note": "首页新增 Recently 三栏（最新文章/照片/更新）；作品详情新增实机截图、状态标签、相关文章与阅读量；照片墙支持 ?photo= 直达；建站实录新增照片墙文章",
+      "noteEn": "Recently strip on home; project pages get live screenshots, status pills, related posts and views; photo deep links; new build-log post"
+    },
     {
       "version": "7.93.44",
       "date": "2026-12-20",
@@ -12,12 +18,6 @@
       "date": "2026-12-20",
       "note": "去掉跨页视图过渡（慢网下会被浏览器跳过并报错），其余搜索/键盘/Tab 补全保持",
       "noteEn": "Drop the cross-document view transition (skipped with errors on slow networks); search, keyboard and Tab completion stay"
-    },
-    {
-      "version": "7.93.42",
-      "date": "2026-12-20",
-      "note": "搜索面板扩容：8 个作品详情、10 张照片（回车直开大图）与终端命令都能搜到；More 菜单支持键盘开合与方向键；终端 Tab 补全参数；跨页淡入过渡",
-      "noteEn": "Search palette now indexes 8 case studies, 10 photographs (Enter opens the photo) and terminal commands; More menu gains keyboard support; Tab completes command arguments; light cross-page fade"
     }
   ]
 }

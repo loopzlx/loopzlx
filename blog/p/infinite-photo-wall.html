@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>照片墙：一面拖不到头的墙 · LOOPZLX Blog</title>
+<meta name="description" content="十张照片、五列瀑布流、横竖两个方向无限循环：记录照片墙的分桶、接缝、拖拽惯性与分类筛选是怎么写出来的。">
+<link rel="canonical" href="https://loopzlx.vercel.app/blog/p/infinite-photo-wall.html">
+<link rel="alternate" type="application/rss+xml" title="LOOPZLX Blog" href="../feed.xml">
+<link rel="icon" href="../../assets/avatar.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LOOPZLX">
+<meta property="og:title" content="照片墙：一面拖不到头的墙">
+<meta property="og:description" content="十张照片、五列瀑布流、横竖两个方向无限循环：记录照片墙的分桶、接缝、拖拽惯性与分类筛选是怎么写出来的。">
+<meta property="og:url" content="https://loopzlx.vercel.app/blog/p/infinite-photo-wall.html">
+<meta property="og:image" content="https://loopzlx.vercel.app/blog/og/infinite-photo-wall.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="article:published_time" content="2026-12-20">
+<meta property="article:modified_time" content="2026-12-20">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="照片墙：一面拖不到头的墙">
+<meta name="twitter:description" content="十张照片、五列瀑布流、横竖两个方向无限循环：记录照片墙的分桶、接缝、拖拽惯性与分类筛选是怎么写出来的。">
+<meta name="twitter:image" content="https://loopzlx.vercel.app/blog/og/infinite-photo-wall.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"照片墙：一面拖不到头的墙","description":"十张照片、五列瀑布流、横竖两个方向无限循环：记录照片墙的分桶、接缝、拖拽惯性与分类筛选是怎么写出来的。","datePublished":"2026-12-20","dateModified":"2026-12-20","inLanguage":"zh-CN","image":"https://loopzlx.vercel.app/blog/og/infinite-photo-wall.png","url":"https://loopzlx.vercel.app/blog/p/infinite-photo-wall.html","mainEntityOfPage":"https://loopzlx.vercel.app/blog/p/infinite-photo-wall.html","author":{"@type":"Person","name":"LOOPZLX","url":"https://loopzlx.vercel.app/"},"keywords":"JavaScript, 照片墙, 交互","articleSection":"技术","relatedLink":["https://loopzlx.vercel.app/blog/p/static-site-deploy-notes.html","https://loopzlx.vercel.app/blog/p/hello-loopzlx.html"]}</script>
+<script src="../../js/blog/blog-theme-init.js"></script>
+<link rel="stylesheet" href="../../css/fonts.css">
+<link rel="stylesheet" href="../../css/style.css">
+<link rel="stylesheet" href="../../css/icons.css">
+<link rel="stylesheet" href="../../css/blog.css">
+</head>
+<body class="bl-static">
+<div class="bl-progress" id="bl-read" aria-hidden="true"></div>
+<header class="bl-top">
+  <a class="bl-brand" href="../">LOOPZLX<b>/</b>BLOG</a>
+  <nav class="bl-nav" aria-label="Blog"><a href="../">文章</a><a href="../feed.xml">RSS</a></nav>
+  <div class="bl-tools">
+    <a class="bl-btn" href="../#/post/infinite-photo-wall"><i class="fas fa-book" aria-hidden="true"></i> 阅读器</a>
+    <a class="bl-btn" href="../../load.html">← 主页</a>
+  </div>
+</header>
+<main class="bl-main">
+  <div class="bl-layout bl-layout-post">
+    <article class="bl-article">
+      <a class="bl-link" href="../">← 全部文章</a>
+      <header class="bl-ahead">
+        <div class="bl-chips"><span class="bl-chip bl-chip-cat">技术</span><span class="bl-chip">#JavaScript</span><span class="bl-chip">#照片墙</span><span class="bl-chip">#交互</span></div>
+        <h1>照片墙：一面拖不到头的墙</h1>
+        <div class="bl-meta"><time datetime="2026-12-20">2026-12-20</time><span>· 2 分钟</span><span>· zh-CN</span></div>
+      </header>
+      <div class="bl-md"><p>照片墙最初只是一个九宫格。图片一多，网格就有了尽头：滚到底、看完了、离开。后来改成现在这面可以拖着走的墙——没有轮播、没有页码，也没有边界。</p>
+<p>它完全是静态的：一个 HTML、一个 CSS、一个 JS 文件，图放在 GitHub 仓库里。下面是几个关键决定。</p>
+<h2 id="每一列都是一个循环节">每一列都是一个循环节</h2>
+<p>桌面宽度下，墙会算出「刚好铺满并溢出一列」的列数，手机上固定两列。照片按瀑布流分到最矮的那一列，顺序分配，不按行切。</p>
+<p>关键不在分桶，而在接缝。每一列的实际高度是 <code>h</code>，列内间距是 <code>gap</code>，所以这列循环一次的长度是 <code>h + gap</code>，而不是 <code>h</code>。如果少算末尾那道间距，每绕一圈就会在接缝处少掉一条缝，副本叠上三层后就是肉眼可见的错位。</p>
+<p>高度也不靠估算。图片加载、字体回流都可能让列高差几个像素；代码直接量 DOM 的 <code>getBoundingClientRect().height</code>，变化超过 0.05px 就重排副本的 <code>translateY</code>。每列先铺到比一屏高，再按周期复制几份，纵向随便拖，永远接得上。</p>
+<h2 id="横向是一个大环">横向是一个大环</h2>
+<p>横向同理：总宽 <code>Wt</code> 是列数乘以「列宽 + 间距」，整面墙首尾相接铺两份以上。初始相位把墙居中，让左右两边都咬进屏幕一点——看不到边，才会觉得它没有边。</p>
+<p>滚动不改变任何布局，只改一个相位 <code>m</code> 和纵向偏移 <code>sy</code>，然后 <code>translate3d</code> 写回 <code>#stage</code>。所以拖起来不触发布局，也不重排图片。</p>
+<h2 id="缩放交给合成器">缩放交给合成器</h2>
+<p>墙动起来时整体放大 5.5%，停下回到 1。这个放大不是每帧改 <code>scale</code>——那会让整面墙反复重绘，手机上很吃显存，也容易闪。</p>
+<p>做法是只在「开始移动 / 停下」时切换 <code>#zoom</code> 上的类，让 CSS 过渡去完成缩放；JS 每帧只做平移。一帧的成本从「重绘整墙」变成了「移动一个合成层」。</p>
+<h2 id="拖拽只认一根手指">拖拽只认一根手指</h2>
+<p>拖动、惯性、滚轮共用一个相位系统。指针事件按 <code>pointerId</code> 记，只接受第一根手指；第二根手指落下时立刻冻结，等所有手指抬起才重新开始，避免两指坐标交替覆盖导致闪屏。松手后保留一点惯性，最多滑 0.8 秒，不会拖成一秒多。</p>
+<h2 id="十张图怎么加载">十张图怎么加载</h2>
+<p>图源按顺序回退：镜像 → GitHub raw → 站内本地副本。用 <code>fetch</code> 只等响应头，最多等 1.3 秒就换下一个源；一旦开始下载正文就不再掐断。同时最多放 6 个头请求，避免一起挤在镜像上排队超时。拿到 blob 后，同一张图在多列里的副本共用一份地址，不重复下载。</p>
+<p>第二份副本在屏幕外，交给 <code>IntersectionObserver</code> 滚到附近再挂真地址，首屏少解码一半图片。</p>
+<h2 id="分类筛选不是把别的藏起来">分类筛选不是把别的藏起来</h2>
+<p>后来加了「全部 / 实拍 / 插画 / 海报」。实现上不是简单地隐藏卡片，而是把当前筛选结果当成一个新的视图数组 <code>VIEW</code>：瀑布流、补高、计数、大图序号、左右翻页都从 <code>VIEW</code> 取。</p>
+<p>这样切到「实拍」时，两列照片会重新把墙铺满，计数变成 <code>01 / 02</code>，大图说明也是 <code>01 / 2</code>；切回「全部」又是完整十张。搜索面板点某张照片时，如果它不在当前分类里，会先切回「全部」再打开——序号始终对得上。</p>
+<p>大图还支持直达：<code>?photo=p28</code> 或 <code>?open=8</code> 会直接打开对应那张，关掉大图后墙还在原地。</p>
+<h2 id="没做的事">没做的事</h2>
+<p>没有用瀑布流库，没有后端，没有轮播，也没有给照片加滤镜。十张图就按十张图写：能画出来、能拖到边、能点开看，就够了。</p>
+</div>
+      <section class="bl-series"><h2>系列 · 建站实录<small>6 篇 · 按时间顺序</small></h2><ol><li><a href="hello-loopzlx.html"><b>01</b><span>你好，LOOPZLX Blog</span></a></li><li><a href="swiss-theme-notes.html"><b>02</b><span>Swiss theme notes</span></a></li><li><a href="static-site-deploy-notes.html"><b>03</b><span>纯静态站上线实录：从 zip 到两套域名</span></a></li><li><a href="github-issues-comments.html"><b>04</b><span>评论系统：用 GitHub Issues 当数据库</span></a></li><li><a href="theme-fouc.html"><b>05</b><span>主题切换的首屏闪烁，是怎么被我治好的</span></a></li><li class="is-cur"><a href="infinite-photo-wall.html"><b>06</b><span>照片墙：一面拖不到头的墙</span></a></li></ol></section>
+      <section class="bl-rel"><h2>相关文章</h2><div class="bl-pn"><a href="static-site-deploy-notes.html"><small>技术 · 2026-12-05</small><span>纯静态站上线实录：从 zip 到两套域名</span></a><a href="theme-fouc.html"><small>技术 · 2026-12-05</small><span>主题切换的首屏闪烁，是怎么被我治好的</span></a></div></section>
+      <p class="bl-static-note">这是文章的静态全文页；<a href="../#/post/infinite-photo-wall">在阅读器里打开</a>可以看目录跳转、评论和阅读进度。</p>
+      <nav class="bl-pn" aria-label="上一篇 / 下一篇"><a href="static-site-deploy-notes.html"><small>← 上一篇</small><span>纯静态站上线实录：从 zip 到两套域名</span></a><a class="is-next" href="hello-loopzlx.html"><small>下一篇 →</small><span>你好，LOOPZLX Blog</span></a></nav>
+    </article>
+    <aside class="bl-side bl-toc-wrap"><details class="bl-toc" open><summary>目录</summary><ul><li class="l2"><a href="#每一列都是一个循环节">每一列都是一个循环节</a></li><li class="l2"><a href="#横向是一个大环">横向是一个大环</a></li><li class="l2"><a href="#缩放交给合成器">缩放交给合成器</a></li><li class="l2"><a href="#拖拽只认一根手指">拖拽只认一根手指</a></li><li class="l2"><a href="#十张图怎么加载">十张图怎么加载</a></li><li class="l2"><a href="#分类筛选不是把别的藏起来">分类筛选不是把别的藏起来</a></li><li class="l2"><a href="#没做的事">没做的事</a></li></ul></details></aside>
+  </div>
+</main>
+<footer class="bl-foot"><span>© LOOPZLX</span><span>静态站 · 评论由 GitHub Issues 提供</span><a href="#">回到顶部 ↑</a></footer>
+<script>
+/* 手机上目录本来就只占版面，先收起，点了再展开 */
+if (window.innerWidth < 900) { var dt = document.querySelector('.bl-toc'); if (dt) dt.open = false; }
+
+/* 阅读进度条 + 目录当前章节高亮（都只读滚动位置，不监听滚动事件里的布局） */
+(function () {
+  var bar = document.getElementById('bl-read');
+  var heads = [].slice.call(document.querySelectorAll('.bl-md h2[id], .bl-md h3[id]'));
+  var links = {};
+  document.querySelectorAll('.bl-toc a[href^="#"]').forEach(function (a) { links[a.getAttribute('href').slice(1)] = a; });
+  function paint() {
+    var doc = document.documentElement;
+    var max = doc.scrollHeight - window.innerHeight;
+    var y = window.scrollY || doc.scrollTop || 0;
+    if (bar) bar.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, y / max) : 0) + ')';
+    var cur = null;
+    for (var i = 0; i < heads.length; i++) if (heads[i].getBoundingClientRect().top < 120) cur = heads[i].id;
+    for (var k in links) links[k].classList.toggle('is-on', k === cur);
+  }
+  var raf = 0;
+  window.addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; paint(); }); }, { passive: true });
+  window.addEventListener('resize', paint);
+  paint();
+})();
+/* ← → 切上下篇，和目录/阅读进度互不干扰 */
+document.addEventListener('keydown', function (e) {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  var t = e.target;
+  if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/i.test(t.tagName))) return;
+  var sel = e.key === 'ArrowLeft' ? 'nav.bl-pn a:not(.is-next)' : e.key === 'ArrowRight' ? 'nav.bl-pn a.is-next' : '';
+  if (!sel) return;
+  var a = document.querySelector(sel);
+  if (a && a.getAttribute('href')) { e.preventDefault(); location.href = a.getAttribute('href'); }
+});
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('.bl-copy'); if (!b) return;
+  var code = b.closest('.bl-code').querySelector('code'); if (!code) return;
+  navigator.clipboard.writeText(code.textContent).then(function () {
+    b.textContent = 'COPIED'; setTimeout(function () { b.textContent = 'COPY'; }, 1200);
+  });
+});
+</script>
+</body>
+</html>

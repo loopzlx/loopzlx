@@ -51,6 +51,9 @@
                 year: '年份',
                 role: '角色',
                 status: '状态',
+                views: '阅读',
+                inAction: '实机画面',
+                fromBlog: '相关文章',
                 index: '作品'
             },
             en: {
@@ -70,6 +73,9 @@
                 year: 'Year',
                 role: 'Role',
                 status: 'Status',
+                views: 'Views',
+                inAction: 'In action',
+                fromBlog: 'From the blog',
                 index: 'Projects'
             }
         }
@@ -78,6 +84,7 @@
     function pad(n) { return String(n).length < 2 ? '0' + n : String(n); }
     function tr(o) { return !o ? '' : (typeof o === 'string' ? o : (o[lang] || o.en || '')); }
     function cur() { return S[page][lang] || S[page].en; }
+    function toneOf(p) { return p.tone || 'live'; }
     function esc(s) {
         return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
             return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
@@ -129,7 +136,8 @@
             return '<a class="pr-row" href="project.html?id=' + encodeURIComponent(p.id) + '">' +
                 '<span class="pr-num">' + esc(p.num) + '</span>' +
                 '<div class="pr-row-main">' +
-                    '<span class="pr-kicker">' + esc(tr(p.kicker)) + '</span>' +
+                    '<div class="pr-row-top"><span class="pr-kicker">' + esc(tr(p.kicker)) + '</span>' +
+                        '<span class="pr-status is-' + toneOf(p) + '"><i></i>' + esc(tr(p.status)) + '</span></div>' +
                     '<h2>' + esc(tr(p.title)) + '<em>' + esc(lang === 'zh' ? p.title.en : p.title.zh) + '</em></h2>' +
                     '<p>' + esc(tr(p.tagline)) + '</p>' +
                     '<div class="pr-tags">' + tags + '</div>' +
@@ -186,7 +194,8 @@
                 '<dl class="pr-meta">' +
                     '<div><dt>' + esc(c.year) + '</dt><dd>' + esc(p.year) + '</dd></div>' +
                     '<div><dt>' + esc(c.role) + '</dt><dd>' + esc(tr(p.role)) + '</dd></div>' +
-                    '<div><dt>' + esc(c.status) + '</dt><dd class="pr-live"><i></i>' + esc(tr(p.status)) + '</dd></div>' +
+                    '<div><dt>' + esc(c.status) + '</dt><dd class="pr-live is-' + toneOf(p) + '"><i></i>' + esc(tr(p.status)) + '</dd></div>' +
+                    '<div class="pr-meta-views" hidden><dt>' + esc(c.views) + '</dt><dd id="pr-views" data-project="' + esc(p.id) + '"></dd></div>' +
                 '</dl>' +
             '</header>' +
             '<figure class="pr-cover">' + coverImg(p, 'pr-cover-img') + '</figure>' +
@@ -195,8 +204,11 @@
                     '<section class="pr-sec"><h2>' + esc(c.overview) + '</h2>' +
                         (p.overview[lang] || p.overview.en).map(function (par) { return '<p>' + esc(par) + '</p>'; }).join('') +
                     '</section>' +
+                    (p.shot ? '<figure class="pr-shot"><img src="../../' + esc(p.shot) + '" alt="' + esc(tr(p.shotCap) || tr(p.title)) + '" loading="lazy" decoding="async" width="1280" height="800">' +
+                        '<figcaption><span><i></i>' + esc(c.inAction) + (tr(p.shotCap) ? ' · ' + esc(tr(p.shotCap)) : '') + '</span><em>1280 × 800</em></figcaption></figure>' : '') +
                     '<section class="pr-sec"><h2>' + esc(c.highlights) + '</h2><ol class="pr-hl">' + hlHtml + '</ol></section>' +
                     '<section class="pr-sec"><h2>' + esc(c.specs) + '</h2><dl class="pr-spec">' + specHtml + '</dl></section>' +
+                    '<div id="pr-posts"></div>' +
                 '</div>' +
                 '<aside class="pr-aside">' +
                     '<div class="pr-card pr-actions">' + ctaHtml + '</div>' +
@@ -209,6 +221,9 @@
                 '<a href="project.html?id=' + encodeURIComponent(prev.id) + '" class="pr-pn-prev"><small>← ' + esc(c.prev) + '</small><b>' + esc(tr(prev.title)) + '</b></a>' +
                 '<a href="project.html?id=' + encodeURIComponent(next.id) + '" class="pr-pn-next"><small>' + esc(c.next) + ' →</small><b>' + esc(tr(next.title)) + '</b></a>' +
             '</nav>';
+
+        initViews(p);
+        initRelated(p);
 
         var cmd = document.getElementById('pr-cmd');
         if (cmd) cmd.addEventListener('click', function () {
@@ -224,6 +239,60 @@
                 else done();
             } catch (e) { done(); }
         });
+    }
+
+    /* 阅读量：复用博客的 views 代理；失败或没有数据就整项隐藏，不显示 0 或占位 */
+    function initViews(p) {
+        var el = document.getElementById('pr-views');
+        if (!el) return;
+        var hide = function () { var box = el.closest('.pr-meta-views'); if (box) box.hidden = true; };
+        fetch('../../blog/data/config.json', { cache: 'force-cache' })
+            .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+            .then(function (cfg) {
+                var proxy = cfg && cfg.views && cfg.views.proxy;
+                if (!proxy) throw 0;
+                var slug = 'project-' + p.id;
+                return fetch(proxy + '?slugs=' + encodeURIComponent(slug), { cache: 'no-store' })
+                    .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+                    .then(function (d) {
+                        var n = d && d[slug];
+                        if (typeof n !== 'number' || n <= 0) { hide(); return; }
+                        if (!document.body.contains(el)) return;
+                        var box = el.closest('.pr-meta-views'); if (box) box.hidden = false;
+                        el.textContent = n.toLocaleString(lang === 'zh' ? 'zh-CN' : 'en-US');
+                        try {
+                            if (!sessionStorage.getItem('lzx.pjseen.' + slug)) {
+                                sessionStorage.setItem('lzx.pjseen.' + slug, '1');
+                                fetch(proxy, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ slug: slug }) }).catch(function () {});
+                            }
+                        } catch (e) {}
+                    });
+            })
+            .catch(hide);
+    }
+
+    /* 相关文章：项目可指定 slug 列表，否则退化为博客最新两篇 */
+    function initRelated(p) {
+        var holder = document.getElementById('pr-posts');
+        if (!holder) return;
+        var c = cur();
+        fetch('../../blog/data/posts.json', { cache: 'force-cache' })
+            .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+            .then(function (d) {
+                var posts = d.posts || [], picked = [];
+                if (p.posts && p.posts.length) {
+                    p.posts.forEach(function (slug) {
+                        for (var i = 0; i < posts.length; i++) if (posts[i].slug === slug) { picked.push(posts[i]); break; }
+                    });
+                }
+                if (!picked.length) picked = posts.slice(0, 2);
+                if (!picked.length || !document.body.contains(holder)) return;
+                holder.innerHTML = '<section class="pr-sec pr-posts-sec"><h2>' + esc(c.fromBlog) + '</h2><div class="pr-posts">' +
+                    picked.map(function (x) {
+                        return '<a class="pr-post" href="../../blog/p/' + encodeURIComponent(x.slug) + '.html"><small>' + esc(x.category) + ' · ' + esc(x.date) + '</small><b>' + esc(x.title) + '</b><span aria-hidden="true">↗</span></a>';
+                    }).join('') + '</div></section>';
+            })
+            .catch(function () {});
     }
 
     function render() {

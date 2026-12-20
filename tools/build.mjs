@@ -192,6 +192,25 @@ if (!fs.existsSync(path.join(ROOT, latestRel)) || rd(latestRel) !== latestStr) {
   changed.push(latestRel);
 }
 
+/* 首页 Recently：从博客索引、照片清单、最新更新各取一条，构建期合成一个小 JSON（首页不用拉整份 posts.json） */
+const recent = { post: null, photo: null, update: latest.items[0] || null };
+try {
+  const pj = JSON.parse(rd('blog/data/posts.json'));
+  const post = (pj.posts || []).filter((p) => !p.draft).sort((a, b) => String(b.date).localeCompare(String(a.date)))[0];
+  if (post) recent.post = { slug: post.slug, title: post.title, date: post.date, minutes: post.minutes, category: post.category };
+} catch (e) {}
+const photoHits = [...rd('js/photos.js').matchAll(/\['(p\d+)',\s*\d+,\s*\d+,\s*'([^']+)',\s*'([^']+)'/g)];
+if (photoHits.length) {
+  const m = photoHits[photoHits.length - 1];
+  recent.photo = { id: m[1], zh: m[2], en: m[3] };
+}
+const recentRel = 'data/recent.json';
+const recentStr = JSON.stringify(recent, null, 2) + '\n';
+if (!fs.existsSync(path.join(ROOT, recentRel)) || rd(recentRel) !== recentStr) {
+  wr(recentRel, recentStr);
+  changed.push(recentRel);
+}
+
 const sw = rd('tools/sw.template.js')
   .replace('__CACHE__', 'lzx-v' + VERSION)
   .replace('__CORE__', JSON.stringify(core, null, 2));

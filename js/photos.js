@@ -354,6 +354,14 @@
         build();
         setCount(0);
     }
+    /* 按全局序号（0 起始）开图：如果这张不在当前分类里，先切回「全部」 */
+    function openGlobal(gi) {
+        var p = PHOTOS[gi];
+        if (!p) return;
+        if (filter !== 'all' && VIEW.indexOf(p) < 0) applyFilter('all');
+        var vi = VIEW.indexOf(p);
+        if (vi >= 0) openLb(vi);
+    }
 
     /* ---------- 帧循环：惯性 + 「动起来就放大一点」 ---------- */
     function loop() {
@@ -540,10 +548,7 @@
         if (e.origin !== location.origin || !e.data || e.data.type !== 'lzx-photo-open') return;
         var gi = parseInt(e.data.index, 10) - 1;
         if (!(gi >= 0 && gi < PHOTOS.length)) return;
-        var p = PHOTOS[gi];
-        if (filter !== 'all' && VIEW.indexOf(p) < 0) applyFilter('all');
-        var vi = VIEW.indexOf(p);
-        if (vi >= 0) openLb(vi);
+        openGlobal(gi);
     });
     window.addEventListener('keydown', function (e) {
         if (lb.hidden) return;
@@ -562,4 +567,11 @@
     renderFilters();
     setCount(0);
     build();
+    /* 直达某张：?photo=p28 或 ?open=8（1 起始） */
+    (function () {
+        var q = /[?&]photo=(p\d+)/i.exec(location.search), n = /[?&]open=(\d+)/i.exec(location.search), gi = -1;
+        if (q) { for (var i = 0; i < PHOTOS.length; i++) if (PHOTOS[i].name.toLowerCase() === q[1].toLowerCase()) { gi = i; break; } }
+        else if (n) gi = parseInt(n[1], 10) - 1;
+        if (gi >= 0) setTimeout(function () { openGlobal(gi); }, 120);
+    })();
 })();

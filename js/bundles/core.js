@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:core v7.93.44 — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:core v7.93.45 — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/achievements.js、js/app/site-nav.js、js/app/oauth.js、js/app/leaderboard.js、js/app/audio-player.js、js/app/main.js、js/app/gallery.js、js/app/cmdk.js */
 /* ==== js/app/achievements.js ==== */
 /* achievements.js —— 跨模块成就系统
@@ -1826,6 +1826,8 @@ window.CyberAudioPlayer = (function () {
         updates: ['更新', 'UPDATES'],
         full_log: ['全部更新记录 ↗', 'FULL LOG ↗'],
         code_shapes_the_logic_movement: ['代码塑造逻辑，运动对抗重力。', 'Code shapes the logic. Movement defies gravity.'],
+        recently: ['最近', 'Recently'],
+        recently_sub: ['最近写的一篇、拍的一张、改的一处。', 'One recent post, one recent frame, one recent change.'],
         selected_works: ['精选作品', 'Selected Works'],
         gallery: ['影像', 'Photographs'],
         gallery_hint: ['几张精选 · 点任意一张进图片集', 'A few frames · click any to open the set'],
@@ -3077,6 +3079,57 @@ window.CyberAudioPlayer = (function () {
         window.addEventListener('lzx-language-change', () => setTimeout(paint, 220));
     }
 
+    /* 首页 Recently 三栏：文章 / 照片 / 更新，读 data/recent.json，跟着语言切换 */
+    function initRecently() {
+        const grid = $('rc-grid');
+        if (!grid) return;
+        let data = null;
+        const isZh = () => (document.documentElement.lang || 'en').indexOf('zh') === 0;
+        const dstr = (d) => d ? String(d).replace(/-/g, '.') : '';
+        function paint() {
+            if (!data) return;
+            const zh = isZh(), items = [];
+            if (data.post) items.push({
+                no: '01', kind: zh ? '文字' : 'WRITING',
+                title: data.post.title,
+                desc: zh ? (data.post.category + ' · ' + data.post.minutes + ' 分钟阅读') : (data.post.category + ' · ' + data.post.minutes + ' min read'),
+                meta: dstr(data.post.date),
+                href: 'blog/p/' + encodeURIComponent(data.post.slug) + '.html',
+                go: zh ? '阅读 ↗' : 'READ ↗'
+            });
+            if (data.photo) items.push({
+                no: '02', kind: zh ? '影像' : 'PHOTO',
+                title: zh ? data.photo.zh : data.photo.en,
+                desc: zh ? '照片墙里最新收进来的一张' : 'The newest frame on the photo wall',
+                meta: String(data.photo.id).toUpperCase(),
+                href: 'html/photos/index.html?photo=' + encodeURIComponent(data.photo.id),
+                go: zh ? '看大图 ↗' : 'VIEW ↗'
+            });
+            if (data.update) items.push({
+                no: '03', kind: zh ? '更新' : 'BUILD',
+                title: 'v' + data.update.version,
+                desc: zh ? data.update.note : (data.update.noteEn || data.update.note),
+                meta: dstr(data.update.date),
+                href: 'html/changelog/changelog.html',
+                go: zh ? '看日志 ↗' : 'LOG ↗'
+            });
+            if (!items.length) { grid.innerHTML = '<div class="rc-empty">—</div>'; return; }
+            grid.innerHTML = items.map(it =>
+                '<a class="rc-item" href="' + it.href + '">' +
+                    '<span class="rc-k"><b>' + it.no + '</b> / ' + escH(it.kind) + '</span>' +
+                    '<h3>' + escH(it.title) + '</h3>' +
+                    '<p>' + escH(it.desc) + '</p>' +
+                    '<span class="rc-meta"><span>' + escH(it.meta) + '</span><span class="rc-go">' + escH(it.go) + '</span></span>' +
+                '</a>'
+            ).join('');
+        }
+        fetch('data/recent.json', { cache: 'no-cache' })
+            .then(r => { if (!r.ok) throw 0; return r.json(); })
+            .then(d => { data = d; paint(); })
+            .catch(() => { grid.innerHTML = '<div class="rc-empty">—</div>'; });
+        window.addEventListener('lzx-language-change', () => setTimeout(paint, 220));
+    }
+
     function initMenu() {
         const toggle = $('menu-toggle'), menu = $('mobile-menu'), backdrop = $('m-backdrop');
         if (!toggle || !menu) return;
@@ -3160,6 +3213,7 @@ window.CyberAudioPlayer = (function () {
             initRadar();
             initMenu();
             initHeroLaunch();
+            initRecently();
             initTerminalBridge();
             initHotkeys();
             
