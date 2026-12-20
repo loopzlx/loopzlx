@@ -1,6 +1,12 @@
 {
-  "version": "7.93.36",
+  "version": "7.93.37",
   "items": [
+    {
+      "version": "7.93.37",
+      "date": "2026-12-20",
+      "note": "主页影像区换图：黑白人像、水下秋叶窗、紫色 HUD、黑粉 HUD、灰蓝图纸 HUD",
+      "noteEn": "Home gallery: swapped to the B/W portrait, autumn underwater window and three HUD posters"
+    },
     {
       "version": "7.93.36",
       "date": "2026-12-20",
@@ -12,12 +18,6 @@
       "date": "2026-12-20",
       "note": "More 下拉菜单重排：实底圆角面板不再透出底下的字，按钮/链接条目等宽通栏对齐，悬停有纯色兜底",
       "noteEn": "More dropdown cleanup: solid rounded panel (no bleed-through), uniform full-width rows, hover fallback"
-    },
-    {
-      "version": "7.93.34",
-      "date": "2026-12-20",
-      "note": "照片墙改为站内覆盖层（不跳页），各内嵌页与工具页均有「新标签页」入口；工具页补 favicon，压缩 p20，补全 h1",
-      "noteEn": "Photos now open in an in-page overlay; every embedded page and tool has a New tab link; favicons, p20 optimization, h1 fixes"
     }
   ]
 }

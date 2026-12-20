@@ -1,7 +1,13 @@
 {
-  "version": "7.93.36",
+  "version": "7.93.37",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.37",
+      "date": "2026-12-20",
+      "note": "主页影像区换图：黑白人像、水下秋叶窗、紫色 HUD、黑粉 HUD、灰蓝图纸 HUD",
+      "noteEn": "Home gallery: swapped to the B/W portrait, autumn underwater window and three HUD posters"
+    },
     {
       "version": "7.93.36",
       "date": "2026-12-20",
