@@ -1,7 +1,13 @@
 {
-  "version": "7.93.34",
+  "version": "7.93.35",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.35",
+      "date": "2026-12-20",
+      "note": "More 下拉菜单重排：实底圆角面板不再透出底下的字，按钮/链接条目等宽通栏对齐，悬停有纯色兜底",
+      "noteEn": "More dropdown cleanup: solid rounded panel (no bleed-through), uniform full-width rows, hover fallback"
+    },
     {
       "version": "7.93.34",
       "date": "2026-12-20",

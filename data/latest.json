@@ -1,6 +1,12 @@
 {
-  "version": "7.93.34",
+  "version": "7.93.35",
   "items": [
+    {
+      "version": "7.93.35",
+      "date": "2026-12-20",
+      "note": "More 下拉菜单重排：实底圆角面板不再透出底下的字，按钮/链接条目等宽通栏对齐，悬停有纯色兜底",
+      "noteEn": "More dropdown cleanup: solid rounded panel (no bleed-through), uniform full-width rows, hover fallback"
+    },
     {
       "version": "7.93.34",
       "date": "2026-12-20",
@@ -12,12 +18,6 @@
       "date": "2026-12-20",
       "note": "照片墙：多指手势完全惰性（第二指落下即冻结，不再互相覆盖坐标乱跳）；吞掉触控板捏合",
       "noteEn": "Photos: pinch is now inert (freeze on 2nd finger, no interleaved-pointer jumps); swallow trackpad pinch"
-    },
-    {
-      "version": "7.93.32",
-      "date": "2026-12-20",
-      "note": "照片墙图源加载：限并发 + 排队时跳过已判死的镜像，镜像卡住时 1.3s 即回退",
-      "noteEn": "Photo loader: capped concurrency, skip dead mirror in queue, 1.3s failover"
     }
   ]
 }
