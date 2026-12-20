@@ -113,9 +113,14 @@ async def main():
         # 存档码不含 token
         has = await pg.evaluate("async()=>{await new Promise(r=>setTimeout(r,200));return typeof LZXTool}")
         # —— 错误态
+        # 限流但本会话刚成功加载过：走 sessionStorage 缓存兜底，评论仍显示
         await pg.click("#bl-cm-out"); state["mode"] = "rate"
         await pg.goto(BASE + "#/post/hello-loopzlx"); await pg.goto(BASE + "#/post/github-issues-comments"); await pg.wait_for_timeout(800)
-        ok("频率限制" in await pg.inner_text("#bl-cm-msg") or "rate limit" in await pg.inner_text("#bl-cm-msg"), "限流提示")
+        ok(await pg.locator(".bl-c").count() >= 2 and await pg.evaluate("()=>Object.keys(sessionStorage).some(k=>k.indexOf('lzx.gh.cache:')===0)"), "限流时用上次缓存兜底")
+        # 没有缓存可兜时（清掉持久缓存并整页刷新，内存缓存也归零），才显示频率限制提示
+        await pg.evaluate("()=>sessionStorage.clear()")
+        await pg.reload(); await pg.wait_for_timeout(1200)
+        ok("频率限制" in await pg.inner_text("#bl-cm-msg") or "rate limit" in await pg.inner_text("#bl-cm-msg"), "限流提示（无缓存）")
         state["mode"] = "net"
         await pg.evaluate("()=>sessionStorage.clear()")
         await pg.goto(BASE + "#/post/swiss-theme-notes"); await pg.wait_for_timeout(1200)

@@ -21,6 +21,29 @@
     /* ---------- API ---------- */
     function ApiError(kind, status, extra) { var e = new Error(kind); e.kind = kind; e.status = status; e.extra = extra; return e; }
     var cache = {};
+    /* 持久兜底：匿名读 GitHub API 会被限流（403 / x-ratelimit-remaining: 0）或断网，
+       把上次成功的 GET 结果写进 sessionStorage（12 小时内有效），失败时拿它顶上，页面不再空成「加载中」 */
+    var PK = 'lzx.gh.cache:', PK_TTL = 12 * 3600 * 1000;
+    function storedGet(key) {
+        if (!key) return null;
+        try {
+            var raw = sessionStorage.getItem(PK + key);
+            if (!raw) return null;
+            var o = JSON.parse(raw);
+            if (!o || !o.v || Date.now() - o.t > PK_TTL) return null;
+            return o.v;
+        } catch (e) { return null; }
+    }
+    function storedPut(key, v) {
+        if (!key) return;
+        try { sessionStorage.setItem(PK + key, JSON.stringify({ t: Date.now(), v: v })); } catch (e) {}
+    }
+    /* 出错时优先返回持久缓存（标 stale），没有缓存再抛原错误 */
+    function fallbackOr(key, err) {
+        var fb = storedGet(key);
+        if (fb) { fb.stale = true; cache[key] = { t: Date.now(), v: fb }; return fb; }
+        throw err;
+    }
     async function gh(path, o) {
         o = o || {};
         var method = o.method || 'GET', tok = getToken();
@@ -31,20 +54,20 @@
         if (o.body) headers['Content-Type'] = 'application/json';
         var res;
         try { res = await fetch(API + path, { method: method, headers: headers, body: o.body ? JSON.stringify(o.body) : undefined, cache: 'no-store', referrerPolicy: 'no-referrer' }); }
-        catch (e) { throw ApiError('net', 0); }
+        catch (e) { return fallbackOr(key, ApiError('net', 0)); }
         if (res.status === 204) return { data: null, link: '' };
         if (!res.ok) {
             if (res.status === 401) { clearToken(); throw ApiError('auth', 401); }
             if (res.status === 403 || res.status === 429) {
                 var rem = res.headers.get('x-ratelimit-remaining'), reset = res.headers.get('x-ratelimit-reset');
-                if (rem === '0' || res.status === 429) throw ApiError('rate', res.status, reset ? new Date(reset * 1000) : null);
-                throw ApiError('perm', 403);
+                if (rem === '0' || res.status === 429) return fallbackOr(key, ApiError('rate', res.status, reset ? new Date(reset * 1000) : null));
+                return fallbackOr(key, ApiError('perm', 403));
             }
             if (res.status === 404 || res.status === 410 || res.status === 422) throw ApiError('notfound', res.status);
-            throw ApiError('other', res.status);
+            return fallbackOr(key, ApiError('other', res.status));
         }
         var v = { data: await res.json(), link: res.headers.get('link') || '' };
-        if (key) cache[key] = { t: Date.now(), v: v };
+        if (key) { cache[key] = { t: Date.now(), v: v }; storedPut(key, v); }
         else if (method !== 'GET') cache = {};
         return v;
     }

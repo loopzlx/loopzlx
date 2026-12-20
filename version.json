@@ -1,7 +1,13 @@
 {
-  "version": "7.93.38",
+  "version": "7.93.39",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.39",
+      "date": "2026-12-20",
+      "note": "一轮优化：照片墙只留 10 张真图并转 WebP；type 工具字体本地化；More 分组；首页更新只留 2 条；手机底部给播放器留位；留言板限流走缓存兜底；作品加短注",
+      "noteEn": "Polish pass: 10 real WebP photos only, local fonts for the type tool, grouped More menu, 2 updates on home, mobile player safe area, cached guestbook fallback, artwork captions"
+    },
     {
       "version": "7.93.38",
       "date": "2026-12-20",

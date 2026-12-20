@@ -1,6 +1,12 @@
 {
-  "version": "7.93.38",
+  "version": "7.93.39",
   "items": [
+    {
+      "version": "7.93.39",
+      "date": "2026-12-20",
+      "note": "一轮优化：照片墙只留 10 张真图并转 WebP；type 工具字体本地化；More 分组；首页更新只留 2 条；手机底部给播放器留位；留言板限流走缓存兜底；作品加短注",
+      "noteEn": "Polish pass: 10 real WebP photos only, local fonts for the type tool, grouped More menu, 2 updates on home, mobile player safe area, cached guestbook fallback, artwork captions"
+    },
     {
       "version": "7.93.38",
       "date": "2026-12-20",
@@ -12,12 +18,6 @@
       "date": "2026-12-20",
       "note": "主页影像区换图：黑白人像、水下秋叶窗、紫色 HUD、黑粉 HUD、灰蓝图纸 HUD",
       "noteEn": "Home gallery: swapped to the B/W portrait, autumn underwater window and three HUD posters"
-    },
-    {
-      "version": "7.93.36",
-      "date": "2026-12-20",
-      "note": "主页影像区重做：换成 5 张真实作品，编辑式拼贴版式（左大图 + 右上双图 + 右下宽条）",
-      "noteEn": "Home gallery rebuilt: five real works in an editorial mosaic instead of placeholder cards"
     }
   ]
 }

@@ -1261,7 +1261,7 @@
         });
     }
 
-    /* 首屏「最近更新」：读 version.json 的 changelog 前三条，跟着站点语言切中英 */
+    /* 首屏「最近更新」：只留最新 2 条（之前 3 条把首屏右栏撑太高），跟着站点语言切中英 */
     function initHeroLaunch() {
         const list = $('hu-list'), ver = $('hu-ver');
         if (!list) return;
@@ -1269,7 +1269,7 @@
         const isZh = () => (document.documentElement.lang || 'en').indexOf('zh') === 0;
         function paint() {
             if (!payload) return;
-            const items = (payload.items || payload.changelog || []).slice(0, 3);
+            const items = (payload.items || payload.changelog || []).slice(0, 2);
             if (!items.length) { list.innerHTML = '<li class="hu-item hu-empty">—</li>'; return; }
             const zh = isZh();
             list.innerHTML = '';

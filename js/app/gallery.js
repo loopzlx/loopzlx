@@ -6,40 +6,49 @@
     var wall = document.getElementById('gal-stage');
     if (!wall) return;
 
-    /* 顺序即版面：a 竖幅大图；b 横幅、c 竖图；d 宽条、e 窄条（格子定义见 css/style.css .gal-shot.g-*） */
+    /* 顺序即版面：a 竖幅大图；b 横幅、c 竖图；d 宽条、e 窄条（格子定义见 css/style.css .gal-shot.g-*）
+       全部为 WebP 真图；zh/en 是每张作品的一行短注 */
     var FEATURED = [
-        { id: 'p19', slot: 'a' },   /* 暗红底白枯叶 */
-        { id: 'p21', slot: 'b' },   /* 水下窗框 · 秋叶与鱼群 */
-        { id: 'p27', slot: 'c' },   /* 紫色曲面 HUD 海报 */
-        { id: 'p26', slot: 'd' },   /* SHARP INTAKE · 黑粉光线 HUD */
-        { id: 'p28', slot: 'e' }    /* 灰蓝图纸 HUD */
+        { id: 'p19', slot: 'a', zh: '枯叶', en: 'Fallen leaf' },
+        { id: 'p21', slot: 'b', zh: '窗外的秋', en: 'Autumn, through glass' },
+        { id: 'p27', slot: 'c', zh: '紫色曲面', en: 'Violet surfaces' },
+        { id: 'p26', slot: 'd', zh: '锐利进气', en: 'Sharp intake' },
+        { id: 'p28', slot: 'e', zh: '灰蓝图纸', en: 'Blueprint' }
     ];
     var HREF = 'html/photos/index.html';
 
     function isZh() { return (document.documentElement.lang || 'en').indexOf('zh') === 0; }
     function goText() { return isZh() ? '进图集 →' : 'Open set →'; }
-    function altText(i) { return (isZh() ? '精选照片 ' : 'Selected frame ') + (i + 1); }
+    function capText(item) { return isZh() ? item.zh : item.en; }
+    function altText(i) { return (isZh() ? '精选照片 ' : 'Selected frame ') + (i + 1) + ' · ' + capText(FEATURED[i]) + ' — ' + goText().replace(' →', ''); }
 
     var links = FEATURED.map(function (item, i) {
-        var name = item.id;
         var a = document.createElement('a');
         a.className = 'gal-shot g-' + item.slot;
         a.href = HREF;
         a.innerHTML = '<img alt="" width="720" height="960">' +
+            '<span class="gal-cap"><i></i><span></span></span>' +
             '<span class="gal-go"></span>';
         var img = a.querySelector('img');
-        img.src = 'img/photos/' + name + '.jpg';
-        img.alt = altText(i);
+        img.src = 'img/photos/' + item.id + '.webp';
+        var cap = a.querySelector('.gal-cap');
+        cap.querySelector('i').textContent = ('0' + (i + 1)).slice(-2);
+        cap.querySelector('span').textContent = capText(item);
         a.querySelector('.gal-go').textContent = goText();
-        a.setAttribute('aria-label', altText(i) + ' — ' + goText().replace(' →', ''));
+        img.alt = altText(i);
+        a.setAttribute('aria-label', altText(i));
         wall.appendChild(a);
         return a;
     });
 
     function relabel() {
         links.forEach(function (a, i) {
+            var item = FEATURED[i];
+            a.querySelector('.gal-cap span').textContent = capText(item);
             a.querySelector('.gal-go').textContent = goText();
-            a.querySelector('img').alt = altText(i);
+            var img = a.querySelector('img');
+            img.alt = altText(i);
+            a.setAttribute('aria-label', altText(i));
         });
     }
     window.addEventListener('lzx-language-change', relabel);

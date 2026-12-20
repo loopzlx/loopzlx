@@ -10,17 +10,29 @@
     var EMBED = /[?&]embed=1\b/.test(location.search);
     if (EMBED) document.documentElement.classList.add('is-embed');
 
+    /* 10 张真图（p19–p28），全部 WebP；p01–p18 占位图已移除。每项：[id, 宽, 高, 中文短注, 英文短注] */
     var PHOTOS = [
-        ['p19', 100, 98], ['p20', 1, 1],
-        ['p21', 1169, 730], ['p22', 1200, 1444], ['p23', 912, 461],
-        ['p24', 1086, 1448], ['p25', 1200, 960],
-        ['p26', 1400, 990], ['p27', 1400, 990], ['p28', 1400, 990],
-        ['p01', 3, 4], ['p02', 4, 5], ['p03', 2, 3], ['p04', 1, 1], ['p05', 4, 3], ['p06', 3, 4],
-        ['p07', 2, 3], ['p08', 4, 5], ['p09', 3, 4], ['p10', 4, 5], ['p11', 2, 3], ['p12', 1, 1],
-        ['p13', 4, 3], ['p14', 3, 4], ['p15', 2, 3], ['p16', 4, 5], ['p17', 3, 4], ['p18', 4, 5]
+        ['p19', 1097, 1080, '枯叶', 'Fallen leaf'],
+        ['p20', 1280, 1280, '无题人像', 'Untitled portrait'],
+        ['p21', 1169, 730,  '窗外的秋', 'Autumn, through glass'],
+        ['p22', 1200, 1444, '星夜雪山', 'Starlit ridge'],
+        ['p23', 912, 461,   '举草莓的翼女孩', 'Wings & strawberries'],
+        ['p24', 1086, 1448, '红树下的冥想', 'Under the red tree'],
+        ['p25', 1200, 960,  '月下的持剑者', 'Knight under the moon'],
+        ['p26', 1400, 990,  '锐利进气', 'Sharp intake'],
+        ['p27', 1400, 990,  '紫色曲面', 'Violet surfaces'],
+        ['p28', 1400, 990,  '灰蓝图纸', 'Blueprint']
     ].map(function (it, i) {
-        return { name: it[0], rw: it[1], rh: it[2], i: i };
+        return { name: it[0], rw: it[1], rh: it[2], zh: it[3], en: it[4], ext: '.webp', i: i };
     });
+
+    /* 页面语言：内嵌时父页会带 ?lang=zh|en；独立打开时读全站存的 lzx.lang（默认英文） */
+    function isZh() {
+        var q = /[?&]lang=([a-z-]+)/i.exec(location.search);
+        if (q) return q[1].toLowerCase().indexOf('zh') === 0;
+        try { return localStorage.getItem('lzx.lang') === 'zh'; } catch (e) { return false; }
+    }
+    function titleOf(p) { return isZh() ? p.zh : p.en; }
 
     /* ---------- 图源：镜像优先，超时/失败逐级回退 ----------
        ① gh-proxy 镜像（国内快） ② GitHub raw ③ 站内本地副本（最后兜底，GitHub 挂了也能看）
@@ -32,7 +44,7 @@
         '../../img/photos/'
     ];
     var HEAD_TIMEOUT = 1300, BODY_TIMEOUT = 20000;
-    var MAX_FETCH = 6;                            /* 同时只放 6 个头请求：28 张一起挤，镜像反而排队超时 */
+    var MAX_FETCH = 6;                            /* 同时只放 6 个头请求：图多时一起挤，镜像反而排队超时 */
     var hostDead = [false, false, false], mirrorMiss = 0;
     var photoUrl = {};                            /* name -> Promise<可用地址>，一次就够 */
     var running = 0, waiters = [];
@@ -61,7 +73,7 @@
     function grabFrom(p, h) {
         return slot().then(function () {
             if (hostDead[h]) { release(); throw new Error('host dead'); }   /* 排队期间被判死了，轮到它就直接跳 */
-            return grab(HOSTS[h] + p.name + '.jpg', HEAD_TIMEOUT, BODY_TIMEOUT);
+            return grab(HOSTS[h] + p.name + (p.ext || '.jpg'), HEAD_TIMEOUT, BODY_TIMEOUT);
         }).then(function (b) {
             release();
             if (h === 0) mirrorMiss = 0;
@@ -77,7 +89,7 @@
         if (photoUrl[p.name]) return photoUrl[p.name];
         var chain = null;
         if (!window.fetch || !window.URL || !URL.createObjectURL) {
-            photoUrl[p.name] = Promise.resolve(HOSTS[2] + p.name + '.jpg');
+            photoUrl[p.name] = Promise.resolve(HOSTS[2] + p.name + (p.ext || '.jpg'));
             return photoUrl[p.name];
         }
         /* 判死是「用到那一刻」才判：排在队列里等着的图，轮到它时镜像已经被判死就跳过，不再白等一轮 */
@@ -86,7 +98,7 @@
             chain = chain ? chain.catch(go) : go();
         });
         /* 三条路都断：退回站内直连（浏览器原生加载，最后一道） */
-        photoUrl[p.name] = chain.catch(function () { return HOSTS[2] + p.name + '.jpg'; });
+        photoUrl[p.name] = chain.catch(function () { return HOSTS[2] + p.name + (p.ext || '.jpg'); });
         return photoUrl[p.name];
     }
 
@@ -462,7 +474,8 @@
     function openLb(i) {
         var p = PHOTOS[i];
         paint(lbImg, p);
-        lbCap.textContent = ('0' + (i + 1)).slice(-2) + ' / ' + PHOTOS.length;
+        lbCap.textContent = ('0' + (i + 1)).slice(-2) + ' / ' + PHOTOS.length + ' · ' + titleOf(p);
+        lbImg.alt = titleOf(p);
         lb.hidden = false;
         setCount(i);
         document.body.style.overflow = 'hidden';

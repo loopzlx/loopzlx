@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:core v7.93.38 — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:core v7.93.39 — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/achievements.js、js/app/site-nav.js、js/app/oauth.js、js/app/leaderboard.js、js/app/audio-player.js、js/app/main.js、js/app/gallery.js、js/app/cmdk.js */
 /* ==== js/app/achievements.js ==== */
 /* achievements.js —— 跨模块成就系统
@@ -196,15 +196,22 @@
 (function () {
     'use strict';
 
+    /* 分组：More 面板 8 项按「实验室 / 阅读 / 关于」分组显示，组名也可中英切换 */
+    var GROUPS = {
+        lab:  { en: 'LAB',   zh: '实验室' },
+        read: { en: 'READ',  zh: '阅读' },
+        me:   { en: 'ABOUT', zh: '关于' }
+    };
+
     var NAV = [
-        { icon: 'fa-dice',    en: 'GameHub · osu!',          zh: '游戏中心 · osu!',  href: '#gamehub', attrs: { 'data-gamehub-open': '' } },
-        { icon: 'fa-toolbox', en: 'Tools',                   zh: '工具',           type: 'button',   attrs: { 'data-tools-open': '' } },
-        { icon: 'fa-terminal',en: 'Glyph Engine',            zh: '字符引擎',       type: 'button',   attrs: { 'data-glyph-open': '' } },
-        { icon: 'fa-book',   en: 'Blog',                     zh: '博客',           href: '#blog',    attrs: { 'data-blog-open': '' } },
-        { icon: 'fa-star',   en: 'Photographs',              zh: '影像',           type: 'button',   attrs: { 'data-photos-open': '' } },
-        { icon: 'fa-book',   en: 'Celeste Wiki',             zh: '蔚蓝百科',       href: 'html/wiki/wiki.html', target: '_blank' },
-        { icon: 'fa-user',   en: 'About me · Guestbook',     zh: '关于我 · 留言板', type: 'button',   attrs: { 'data-about-open': '' } },
-        { icon: 'fa-sliders',en: 'Console',                  zh: '控制台',         href: '#about',  attrs: { 'data-lzx-tool': 'about' } }
+        { group: 'lab',  icon: 'fa-dice',    en: 'GameHub · osu!',      zh: '游戏中心 · osu!',  href: '#gamehub', attrs: { 'data-gamehub-open': '' } },
+        { group: 'lab',  icon: 'fa-toolbox', en: 'Tools',               zh: '工具',           type: 'button',   attrs: { 'data-tools-open': '' } },
+        { group: 'lab',  icon: 'fa-terminal',en: 'Glyph Engine',        zh: '字符引擎',       type: 'button',   attrs: { 'data-glyph-open': '' } },
+        { group: 'read', icon: 'fa-book',    en: 'Blog',                zh: '博客',           href: '#blog',    attrs: { 'data-blog-open': '' } },
+        { group: 'read', icon: 'fa-star',    en: 'Photographs',         zh: '影像',           type: 'button',   attrs: { 'data-photos-open': '' } },
+        { group: 'read', icon: 'fa-book',    en: 'Celeste Wiki',        zh: '蔚蓝百科',       href: 'html/wiki/wiki.html', target: '_blank' },
+        { group: 'me',   icon: 'fa-user',    en: 'About me · Guestbook', zh: '关于我 · 留言板', type: 'button',   attrs: { 'data-about-open': '' } },
+        { group: 'me',   icon: 'fa-sliders', en: 'Console',             zh: '控制台',         href: '#about',  attrs: { 'data-lzx-tool': 'about' } }
     ];
 
     var BY_EN = {};
@@ -216,6 +223,10 @@
         document.querySelectorAll('[data-nav]').forEach(function (span) {
             var item = BY_EN[span.getAttribute('data-nav')];
             if (item) span.textContent = lang === 'zh' ? item.zh : item.en;
+        });
+        document.querySelectorAll('[data-navg]').forEach(function (span) {
+            var g = GROUPS[span.getAttribute('data-navg')];
+            if (g) span.textContent = lang === 'zh' ? g.zh : g.en;
         });
     });
 
@@ -263,16 +274,36 @@
         return el;
     }
 
+    function groupLabel(key, cls) {
+        var g = GROUPS[key];
+        var el = document.createElement('div');
+        el.className = cls;
+        el.setAttribute('role', 'presentation');
+        var span = document.createElement('span');
+        span.setAttribute('data-navg', key);
+        span.textContent = currentLang() === 'zh' ? g.zh : g.en;
+        el.appendChild(span);
+        return el;
+    }
+
     function render() {
         var panel = document.getElementById('more-panel');
         if (panel && !panel.dataset.rendered) {
-            NAV.forEach(function (item) { panel.appendChild(desktopItem(item)); });
+            var last = null;
+            NAV.forEach(function (item) {
+                if (item.group && item.group !== last) { panel.appendChild(groupLabel(item.group, 'more-group')); last = item.group; }
+                panel.appendChild(desktopItem(item));
+            });
             panel.dataset.rendered = '1';
         }
 
         var list = document.getElementById('m-nav-list');
         if (list && !list.dataset.rendered) {
-            NAV.forEach(function (item) { list.appendChild(mobileItem(item)); });
+            var lastM = null;
+            NAV.forEach(function (item) {
+                if (item.group && item.group !== lastM) { list.appendChild(groupLabel(item.group, 'm-nav-group')); lastM = item.group; }
+                list.appendChild(mobileItem(item));
+            });
             list.dataset.rendered = '1';
         }
     }
@@ -2879,7 +2910,7 @@ window.CyberAudioPlayer = (function () {
         });
     }
 
-    /* 首屏「最近更新」：读 version.json 的 changelog 前三条，跟着站点语言切中英 */
+    /* 首屏「最近更新」：只留最新 2 条（之前 3 条把首屏右栏撑太高），跟着站点语言切中英 */
     function initHeroLaunch() {
         const list = $('hu-list'), ver = $('hu-ver');
         if (!list) return;
@@ -2887,7 +2918,7 @@ window.CyberAudioPlayer = (function () {
         const isZh = () => (document.documentElement.lang || 'en').indexOf('zh') === 0;
         function paint() {
             if (!payload) return;
-            const items = (payload.items || payload.changelog || []).slice(0, 3);
+            const items = (payload.items || payload.changelog || []).slice(0, 2);
             if (!items.length) { list.innerHTML = '<li class="hu-item hu-empty">—</li>'; return; }
             const zh = isZh();
             list.innerHTML = '';
@@ -3360,40 +3391,49 @@ window.CyberAudioPlayer = (function () {
     var wall = document.getElementById('gal-stage');
     if (!wall) return;
 
-    /* 顺序即版面：a 竖幅大图；b 横幅、c 竖图；d 宽条、e 窄条（格子定义见 css/style.css .gal-shot.g-*） */
+    /* 顺序即版面：a 竖幅大图；b 横幅、c 竖图；d 宽条、e 窄条（格子定义见 css/style.css .gal-shot.g-*）
+       全部为 WebP 真图；zh/en 是每张作品的一行短注 */
     var FEATURED = [
-        { id: 'p19', slot: 'a' },   /* 暗红底白枯叶 */
-        { id: 'p21', slot: 'b' },   /* 水下窗框 · 秋叶与鱼群 */
-        { id: 'p27', slot: 'c' },   /* 紫色曲面 HUD 海报 */
-        { id: 'p26', slot: 'd' },   /* SHARP INTAKE · 黑粉光线 HUD */
-        { id: 'p28', slot: 'e' }    /* 灰蓝图纸 HUD */
+        { id: 'p19', slot: 'a', zh: '枯叶', en: 'Fallen leaf' },
+        { id: 'p21', slot: 'b', zh: '窗外的秋', en: 'Autumn, through glass' },
+        { id: 'p27', slot: 'c', zh: '紫色曲面', en: 'Violet surfaces' },
+        { id: 'p26', slot: 'd', zh: '锐利进气', en: 'Sharp intake' },
+        { id: 'p28', slot: 'e', zh: '灰蓝图纸', en: 'Blueprint' }
     ];
     var HREF = 'html/photos/index.html';
 
     function isZh() { return (document.documentElement.lang || 'en').indexOf('zh') === 0; }
     function goText() { return isZh() ? '进图集 →' : 'Open set →'; }
-    function altText(i) { return (isZh() ? '精选照片 ' : 'Selected frame ') + (i + 1); }
+    function capText(item) { return isZh() ? item.zh : item.en; }
+    function altText(i) { return (isZh() ? '精选照片 ' : 'Selected frame ') + (i + 1) + ' · ' + capText(FEATURED[i]) + ' — ' + goText().replace(' →', ''); }
 
     var links = FEATURED.map(function (item, i) {
-        var name = item.id;
         var a = document.createElement('a');
         a.className = 'gal-shot g-' + item.slot;
         a.href = HREF;
         a.innerHTML = '<img alt="" width="720" height="960">' +
+            '<span class="gal-cap"><i></i><span></span></span>' +
             '<span class="gal-go"></span>';
         var img = a.querySelector('img');
-        img.src = 'img/photos/' + name + '.jpg';
-        img.alt = altText(i);
+        img.src = 'img/photos/' + item.id + '.webp';
+        var cap = a.querySelector('.gal-cap');
+        cap.querySelector('i').textContent = ('0' + (i + 1)).slice(-2);
+        cap.querySelector('span').textContent = capText(item);
         a.querySelector('.gal-go').textContent = goText();
-        a.setAttribute('aria-label', altText(i) + ' — ' + goText().replace(' →', ''));
+        img.alt = altText(i);
+        a.setAttribute('aria-label', altText(i));
         wall.appendChild(a);
         return a;
     });
 
     function relabel() {
         links.forEach(function (a, i) {
+            var item = FEATURED[i];
+            a.querySelector('.gal-cap span').textContent = capText(item);
             a.querySelector('.gal-go').textContent = goText();
-            a.querySelector('img').alt = altText(i);
+            var img = a.querySelector('img');
+            img.alt = altText(i);
+            a.setAttribute('aria-label', altText(i));
         });
     }
     window.addEventListener('lzx-language-change', relabel);

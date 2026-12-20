@@ -15,15 +15,22 @@
 (function () {
     'use strict';
 
+    /* 分组：More 面板 8 项按「实验室 / 阅读 / 关于」分组显示，组名也可中英切换 */
+    var GROUPS = {
+        lab:  { en: 'LAB',   zh: '实验室' },
+        read: { en: 'READ',  zh: '阅读' },
+        me:   { en: 'ABOUT', zh: '关于' }
+    };
+
     var NAV = [
-        { icon: 'fa-dice',    en: 'GameHub · osu!',          zh: '游戏中心 · osu!',  href: '#gamehub', attrs: { 'data-gamehub-open': '' } },
-        { icon: 'fa-toolbox', en: 'Tools',                   zh: '工具',           type: 'button',   attrs: { 'data-tools-open': '' } },
-        { icon: 'fa-terminal',en: 'Glyph Engine',            zh: '字符引擎',       type: 'button',   attrs: { 'data-glyph-open': '' } },
-        { icon: 'fa-book',   en: 'Blog',                     zh: '博客',           href: '#blog',    attrs: { 'data-blog-open': '' } },
-        { icon: 'fa-star',   en: 'Photographs',              zh: '影像',           type: 'button',   attrs: { 'data-photos-open': '' } },
-        { icon: 'fa-book',   en: 'Celeste Wiki',             zh: '蔚蓝百科',       href: 'html/wiki/wiki.html', target: '_blank' },
-        { icon: 'fa-user',   en: 'About me · Guestbook',     zh: '关于我 · 留言板', type: 'button',   attrs: { 'data-about-open': '' } },
-        { icon: 'fa-sliders',en: 'Console',                  zh: '控制台',         href: '#about',  attrs: { 'data-lzx-tool': 'about' } }
+        { group: 'lab',  icon: 'fa-dice',    en: 'GameHub · osu!',      zh: '游戏中心 · osu!',  href: '#gamehub', attrs: { 'data-gamehub-open': '' } },
+        { group: 'lab',  icon: 'fa-toolbox', en: 'Tools',               zh: '工具',           type: 'button',   attrs: { 'data-tools-open': '' } },
+        { group: 'lab',  icon: 'fa-terminal',en: 'Glyph Engine',        zh: '字符引擎',       type: 'button',   attrs: { 'data-glyph-open': '' } },
+        { group: 'read', icon: 'fa-book',    en: 'Blog',                zh: '博客',           href: '#blog',    attrs: { 'data-blog-open': '' } },
+        { group: 'read', icon: 'fa-star',    en: 'Photographs',         zh: '影像',           type: 'button',   attrs: { 'data-photos-open': '' } },
+        { group: 'read', icon: 'fa-book',    en: 'Celeste Wiki',        zh: '蔚蓝百科',       href: 'html/wiki/wiki.html', target: '_blank' },
+        { group: 'me',   icon: 'fa-user',    en: 'About me · Guestbook', zh: '关于我 · 留言板', type: 'button',   attrs: { 'data-about-open': '' } },
+        { group: 'me',   icon: 'fa-sliders', en: 'Console',             zh: '控制台',         href: '#about',  attrs: { 'data-lzx-tool': 'about' } }
     ];
 
     var BY_EN = {};
@@ -35,6 +42,10 @@
         document.querySelectorAll('[data-nav]').forEach(function (span) {
             var item = BY_EN[span.getAttribute('data-nav')];
             if (item) span.textContent = lang === 'zh' ? item.zh : item.en;
+        });
+        document.querySelectorAll('[data-navg]').forEach(function (span) {
+            var g = GROUPS[span.getAttribute('data-navg')];
+            if (g) span.textContent = lang === 'zh' ? g.zh : g.en;
         });
     });
 
@@ -82,16 +93,36 @@
         return el;
     }
 
+    function groupLabel(key, cls) {
+        var g = GROUPS[key];
+        var el = document.createElement('div');
+        el.className = cls;
+        el.setAttribute('role', 'presentation');
+        var span = document.createElement('span');
+        span.setAttribute('data-navg', key);
+        span.textContent = currentLang() === 'zh' ? g.zh : g.en;
+        el.appendChild(span);
+        return el;
+    }
+
     function render() {
         var panel = document.getElementById('more-panel');
         if (panel && !panel.dataset.rendered) {
-            NAV.forEach(function (item) { panel.appendChild(desktopItem(item)); });
+            var last = null;
+            NAV.forEach(function (item) {
+                if (item.group && item.group !== last) { panel.appendChild(groupLabel(item.group, 'more-group')); last = item.group; }
+                panel.appendChild(desktopItem(item));
+            });
             panel.dataset.rendered = '1';
         }
 
         var list = document.getElementById('m-nav-list');
         if (list && !list.dataset.rendered) {
-            NAV.forEach(function (item) { list.appendChild(mobileItem(item)); });
+            var lastM = null;
+            NAV.forEach(function (item) {
+                if (item.group && item.group !== lastM) { list.appendChild(groupLabel(item.group, 'm-nav-group')); lastM = item.group; }
+                list.appendChild(mobileItem(item));
+            });
             list.dataset.rendered = '1';
         }
     }
