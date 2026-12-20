@@ -4,7 +4,7 @@
  *   lzx-assets    图片、字体、图标      —— 跨版本保留
  *   lzx-media     音频、WASM、大体积资源 —— 跨版本保留，按条数封顶，先进先出
  */
-var CACHE = 'lzx-v7.93.21';
+var CACHE = 'lzx-v7.93.22';
 var CORE = [
   "./",
   "./admin.html",
@@ -133,6 +133,7 @@ var CORE = [
   "./img/photos/p16.jpg",
   "./img/photos/p17.jpg",
   "./img/photos/p18.jpg",
+  "./img/photos/p20.jpg",
   "./img/projects/celeste-layer-brutal.svg",
   "./img/projects/celeste-layer-cyber.svg",
   "./img/projects/celeste-layer-light.svg",

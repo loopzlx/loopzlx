@@ -1,7 +1,13 @@
 {
-  "version": "7.93.21",
+  "version": "7.93.22",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.22",
+      "date": "2026-12-20",
+      "note": "照片集支持纵向无缝循环（每列首尾相接），拖到底也不会看到尽头；顺手把你发的两张照片排进最前面",
+      "noteEn": "Photo set now loops seamlessly on the vertical axis (each column wraps into itself); the two uploaded shots are placed first"
+    },
     {
       "version": "7.93.21",
       "date": "2026-12-19",
