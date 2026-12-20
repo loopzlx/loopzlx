@@ -1,6 +1,12 @@
 {
-  "version": "7.93.26",
+  "version": "7.93.27",
   "items": [
+    {
+      "version": "7.93.27",
+      "date": "2026-12-20",
+      "note": "照片集新增 2 张插画（红叶古树 / 焰发骑士），共 25 张",
+      "noteEn": "Photos: add 2 illustrations (scarlet tree / flame knight)"
+    },
     {
       "version": "7.93.26",
       "date": "2026-12-20",
@@ -12,12 +18,6 @@
       "date": "2026-12-20",
       "note": "照片墙：横向循环接缝补齐，列间距统一",
       "noteEn": "Photos wall: uniform horizontal gutters across loop seam"
-    },
-    {
-      "version": "7.93.24",
-      "date": "2026-12-20",
-      "note": "照片墙：修掉无限循环时卡片重叠/贴死，接缝间距补齐",
-      "noteEn": "Photos wall: fix card overlap at infinite-loop seams"
     }
   ]
 }
