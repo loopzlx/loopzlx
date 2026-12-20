@@ -1,7 +1,13 @@
 {
-  "version": "7.93.46",
+  "version": "7.93.47",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.47",
+      "date": "2026-12-20",
+      "note": "照片墙 p23 改标为《蔚蓝》（Celeste）玛德琳插画并更新描述",
+      "noteEn": "Photo p23 relabeled as a Celeste illustration of Madeline"
+    },
     {
       "version": "7.93.46",
       "date": "2026-12-20",

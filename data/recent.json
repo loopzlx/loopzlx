@@ -12,9 +12,9 @@
     "en": "Blueprint"
   },
   "update": {
-    "version": "7.93.46",
+    "version": "7.93.47",
     "date": "2026-12-20",
-    "note": "项目独立分享页与 OG 图；博客首页建站实录系列入口；照片灯箱信息层与 ?photo= 复制链接；音乐唱片架与方形播放条；六主题对比度与打印样式；新成就「四种目光 / 连载读完 / 全线浏览」",
-    "noteEn": "Standalone project share pages with OG images; build-log series index on blog; photo lightbox metadata and copy link; music record shelf and square player bar; contrast and print styles; three new achievements"
+    "note": "照片墙 p23 改标为《蔚蓝》（Celeste）玛德琳插画并更新描述",
+    "noteEn": "Photo p23 relabeled as a Celeste illustration of Madeline"
   }
 }
