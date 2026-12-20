@@ -3230,9 +3230,3 @@ html.theme-brutal .gal-all:hover { color: #111; background: #ffd60a; }
   .gal-go { left: auto; right: 8px; }
 }
 
-/* 跨页轻过渡：支持的浏览器在整页导航时淡入淡出；不支持或 reduced-motion 时等同普通跳转 */
-@view-transition { navigation: auto; }
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: .18s; }
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
-}

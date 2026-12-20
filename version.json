@@ -1,7 +1,13 @@
 {
-  "version": "7.93.42",
+  "version": "7.93.43",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.43",
+      "date": "2026-12-20",
+      "note": "去掉跨页视图过渡（慢网下会被浏览器跳过并报错），其余搜索/键盘/Tab 补全保持",
+      "noteEn": "Drop the cross-document view transition (skipped with errors on slow networks); search, keyboard and Tab completion stay"
+    },
     {
       "version": "7.93.42",
       "date": "2026-12-20",
