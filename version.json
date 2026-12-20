@@ -1,7 +1,13 @@
 {
-  "version": "7.93.22",
+  "version": "7.93.23",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.23",
+      "date": "2026-12-20",
+      "note": "照片集改成二维无缝循环：横向整墙首尾相接、纵向每列按真实列高接续（列高改为量测，不再有 1px 累积错位/重叠）；手机两列刚好铺满",
+      "noteEn": "Photo set is now a seamless 2D loop: horizontal wrap by wall width, vertical wrap by measured column height (no drift/overlap); mobile fits exactly two columns"
+    },
     {
       "version": "7.93.22",
       "date": "2026-12-20",

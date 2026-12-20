@@ -1,5 +1,7 @@
 /* 照片墙交互：拖动平移 + 惯性 + 滚轮平移 / Ctrl+滚轮缩放 + 点开大图
-   纵向无限：每一列各自首尾相接（按本列高度取模），怎么往上拖都没有尽头、也不会露出缝
+   两个方向都无限：横向上整面墙按「总宽 Wt」首尾相接，纵向每一列按「本列高度 h」首尾相接
+   —— 拖到哪都不会露出边界、也不会看到尽头。列高用真实布局量出来（offsetHeight），
+   不做浮点累加，所以副本之间不会有 1px 级错位、更不会重叠。
    图片清单在 PHOTOS 里，换照片时改这个数组（或替换 img/photos/ 下同名文件）即可 */
 (function () {
     var PHOTOS = [
@@ -11,7 +13,7 @@
         return { src: '../../img/photos/' + it[0] + '.jpg', rw: it[1], rh: it[2], i: i };
     });
 
-    var MIN_SCALE = 0.62, MAX_SCALE = 1.8;
+    var MIN_SCALE = 0.72, MAX_SCALE = 1.8;
 
     var wall = document.getElementById('wall');
     var stage = document.getElementById('stage');
@@ -26,9 +28,14 @@
     });
     var lbCap = document.getElementById('lb-cap');
 
-    var tx = 0, ty = 0, scale = 1, wallW = 0, wallH = 0, cols_ = [];
+    /* m：横向循环相位（屏幕 px，0 ≤ m < P）　sy：纵向滚动量（未缩放 px，各列按自己高度取模） */
+    var m = 0, sy = 0, scale = 1;
+    var Wt = 0, step = 0, colW = 0, gap = 0, colsN = 0, maxH = 0;
+    var cols_ = [];
     var vx = 0, vy = 0, raf = null, dragging = false, captured = false, moved = 0, lastX = 0, lastY = 0, lastT = 0, cur = 0;
     var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+    function mod(v, n) { return ((v % n) + n) % n; }
 
     /* ---------- 一张卡 ---------- */
     function makeCard(p) {
@@ -41,8 +48,9 @@
         img.width = p.rw * 100;
         img.height = p.rh * 100;
         img.alt = '';
-        img.loading = p.i < 6 ? 'eager' : 'lazy';
+        img.loading = 'eager';
         img.decoding = 'async';
+        img.draggable = false;
         /* 偶发拉图失败（HTTP/2 抖动、图多）时补一次，避免出现空卡 */
         img.addEventListener('error', function () {
             if (img.dataset.retry) return;
@@ -55,52 +63,82 @@
         return btn;
     }
 
-    /* ---------- 布局：等高列 + 最短列填充，每列首尾相接 ---------- */
+    /* ---------- 一列：先量真实高度，再按高度铺副本 ---------- */
+    function addColumn(items, left) {
+        var wrap = document.createElement('div');
+        wrap.className = 'colwrap';
+        wrap.style.left = left + 'px';
+
+        var first = document.createElement('div');
+        first.className = 'col';
+        items.forEach(function (p) { first.appendChild(makeCard(p)); });
+        wrap.appendChild(first);
+        stage.appendChild(wrap);
+
+        /* 关键：用真实布局高度，别用估算值——估算差 1px，副本叠三层就是看得见的错位 */
+        var h = first.offsetHeight || 1;
+
+        /* 份数：缩到最小时首尾也接得上（不用多，多一份就是多一批 DOM） */
+        var need = (window.innerHeight / MIN_SCALE) + 16;
+        var copiesY = Math.max(2, Math.min(4, Math.ceil(need / h) + 1));
+        for (var k = 1; k < copiesY; k++) {
+            var col = document.createElement('div');
+            col.className = 'col';
+            col.style.transform = 'translateY(' + (h * k).toFixed(1) + 'px)';
+            col.setAttribute('aria-hidden', 'true');
+            items.forEach(function (p) {
+                var c = makeCard(p);
+                c.tabIndex = -1;
+                c.querySelector('img').alt = '';
+                col.appendChild(c);
+            });
+            wrap.appendChild(col);
+        }
+
+        cols_.push({ el: wrap, h: h, left: left });
+        return h;
+    }
+
+    /* ---------- 布局 ---------- */
     function build() {
         var vw = window.innerWidth, vh = window.innerHeight;
         var narrow = vw <= 720;
-        var colW = narrow ? Math.round((vw - 40) / 2) : Math.round(Math.min(285, Math.max(210, vw * 0.185)));
-        var gap = narrow ? 14 : Math.round(colW * 0.19);
+        /* 手机上两列刚好铺满整宽（Wt = 屏宽），横向循环的接缝正好落在屏幕外 */
+        gap = narrow ? 14 : 0;
+        colW = narrow ? Math.round((vw - gap) / 2) : Math.round(Math.min(285, Math.max(210, vw * 0.185)));
+        if (!narrow) gap = Math.round(colW * 0.19);
         /* 列数取「刚好铺满并溢出一点」，让照片在左右两边咬边，墙才像没边 */
-        var cols = narrow ? 2 : Math.max(3, Math.ceil((vw + gap) / (colW + gap)));
+        colsN = narrow ? 2 : Math.max(3, Math.ceil((vw + gap) / (colW + gap)));
+        step = colW + gap;
+        Wt = colsN * colW + (colsN - 1) * gap;
 
         stage.style.setProperty('--col', colW + 'px');
         stage.style.setProperty('--gap', gap + 'px');
         stage.innerHTML = '';
         cols_ = [];
 
-        /* 先把照片分到最短的那一列 */
+        /* 先把照片分到最矮的那一列（瀑布流） */
         var buckets = [], heights = [];
-        for (var c = 0; c < cols; c++) { buckets.push([]); heights.push(0); }
+        for (var c = 0; c < colsN; c++) { buckets.push([]); heights.push(0); }
         PHOTOS.forEach(function (p) {
             var k = heights.indexOf(Math.min.apply(null, heights));
             buckets[k].push(p);
             heights[k] += colW * p.rh / p.rw + gap;
         });
 
-        wallW = cols * colW + (cols - 1) * gap;
-        wallH = Math.max.apply(null, heights) - gap;
-        stage.style.width = wallW + 'px';
-        stage.style.height = wallH + 'px';
+        /* 横向份数：缩到最小时一屏也要铺满，再留一份当接缝 */
+        var copiesX = Math.max(2, Math.min(4, Math.ceil(vw / (Wt * MIN_SCALE)) + 1));
 
-        buckets.forEach(function (items, c) {
-            var h = heights[c] - gap;
-            var wrapEl = document.createElement('div');
-            wrapEl.className = 'colwrap';
-            wrapEl.style.left = (c * (colW + gap)) + 'px';
-
-            /* 份数：缩到最小时，首尾也要接得上 */
-            var copies = Math.max(2, Math.min(4, Math.ceil(vh / (MIN_SCALE * Math.max(1, h))) + 1));
-            for (var k = 0; k < copies; k++) {
-                var col = document.createElement('div');
-                col.className = 'col';
-                if (k) col.style.transform = 'translateY(' + (h * k) + 'px)';
-                items.forEach(function (p) { col.appendChild(makeCard(p)); });
-                wrapEl.appendChild(col);
+        maxH = 0;
+        for (var kx = 0; kx < copiesX; kx++) {
+            for (var c2 = 0; c2 < colsN; c2++) {
+                var h = addColumn(buckets[c2], kx * Wt + c2 * step);
+                if (h > maxH) maxH = h;
             }
-            stage.appendChild(wrapEl);
-            cols_.push({ el: wrapEl, h: h });
-        });
+        }
+
+        stage.style.width = (copiesX * Wt) + 'px';
+        stage.style.height = maxH + 'px';
 
         /* 图多时偶有请求被掐断（不报错也不完成），两次兜底补拉，免得留空卡 */
         [1200, 3500].forEach(function (delay) {
@@ -114,30 +152,22 @@
             }, delay);
         });
 
-        /* 初始：水平居中，从墙顶开始看 */
-        tx = (vw - wallW * scale) / 2;
-        ty = 0;
-        clamp(true);
+        /* 初始：整墙左右各溢出一半余量（照片咬边），纵向从顶开始 */
+        m = Math.max(0, (Wt * scale - vw) / 2);
+        sy = 0;
         apply();
     }
 
-    /* ---------- 边界：横向留着一点溢出就好，纵向交给每列自己循环 ---------- */
-    function clamp(hard) {
-        var vw = window.innerWidth;
-        var w = wallW * scale;
-        var pad = hard ? 0 : 80;
-        if (w <= vw) tx = (vw - w) / 2;
-        else tx = Math.min(pad, Math.max(vw - w - pad, tx));
-    }
-
     function apply() {
-        var yu = ty / scale;                       /* 换算回未缩放坐标，再按各列高度取模 */
-        cols_.forEach(function (w) {
-            var y = yu % w.h;
-            if (y > 0) y -= w.h;
-            w.el.style.transform = 'translateY(' + y.toFixed(2) + 'px)';
-        });
-        stage.style.transform = 'translate3d(' + tx.toFixed(2) + 'px,0,0) scale(' + scale.toFixed(4) + ')';
+        var P = Wt * scale;
+        m = mod(m, P);
+        stage.style.transform = 'translate3d(' + (-m).toFixed(2) + 'px,0,0) scale(' + scale.toFixed(4) + ')';
+        for (var i = 0; i < cols_.length; i++) {
+            var c = cols_[i];
+            var y = -mod(sy, c.h);
+            if (y > -0.01 && y < 0) y = 0;
+            c.el.style.transform = 'translateY(' + y.toFixed(2) + 'px)';
+        }
     }
 
     function setCount(i) {
@@ -150,10 +180,8 @@
         if (reduced) return;
         vx *= 0.93; vy *= 0.93;
         if (Math.abs(vx) < 0.08 && Math.abs(vy) < 0.08) { raf = null; return; }
-        tx += vx; ty += vy;
-        var bx = tx;
-        clamp(false); apply();
-        if (bx !== tx) vx = 0;
+        m -= vx; sy -= vy;
+        apply();
         raf = requestAnimationFrame(glide);
     }
 
@@ -179,8 +207,8 @@
         var now = performance.now(), dt = Math.max(1, now - lastT);
         lastT = now;
         vx = dx / dt * 16; vy = dy / dt * 16;
-        tx += dx; ty += dy;
-        clamp(false); apply();
+        m -= dx; sy -= dy;
+        apply();
     });
 
     function endDrag() {
@@ -193,22 +221,35 @@
     wall.addEventListener('pointerup', endDrag);
     wall.addEventListener('pointercancel', endDrag);
 
-    /* ---------- 滚轮：默认平移，Ctrl/⌘ 缩放 ---------- */
+    /* ---------- 滚轮：默认平移，Ctrl/⌘ 缩放（以光标为锚点） ---------- */
+    function zoomAt(next, cx, cy) {
+        if (next === scale) return;
+        /* 横向：保持光标下的那一点不动 */
+        var P0 = Wt * scale;
+        var xContent = (cx + m) / scale;
+        /* 纵向：找到光标所在的那一列，用它的当前偏移把光标下的内容钉住 */
+        var xc = (cx + m) / scale;                        /* 屏幕 → 内容坐标 */
+        var kx = Math.floor(xc / Wt);
+        var ci = Math.max(0, Math.min(colsN - 1, Math.floor((xc - kx * Wt) / step)));
+        var h = cols_[ci] ? cols_[ci].h : maxH;
+        var yOffset = -mod(sy, h);
+        var yContent = (cy - yOffset) / scale;
+
+        scale = next;
+        var P1 = Wt * scale;
+        m = mod(xContent * scale - cx, P1);
+        var yNew = cy - yContent * scale;
+        sy = -yNew;
+    }
+
     wall.addEventListener('wheel', function (e) {
         e.preventDefault();
         if (e.ctrlKey || e.metaKey) {
             var k = Math.exp(-e.deltaY * 0.0018);
-            var next = Math.min(MAX_SCALE, Math.max(MIN_SCALE, scale * k));
-            if (next === scale) return;
-            var cx = e.clientX, cy = e.clientY;
-            tx = cx - (cx - tx) * (next / scale);
-            ty = cy - (cy - ty) * (next / scale);
-            scale = next;
-            clamp(true);
+            zoomAt(Math.min(MAX_SCALE, Math.max(MIN_SCALE, scale * k)), e.clientX, e.clientY);
         } else {
-            tx -= e.deltaX;
-            ty -= e.deltaY;
-            clamp(false);
+            m -= e.deltaX;
+            sy -= e.deltaY;
         }
         apply();
     }, { passive: false });
@@ -217,10 +258,10 @@
     window.addEventListener('keydown', function (e) {
         if (!lb.hidden) return;
         var s = 90;
-        if (e.key === 'ArrowLeft') { tx += s; clamp(false); apply(); }
-        else if (e.key === 'ArrowRight') { tx -= s; clamp(false); apply(); }
-        else if (e.key === 'ArrowUp') { ty += s; apply(); }
-        else if (e.key === 'ArrowDown') { ty -= s; apply(); }
+        if (e.key === 'ArrowLeft') { m += s; apply(); }
+        else if (e.key === 'ArrowRight') { m -= s; apply(); }
+        else if (e.key === 'ArrowUp') { sy += s; apply(); }
+        else if (e.key === 'ArrowDown') { sy -= s; apply(); }
         else if (e.key === '0') { scale = 1; build(); }
     });
     wall.addEventListener('dblclick', function (e) {
@@ -228,10 +269,14 @@
         scale = 1; build();
     });
 
+    var rzTimer = null;
     window.addEventListener('resize', function () {
-        var keep = scale;
-        build();
-        scale = keep; clamp(true); apply();
+        if (rzTimer) clearTimeout(rzTimer);
+        rzTimer = setTimeout(function () {
+            var keep = scale;
+            build();
+            scale = keep; apply();
+        }, 160);
     });
 
     /* ---------- 大图 ---------- */
@@ -245,20 +290,19 @@
         document.body.style.overflow = 'hidden';
     }
     function closeLb() { lb.hidden = true; lbImg.removeAttribute('src'); document.body.style.overflow = ''; }
-    function step(d) {
-        var n = (cur + d + PHOTOS.length) % PHOTOS.length;
-        openLb(n);
+    function stepLb(d) {
+        openLb((cur + d + PHOTOS.length) % PHOTOS.length);
     }
     lb.addEventListener('click', function (e) {
         if (e.target === lb || e.target.closest('.lb-close')) closeLb();
-        else if (e.target.closest('.lb-prev')) step(-1);
-        else if (e.target.closest('.lb-next')) step(1);
+        else if (e.target.closest('.lb-prev')) stepLb(-1);
+        else if (e.target.closest('.lb-next')) stepLb(1);
     });
     window.addEventListener('keydown', function (e) {
         if (lb.hidden) return;
         if (e.key === 'Escape') closeLb();
-        else if (e.key === 'ArrowLeft') step(-1);
-        else if (e.key === 'ArrowRight') step(1);
+        else if (e.key === 'ArrowLeft') stepLb(-1);
+        else if (e.key === 'ArrowRight') stepLb(1);
     });
 
     /* ---------- 启动 ---------- */
