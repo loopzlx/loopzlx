@@ -1,7 +1,13 @@
 {
-  "version": "7.93.30",
+  "version": "7.93.31",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.31",
+      "date": "2026-12-20",
+      "note": "照片墙图片改走 gh-proxy 镜像，超时自动回退官方 raw / 站内副本；换上去水印高清人像",
+      "noteEn": "Photo wall now streams from gh-proxy mirror with timeout fallback; swapped in the watermark-free portrait"
+    },
     {
       "version": "7.93.30",
       "date": "2026-12-20",

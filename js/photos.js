@@ -15,8 +15,89 @@
         ['p07', 2, 3], ['p08', 4, 5], ['p09', 3, 4], ['p10', 4, 5], ['p11', 2, 3], ['p12', 1, 1],
         ['p13', 4, 3], ['p14', 3, 4], ['p15', 2, 3], ['p16', 4, 5], ['p17', 3, 4], ['p18', 4, 5]
     ].map(function (it, i) {
-        return { src: '../../img/photos/' + it[0] + '.jpg', rw: it[1], rh: it[2], i: i };
+        return { name: it[0], rw: it[1], rh: it[2], i: i };
     });
+
+    /* ---------- 图源：镜像优先，超时/失败逐级回退 ----------
+       ① gh-proxy 镜像（国内快） ② GitHub raw ③ 站内本地副本（最后兜底，GitHub 挂了也能看）
+       用 fetch 拿，好处是「只等响应头」：HEADERS 超时（1.6s）就换源，而一旦开始下数据就不再掐，
+       避免大图（400KB+）因为下得慢被判成超时；拿到后转 blob，同一张图的多个副本共用一份，不重复下载 */
+    var HOSTS = [
+        'https://gh-proxy.com/https://raw.githubusercontent.com/loopzlx/photos/main/photos/',
+        'https://raw.githubusercontent.com/loopzlx/photos/main/photos/',
+        '../../img/photos/'
+    ];
+    var HEAD_TIMEOUT = 2200, BODY_TIMEOUT = 20000;
+    var MAX_FETCH = 8;                            /* 同时只放 6 个头请求：28 张一起挤，镜像反而排队超时 */
+    var hostDead = [false, false, false], mirrorMiss = 0;
+    var photoUrl = {};                            /* name -> Promise<可用地址>，一次就够 */
+    var running = 0, waiters = [];
+
+    function slot() {
+        return new Promise(function (res) {
+            if (running < MAX_FETCH) { running++; res(); }
+            else waiters.push(function () { running++; res(); });
+        });
+    }
+    function release() { running--; var n = waiters.shift(); if (n) n(); }
+
+    function hostOrder() {
+        var o = [], i;
+        for (i = 0; i < HOSTS.length; i++) if (!hostDead[i]) o.push(i);
+        return o.length ? o : [1, 2];             /* 全判死也留条路 */
+    }
+
+    function grab(url, headMs, bodyMs) {
+        var ctl = window.AbortController ? new AbortController() : null;
+        var t1 = setTimeout(function () { if (ctl) ctl.abort(); }, headMs);
+        return fetch(url, ctl ? { signal: ctl.signal } : undefined).then(function (r) {
+            clearTimeout(t1);
+            if (!r.ok) throw new Error('http ' + r.status);
+            var t2 = setTimeout(function () { if (ctl) ctl.abort(); }, bodyMs);
+            return r.blob().then(function (b) { clearTimeout(t2); return b; }, function (e) { clearTimeout(t2); throw e; });
+        }, function (e) { clearTimeout(t1); throw e; });
+    }
+
+    /* 只在原始 raw 拿不到时才没收镜像：镜像不能用时本页不再等它，避免每张图都白等 1.6s */
+    function grabFrom(p, h) {
+        return slot().then(function () {
+            return grab(HOSTS[h] + p.name + '.jpg', HEAD_TIMEOUT, BODY_TIMEOUT);
+        }).then(function (b) {
+            release();
+            if (h === 0) mirrorMiss = 0;
+            return URL.createObjectURL(b);
+        }, function (e) {
+            release();
+            if (h === 0 && ++mirrorMiss >= 8) hostDead[0] = true;
+            throw e;
+        });
+    }
+
+    function photoSrc(p) {
+        if (photoUrl[p.name]) return photoUrl[p.name];
+        var order = hostOrder(), chain = null;
+        if (!window.fetch || !window.URL || !URL.createObjectURL) {
+            photoUrl[p.name] = Promise.resolve(HOSTS[2] + p.name + '.jpg');
+            return photoUrl[p.name];
+        }
+        order.forEach(function (h) {
+            chain = chain ? chain.catch(function () { return grabFrom(p, h); }) : grabFrom(p, h);
+        });
+        /* 三条路都断：退回站内直连（浏览器原生加载，最后一道） */
+        photoUrl[p.name] = chain.catch(function () { return HOSTS[2] + p.name + '.jpg'; });
+        return photoUrl[p.name];
+    }
+
+    /* 把图挂到某个 <img> 上：同一张图只下载一次，所有副本共享 blob */
+    function paint(img, p) {
+        img._p = p;
+        var gen = (img._srcGen || 0) + 1;
+        img._srcGen = gen;
+        photoSrc(p).then(function (url) {
+            if (gen !== img._srcGen || !img.isConnected) return;
+            img.src = url;
+        });
+    }
 
     /* 移动放大交给 #zoom 这一层（CSS 过渡），JS 只负责平移，不再每帧改 scale */
     var zoomEl = document.getElementById('zoom');
@@ -27,12 +108,6 @@
     var countEl = document.getElementById('count');
     var lb = document.getElementById('lightbox');
     var lbImg = document.getElementById('lb-img');
-    lbImg.addEventListener('error', function () {
-        if (lbImg.dataset.retry) return;
-        lbImg.dataset.retry = '1';
-        var raw = lbImg.getAttribute('src').split('?')[0];
-        lbImg.src = raw + '?r=' + Math.random().toString(36).slice(2, 7);
-    });
     var lbCap = document.getElementById('lb-cap');
 
     /* m：横向循环相位（屏幕 px，0 ≤ m < P）　sy：纵向滚动量（未缩放 px，各列按自己高度取模） */
@@ -45,25 +120,30 @@
     function mod(v, n) { return ((v % n) + n) % n; }
 
     /* ---------- 一张卡 ---------- */
+    var slowImgs = [];                       /* 懒加载副本：进视口前不请求，免得超时计时器白跑 */
+    var io = ('IntersectionObserver' in window) ? new IntersectionObserver(function (ents) {
+        ents.forEach(function (en) {
+            if (!en.isIntersecting) return;
+            io.unobserve(en.target);
+            paint(en.target, en.target._p);
+        });
+    }, { rootMargin: '900px 0px' }) : null;
+
     function makeCard(p, lazy) {
         var btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'shot';
         btn.setAttribute('aria-label', '照片 ' + (p.i + 1));
         var img = document.createElement('img');
-        img.src = p.src;
         img.width = p.rw * 100;
         img.height = p.rh * 100;
         img.alt = '';
         img.loading = lazy ? 'lazy' : 'eager';   /* 第二份副本在屏幕外，交给浏览器懒加载，省一半解码 */
         img.decoding = 'async';
         img.draggable = false;
-        /* 偶发拉图失败（HTTP/2 抖动、图多）时补一次，避免出现空卡 */
-        img.addEventListener('error', function () {
-            if (img.dataset.retry) return;
-            img.dataset.retry = '1';
-            img.src = p.src + (p.src.indexOf('?') > -1 ? '&' : '?') + 'r=' + Date.now();
-        });
+        img._p = p;
+        if (lazy && io) io.observe(img);          /* 滚到附近再挂真地址 */
+        else paint(img, p);
         btn.appendChild(img);
         btn.addEventListener('mouseenter', function () { setCount(p.i); });
         btn.addEventListener('click', function () { if (moved < 6) openLb(p.i); });
@@ -167,17 +247,13 @@
         stage.style.width = (copiesX * Wt) + 'px';
         stage.style.height = maxH + 'px';
 
-        /* 图多时偶有请求被掐断（不报错也不完成），两次兜底补拉，免得留空卡 */
-        [1200, 3500].forEach(function (delay) {
-            setTimeout(function () {
-                Array.prototype.forEach.call(stage.querySelectorAll('img'), function (im) {
-                    if (im.naturalWidth || im.dataset.fixed || im.loading === 'lazy') return;
-                    im.dataset.fixed = '1';
-                    var raw = im.getAttribute('src').split('?')[0];
-                    im.src = raw + '?r=' + Math.random().toString(36).slice(2, 7);
-                });
-            }, delay);
-        });
+        /* 救命兜底：万一张图卡在「既不 load 也不 error」的状态（连接被掐断），6s 后整体重跑一遍多源流程 */
+        setTimeout(function () {
+            Array.prototype.forEach.call(stage.querySelectorAll('img'), function (im) {
+                if (im.naturalWidth || !im._p || !im.getAttribute('src')) return;
+                paint(im, im._p);
+            });
+        }, 6000);
 
         /* 初始：整墙左右各溢出一半余量（照片咬边），纵向从顶开始 */
         m = Math.max(0, (Wt - vw) / 2);
@@ -349,8 +425,7 @@
     /* ---------- 大图 ---------- */
     function openLb(i) {
         var p = PHOTOS[i];
-        lbImg.src = p.src;
-        lbImg.dataset.retry = '';
+        paint(lbImg, p);
         lbCap.textContent = ('0' + (i + 1)).slice(-2) + ' / ' + PHOTOS.length;
         lb.hidden = false;
         setCount(i);
