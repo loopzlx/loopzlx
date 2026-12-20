@@ -1358,15 +1358,31 @@ body.tools-open .lzx-ach-stack { top: auto; bottom: 14px; }
     -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,.42), #000 20%);
     mask-image: linear-gradient(to bottom, rgba(0,0,0,.42), #000 20%);
 }
+/* 巨型字标改成空心描边：透明填充 + 细描边，像印章一样压在页脚上方 */
 #wordmark span {
     display: block; white-space: nowrap; text-transform: uppercase;
-    font-size: clamp(96px, 27vw, 430px); line-height: .78; letter-spacing: -.062em;
-    font-weight: 900; color: var(--text-main);
+    /* 26.2vw 让 7 个字母正好占视口宽 95%，任何宽度都对称通栏；不设上限，超宽屏也铺满 */
+    font-size: 26.2vw; line-height: .82; letter-spacing: -.02em;
+    /* Share Tech Mono 只有 400 字重，用 400 才不会触发浏览器伪粗体（大字号下会叠出多重描边） */
+    font-family: "Share Tech Mono", "Noto Sans SC", monospace; font-weight: 400;
+    color: transparent;
+    -webkit-text-stroke: clamp(1.6px, .15vw, 3.2px) rgba(255,255,255,.58);
     text-shadow: none;
 }
+/* 不再从上往下渐隐：描边本身已经很轻，再叠遮罩上沿会像断线 */
+#wordmark { -webkit-mask-image: none; mask-image: none; }
+@supports not ((-webkit-text-stroke: 1px #000) or (text-stroke: 1px #000)) {
+    #wordmark span { color: var(--text-main); }
+}
+/* 浅色主题：换成深色描边，避免白底上看不见 */
+html.theme-paper #wordmark span, html.theme-sneaker #wordmark span {
+    /* paper 主题的全局 `* { font-family: ... !important }` 会把字标换成等比更宽的衬线体导致右侧截断，这里锁回等宽体 */
+    font-family: "Share Tech Mono", "Noto Sans SC", monospace !important;
+    -webkit-text-stroke-color: rgba(10,10,10,.55);
+}
+html.theme-brutal #wordmark span { -webkit-text-stroke-color: #111; -webkit-text-stroke-width: clamp(2px, .2vw, 3.6px); }
 @media (max-width: 767px) {
     #wordmark { padding: 4vh 1vw 78px; }
-    #wordmark span { font-size: clamp(62px, 25vw, 220px); }
 }
 
 /* ---- 浅色主题：去掉毛玻璃，避免某些浏览器把卡片渲染成一块白板 ---- */

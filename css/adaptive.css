@@ -117,7 +117,8 @@ html.is-short .hero-screen { min-height: auto; }
 }
 
 /* ---------- 12. 底部大字标：按视口宽连续缩放，别在超宽屏变成一条细缝 ---------- */
-#wordmark span { font-size: clamp(56px, 17vw, 260px) !important; }
+/* 空心字标按参考图撑满版心：单一 26.2vw，实测 320→2560 宽均为 95.4% 视口宽、左右对称不溢出 */
+#wordmark span { font-size: 26.2vw !important; }
 
 /* ---------- 13. 矮屏：底部有播放器 / 预告条，给首屏留出落脚空间 ---------- */
 html.is-short #home { padding-bottom: clamp(72px, 20vh, 120px); }

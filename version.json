@@ -1,7 +1,13 @@
 {
-  "version": "7.93.39",
+  "version": "7.93.40",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.40",
+      "date": "2026-12-20",
+      "note": "首页底部 LOOPZLX 字标改为通栏空心描边字，修复浅色主题截断",
+      "noteEn": "Hollow full-bleed outline wordmark at homepage footer; fix clipping in paper theme"
+    },
     {
       "version": "7.93.39",
       "date": "2026-12-20",
