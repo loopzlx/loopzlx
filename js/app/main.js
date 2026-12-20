@@ -165,7 +165,7 @@
         social_links: ['社交主页', 'SOCIAL LINKS'],
         all_systems_online: ['系统运行正常', 'ALL SYSTEMS ONLINE'],
         pl_search: ['搜索曲目…', 'Search tracks…'],
-        pl_tab_all: ['全部', 'All'],
+        pl_tab_all: ['歌单', 'Shelf'],
         pl_tab_recent: ['最近', 'Recent'],
         pl_tab_fav: ['收藏', 'Liked'],
         auto: ['跟随系统', 'Auto'],

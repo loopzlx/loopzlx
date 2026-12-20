@@ -1,6 +1,6 @@
 window.CyberAudioPlayer = (function () {
     /* 语言助手（模块级）：循环模式按钮标题等文案要用 */
-    function LZH() { return document.documentElement.lang === 'zh-CN'; }
+    function LZH() { var s = null; try { s = localStorage.getItem('lzx.lang'); } catch (e) {} return s ? s === 'zh' : document.documentElement.lang === 'zh-CN'; }
     // 🎵 在这里添加你的歌单和音频直链（支持 MP3/FLAC/M4A）
     /* 歌单：group 可以直接有 tracks，也可以再分一层 folders（文件夹） */
     const playlists = [
@@ -233,10 +233,73 @@ window.CyberAudioPlayer = (function () {
             var saveArr = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
             var recentList = lsArr(RECENT_KEY), favList = lsArr(FAV_KEY);
             var plTab = 'all';
-            var playlistHTML = '';
+            var playlistHTML = '', baseTracksHTML = '';
             var tabEls = document.querySelectorAll('#playlist-tabs .pl-tab');
             var idxBySrc = function (src) { for (var i = 0; i < allTracks.length; i++) if (allTracks[i].src === src) return i; return -1; };
             var favBtn = document.getElementById('fav-btn');
+
+            /* ---- 本地播放次数：给唱片架里的「最近常听 TOP 5」用，只存在本机 ---- */
+            var PLAYCOUNT_KEY = 'lzx.playcount';
+            var playCounts = (function () {
+                try { var o = JSON.parse(localStorage.getItem(PLAYCOUNT_KEY) || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; }
+            })();
+            function savePlayCounts() { try { localStorage.setItem(PLAYCOUNT_KEY, JSON.stringify(playCounts)); } catch (e) {} }
+            function escP(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+            var skipNextScroll = false;
+
+            function topFive() {
+                var order = {};
+                recentList.forEach(function (src, i) { order[src] = i; });
+                var seen = {}, out = [];
+                for (var i = 0; i < allTracks.length; i++) {
+                    var t = allTracks[i];
+                    if (!playCounts[t.src] || seen[t.src]) continue;
+                    seen[t.src] = 1;
+                    out.push({ i: i, t: t, n: playCounts[t.src] | 0, ord: order[t.src] === undefined ? 999 : order[t.src] });
+                }
+                out.sort(function (a, b) { return (b.n - a.n) || (a.ord - b.ord) || (a.i - b.i); });
+                return out.slice(0, 5);
+            }
+            function top5Html() {
+                var zh = LZH();
+                var top = topFive();
+                if (!top.length) return '<li class="pl-top-empty">' + (zh ? '还没有播放记录 · 点一首开始' : 'No plays yet · start a track') + '</li>';
+                return top.map(function (x, k) {
+                    return '<li><button type="button" class="pl-top-item' + (x.i === currentTrackIndex ? ' is-cur' : '') + '" data-index="' + x.i + '">' +
+                        '<b>' + ('0' + (k + 1)).slice(-2) + '</b>' +
+                        '<span class="pl-top-t"><i>' + escP(x.t.title) + '</i><em>' + escP(x.t.artist || '—') + '</em></span>' +
+                        '<span class="pl-top-n">×' + x.n + '</span>' +
+                        '<span class="pl-top-d">' + escP(x.t.duration || '--:--') + '</span>' +
+                    '</button></li>';
+                }).join('');
+            }
+            function renderTop5() {
+                var el = document.getElementById('pl-top5-list');
+                if (el) el.innerHTML = top5Html();
+            }
+            function shelfHtml() {
+                var zh = LZH();
+                var covers = playlists.map(function (g, gi) {
+                    var total = groupTracks(g).length;
+                    return '<button type="button" class="pl-cover" data-group="' + gi + '" aria-label="' + escP(g.name) + '">' +
+                        '<span class="pl-cover-art art-' + (gi % 5) + '">' +
+                          '<em class="pl-cover-cnt">' + total + '</em>' +
+                          '<b>' + ('0' + (gi + 1)).slice(-2) + '</b>' +
+                          '<i></i>' +
+                        '</span>' +
+                        '<span class="pl-cover-name">' + escP(g.name) + '</span>' +
+                    '</button>';
+                }).join('');
+                return '<section class="pl-shelf-sec" aria-label="' + (zh ? '歌单' : 'Playlists') + '">' +
+                    '<div class="pl-sec-head"><span>' + (zh ? '唱片架' : 'RECORD SHELF') + '</span><em>' + playlists.length + ' ' + (zh ? '张' : 'LISTS') + '</em></div>' +
+                    '<div class="pl-shelf">' + covers + '</div>' +
+                  '</section>' +
+                  '<section class="pl-recent-top" aria-label="' + (zh ? '最近常听' : 'Most played') + '">' +
+                    '<div class="pl-sec-head"><span>' + (zh ? '最近常听 · TOP 5' : 'MOST PLAYED · TOP 5') + '</span><em>' + (zh ? '仅存本机' : 'LOCAL ONLY') + '</em></div>' +
+                    '<ol id="pl-top5-list" class="pl-top5">' + top5Html() + '</ol>' +
+                  '</section>' +
+                  '<div class="pl-shelf-sep"><span>' + (zh ? '全部曲目' : 'ALL TRACKS') + '</span><i></i></div>';
+            }
 
             function paintActive() {
                 if (!playlistList) return;
@@ -244,6 +307,9 @@ window.CyberAudioPlayer = (function () {
                     var i = parseInt(el.dataset.index, 10);
                     el.classList.toggle('active', i === currentTrackIndex);
                     el.classList.toggle('dead', deadTracks.has(i));
+                });
+                playlistList.querySelectorAll('.pl-top-item').forEach(function (el) {
+                    el.classList.toggle('is-cur', parseInt(el.dataset.index, 10) === currentTrackIndex);
                 });
             }
             function updateFavBtn() {
@@ -255,7 +321,7 @@ window.CyberAudioPlayer = (function () {
             }
             function updateCounts() {
                 var nAll = document.getElementById('pt-n-all'), nR = document.getElementById('pt-n-recent'), nF = document.getElementById('pt-n-fav');
-                if (nAll) nAll.textContent = allTracks.length;
+                if (nAll) nAll.textContent = playlists.length;
                 if (nR) nR.textContent = recentList.length;
                 if (nF) nF.textContent = favList.length;
             }
@@ -269,8 +335,11 @@ window.CyberAudioPlayer = (function () {
                 });
                 if (!playlistList) return;
                 if (plTab === 'all') {
+                    if (shelfLang !== LZH()) { shelfLang = LZH(); playlistHTML = shelfHtml() + baseTracksHTML; }
                     playlistList.innerHTML = playlistHTML;
+                    renderTop5();
                     paintActive();
+                    playlistList.scrollTop = 0;
                 } else {
                     var srcs = plTab === 'recent' ? recentList : favList;
                     var rows = srcs.map(function (src) {
@@ -292,7 +361,8 @@ window.CyberAudioPlayer = (function () {
                 var box = document.getElementById('pl-search');
                 if (box && box.value.trim()) box.dispatchEvent(new Event('input'));
             }
-            if (playlistList) playlistHTML = playlistList.innerHTML;
+            if (playlistList) { baseTracksHTML = playlistList.innerHTML; playlistHTML = shelfHtml() + baseTracksHTML; playlistList.innerHTML = playlistHTML; }
+            var shelfLang = LZH();
             if (tabEls.length) {
                 tabEls.forEach(function (b) { b.addEventListener('click', function () { plTab = b.dataset.tab; paintTabs(); }); });
             }
@@ -331,6 +401,25 @@ window.CyberAudioPlayer = (function () {
             }
             if (playlistList) {
                 playlistList.addEventListener('click', function (e) {
+                    var cover = e.target.closest('.pl-cover');
+                    if (cover) {
+                        var gi = cover.dataset.group;
+                        var box = document.getElementById('pl-search');
+                        if (box && box.value.trim()) { box.value = ''; box.dispatchEvent(new Event('input')); }
+                        var gTitle = playlistList.querySelector('.playlist-group-title[data-group="' + gi + '"]');
+                        if (gTitle) {
+                            if (!gTitle.classList.contains('open')) gTitle.click();
+                            var top = gTitle.getBoundingClientRect().top - playlistList.getBoundingClientRect().top + playlistList.scrollTop - 8;
+                            playlistList.scrollTo({ top: Math.max(0, top), behavior: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+                        }
+                        return;
+                    }
+                    var topBtn = e.target.closest('.pl-top-item');
+                    if (topBtn) {
+                        var ti = parseInt(topBtn.dataset.index, 10);
+                        if (ti >= 0) { skipNextScroll = true; loadTrack(ti, true); }
+                        return;
+                    }
                     var folderTitle = e.target.closest('.playlist-folder-title');
                     if (folderTitle) {
                         var willOpen = !folderTitle.classList.contains('open');
@@ -533,6 +622,9 @@ window.CyberAudioPlayer = (function () {
                 if (autoPlay) {
                     recentList = [track.src].concat(recentList.filter(function (x) { return x !== track.src; })).slice(0, 12);
                     saveArr(RECENT_KEY, recentList);
+                    playCounts[track.src] = (playCounts[track.src] || 0) + 1;
+                    savePlayCounts();
+                    renderTop5();
                 }
                 if (plTab !== 'all') paintTabs();
                 paintActive();
@@ -559,6 +651,7 @@ window.CyberAudioPlayer = (function () {
                         el.classList.add('active');
                         setTimeout(() => {
                             if (!playlistList) return;
+                            if (skipNextScroll || !autoPlay) { skipNextScroll = false; return; }
                             const top = el.offsetTop - playlistList.clientHeight * 0.25;
                             playlistList.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
                         }, 100);
@@ -738,13 +831,16 @@ window.CyberAudioPlayer = (function () {
                 function run() {
                     var q = box.value.trim().toLowerCase();
                     var items = playlistList.querySelectorAll('.playlist-item');
+                    var extras = playlistList.querySelectorAll('.pl-shelf-sec, .pl-recent-top, .pl-shelf-sep');
                     if (!q) {
+                        Array.prototype.forEach.call(extras, function (n) { n.classList.remove('pl-hide'); });
                         Array.prototype.forEach.call(items, function (n) { n.classList.remove('pl-hide'); });
                         Array.prototype.forEach.call(playlistList.querySelectorAll('.playlist-folder, .playlist-group'), function (n) { n.classList.remove('pl-hide'); });
                         restore();
                         return;
                     }
                     snap();
+                    Array.prototype.forEach.call(extras, function (n) { n.classList.add('pl-hide'); });
                     Array.prototype.forEach.call(items, function (n) {
                         n.classList.toggle('pl-hide', n.textContent.toLowerCase().indexOf(q) < 0);
                     });
@@ -1019,7 +1115,18 @@ window.CyberAudioPlayer = (function () {
                 if (!playlistPanel) return;
                 var willShow = !playlistPanel.classList.contains('show');
                 playlistPanel.classList.toggle('show');
-                if (willShow) { updateCounts(); updateFavBtn(); if (plTab !== 'all') paintTabs(); else paintActive(); }
+                if (willShow) {
+                    updateCounts(); updateFavBtn();
+                    if (plTab !== 'all') paintTabs();
+                    else {
+                        var box = document.getElementById('pl-search');
+                        if (shelfLang !== LZH() && !(box && box.value.trim())) {
+                            shelfLang = LZH(); playlistHTML = shelfHtml() + baseTracksHTML; playlistList.innerHTML = playlistHTML;
+                        }
+                        renderTop5(); paintActive();
+                        if (playlistList && !(box && box.value.trim())) playlistList.scrollTop = 0;
+                    }
+                }
             }
             if (playlistBtn) playlistBtn.addEventListener('click', (e) => { e.stopPropagation(); togglePlaylist(); });
             if (trackNameLabel) trackNameLabel.addEventListener('click', togglePlaylist);

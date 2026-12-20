@@ -26,6 +26,19 @@
     ].map(function (it, i) {
         return { name: it[0], rw: it[1], rh: it[2], zh: it[3], en: it[4], cat: it[5], ext: '.webp', i: i };
     });
+    /* 灯箱信息层：只说画面本身和收录时间，不编造相机 / 拍摄日期 */
+    var META = {
+        p19: { kind: { zh: '实拍', en: 'PHOTO' }, added: '2026.12', note: { zh: '暗红底上的一片白枯叶，像被压进扫描仪的标本。', en: 'A pale fallen leaf on oxblood, like a specimen pressed into a scanner.' } },
+        p20: { kind: { zh: '实拍 · 黑白', en: 'PHOTO · B/W' }, added: '2026.12', note: { zh: '高反差黑白颗粒人像，边缘几乎融进噪点里。', en: 'A high-contrast grainy portrait, its edges almost dissolving into noise.' } },
+        p21: { kind: { zh: '数字插画', en: 'ILLUSTRATION' }, added: '2026.12', note: { zh: '水下窗框里关着一整片秋天，鱼群从光里穿过。', en: 'An entire autumn kept behind an underwater window, fish threading through the light.' } },
+        p22: { kind: { zh: '数字插画', en: 'ILLUSTRATION' }, added: '2026.12', note: { zh: '星空压着雪山，整片光都是冷的。', en: 'Cold starlight pressing down on a snow ridge.' } },
+        p23: { kind: { zh: '数字插画', en: 'ILLUSTRATION' }, added: '2026.12', note: { zh: '举着草莓的翼女孩，身后还跟着一整队旅伴。', en: 'A winged girl raising a strawberry, with a whole party trailing behind.' } },
+        p24: { kind: { zh: '像素画', en: 'PIXEL ART' }, added: '2026.12', note: { zh: '红树下的像素冥想，树冠像一团烧着的火。', en: 'A pixel meditation under a red tree, the canopy burning like a fire.' } },
+        p25: { kind: { zh: '数字插画', en: 'ILLUSTRATION' }, added: '2026.12', note: { zh: '火焰头的持剑者，望向月下的城堡。', en: 'A flame-headed knight looking toward a castle under the moon.' } },
+        p26: { kind: { zh: '生成式海报', en: 'GENERATIVE POSTER' }, added: '2026.12', note: { zh: '黑底粉光，速度被切成几束锐利的光线。', en: 'Pink light cut into sharp vectors on black.' } },
+        p27: { kind: { zh: '生成式海报', en: 'GENERATIVE POSTER' }, added: '2026.12', note: { zh: '紫色曲面之间，留了一块干净的白色。', en: 'Violet surfaces and one clean slab of white space.' } },
+        p28: { kind: { zh: '生成式海报', en: 'GENERATIVE POSTER' }, added: '2026.12', note: { zh: '灰蓝图纸、青色切面，还有细小的标记。', en: 'Blueprint greys, a cyan cut and tiny annotations.' } }
+    };
     var CATS = [
         { k: 'all', zh: '全部', en: 'ALL' },
         { k: 'photo', zh: '实拍', en: 'PHOTO' },
@@ -133,6 +146,79 @@
     var lb = document.getElementById('lightbox');
     var lbImg = document.getElementById('lb-img');
     var lbCap = document.getElementById('lb-cap');
+    var lbMeta = document.getElementById('lb-meta');
+    var lbCopy = document.getElementById('lb-copy');
+    var lbCopyTimer = 0;
+    var baseTitle = document.title;
+
+    /* ---------- 地址栏 / 分享链接 / 复制 ---------- */
+    function syncUrl(p) {
+        if (!window.history || !history.replaceState) return;
+        try {
+            var u = new URL(location.href);
+            if (p) { u.searchParams.set('photo', p.name); u.searchParams.delete('open'); }
+            else { u.searchParams.delete('photo'); u.searchParams.delete('open'); }
+            history.replaceState(null, '', u.pathname + u.search + u.hash);
+        } catch (e) {}
+    }
+    function shareUrl(p) {
+        try {
+            var u = new URL(location.href);
+            u.searchParams.delete('embed');
+            u.searchParams.delete('open');
+            u.searchParams.set('photo', p.name);
+            if (isZh()) u.searchParams.set('lang', 'zh'); else u.searchParams.delete('lang');
+            return u.href;
+        } catch (e) { return location.href; }
+    }
+    function copyFallback(text) {
+        try {
+            var ta = document.createElement('textarea');
+            ta.value = text; ta.setAttribute('readonly', '');
+            ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+            document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+            var ok = document.execCommand('copy'); ta.remove(); return ok;
+        } catch (e) { return false; }
+    }
+    function copyLink() {
+        var p = VIEW[cur]; if (!p) return;
+        var text = shareUrl(p);
+        var done = function (ok) {
+            if (!lbCopy) return;
+            lbCopy.textContent = ok ? (isZh() ? '已复制 ✓' : 'Copied ✓') : (isZh() ? '复制失败' : 'Copy failed');
+            lbCopy.classList.toggle('is-done', !!ok);
+            clearTimeout(lbCopyTimer);
+            lbCopyTimer = setTimeout(function () {
+                if (!lbCopy) return;
+                lbCopy.textContent = isZh() ? '复制链接' : 'Copy link';
+                lbCopy.classList.remove('is-done');
+            }, 1600);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(copyFallback(text)); });
+        } else done(copyFallback(text));
+    }
+    if (lbCopy) lbCopy.addEventListener('click', function (e) { e.stopPropagation(); copyLink(); });
+
+    /* ---------- 照片分类成就：四个分类都看过 ---------- */
+    var CAT_KEY = 'lzx.photo.cats';
+    function unlockCatAchieve(list) {
+        var need = ['all', 'photo', 'illus', 'hud'];
+        if (!need.every(function (k) { return list.indexOf(k) >= 0; })) return;
+        if (window.LZXAch && window.LZXAch.unlock) { window.LZXAch.unlock('photos-four'); return; }
+        try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'lzx-ach', id: 'photos-four' }, location.origin); } catch (e) {}
+        try {
+            var q = JSON.parse(localStorage.getItem('lzx.ach.pending') || '[]');
+            if (q.indexOf('photos-four') < 0) q.push('photos-four');
+            localStorage.setItem('lzx.ach.pending', JSON.stringify(q));
+        } catch (e) {}
+    }
+    function recordCat(k) {
+        var arr = [];
+        try { arr = JSON.parse(localStorage.getItem(CAT_KEY) || '[]'); if (!Array.isArray(arr)) arr = []; } catch (e) { arr = []; }
+        if (arr.indexOf(k) < 0) { arr.push(k); try { localStorage.setItem(CAT_KEY, JSON.stringify(arr)); } catch (e) {} }
+        unlockCatAchieve(arr);
+    }
 
     /* m：横向循环相位（屏幕 px，0 ≤ m < P）　sy：纵向滚动量（未缩放 px，各列按自己高度取模） */
     var m = 0, sy = 0;
@@ -348,6 +434,7 @@
     function applyFilter(k, silent) {
         if (k === filter) return;
         filter = k;
+        recordCat(k);
         VIEW = k === 'all' ? PHOTOS.slice() : PHOTOS.filter(function (p) { return p.cat === k; });
         if (!VIEW.length) { filter = 'all'; VIEW = PHOTOS.slice(); }
         if (!silent) renderFilters();
@@ -524,11 +611,32 @@
         paint(lbImg, p);
         lbCap.textContent = ('0' + (i + 1)).slice(-2) + ' / ' + VIEW.length + ' · ' + titleOf(p);
         lbImg.alt = titleOf(p);
+        if (lbMeta) {
+            var m = META[p.name] || {};
+            var kind = m.kind ? (isZh() ? m.kind.zh : m.kind.en) : '';
+            var note = m.note ? (isZh() ? m.note.zh : m.note.en) : '';
+            lbMeta.innerHTML = '<div class="lb-meta-row">' +
+                (kind ? '<span class="lb-kind">' + kind + '</span>' : '') +
+                '<span>' + p.rw + ' × ' + p.rh + '</span>' +
+                (m.added ? '<span>' + (isZh() ? '收录 ' : 'Added ') + m.added + '</span>' : '') +
+                '</div>' + (note ? '<p>' + note + '</p>' : '');
+        }
+        if (lbCopy) {
+            clearTimeout(lbCopyTimer);
+            lbCopy.textContent = isZh() ? '复制链接' : 'Copy link';
+            lbCopy.classList.remove('is-done');
+        }
+        document.title = titleOf(p) + ' · Photos · LOOPZLX';
+        syncUrl(p);
         lb.hidden = false;
         setCount(i);
         document.body.style.overflow = 'hidden';
     }
-    function closeLb() { lb.hidden = true; lbImg.removeAttribute('src'); document.body.style.overflow = ''; }
+    function closeLb() {
+        lb.hidden = true; lbImg.removeAttribute('src'); document.body.style.overflow = '';
+        document.title = baseTitle;
+        syncUrl(null);
+    }
     function stepLb(d) {
         if (!VIEW.length) return;
         openLb((cur + d + VIEW.length) % VIEW.length);
@@ -564,6 +672,7 @@
     [400, 1200, 2600].forEach(function (t) { setTimeout(relayout, t); });
 
     /* ---------- 启动 ---------- */
+    recordCat('all');
     renderFilters();
     setCount(0);
     build();

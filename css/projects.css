@@ -8,7 +8,7 @@
 .pr-eyebrow {
     display: inline-flex; align-items: center; gap: 10px;
     font-family: monospace; font-size: 10.5px; letter-spacing: 0.22em; text-transform: uppercase;
-    color: var(--primary);
+    color: var(--primary-ink, var(--primary));
 }
 .pr-eyebrow::before { content: ''; width: 26px; height: 1px; background: var(--primary); opacity: .7; }
 .pr-index-head h1 {
@@ -30,7 +30,7 @@
     text-decoration: none; color: inherit; transition: background .22s, padding .22s;
 }
 .pr-row:hover, .pr-row:focus-visible { background: color-mix(in srgb, var(--primary) 6%, transparent); }
-.pr-num { font-family: monospace; font-size: 12px; letter-spacing: 0.1em; color: var(--primary); align-self: start; padding-top: 6px; }
+.pr-num { font-family: monospace; font-size: 12px; letter-spacing: 0.1em; color: var(--primary-ink, var(--primary)); align-self: start; padding-top: 6px; }
 .pr-row-main { min-width: 0; }
 .pr-kicker { display: block; font-family: monospace; font-size: 9.5px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px; }
 .pr-row-top { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-bottom: 8px; }
@@ -57,13 +57,13 @@
 .pr-row-cover img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .45s cubic-bezier(.2,.7,.2,1); }
 .pr-row:hover .pr-row-cover img { transform: scale(1.045); }
 .pr-row-go { font-family: monospace; font-size: 18px; color: var(--text-muted); transition: transform .22s, color .22s; }
-.pr-row:hover .pr-row-go { color: var(--primary); transform: translateX(4px); }
+.pr-row:hover .pr-row-go { color: var(--primary-ink, var(--primary)); transform: translateX(4px); }
 .pr-footnote { margin: 26px 0 0; font-family: monospace; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-muted); opacity: .75; }
 
 /* ---------------- 详情页 ---------------- */
 .pr-crumb { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 6px 0 20px; font-family: monospace; font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-muted); }
 .pr-crumb a { color: var(--text-main); text-decoration: none; border-bottom: 1px solid transparent; padding-bottom: 2px; }
-.pr-crumb a:hover { color: var(--primary); border-bottom-color: var(--primary); }
+.pr-crumb a:hover { color: var(--primary-ink, var(--primary)); border-bottom-color: var(--primary); }
 .pr-hero { padding: 4px 0 0; }
 .pr-hero h1 { margin: 14px 0 16px; font-size: clamp(42px, 7.6vw, 100px); line-height: .95; letter-spacing: -0.05em; font-weight: 900; color: var(--text-main); }
 .pr-tagline { margin: 0; max-width: 720px; font-size: clamp(16px, 1.8vw, 20px); line-height: 1.6; color: var(--text-main); opacity: .78; }
@@ -78,7 +78,7 @@
 .pr-cols { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: clamp(28px, 4.5vw, 64px); margin-top: clamp(34px, 4.5vw, 58px); align-items: start; }
 .pr-body { min-width: 0; }
 .pr-sec { margin-bottom: 44px; }
-.pr-sec h2 { margin: 0 0 18px; padding-bottom: 10px; border-bottom: 1px solid var(--glass-border); font-family: monospace; font-size: 10.5px; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; color: var(--primary); }
+.pr-sec h2 { margin: 0 0 18px; padding-bottom: 10px; border-bottom: 1px solid var(--glass-border); font-family: monospace; font-size: 10.5px; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; color: var(--primary-ink, var(--primary)); }
 .pr-sec > p { margin: 0 0 14px; font-size: 16px; line-height: 1.85; color: var(--text-main); opacity: .86; }
 .pr-sec > p:first-of-type { font-size: 17px; opacity: .94; }
 
@@ -87,7 +87,7 @@
 .pr-hl li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 10px; padding: 17px 0; border-bottom: 1px dashed var(--glass-border); }
 .pr-hl li:first-child { padding-top: 4px; }
 .pr-hl li:last-child { border-bottom: 0; }
-.pr-hl-n { font-family: monospace; font-size: 11px; letter-spacing: 0.08em; color: var(--primary); padding-top: 3px; }
+.pr-hl-n { font-family: monospace; font-size: 11px; letter-spacing: 0.08em; color: var(--primary-ink, var(--primary)); padding-top: 3px; }
 .pr-hl h3 { margin: 0 0 5px; font-size: 16px; line-height: 1.35; font-weight: 700; color: var(--text-main); letter-spacing: -0.01em; }
 .pr-hl p { margin: 0; font-size: 14px; line-height: 1.72; color: var(--text-muted); }
 
@@ -110,12 +110,12 @@
     text-decoration: none; color: var(--text-main); border: 1px solid var(--glass-border);
     background: transparent; transition: border-color .2s, color .2s, background .2s, filter .2s;
 }
-.pr-btn:hover, .pr-btn:focus-visible { border-color: var(--primary); color: var(--primary); }
+.pr-btn:hover, .pr-btn:focus-visible { border-color: var(--primary); color: var(--primary-ink, var(--primary)); }
 .pr-btn.pri { background: var(--primary); border-color: var(--primary); color: var(--bg-base); font-weight: 700; }
 .pr-btn.pri:hover, .pr-btn.pri:focus-visible { color: var(--bg-base); filter: brightness(1.1); }
 .pr-cmd { display: grid; gap: 6px; width: 100%; text-align: left; cursor: pointer; color: inherit; font: inherit; transition: border-color .2s; }
 .pr-cmd:hover, .pr-cmd:focus-visible { border-color: var(--primary); }
-.pr-cmd span { font-family: monospace; font-size: 9.5px; letter-spacing: 0.2em; color: var(--primary); }
+.pr-cmd span { font-family: monospace; font-size: 9.5px; letter-spacing: 0.2em; color: var(--primary-ink, var(--primary)); }
 .pr-cmd code { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 18px; color: var(--text-main); }
 .pr-cmd em { font-style: normal; font-family: monospace; font-size: 9.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); }
 
@@ -143,7 +143,7 @@
 .pr-post:hover, .pr-post:focus-visible { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 6%, transparent); }
 .pr-post small { font-family: monospace; font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-muted); }
 .pr-post b { font-size: 14.5px; line-height: 1.45; font-weight: 700; letter-spacing: -0.01em; padding-right: 20px; }
-.pr-post span { position: absolute; right: 14px; top: 13px; font-family: monospace; font-size: 12px; color: var(--primary); }
+.pr-post span { position: absolute; right: 14px; top: 13px; font-family: monospace; font-size: 12px; color: var(--primary-ink, var(--primary)); }
 
 /* 上一项 / 下一项 */
 .pr-pn { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 20px; padding-top: 26px; border-top: 1px solid var(--glass-border); }
@@ -198,4 +198,43 @@ html.theme-brutal .pr-tags span { border-radius: 0; border-color: var(--text-mai
     .pr-crumb { flex-direction: column; align-items: flex-start; gap: 6px; }
     .pr-hero h1 { font-size: 40px; }
     .pr-stats { gap: 8px 24px; }
+}
+
+/* v7.93.46 项目详情页：打印样式 + 减弱动效 + 键盘焦点 */
+@media print {
+  @page { margin: 14mm 13mm; }
+  .bl-top, .bl-foot, .bl-tools, .bl-progress, .pr-crumb, .pr-actions, .pr-aside, .pr-pn, .pr-posts-sec, .pr-shot figcaption,
+  .pr-status, .pr-row-go { display: none !important; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+  html, html body { background: #fff !important; color: #000 !important; }
+  html body::before, html body::after { display: none !important; background: none !important; }
+  .bl-main, .pr-main { max-width: none !important; margin: 0 !important; padding: 0 !important; background: #fff !important; }
+  .pr-main, .pr-main * { color: #000 !important; opacity: 1 !important; text-shadow: none !important; }
+  .pr-main .pr-hl { background: #fff !important; border-color: #bbb !important; }
+  .pr-cols { display: block !important; }
+  .pr-hero { padding: 0 0 14pt !important; border-bottom: 1pt solid #000; }
+  .pr-hero h1 { color: #000 !important; font-size: 28pt !important; margin: 0 0 8pt !important; }
+  .pr-hero h1 em, .pr-tagline, .pr-kicker, .pr-lead, .pr-body, .pr-sec > p, .pr-eyebrow, .pr-stats, .pr-stat { color: #000 !important; opacity: 1 !important; }
+  .pr-cover, .pr-row-cover, .pr-cover-img { display: none !important; }
+  .pr-shot { break-inside: avoid; width: fit-content; max-width: 100%; border: 1pt solid #999 !important; margin: 0 0 12pt !important; background: #fff !important; }
+  .pr-shot img { max-height: 260pt; width: auto !important; max-width: 100% !important; object-fit: contain !important; }
+  .pr-meta { display: block !important; border: 1pt solid #999 !important; margin: 0 0 12pt !important; background: #fff !important; }
+  .pr-meta > div { margin: 0 0 4pt !important; padding: 0 !important; }
+  .pr-sec { margin: 0 0 12pt !important; }
+  .pr-sec h2 { break-after: avoid; font-size: 14pt !important; margin: 0 0 4pt !important; padding: 0 !important; border: 0 !important; color: #000 !important; }
+  .pr-sec p, .pr-sec li { font-size: 11pt !important; line-height: 1.55 !important; color: #000 !important; orphans: 3; widows: 3; }
+  .pr-row { grid-template-columns: 24pt 1fr !important; padding: 8pt 0 !important; border-bottom: 1pt solid #ccc !important; }
+  .pr-row h2 { font-size: 13pt !important; color: #000 !important; }
+  .pr-row h2 em, .pr-row p, .pr-num, .pr-row-tags span, .pr-crumb, .pr-meta dt, .pr-meta dd { color: #000 !important; opacity: 1 !important; }
+  .pr-btn { border: 1pt solid #000 !important; background: #fff !important; color: #000 !important; }
+  .pr-body a, .pr-sec a, .pr-row a { color: #000 !important; text-decoration: underline; }
+  .pr-body a[href^="http"]::after, .pr-sec a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 9pt; color: #555; word-break: break-all; }
+  .pr-sec pre, .pr-sec code { background: #fff !important; color: #000 !important; border-color: #999 !important; white-space: pre-wrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pr-row, .pr-btn, .pr-row-cover, .pr-card, .pr-shot { transition: none !important; transform: none !important; }
+  .pr-row:hover .pr-row-cover img { transform: none !important; }
+}
+.pr-main a:focus-visible, .pr-main button:focus-visible, .bl-top a:focus-visible, .bl-top button:focus-visible {
+  outline: 2px solid var(--primary) !important; outline-offset: 2px;
 }

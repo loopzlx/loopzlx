@@ -57,6 +57,21 @@
         return '<section class="bl-series"><h2>' + esc(t('post.series')) + ' · ' + esc(nm) + '<small>' + esc(t('post.series.n', { n: list.length })) + '</small></h2><ol>' +
             list.map(function (x, i) { return '<li' + (x.slug === p.slug ? ' class="is-cur"' : '') + '><a href="#/post/' + esc(x.slug) + '"><b>' + ('0' + (i + 1)).slice(-2) + '</b><span>' + esc(x.title) + '</span></a></li>'; }).join('') + '</ol></section>';
     }
+    function seriesIndexHtml() {
+        var read = jget('lzx.blog.read');
+        return Object.keys(SERIES).map(function (k) {
+            var list = POSTS.filter(function (x) { return x.series === k; })
+                .sort(function (a, b) { return ((a.series_order || 99) - (b.series_order || 99)) || (a.date < b.date ? -1 : a.date > b.date ? 1 : 0); });
+            if (list.length < 2) return '';
+            var nm = SERIES[k] ? SERIES[k][I.lang === 'en' ? 'en' : 'zh'] : k;
+            var n = list.filter(function (x) { return read[x.slug]; }).length;
+            return '<section class="bl-series bl-series-index"><h2>' + esc(t('post.series')) + ' · ' + esc(nm) +
+                '<small>' + esc(t('post.series.n', { n: list.length })) + ' · ' + esc(t('post.series.read', { n: n, total: list.length })) + '</small></h2><ol>' +
+                list.map(function (x, i) {
+                    return '<li' + (read[x.slug] ? ' class="is-read"' : '') + '><a href="#/post/' + esc(x.slug) + '"><b>' + ('0' + (i + 1)).slice(-2) + '</b><span>' + esc(x.title) + '</span>' + (read[x.slug] ? '<em aria-hidden="true">✓</em>' : '') + '</a></li>';
+                }).join('') + '</ol></section>';
+        }).join('');
+    }
     function related(p) {
         return POSTS.filter(function (x) { return x.slug !== p.slug; }).map(function (x) {
             var s = x.tags.filter(function (g) { return p.tags.indexOf(g) >= 0; }).length * 2 + (x.category === p.category ? 1 : 0); return { x: x, s: s };
@@ -108,10 +123,12 @@
             (page > 1 ? '<a class="bl-btn" href="' + link(base, { p: page - 1 }) + '">← ' + esc(t('page.prev')) + '</a>' : '<span></span>') +
             '<span class="bl-muted">' + esc(t('page.of', { p: page, n: pages })) + '</span>' +
             (page < pages ? '<a class="bl-btn" href="' + link(base, { p: page + 1 }) + '">' + esc(t('page.next')) + ' →</a>' : '<span></span>') + '</nav>' : '';
+        var seriesBlock = (!kind && page === 1) ? seriesIndexHtml() : '';
         main.innerHTML =
             '<div class="bl-layout"><section class="bl-posts" aria-label="' + esc(t('list.title')) + '">' +
             '<div class="bl-listhead"><h1>' + esc(filterTxt || t('list.title')) + '</h1><span class="bl-muted">' + esc(t('list.count', { n: list.length })) + '</span> <a class="bl-link" href="#/archive">' + esc(t('arch.link')) + '</a>' +
             (filterTxt ? ' <a class="bl-link" href="#/">' + esc(t('list.clear')) + '</a>' : '') + '</div>' +
+            seriesBlock +
             (slice.length ? '<div class="bl-grid">' + slice.map(card).join('') + '</div>' : '<p class="bl-state">' + esc(POSTS.length ? t('state.noresult') : t('state.empty')) + '</p>') + pager + '</section>' +
             '<aside class="bl-side"><form class="bl-search" role="search" id="bl-sf"><input type="search" id="bl-q" placeholder="' + esc(t('list.search')) + '" value="' + esc(kind === 'search' ? val : '') + '" aria-label="' + esc(t('list.search')) + '"><button class="bl-btn" type="submit" aria-label="search"><i class="fas fa-magnifying-glass"></i></button></form>' +
             '<h3>' + esc(t('list.cats')) + '</h3><ul class="bl-catlist"><li><a href="#/"' + (!kind ? ' class="is-on"' : '') + '>' + esc(t('list.all')) + ' <b>' + POSTS.length + '</b></a></li>' +
@@ -172,6 +189,17 @@
         fillViews(); hitView(slug);
         (function () {
             var rd = jget('lzx.blog.read'); rd[slug] = Date.now(); jset('lzx.blog.read', rd);
+            (function () {
+                var list = POSTS.filter(function (x) { return x.series === 'buildlog'; });
+                if (!list.length || !list.every(function (x) { return rd[x.slug]; })) return;
+                if (window.LZXAch && window.LZXAch.unlock) { window.LZXAch.unlock('blog-all'); return; }
+                try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'lzx-ach', id: 'blog-all' }, location.origin); } catch (e) {}
+                try {
+                    var q = JSON.parse(localStorage.getItem('lzx.ach.pending') || '[]');
+                    if (q.indexOf('blog-all') < 0) q.push('blog-all');
+                    localStorage.setItem('lzx.ach.pending', JSON.stringify(q));
+                } catch (e) {}
+            })();
             var saved = +jget('lzx.blog.pos')[slug] || 0;
             if (saved > 0.05 && saved < 0.95) {
                 var rb = document.createElement('button'); rb.type = 'button'; rb.className = 'bl-btn bl-resume'; rb.textContent = t('post.resume', { n: Math.round(saved * 100) });

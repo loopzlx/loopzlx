@@ -5,6 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'blog/og');
@@ -31,6 +32,17 @@ const PAGES = [
   ['lan-share', 'TOOLS', 'LAN Share', 'Browser-to-browser file transfer', 'html/tools/lan-share.html'],
   ['vpn', 'TOOLS', 'VPN Nodes', 'Subscription parser', 'html/tools/vpn-node-manager.html'],
 ];
+/* 8 个作品详情页各来一张：标题用英文项目名，副题用 kicker + 一句简介 */
+const projSrc = fs.readFileSync(path.join(ROOT, 'js/pages/projects-data.js'), 'utf8');
+const projCtx = { window: {} };
+vm.runInNewContext(projSrc, projCtx);
+const PROJECTS = projCtx.window.LZX_PROJECTS || [];
+const projTodo = PROJECTS.filter((p) => {
+  const slug = 'project-' + p.id;
+  const f = path.join(PAGE_OUT, slug + '.png'), h = path.join(PAGE_OUT, '.' + slug + '.hash');
+  const sig = [p.title.en, p.kicker.en, p.tagline.en, p.num].join('|');
+  return all || !fs.existsSync(f) || !fs.existsSync(h) || fs.readFileSync(h, 'utf8') !== sig;
+});
 const pageTodo = PAGES.filter(([slug, , title, sub]) => {
   const f = path.join(PAGE_OUT, slug + '.png'), h = path.join(PAGE_OUT, '.' + slug + '.hash');
   const sig = [title, sub].join('|');
@@ -47,7 +59,7 @@ for (const f of fs.readdirSync(OUT)) {
   const m = f.match(/^\.?(.+?)(\.png|\.hash)$/);
   if (m && !posts.some((p) => p.slug === m[1])) fs.unlinkSync(path.join(OUT, f));
 }
-if (!todo.length && !pageTodo.length) { console.log('✓ 分享图已是最新'); process.exit(0); }
+if (!todo.length && !pageTodo.length && !projTodo.length) { console.log('✓ 分享图已是最新'); process.exit(0); }
 
 if (!pageTodo.length && todo.length) {
   /* 只差文章：下面统一处理 */
@@ -87,5 +99,28 @@ for (const [slug, section, title, sub, pagePath] of pageTodo) {
   console.log('  og →', 'assets/og/' + slug + '.png');
 }
 
+for (const p of projTodo) {
+  const slug = 'project-' + p.id;
+  await pg.setContent(`<!doctype html><meta charset="utf-8"><style>
+    *{box-sizing:border-box;margin:0}body{width:1200px;height:630px;background:#fcfcfc;color:#0a0a0a;font-family:Inter,"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;padding:60px 72px 54px;display:flex;flex-direction:column;position:relative;overflow:hidden}
+    .top{display:flex;justify-content:space-between;font-size:24px;letter-spacing:.2em;font-weight:700}
+    .top span:last-child{color:#666;font-weight:500;letter-spacing:.04em}
+    .num{position:absolute;right:56px;top:104px;font-size:190px;line-height:1;font-weight:900;letter-spacing:-.07em;color:#e9e9e9}
+    .kicker{margin-top:auto;font-size:24px;letter-spacing:.22em;font-weight:700;color:#e30613}
+    h1{margin-top:14px;font-size:84px;line-height:1.02;font-weight:800;letter-spacing:-.035em;max-width:900px;position:relative}
+    p{margin-top:22px;font-size:28px;line-height:1.4;color:#444;max-width:880px}
+    .meta{margin-top:34px;padding-top:22px;border-top:3px solid #0a0a0a;display:flex;justify-content:space-between;gap:24px;font-size:22px;color:#555;font-family:ui-monospace,Menlo,Consolas,monospace}
+    .meta b{color:#0a0a0a;font-weight:700}
+  </style><div class="top"><span>LOOPZLX<b style="color:#e30613">/</b>PROJECTS</span><span>${esc(SITE)}</span></div>
+  <div class="num">${esc(p.num)}</div>
+  <div class="kicker">${esc(p.kicker.en)}</div>
+  <h1>${esc(p.title.en)}</h1>
+  <p>${esc(p.tagline.en)}</p>
+  <div class="meta"><b>${esc(p.status.en)}</b><span>${esc(p.year)}</span><span>${esc((p.stack || []).slice(0, 3).join('  ·  '))}</span></div>`);
+  await pg.screenshot({ path: path.join(PAGE_OUT, slug + '.png') });
+  fs.writeFileSync(path.join(PAGE_OUT, '.' + slug + '.hash'), [p.title.en, p.kicker.en, p.tagline.en, p.num].join('|'));
+  console.log('  og →', 'assets/og/' + slug + '.png');
+}
+
 await browser.close();
-console.log(`✓ 生成 ${todo.length} 张文章图 + ${pageTodo.length} 张页面图`);
+console.log(`✓ 生成 ${todo.length} 张文章图 + ${pageTodo.length} 张页面图 + ${projTodo.length} 张项目图`);

@@ -96,7 +96,47 @@
         if (/\btheme-brutal\b/.test(cls) && p.coverBrutal) return p.coverBrutal;
         return p.cover;
     }
-    function pathToRoot() { return page === 'detail' ? '../../' : '../../'; }
+    function pathToRoot() { return '../../'; }
+    function detailHref(id) { return 'project-' + encodeURIComponent(id) + '.html'; }
+    function setMeta(sel, attr, val) {
+        var el = document.head.querySelector(sel);
+        if (!el) {
+            el = document.createElement('meta');
+            var m = /^meta\[(property|name)="([^"]+)"\]$/.exec(sel);
+            if (m) el.setAttribute(m[1], m[2]);
+            document.head.appendChild(el);
+        }
+        el.setAttribute(attr, val);
+    }
+    function syncShareMeta(p) {
+        var url = new URL(detailHref(p.id), location.href).href;
+        var img = new URL('../../assets/og/project-' + encodeURIComponent(p.id) + '.png', location.href).href;
+        var title = tr(p.title) + ' · Projects · LOOPZLX';
+        var desc = tr(p.tagline);
+        var can = document.head.querySelector('link[rel="canonical"]');
+        if (!can) { can = document.createElement('link'); can.rel = 'canonical'; document.head.appendChild(can); }
+        can.href = url;
+        setMeta('meta[property="og:title"]', 'content', title);
+        setMeta('meta[property="og:description"]', 'content', desc);
+        setMeta('meta[property="og:url"]', 'content', url);
+        setMeta('meta[property="og:image"]', 'content', img);
+        setMeta('meta[name="twitter:title"]', 'content', title);
+        setMeta('meta[name="twitter:description"]', 'content', desc);
+        setMeta('meta[name="twitter:image"]', 'content', img);
+    }
+    function markProjectSeen(p) {
+        var seen = {};
+        try { seen = JSON.parse(localStorage.getItem('lzx.projects.seen') || '{}') || {}; } catch (e) { seen = {}; }
+        if (!seen[p.id]) { seen[p.id] = Date.now(); try { localStorage.setItem('lzx.projects.seen', JSON.stringify(seen)); } catch (e) {} }
+        var all = P.every(function (x) { return !!seen[x.id]; });
+        if (!all) return;
+        if (window.LZXAch && window.LZXAch.unlock) { window.LZXAch.unlock('projects-all'); return; }
+        try {
+            var q = JSON.parse(localStorage.getItem('lzx.ach.pending') || '[]');
+            if (q.indexOf('projects-all') < 0) q.push('projects-all');
+            localStorage.setItem('lzx.ach.pending', JSON.stringify(q));
+        } catch (e) {}
+    }
 
     var page = document.body.getAttribute('data-page') === 'project' ? 'detail' : 'index';
 
@@ -133,7 +173,7 @@
         }
         list.innerHTML = P.map(function (p) {
             var tags = p.stack.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('');
-            return '<a class="pr-row" href="project.html?id=' + encodeURIComponent(p.id) + '">' +
+            return '<a class="pr-row" href="' + detailHref(p.id) + '">' +
                 '<span class="pr-num">' + esc(p.num) + '</span>' +
                 '<div class="pr-row-main">' +
                     '<div class="pr-row-top"><span class="pr-kicker">' + esc(tr(p.kicker)) + '</span>' +
@@ -157,6 +197,8 @@
         var c = cur();
         var q = '';
         try { q = new URLSearchParams(location.search).get('id') || ''; } catch (e) {}
+        if (!q) q = document.body.getAttribute('data-pid') || '';
+        if (!q) { var mm = /\/project-([a-z0-9-]+)\.html$/i.exec(location.pathname); if (mm) q = mm[1]; }
         var p = null, idx = -1;
         for (var i = 0; i < P.length; i++) if (P[i].id === q) { p = P[i]; idx = i; break; }
         if (!p) {
@@ -166,6 +208,8 @@
         document.title = tr(p.title) + ' · Projects · LOOPZLX';
         var md = document.querySelector('meta[name="description"]');
         if (md) md.setAttribute('content', tr(p.tagline));
+        syncShareMeta(p);
+        markProjectSeen(p);
         var prev = P[(idx - 1 + P.length) % P.length], next = P[(idx + 1) % P.length];
         var links = [p.primary].concat(p.links || []).filter(Boolean);
 
@@ -218,8 +262,8 @@
                 '</aside>' +
             '</div>' +
             '<nav class="pr-pn" aria-label="Projects">' +
-                '<a href="project.html?id=' + encodeURIComponent(prev.id) + '" class="pr-pn-prev"><small>← ' + esc(c.prev) + '</small><b>' + esc(tr(prev.title)) + '</b></a>' +
-                '<a href="project.html?id=' + encodeURIComponent(next.id) + '" class="pr-pn-next"><small>' + esc(c.next) + ' →</small><b>' + esc(tr(next.title)) + '</b></a>' +
+                '<a href="' + detailHref(prev.id) + '" class="pr-pn-prev"><small>← ' + esc(c.prev) + '</small><b>' + esc(tr(prev.title)) + '</b></a>' +
+                '<a href="' + detailHref(next.id) + '" class="pr-pn-next"><small>' + esc(c.next) + ' →</small><b>' + esc(tr(next.title)) + '</b></a>' +
             '</nav>';
 
         initViews(p);

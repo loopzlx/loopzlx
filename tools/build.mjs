@@ -129,6 +129,11 @@ const PAGES = [
   ['html/tools/lan-share.html', 'monthly', '0.3'],
   ['html/tools/vpn-node-manager.html', 'monthly', '0.3'],
 ];
+/* 8 个作品详情静态页（由 tools/build-projects.mjs 生成清单） */
+try {
+  const pj = JSON.parse(fs.readFileSync('data/projects-pages.json', 'utf8'));
+  for (const x of pj) PAGES.push([x.path, 'monthly', '0.5']);
+} catch (e) { console.warn('· 读不到 data/projects-pages.json，sitemap 少作品详情页'); }
 const today = new Date().toISOString().slice(0, 10);
 /* 博客每篇文章都有静态全文页 blog/p/<slug>.html，单独进 sitemap，lastmod 用文章自己的更新日期 */
 let postUrls = [];

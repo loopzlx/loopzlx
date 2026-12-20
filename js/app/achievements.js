@@ -24,7 +24,10 @@
     { id: 'osu-four-modes', icon: '四', zh: '全模式玩家', en: 'All Modes', desc: '分别启动 osu!、taiko、catch、mania', descEn: 'Play all four osu! modes' },
     { id: 'osu-10-play', icon: '♫', zh: '节奏常客', en: 'Rhythm Regular', desc: '完成 10 次 osu! 游玩', descEn: 'Finish 10 osu! plays' },
     { id: 'gh-snake-50', icon: '∞', zh: '蛇王', en: 'Snake Master', desc: '贪吃蛇达到 50 分', descEn: 'Reach 50 points in snake' },
-    { id: 'explorer', icon: '⌖', zh: '探索者', en: 'Explorer', desc: '访问主页所有精选模块', descEn: 'Explore every featured section' }
+    { id: 'explorer', icon: '⌖', zh: '探索者', en: 'Explorer', desc: '访问主页所有精选模块', descEn: 'Explore every featured section' },
+    { id: 'photos-four', icon: '◫', zh: '四种目光', en: 'Four Lenses', desc: '把照片墙的四个分类都看一遍', descEn: 'View all four photo categories' },
+    { id: 'blog-all', icon: '▤', zh: '连载读完', en: 'Build Log Complete', desc: '读完「建站实录」系列每一篇', descEn: 'Read every post in the Building LOOPZLX series' },
+    { id: 'projects-all', icon: '▦', zh: '全线浏览', en: 'Full Tour', desc: '打开全部 8 个作品详情页', descEn: 'Open all 8 project pages' }
   ];
 
   /* 当前语言：主页切语言时会把 documentElement.lang 设成 zh-CN / en */
@@ -157,6 +160,16 @@
       });
     },
 
+    /* 从 localStorage 合并别的页面 / iframe 已解锁的成就，不重复弹提示 */
+    sync: function () {
+      var fresh = {};
+      try { fresh = JSON.parse(window.localStorage.getItem(KEY) || '{}') || {}; } catch (e) { fresh = {}; }
+      var changed = false;
+      Object.keys(fresh).forEach(function (k) { if (!state[k]) { state[k] = fresh[k]; changed = true; } });
+      API.state = state;
+      return changed;
+    },
+
     reset: function () {
       state = {};
       persist();
@@ -167,10 +180,28 @@
 
   window.LZXAch = API;
 
-  /* 站点一打开就算一次访问 */
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', API.checkTime);
-  } else {
-    API.checkTime();
+  /* 独立页 / iframe 里暂时拿不到 LZXAch 时先把 id 放进待解锁队列，主页打开时补发 */
+  function drainPending() {
+    var q = [];
+    try { q = JSON.parse(window.localStorage.getItem('lzx.ach.pending') || '[]'); if (!Array.isArray(q)) q = []; } catch (e) { q = []; }
+    if (!q.length) return;
+    try { window.localStorage.removeItem('lzx.ach.pending'); } catch (e) {}
+    q.forEach(function (id) { API.unlock(id); });
   }
+  function bootAch() { API.checkTime(); API.sync(); drainPending(); }
+
+  /* 站点一打开就算一次访问；别的标签页解锁后回到本页也能同步 */
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootAch);
+  } else {
+    bootAch();
+  }
+  window.addEventListener('focus', function () { API.sync(); drainPending(); });
+  window.addEventListener('storage', function (e) { if (e.key === KEY) API.sync(); });
+  /* 照片墙 / 博客覆盖层（iframe）解锁后通知主页 */
+  window.addEventListener('message', function (e) {
+    if (e.origin !== window.location.origin) return;
+    var d = e.data;
+    if (d && d.type === 'lzx-ach' && d.id) API.unlock(d.id);
+  });
 })();

@@ -99,7 +99,7 @@ const PROJECTS = [
 for (const [id, en, zh, zhDesc, enDesc] of PROJECTS) {
     items.push({
         t: en, tz: zh, d: zhDesc, de: enDesc, k: 'project',
-        a: { type: 'url', v: 'html/projects/project.html?id=' + id },
+        a: { type: 'url', v: 'html/projects/project-' + id + '.html' },
         x: 'project case study 作品 项目详情 ' + en + ' ' + zh + ' ' + zhDesc,
     });
 }

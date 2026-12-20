@@ -1,0 +1,34 @@
+[
+  {
+    "id": "osu",
+    "path": "html/projects/project-osu.html"
+  },
+  {
+    "id": "gamehub",
+    "path": "html/projects/project-gamehub.html"
+  },
+  {
+    "id": "celeste",
+    "path": "html/projects/project-celeste.html"
+  },
+  {
+    "id": "wiki",
+    "path": "html/projects/project-wiki.html"
+  },
+  {
+    "id": "tools",
+    "path": "html/projects/project-tools.html"
+  },
+  {
+    "id": "blog",
+    "path": "html/projects/project-blog.html"
+  },
+  {
+    "id": "glyph",
+    "path": "html/projects/project-glyph.html"
+  },
+  {
+    "id": "save",
+    "path": "html/projects/project-save.html"
+  }
+]
