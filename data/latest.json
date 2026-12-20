@@ -1,6 +1,12 @@
 {
-  "version": "7.93.29",
+  "version": "7.93.30",
   "items": [
+    {
+      "version": "7.93.30",
+      "date": "2026-12-20",
+      "note": "照片页：缩放改由单一合成层过渡，消除闪屏；副本懒加载与合成层瘦身；新增 3 张超分插画（共 28 张）",
+      "noteEn": "Photos: single-layer zoom transition (no flicker); lazy duplicate copies; +3 upscaled artworks"
+    },
     {
       "version": "7.93.29",
       "date": "2026-12-20",
@@ -12,12 +18,6 @@
       "date": "2026-12-20",
       "note": "照片页：双指缩放改由画布接管，禁掉整页缩放与窗口重建的闪屏；404 补图标",
       "noteEn": "Photos: own pinch-zoom (no page zoom / no rebuild flash); 404 favicon"
-    },
-    {
-      "version": "7.93.27",
-      "date": "2026-12-20",
-      "note": "照片集新增 2 张插画（红叶古树 / 焰发骑士），共 25 张",
-      "noteEn": "Photos: add 2 illustrations (scarlet tree / flame knight)"
     }
   ]
 }

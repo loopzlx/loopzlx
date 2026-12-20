@@ -29,12 +29,19 @@ html, body {
 }
 #wall.is-drag { cursor: grabbing; }
 
+/* 缩放层：只做 scale，一次手势只变一次，交给合成器做过渡（每帧改 scale 会让整面墙重绘 → 闪） */
+#zoom {
+  position: absolute; left: 0; top: 0;
+  transform-origin: 50vw 50vh;
+  transform: scale(1);
+  will-change: transform;
+  transition: transform .46s cubic-bezier(.2, .75, .25, 1);
+}
+#zoom.is-move { transform: scale(1.055); transition: transform .18s ease-out; }
+
 #stage {
   position: absolute; left: 0; top: 0;
-  /* 以视口中心为缩放原点：移动时那一点点放大是从中间往外「推」，不会往右下方偏 */
-  transform-origin: 50vw 50vh;
   will-change: transform;
-  backface-visibility: hidden;
 }
 
 .colwrap { position: absolute; top: 0; width: var(--col, 300px); }   /* 不再逐个 will-change：节点多，手机上很吃显存 */
@@ -46,15 +53,20 @@ html, body {
   border-radius: var(--radius); overflow: hidden;
   background: #1d1d1d;
   padding: 0; border: 0; cursor: pointer;
-  transform: translateZ(0);
+  contain: paint;                 /* 隔离绘制，但不提升合成层 */
 }
 .shot img {
   display: block; width: 100%; height: auto;
-  transition: transform .5s cubic-bezier(.2, .8, .2, 1), filter .3s ease;
-  filter: saturate(.96) contrast(1.02);
   -webkit-user-drag: none; user-select: none; pointer-events: none;
 }
-.shot:hover img { transform: scale(1.035); filter: none; }
+/* 只有带鼠标的设备才做 hover 放大与滤镜：触摸端每张图一个 filter 层，缩放时会闪 */
+@media (hover: hover) and (pointer: fine) {
+  .shot img {
+    transition: transform .5s cubic-bezier(.2, .8, .2, 1), filter .3s ease;
+    filter: saturate(.96) contrast(1.02);
+  }
+  .shot:hover img { transform: scale(1.035); filter: none; }
+}
 .shot:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 
 /* HUD：只留极少量文字，没有菜单 / 播放器 / 控制台 */

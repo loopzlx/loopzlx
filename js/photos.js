@@ -1,5 +1,5 @@
 /* 照片墙交互：拖动平移 + 惯性 + 滚轮平移 + 点开大图
-   缩放不做手动控制：只在「动起来」的时候整体放大一点点（MOTION_AMP），停下平滑回弹到 1
+   缩放不做手动控制：只在「动起来」的时候整体放大一点点（#zoom 上的 CSS 过渡，5.5%），停下平滑回弹到 1
    —— 手感上像镜头跟着手推，比让人自己捏更好看，也省掉整页缩放导致的闪屏
    两个方向都无限：横向上整面墙按「总宽 Wt」首尾相接，纵向每一列按「本列高度 h」首尾相接
    —— 拖到哪都不会露出边界、也不会看到尽头。列高用真实布局量出来（offsetHeight），
@@ -10,6 +10,7 @@
         ['p19', 100, 98], ['p20', 1, 1],
         ['p21', 1169, 730], ['p22', 1200, 1444], ['p23', 912, 461],
         ['p24', 1086, 1448], ['p25', 1200, 960],
+        ['p26', 1400, 990], ['p27', 1400, 990], ['p28', 1400, 990],
         ['p01', 3, 4], ['p02', 4, 5], ['p03', 2, 3], ['p04', 1, 1], ['p05', 4, 3], ['p06', 3, 4],
         ['p07', 2, 3], ['p08', 4, 5], ['p09', 3, 4], ['p10', 4, 5], ['p11', 2, 3], ['p12', 1, 1],
         ['p13', 4, 3], ['p14', 3, 4], ['p15', 2, 3], ['p16', 4, 5], ['p17', 3, 4], ['p18', 4, 5]
@@ -17,11 +18,12 @@
         return { src: '../../img/photos/' + it[0] + '.jpg', rw: it[1], rh: it[2], i: i };
     });
 
-    var MOTION_AMP = 0.055;            /* 移动时最多放大 5.5% */
-    var sNow = 1, mv = 0, ticking = false;
+    /* 移动放大交给 #zoom 这一层（CSS 过渡），JS 只负责平移，不再每帧改 scale */
+    var zoomEl = document.getElementById('zoom');
 
     var wall = document.getElementById('wall');
     var stage = document.getElementById('stage');
+    var isMoving = false, glideT0 = 0;
     var countEl = document.getElementById('count');
     var lb = document.getElementById('lightbox');
     var lbImg = document.getElementById('lb-img');
@@ -43,7 +45,7 @@
     function mod(v, n) { return ((v % n) + n) % n; }
 
     /* ---------- 一张卡 ---------- */
-    function makeCard(p) {
+    function makeCard(p, lazy) {
         var btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'shot';
@@ -53,7 +55,7 @@
         img.width = p.rw * 100;
         img.height = p.rh * 100;
         img.alt = '';
-        img.loading = 'eager';
+        img.loading = lazy ? 'lazy' : 'eager';   /* 第二份副本在屏幕外，交给浏览器懒加载，省一半解码 */
         img.decoding = 'async';
         img.draggable = false;
         /* 偶发拉图失败（HTTP/2 抖动、图多）时补一次，避免出现空卡 */
@@ -69,20 +71,20 @@
     }
 
     /* ---------- 一列：先量真实高度，再按高度铺副本 ---------- */
-    function addColumn(items, left) {
+    function addColumn(items, left, lazy) {
         var wrap = document.createElement('div');
         wrap.className = 'colwrap';
         wrap.style.left = left + 'px';
 
         var first = document.createElement('div');
         first.className = 'col';
-        items.forEach(function (p) { first.appendChild(makeCard(p)); });
+        items.forEach(function (p) { first.appendChild(makeCard(p, lazy)); });
         wrap.appendChild(first);
         stage.appendChild(wrap);
 
         /* 关键：用真实布局高度，别用估算值——估算差 1px，副本叠三层就是看得见的错位
            注意周期是「列高 + 间距」：列高里不含末尾那道 gap，直接用 h 会让接缝处少一条 51px 的缝 */
-        var h = first.getBoundingClientRect().height / (sNow || 1) || 1;
+        var h = first.getBoundingClientRect().height || 1;
         var period = h + gap;
 
         /* 份数：缩到最小时首尾也接得上（不用多，多一份就是多一批 DOM） */
@@ -94,7 +96,7 @@
             col.style.transform = 'translateY(' + (period * k).toFixed(1) + 'px)';
             col.setAttribute('aria-hidden', 'true');
             items.forEach(function (p) {
-                var c = makeCard(p);
+                var c = makeCard(p, true);
                 c.tabIndex = -1;
                 c.querySelector('img').alt = '';
                 col.appendChild(c);
@@ -152,12 +154,12 @@
         }
 
         /* 横向份数：只要保证「移动放大到最大时」右边也不露空就够，份数越少越省 */
-        var copiesX = Math.max(2, Math.min(4, Math.ceil(1 + vw / (Wt * (1 + MOTION_AMP))) + 0));
+        var copiesX = Math.max(2, Math.min(4, Math.ceil(1 + vw / (Wt * 1.055))));
 
         maxH = 0;
         for (var kx = 0; kx < copiesX; kx++) {
             for (var c2 = 0; c2 < colsN; c2++) {
-                var h = addColumn(buckets[c2], kx * Wt + c2 * step);
+                var h = addColumn(buckets[c2], kx * Wt + c2 * step, kx > 0);
                 if (h > maxH) maxH = h;
             }
         }
@@ -169,7 +171,7 @@
         [1200, 3500].forEach(function (delay) {
             setTimeout(function () {
                 Array.prototype.forEach.call(stage.querySelectorAll('img'), function (im) {
-                    if (im.naturalWidth || im.dataset.fixed) return;
+                    if (im.naturalWidth || im.dataset.fixed || im.loading === 'lazy') return;
                     im.dataset.fixed = '1';
                     var raw = im.getAttribute('src').split('?')[0];
                     im.src = raw + '?r=' + Math.random().toString(36).slice(2, 7);
@@ -178,7 +180,7 @@
         });
 
         /* 初始：整墙左右各溢出一半余量（照片咬边），纵向从顶开始 */
-        m = Math.max(0, (Wt * sNow - vw) / 2);
+        m = Math.max(0, (Wt - vw) / 2);
         sy = 0;
         apply();
         relayout();
@@ -187,7 +189,7 @@
     /* 用真实渲染高度（含小数）重算副本位移：
        首次测量可能早于图片/字体完成，一旦列高有变化就重排，避免副本叠在一起或裂开 */
     function relayout() {
-        var s = sNow || 1;
+        var s = 1;
         for (var i = 0; i < cols_.length; i++) {
             var c = cols_[i];
             var h = c.first.getBoundingClientRect().height / s;
@@ -209,9 +211,8 @@
     }
 
     function apply() {
-        var P = Wt * sNow;
-        m = mod(m, P);
-        stage.style.transform = 'translate3d(' + (-m).toFixed(2) + 'px,0,0) scale(' + sNow.toFixed(4) + ')';
+        m = mod(m, Wt);
+        stage.style.transform = 'translate3d(' + (-m).toFixed(2) + 'px,0,0)';
         for (var i = 0; i < cols_.length; i++) {
             var c = cols_[i];
             var y = -mod(sy, c.p);
@@ -228,22 +229,24 @@
     /* ---------- 帧循环：惯性 + 「动起来就放大一点」 ---------- */
     function loop() {
         var active = false;
-        if (!dragging && (Math.abs(vx) > 0.06 || Math.abs(vy) > 0.06)) {
-            vx *= 0.93; vy *= 0.93;
+        var now = performance.now();
+        var tooLong = glideT0 && now - glideT0 > 800;   /* 惯性最多滑 0.8s，别拖成一秒多 */
+        if (!dragging && !tooLong && (Math.abs(vx) > 0.3 || Math.abs(vy) > 0.3)) {
+            vx *= 0.90; vy *= 0.90;
             m -= vx; sy -= vy;
             active = true;
         } else if (!dragging) {
             vx = vy = 0;
         }
 
-        /* 拖动中 / 还在滑行 → 放大；停下 → 回弹 */
-        var target = (!reduced && (dragging || active)) ? 1 : 0;
-        mv += (target - mv) * (target > mv ? 0.20 : 0.085);
-        if (Math.abs(mv - target) < 0.003) mv = target;
-        sNow = 1 + MOTION_AMP * mv;
+        var moving = !reduced && (dragging || active);
+        if (moving !== isMoving) {
+            isMoving = moving;
+            zoomEl.classList.toggle('is-move', moving);
+        }
 
         apply();
-        if (dragging || active || mv !== target) raf = requestAnimationFrame(loop);
+        if (dragging || active) raf = requestAnimationFrame(loop);
         else raf = null;
     }
     function kick() { if (!raf) { raf = requestAnimationFrame(loop); } }
@@ -251,7 +254,7 @@
     /* ---------- 拖动 ---------- */
     wall.addEventListener('pointerdown', function (e) {
         if (e.button !== 0 && e.pointerType === 'mouse') return;
-        dragging = true; moved = 0; lastX = e.clientX; lastY = e.clientY; lastT = performance.now();
+        dragging = true; glideT0 = 0; moved = 0; lastX = e.clientX; lastY = e.clientY; lastT = performance.now();
         vx = vy = 0; captured = false;
         if (raf) { cancelAnimationFrame(raf); raf = null; }
     });
@@ -278,6 +281,7 @@
         if (!dragging) return;
         dragging = false;
         wall.classList.remove('is-drag');
+        glideT0 = performance.now();
         kick();                       /* 交给帧循环：滑行 + 回弹到 1 */
         setTimeout(function () { moved = 0; }, 0);   /* 拖完的那一下别当成点击 */
     }
@@ -308,7 +312,7 @@
         reset();
     });
     function reset() {
-        m = Math.max(0, (Wt * sNow - window.innerWidth) / 2);
+        m = Math.max(0, (Wt - window.innerWidth) / 2);
         sy = 0;
         vx = vy = 0;
         kick();

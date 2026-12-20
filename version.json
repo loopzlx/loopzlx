@@ -1,7 +1,13 @@
 {
-  "version": "7.93.29",
+  "version": "7.93.30",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.30",
+      "date": "2026-12-20",
+      "note": "照片页：缩放改由单一合成层过渡，消除闪屏；副本懒加载与合成层瘦身；新增 3 张超分插画（共 28 张）",
+      "noteEn": "Photos: single-layer zoom transition (no flicker); lazy duplicate copies; +3 upscaled artworks"
+    },
     {
       "version": "7.93.29",
       "date": "2026-12-20",
