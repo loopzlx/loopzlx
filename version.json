@@ -1,7 +1,13 @@
 {
-  "version": "7.93.37",
+  "version": "7.93.38",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.38",
+      "date": "2026-12-20",
+      "note": "主页影像区第一张换成枯叶",
+      "noteEn": "Home gallery: first tile is now the leaf photo"
+    },
     {
       "version": "7.93.37",
       "date": "2026-12-20",

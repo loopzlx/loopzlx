@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:core v7.93.37 — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:core v7.93.38 — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/achievements.js、js/app/site-nav.js、js/app/oauth.js、js/app/leaderboard.js、js/app/audio-player.js、js/app/main.js、js/app/gallery.js、js/app/cmdk.js */
 /* ==== js/app/achievements.js ==== */
 /* achievements.js —— 跨模块成就系统
@@ -3362,7 +3362,7 @@ window.CyberAudioPlayer = (function () {
 
     /* 顺序即版面：a 竖幅大图；b 横幅、c 竖图；d 宽条、e 窄条（格子定义见 css/style.css .gal-shot.g-*） */
     var FEATURED = [
-        { id: 'p20', slot: 'a' },   /* 黑白颗粒人像 */
+        { id: 'p19', slot: 'a' },   /* 暗红底白枯叶 */
         { id: 'p21', slot: 'b' },   /* 水下窗框 · 秋叶与鱼群 */
         { id: 'p27', slot: 'c' },   /* 紫色曲面 HUD 海报 */
         { id: 'p26', slot: 'd' },   /* SHARP INTAKE · 黑粉光线 HUD */

@@ -24,19 +24,19 @@
 <meta name="twitter:description" content="Cyber portfolio: osu! kernel, game hub, Celeste layer.">
 <meta name="twitter:image" content="https://loopzlx.vercel.app/assets/og.png">
 <script>const OK=['theme-cyber','theme-sweet-pink','theme-sunset','theme-ocean','theme-paper','theme-brutal'];let t=localStorage.getItem('theme');if(t==='auto')t=matchMedia('(prefers-color-scheme: light)').matches?'theme-paper':'theme-cyber';if(!OK.includes(t))t='theme-cyber';document.documentElement.classList.add(t);if(localStorage.getItem('theme')==='auto')document.documentElement.dataset.themeMode='auto';</script>
-<link rel="stylesheet" href="css/style.css?v=7.93.37">
-<link rel="preload" as="style" href="css/style.css?v=7.93.37">
-<link rel="preload" as="style" href="css/tailwind.local.css?v=7.93.37">
-<link rel="preload" as="style" href="css/icons.css?v=7.93.37">
+<link rel="stylesheet" href="css/style.css?v=7.93.38">
+<link rel="preload" as="style" href="css/style.css?v=7.93.38">
+<link rel="preload" as="style" href="css/tailwind.local.css?v=7.93.38">
+<link rel="preload" as="style" href="css/icons.css?v=7.93.38">
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-var.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/orbitron-var.woff2" crossorigin>
-<link rel="stylesheet" href="css/fonts.css?v=7.93.37">
+<link rel="stylesheet" href="css/fonts.css?v=7.93.38">
 <!-- 本地编译的 Tailwind 子集（node tools/build-tailwind.mjs 生成），必须在 style.css 之后：与原 CDN 注入的层叠顺序一致 -->
-<link rel="stylesheet" href="css/tailwind.local.css?v=7.93.37">
-<link rel="stylesheet" href="css/icons.css?v=7.93.37">
+<link rel="stylesheet" href="css/tailwind.local.css?v=7.93.38">
+<link rel="stylesheet" href="css/icons.css?v=7.93.38">
 <!-- 自适应层：先算出 --vw / --vh / --gutter，再上样式，避免首帧按默认宽度排版 -->
-<script src="js/app/adaptive.js?v=7.93.37"></script>
-<link rel="stylesheet" href="css/adaptive.css?v=7.93.37">
+<script src="js/app/adaptive.js?v=7.93.38"></script>
+<link rel="stylesheet" href="css/adaptive.css?v=7.93.38">
 </head>
 <style>
 /* 启动屏：只留一个加载动画。动作按提供的 demo 1:1 移植（80px 等比缩到 72px）：
@@ -201,11 +201,11 @@ fetch('html/home/home.html')
       /* 首屏脚本只拉两个包：core（主页各模块 + 主程序 + ⌘K）、loaders（音游 / 游戏中心 / 蔚蓝 / 工具 / 博客）
          原来 13 个脚本串行追加，手机上光排队就吃掉几百毫秒；源码仍在 js/app、js/loaders，改完 npm run build 重拼 */
       const coreScript = document.createElement('script');
-      coreScript.src = 'js/bundles/core.js?v=7.93.37';
+      coreScript.src = 'js/bundles/core.js?v=7.93.38';
       coreScript.onerror = () => showError('core.js 加载失败');
       coreScript.onload = () => {
           const loaderScript = document.createElement('script');
-          loaderScript.src = 'js/bundles/loaders.js?v=7.93.37';
+          loaderScript.src = 'js/bundles/loaders.js?v=7.93.38';
           loaderScript.onerror = () => console.warn('[loaders] 模块包加载失败，音游 / 游戏中心 / 工具跳过');
           loaderScript.onload = () => {
               if (window.__lzxBoot) window.__lzxBoot.chain();
@@ -214,7 +214,7 @@ fetch('html/home/home.html')
               var idle = window.requestIdleCallback || function (fn) { return setTimeout(fn, 900); };
               idle(function () {
                   var extra = document.createElement('script');
-                  extra.src = 'js/bundles/deferred.js?v=7.93.37';
+                  extra.src = 'js/bundles/deferred.js?v=7.93.38';
                   extra.onerror = () => console.warn('[deferred] 增强包加载失败，频谱 / 存档码跳过');
                   document.body.appendChild(extra);
               });
