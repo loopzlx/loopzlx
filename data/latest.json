@@ -1,6 +1,12 @@
 {
-  "version": "7.93.27",
+  "version": "7.93.28",
   "items": [
+    {
+      "version": "7.93.28",
+      "date": "2026-12-20",
+      "note": "照片页：双指缩放改由画布接管，禁掉整页缩放与窗口重建的闪屏；404 补图标",
+      "noteEn": "Photos: own pinch-zoom (no page zoom / no rebuild flash); 404 favicon"
+    },
     {
       "version": "7.93.27",
       "date": "2026-12-20",
@@ -12,12 +18,6 @@
       "date": "2026-12-20",
       "note": "照片集新增 3 张插画（秋林 / 雪山星空 / 羽翼草莓），数量 23 张",
       "noteEn": "Photos: add 3 illustrations (autumn woods / starry peaks / winged berry)"
-    },
-    {
-      "version": "7.93.25",
-      "date": "2026-12-20",
-      "note": "照片墙：横向循环接缝补齐，列间距统一",
-      "noteEn": "Photos wall: uniform horizontal gutters across loop seam"
     }
   ]
 }

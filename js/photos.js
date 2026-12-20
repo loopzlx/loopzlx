@@ -36,6 +36,8 @@
     var cols_ = [];
     var vx = 0, vy = 0, raf = null, dragging = false, captured = false, moved = 0, lastX = 0, lastY = 0, lastT = 0, cur = 0;
     var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    /* 双指缩放：自己接管，别让浏览器整体缩放（那会触发 resize → 重建整墙，屏幕就闪） */
+    var pts = {}, pinch = null, pinchN = 0;
 
     function mod(v, n) { return ((v % n) + n) % n; }
 
@@ -234,6 +236,17 @@
 
     /* ---------- 拖动 ---------- */
     wall.addEventListener('pointerdown', function (e) {
+        pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+        pinchN = Object.keys(pts).length;
+        if (pinchN >= 2) {
+            /* 双指：停掉拖拽与惯性，改成以两指中点为锚点缩放 */
+            dragging = false; captured = false; wall.classList.remove('is-drag');
+            vx = vy = 0;
+            if (raf) { cancelAnimationFrame(raf); raf = null; }
+            var a = Object.keys(pts).slice(0, 2).map(function (k) { return pts[k]; });
+            pinch = { d0: Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) || 1, s0: scale };
+            return;
+        }
         if (e.button !== 0 && e.pointerType === 'mouse') return;
         dragging = true; moved = 0; lastX = e.clientX; lastY = e.clientY; lastT = performance.now();
         vx = vy = 0; captured = false;
@@ -241,6 +254,14 @@
     });
 
     wall.addEventListener('pointermove', function (e) {
+        if (pts[e.pointerId]) { pts[e.pointerId] = { x: e.clientX, y: e.clientY }; }
+        if (pinch && Object.keys(pts).length >= 2) {
+            var a = Object.keys(pts).slice(0, 2).map(function (k) { return pts[k]; });
+            var d = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) || 1;
+            zoomAt(Math.min(MAX_SCALE, Math.max(MIN_SCALE, pinch.s0 * d / pinch.d0)), (a[0].x + a[1].x) / 2, (a[0].y + a[1].y) / 2);
+            apply();
+            return;
+        }
         if (!dragging) return;
         var dx = e.clientX - lastX, dy = e.clientY - lastY;
         moved += Math.abs(dx) + Math.abs(dy);
@@ -265,8 +286,12 @@
         if (!reduced && (Math.abs(vx) > 0.2 || Math.abs(vy) > 0.2)) raf = requestAnimationFrame(glide);
         setTimeout(function () { moved = 0; }, 0);   /* 拖完的那一下别当成点击 */
     }
-    wall.addEventListener('pointerup', endDrag);
-    wall.addEventListener('pointercancel', endDrag);
+    function dropPtr(e) {
+        delete pts[e.pointerId];
+        if (Object.keys(pts).length < 2) pinch = null;
+    }
+    wall.addEventListener('pointerup', function (e) { dropPtr(e); endDrag(); });
+    wall.addEventListener('pointercancel', function (e) { dropPtr(e); endDrag(); });
 
     /* ---------- 滚轮：默认平移，Ctrl/⌘ 缩放（以光标为锚点） ---------- */
     function zoomAt(next, cx, cy) {
@@ -309,22 +334,42 @@
         else if (e.key === 'ArrowRight') { m -= s; apply(); }
         else if (e.key === 'ArrowUp') { sy += s; apply(); }
         else if (e.key === 'ArrowDown') { sy -= s; apply(); }
-        else if (e.key === '0') { scale = 1; build(); }
+        else if (e.key === '0') { scale = 1; apply(); }
     });
     wall.addEventListener('dblclick', function (e) {
         if (e.target.closest('.shot')) return;
-        scale = 1; build();
+        scale = 1; apply();
     });
 
-    var rzTimer = null;
+    var rzTimer = null, lastVW = window.innerWidth, lastVH = window.innerHeight;
     window.addEventListener('resize', function () {
+        /* 手指缩放时浏览器也会发 resize，这里直接吞掉，避免重建造成闪屏 */
+        if (pinch) return;
+        var vv = window.visualViewport;
+        if (vv && Math.abs(vv.scale - 1) > 0.02) return;
         if (rzTimer) clearTimeout(rzTimer);
         rzTimer = setTimeout(function () {
-            var keep = scale;
+            var vw = window.innerWidth;
+            if (vv && Math.abs(vv.scale - 1) > 0.02) return;
+            /* 只是高度变化（手机地址栏收起）或宽度没跨档：只重排，不重建 */
+            var narrow = vw <= 720;
+            var nCol = narrow ? Math.round((vw - 14) / 2) : Math.round(Math.min(285, Math.max(210, vw * 0.185)));
+            lastVW = vw; lastVH = window.innerHeight;
+            if (nCol === colW && (narrow ? 2 : colsN) === colsN) { relayout(); return; }
+            var keepScale = scale, keepM = m, keepSy = sy;
             build();
-            scale = keep; apply();
-        }, 160);
+            scale = keepScale; m = keepM; sy = keepSy; apply();
+        }, 220);
     });
+
+    /* Safari：手势缩放（gesture*）默认会整页缩放，拦掉 */
+    ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) {
+        document.addEventListener(t, function (e) { e.preventDefault(); }, { passive: false });
+    });
+    /* 双指落在 HUD / 空白上时，也不让页面跟着缩 */
+    document.addEventListener('touchmove', function (e) {
+        if (e.touches && e.touches.length > 1) e.preventDefault();
+    }, { passive: false });
 
     /* ---------- 大图 ---------- */
     function openLb(i) {

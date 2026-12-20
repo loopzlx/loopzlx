@@ -1,7 +1,13 @@
 {
-  "version": "7.93.27",
+  "version": "7.93.28",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.28",
+      "date": "2026-12-20",
+      "note": "照片页：双指缩放改由画布接管，禁掉整页缩放与窗口重建的闪屏；404 补图标",
+      "noteEn": "Photos: own pinch-zoom (no page zoom / no rebuild flash); 404 favicon"
+    },
     {
       "version": "7.93.27",
       "date": "2026-12-20",
