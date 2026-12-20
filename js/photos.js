@@ -75,16 +75,18 @@
         wrap.appendChild(first);
         stage.appendChild(wrap);
 
-        /* 关键：用真实布局高度，别用估算值——估算差 1px，副本叠三层就是看得见的错位 */
-        var h = first.offsetHeight || 1;
+        /* 关键：用真实布局高度，别用估算值——估算差 1px，副本叠三层就是看得见的错位
+           注意周期是「列高 + 间距」：列高里不含末尾那道 gap，直接用 h 会让接缝处少一条 51px 的缝 */
+        var h = first.getBoundingClientRect().height / (scale || 1) || 1;
+        var period = h + gap;
 
         /* 份数：缩到最小时首尾也接得上（不用多，多一份就是多一批 DOM） */
         var need = (window.innerHeight / MIN_SCALE) + 16;
-        var copiesY = Math.max(2, Math.min(4, Math.ceil(need / h) + 1));
+        var copiesY = Math.max(2, Math.min(4, Math.ceil(need / period) + 1));
         for (var k = 1; k < copiesY; k++) {
             var col = document.createElement('div');
             col.className = 'col';
-            col.style.transform = 'translateY(' + (h * k).toFixed(1) + 'px)';
+            col.style.transform = 'translateY(' + (period * k).toFixed(1) + 'px)';
             col.setAttribute('aria-hidden', 'true');
             items.forEach(function (p) {
                 var c = makeCard(p);
@@ -95,7 +97,7 @@
             wrap.appendChild(col);
         }
 
-        cols_.push({ el: wrap, h: h, left: left });
+        cols_.push({ el: wrap, h: h, p: period, left: left, first: first, copies: Array.prototype.slice.call(wrap.children, 1) });
         return h;
     }
 
@@ -125,6 +127,23 @@
             buckets[k].push(p);
             heights[k] += colW * p.rh / p.rw + gap;
         });
+
+        /* 每列补到「高于一屏」，否则无限循环时同一张图会在同一列里上下重复出现
+           （同一列内绝不重复，宁可跨列重复；照片越多这步越不起作用） */
+        var target = vh + 200, guard = 0, cursor = 0;
+        while (guard++ < 400) {
+            var low = 0;
+            for (var q = 1; q < colsN; q++) if (heights[q] < heights[low]) low = q;
+            if (heights[low] >= target) break;
+            var pick = null, tries = 0;
+            do {
+                pick = PHOTOS[cursor % PHOTOS.length];
+                cursor++; tries++;
+            } while (tries < PHOTOS.length && buckets[low].indexOf(pick) > -1);
+            if (buckets[low].indexOf(pick) > -1) break;
+            buckets[low].push(pick);
+            heights[low] += colW * pick.rh / pick.rw + gap;
+        }
 
         /* 横向份数：缩到最小时一屏也要铺满，再留一份当接缝 */
         var copiesX = Math.max(2, Math.min(4, Math.ceil(vw / (Wt * MIN_SCALE)) + 1));
@@ -156,6 +175,31 @@
         m = Math.max(0, (Wt * scale - vw) / 2);
         sy = 0;
         apply();
+        relayout();
+    }
+
+    /* 用真实渲染高度（含小数）重算副本位移：
+       首次测量可能早于图片/字体完成，一旦列高有变化就重排，避免副本叠在一起或裂开 */
+    function relayout() {
+        var s = scale || 1;
+        for (var i = 0; i < cols_.length; i++) {
+            var c = cols_[i];
+            var h = c.first.getBoundingClientRect().height / s;
+            if (!h) continue;
+            if (Math.abs(h - c.h) > 0.05) {
+                c.h = h;
+                c.p = h + gap;
+                for (var k = 0; k < c.copies.length; k++) {
+                    c.copies[k].style.transform = 'translateY(' + (c.p * (k + 1)).toFixed(2) + 'px)';
+                }
+            }
+        }
+        apply();
+    }
+    var relayoutRaf = null;
+    function queueRelayout() {
+        if (relayoutRaf) return;
+        relayoutRaf = requestAnimationFrame(function () { relayoutRaf = null; relayout(); });
     }
 
     function apply() {
@@ -164,7 +208,7 @@
         stage.style.transform = 'translate3d(' + (-m).toFixed(2) + 'px,0,0) scale(' + scale.toFixed(4) + ')';
         for (var i = 0; i < cols_.length; i++) {
             var c = cols_[i];
-            var y = -mod(sy, c.h);
+            var y = -mod(sy, c.p);
             if (y > -0.01 && y < 0) y = 0;
             c.el.style.transform = 'translateY(' + y.toFixed(2) + 'px)';
         }
@@ -304,6 +348,12 @@
         else if (e.key === 'ArrowLeft') stepLb(-1);
         else if (e.key === 'ArrowRight') stepLb(1);
     });
+
+    /* ---------- 图片 / 字体晚到，重排一次 ---------- */
+    stage.addEventListener('load', queueRelayout, true);
+    stage.addEventListener('error', queueRelayout, true);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(queueRelayout);
+    [400, 1200, 2600].forEach(function (t) { setTimeout(relayout, t); });
 
     /* ---------- 启动 ---------- */
     setCount(0);

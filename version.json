@@ -1,7 +1,13 @@
 {
-  "version": "7.93.23",
+  "version": "7.93.24",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.24",
+      "date": "2026-12-20",
+      "note": "照片墙：修掉无限循环时卡片重叠/贴死，接缝间距补齐",
+      "noteEn": "Photos wall: fix card overlap at infinite-loop seams"
+    },
     {
       "version": "7.93.23",
       "date": "2026-12-20",
