@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:core v7.93.35 — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:core v7.93.36 — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/achievements.js、js/app/site-nav.js、js/app/oauth.js、js/app/leaderboard.js、js/app/audio-player.js、js/app/main.js、js/app/gallery.js、js/app/cmdk.js */
 /* ==== js/app/achievements.js ==== */
 /* achievements.js —— 跨模块成就系统
@@ -3352,7 +3352,7 @@ window.CyberAudioPlayer = (function () {
 })();
 ;
 /* ==== js/app/gallery.js ==== */
-/* 影像：一排精选照，点任意一张进图片集（html/photos/index.html）
+/* 影像：编辑式精选拼贴（真图，非占位图），点任意一张在当前页打开图片集覆盖层
    - FEATURED 里换成你要放的几张（文件名对应 img/photos/pXX.jpg）
    - 纯静态墙，不做轮播；主题只决定边框 / 阴影，不动图片本身
    - 整块是 <a>，键盘 / 中键 / 右键都按浏览器默认行为走 */
@@ -3360,16 +3360,24 @@ window.CyberAudioPlayer = (function () {
     var wall = document.getElementById('gal-stage');
     if (!wall) return;
 
-    var FEATURED = ['p03', 'p07', 'p12', 'p16'];
+    /* 顺序即版面：a 竖幅大图；b 横幅、c 竖图；d 宽条、e 窄条（格子定义见 css/style.css .gal-shot.g-*） */
+    var FEATURED = [
+        { id: 'p24', slot: 'a' },   /* 红树 · 像素画 */
+        { id: 'p25', slot: 'b' },   /* 火焰持剑者 · 月下城堡 */
+        { id: 'p22', slot: 'c' },   /* 星空雪山 */
+        { id: 'p23', slot: 'd' },   /* 举草莓的翼女孩 */
+        { id: 'p19', slot: 'e' }    /* 枯叶 */
+    ];
     var HREF = 'html/photos/index.html';
 
     function isZh() { return (document.documentElement.lang || 'en').indexOf('zh') === 0; }
     function goText() { return isZh() ? '进图集 →' : 'Open set →'; }
     function altText(i) { return (isZh() ? '精选照片 ' : 'Selected frame ') + (i + 1); }
 
-    var links = FEATURED.map(function (name, i) {
+    var links = FEATURED.map(function (item, i) {
+        var name = item.id;
         var a = document.createElement('a');
-        a.className = 'gal-shot';
+        a.className = 'gal-shot g-' + item.slot;
         a.href = HREF;
         a.innerHTML = '<img alt="" width="720" height="960">' +
             '<span class="gal-go"></span>';

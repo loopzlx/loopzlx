@@ -1,6 +1,12 @@
 {
-  "version": "7.93.35",
+  "version": "7.93.36",
   "items": [
+    {
+      "version": "7.93.36",
+      "date": "2026-12-20",
+      "note": "主页影像区重做：换成 5 张真实作品，编辑式拼贴版式（左大图 + 右上双图 + 右下宽条）",
+      "noteEn": "Home gallery rebuilt: five real works in an editorial mosaic instead of placeholder cards"
+    },
     {
       "version": "7.93.35",
       "date": "2026-12-20",
@@ -12,12 +18,6 @@
       "date": "2026-12-20",
       "note": "照片墙改为站内覆盖层（不跳页），各内嵌页与工具页均有「新标签页」入口；工具页补 favicon，压缩 p20，补全 h1",
       "noteEn": "Photos now open in an in-page overlay; every embedded page and tool has a New tab link; favicons, p20 optimization, h1 fixes"
-    },
-    {
-      "version": "7.93.33",
-      "date": "2026-12-20",
-      "note": "照片墙：多指手势完全惰性（第二指落下即冻结，不再互相覆盖坐标乱跳）；吞掉触控板捏合",
-      "noteEn": "Photos: pinch is now inert (freeze on 2nd finger, no interleaved-pointer jumps); swallow trackpad pinch"
     }
   ]
 }

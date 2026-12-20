@@ -1,7 +1,13 @@
 {
-  "version": "7.93.35",
+  "version": "7.93.36",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.36",
+      "date": "2026-12-20",
+      "note": "主页影像区重做：换成 5 张真实作品，编辑式拼贴版式（左大图 + 右上双图 + 右下宽条）",
+      "noteEn": "Home gallery rebuilt: five real works in an editorial mosaic instead of placeholder cards"
+    },
     {
       "version": "7.93.35",
       "date": "2026-12-20",
