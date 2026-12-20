@@ -13,6 +13,8 @@ const OUT = path.join(ROOT, 'blog');
 const args = new Set(process.argv.slice(2));
 const CFG = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8'));
 const SITE = String(CFG.siteUrl || 'https://example.com/').replace(/\/?$/, '/');
+/* 专栏 / 系列：frontmatter 里写 series: "<key>"，同一 key 的文章自动聚成一辑（按日期从旧到新） */
+const SERIES = { buildlog: { zh: '建站实录', en: 'Building LOOPZLX' } };
 /* 复用站点自己的 marked（js/vendor/marked.min.js），静态页和阅读器渲染出来完全一致 */
 const require = createRequire(import.meta.url);
 const { marked } = require(path.join(ROOT, 'js/vendor/marked.min.js'));
@@ -69,7 +71,7 @@ for (const f of fs.existsSync(SRC) ? fs.readdirSync(SRC).filter((x) => x.endsWit
       date: String(meta.date), updated: String(meta.updated || meta.date),
       category: meta.category || '未分类', tags: [].concat(meta.tags || []).map(String),
       cover: meta.cover || '', pinned: meta.pinned === true, lang: meta.lang || 'zh-CN',
-      draft: !published, minutes: readMin(text), issue: meta.issue ? Number(meta.issue) : 0,
+      draft: !published, minutes: readMin(text), issue: meta.issue ? Number(meta.issue) : 0, series: meta.series ? String(meta.series) : '', series_order: meta.series_order ? Number(meta.series_order) : 99,
       text: text.slice(0, 2400).toLowerCase(), _body: body.trim() + '\n',
     });
   } catch (e) { errors.push(e.message); }
@@ -128,7 +130,17 @@ function relatedOf(p, all) {
   return (hits.length ? hits : ranked.map((r) => r.x)).filter((x) => x.slug !== p.slug).slice(0, 3);
 }
 
-function staticPage(p, html, toc, prev, next, rel) {
+function seriesOf(p, all) {
+  if (!p.series) return [];
+  return all.filter((x) => x.series === p.series).sort((a, b) => (a.series_order || 99) - (b.series_order || 99) || String(a.date).localeCompare(String(b.date)));
+}
+function seriesHtml(p, series) {
+  if (!series || series.length < 2) return '';
+  const name = (SERIES[p.series] && SERIES[p.series].zh) || p.series;
+  return '<section class="bl-series"><h2>系列 · ' + escH(name) + '<small>' + series.length + ' 篇 · 按时间顺序</small></h2><ol>' +
+    series.map((x, i) => '<li' + (x.slug === p.slug ? ' class="is-cur"' : '') + '><a href="' + x.slug + '.html"><b>' + String(i + 1).padStart(2, '0') + '</b><span>' + escH(x.title) + '</span></a></li>').join('') + '</ol></section>';
+}
+function staticPage(p, html, toc, prev, next, rel, series) {
   const url = SITE + 'blog/p/' + p.slug + '.html';
   const img = SITE + 'blog/og/' + p.slug + '.png';
   const alternates = [prev, next].filter(Boolean).map((x) => ({ '@type': 'Article', name: x.title, url: SITE + 'blog/p/' + x.slug + '.html' }));
@@ -191,6 +203,7 @@ function staticPage(p, html, toc, prev, next, rel) {
         <div class="bl-meta"><time datetime="${p.date}">${p.date}</time><span>· ${p.minutes} 分钟</span>${p.updated !== p.date ? '<span>· 更新于 ' + p.updated + '</span>' : ''}<span>· ${escH(p.lang)}</span></div>
       </header>
       <div class="bl-md">${html}</div>
+      ${seriesHtml(p, series)}
       ${rel && rel.length ? '<section class="bl-rel"><h2>相关文章</h2><div class="bl-pn">' + rel.map((x) => '<a href="' + x.slug + '.html"><small>' + escH(x.category) + ' · ' + x.date + '</small><span>' + escH(x.title) + '</span></a>').join('') + '</div></section>' : ''}
       <p class="bl-static-note">这是文章的静态全文页；<a href="../#/post/${p.slug}">在阅读器里打开</a>可以看目录跳转、评论和阅读进度。</p>
       <nav class="bl-pn" aria-label="上一篇 / 下一篇">${prev ? '<a href="' + prev.slug + '.html"><small>← 上一篇</small><span>' + escH(prev.title) + '</span></a>' : '<span></span>'}${next ? '<a class="is-next" href="' + next.slug + '.html"><small>下一篇 →</small><span>' + escH(next.title) + '</span></a>' : '<span></span>'}</nav>
@@ -251,7 +264,7 @@ for (const f of fs.readdirSync(path.join(OUT, 'p'))) if (f.endsWith('.html')) fs
 const live = posts.filter((p) => !p.draft);
 live.forEach((p, i) => {
   const { html, toc } = renderBody(p._body);
-  fs.writeFileSync(path.join(OUT, 'p', p.slug + '.html'), staticPage(p, html, toc, live[i + 1], live[i - 1], relatedOf(p, live)));
+  fs.writeFileSync(path.join(OUT, 'p', p.slug + '.html'), staticPage(p, html, toc, live[i + 1], live[i - 1], relatedOf(p, live), seriesOf(p, live)));
 });
 console.log('→ blog/data/posts.json · blog/posts/*.md · blog/p/*.html（静态全文） · blog/feed.xml');
 

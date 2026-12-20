@@ -10,21 +10,30 @@
     var EMBED = /[?&]embed=1\b/.test(location.search);
     if (EMBED) document.documentElement.classList.add('is-embed');
 
-    /* 10 张真图（p19–p28），全部 WebP；p01–p18 占位图已移除。每项：[id, 宽, 高, 中文短注, 英文短注] */
+    /* 10 张真图（p19–p28），全部 WebP。每项：[id, 宽, 高, 中文短注, 英文短注, 分类]
+       分类：photo 实拍 / illus 插画 / hud 生成式海报 */
     var PHOTOS = [
-        ['p19', 1097, 1080, '枯叶', 'Fallen leaf'],
-        ['p20', 1280, 1280, '无题人像', 'Untitled portrait'],
-        ['p21', 1169, 730,  '窗外的秋', 'Autumn, through glass'],
-        ['p22', 1200, 1444, '星夜雪山', 'Starlit ridge'],
-        ['p23', 912, 461,   '举草莓的翼女孩', 'Wings & strawberries'],
-        ['p24', 1086, 1448, '红树下的冥想', 'Under the red tree'],
-        ['p25', 1200, 960,  '月下的持剑者', 'Knight under the moon'],
-        ['p26', 1400, 990,  '锐利进气', 'Sharp intake'],
-        ['p27', 1400, 990,  '紫色曲面', 'Violet surfaces'],
-        ['p28', 1400, 990,  '灰蓝图纸', 'Blueprint']
+        ['p19', 1097, 1080, '枯叶', 'Fallen leaf', 'photo'],
+        ['p20', 1280, 1280, '无题人像', 'Untitled portrait', 'photo'],
+        ['p21', 1169, 730,  '窗外的秋', 'Autumn, through glass', 'illus'],
+        ['p22', 1200, 1444, '星夜雪山', 'Starlit ridge', 'illus'],
+        ['p23', 912, 461,   '举草莓的翼女孩', 'Wings & strawberries', 'illus'],
+        ['p24', 1086, 1448, '红树下的冥想', 'Under the red tree', 'illus'],
+        ['p25', 1200, 960,  '月下的持剑者', 'Knight under the moon', 'illus'],
+        ['p26', 1400, 990,  '锐利进气', 'Sharp intake', 'hud'],
+        ['p27', 1400, 990,  '紫色曲面', 'Violet surfaces', 'hud'],
+        ['p28', 1400, 990,  '灰蓝图纸', 'Blueprint', 'hud']
     ].map(function (it, i) {
-        return { name: it[0], rw: it[1], rh: it[2], zh: it[3], en: it[4], ext: '.webp', i: i };
+        return { name: it[0], rw: it[1], rh: it[2], zh: it[3], en: it[4], cat: it[5], ext: '.webp', i: i };
     });
+    var CATS = [
+        { k: 'all', zh: '全部', en: 'ALL' },
+        { k: 'photo', zh: '实拍', en: 'PHOTO' },
+        { k: 'illus', zh: '插画', en: 'ILLUS' },
+        { k: 'hud', zh: '海报', en: 'HUD' }
+    ];
+    var filter = 'all';
+    var VIEW = PHOTOS.slice();
 
     /* 页面语言：内嵌时父页会带 ?lang=zh|en；独立打开时读全站存的 lzx.lang（默认英文） */
     function isZh() {
@@ -120,6 +129,7 @@
     var stage = document.getElementById('stage');
     var isMoving = false, glideT0 = 0;
     var countEl = document.getElementById('count');
+    var filterEl = document.getElementById('filters');
     var lb = document.getElementById('lightbox');
     var lbImg = document.getElementById('lb-img');
     var lbCap = document.getElementById('lb-cap');
@@ -159,8 +169,8 @@
         if (lazy && io) io.observe(img);          /* 滚到附近再挂真地址 */
         else paint(img, p);
         btn.appendChild(img);
-        btn.addEventListener('mouseenter', function () { setCount(p.i); });
-        btn.addEventListener('click', function () { if (moved < 6) openLb(p.i); });
+        btn.addEventListener('mouseenter', function () { var vi = VIEW.indexOf(p); if (vi > -1) setCount(vi); });
+        btn.addEventListener('click', function () { if (moved < 6) { var vi = VIEW.indexOf(p); if (vi > -1) openLb(vi); } });
         return btn;
     }
 
@@ -183,7 +193,7 @@
 
         /* 份数：缩到最小时首尾也接得上（不用多，多一份就是多一批 DOM） */
         var need = window.innerHeight + 40;
-        var copiesY = Math.max(2, Math.min(4, Math.ceil(need / period) + 1));
+        var copiesY = Math.max(2, Math.min(6, Math.ceil(need / period) + 1));
         for (var k = 1; k < copiesY; k++) {
             var col = document.createElement('div');
             col.className = 'col';
@@ -224,7 +234,8 @@
         /* 先把照片分到最矮的那一列（瀑布流） */
         var buckets = [], heights = [];
         for (var c = 0; c < colsN; c++) { buckets.push([]); heights.push(0); }
-        PHOTOS.forEach(function (p) {
+        if (!VIEW.length) VIEW = PHOTOS.slice();
+        VIEW.forEach(function (p) {
             var k = heights.indexOf(Math.min.apply(null, heights));
             buckets[k].push(p);
             heights[k] += colW * p.rh / p.rw + gap;
@@ -239,9 +250,9 @@
             if (heights[low] >= target) break;
             var pick = null, tries = 0;
             do {
-                pick = PHOTOS[cursor % PHOTOS.length];
+                pick = VIEW[cursor % VIEW.length];
                 cursor++; tries++;
-            } while (tries < PHOTOS.length && buckets[low].indexOf(pick) > -1);
+            } while (tries < VIEW.length && buckets[low].indexOf(pick) > -1);
             if (buckets[low].indexOf(pick) > -1) break;
             buckets[low].push(pick);
             heights[low] += colW * pick.rh / pick.rw + gap;
@@ -313,7 +324,35 @@
 
     function setCount(i) {
         cur = i;
-        countEl.textContent = ('0' + (i + 1)).slice(-2) + ' / ' + PHOTOS.length;
+        if (!countEl) return;
+        var n = VIEW.length || PHOTOS.length;
+        countEl.textContent = ('0' + (i + 1)).slice(-2) + ' / ' + n;
+    }
+
+    /* ---------- 分类筛选 ---------- */
+    function renderFilters() {
+        if (!filterEl) return;
+        filterEl.innerHTML = '';
+        filterEl.setAttribute('aria-label', isZh() ? '照片分类' : 'Photo categories');
+        CATS.forEach(function (c) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'hud-filter' + (filter === c.k ? ' is-on' : '');
+            b.textContent = isZh() ? c.zh : c.en;
+            b.setAttribute('data-cat', c.k);
+            b.setAttribute('aria-pressed', filter === c.k ? 'true' : 'false');
+            b.addEventListener('click', function () { applyFilter(c.k); });
+            filterEl.appendChild(b);
+        });
+    }
+    function applyFilter(k, silent) {
+        if (k === filter) return;
+        filter = k;
+        VIEW = k === 'all' ? PHOTOS.slice() : PHOTOS.filter(function (p) { return p.cat === k; });
+        if (!VIEW.length) { filter = 'all'; VIEW = PHOTOS.slice(); }
+        if (!silent) renderFilters();
+        build();
+        setCount(0);
     }
 
     /* ---------- 帧循环：惯性 + 「动起来就放大一点」 ---------- */
@@ -472,9 +511,10 @@
 
     /* ---------- 大图 ---------- */
     function openLb(i) {
-        var p = PHOTOS[i];
+        if (!(i >= 0 && i < VIEW.length)) return;
+        var p = VIEW[i];
         paint(lbImg, p);
-        lbCap.textContent = ('0' + (i + 1)).slice(-2) + ' / ' + PHOTOS.length + ' · ' + titleOf(p);
+        lbCap.textContent = ('0' + (i + 1)).slice(-2) + ' / ' + VIEW.length + ' · ' + titleOf(p);
         lbImg.alt = titleOf(p);
         lb.hidden = false;
         setCount(i);
@@ -482,7 +522,8 @@
     }
     function closeLb() { lb.hidden = true; lbImg.removeAttribute('src'); document.body.style.overflow = ''; }
     function stepLb(d) {
-        openLb((cur + d + PHOTOS.length) % PHOTOS.length);
+        if (!VIEW.length) return;
+        openLb((cur + d + VIEW.length) % VIEW.length);
     }
     lb.addEventListener('click', function (e) {
         if (e.target === lb || e.target.closest('.lb-close')) closeLb();
@@ -497,9 +538,12 @@
     /* 搜索面板（⌘K）点某张照片：父页发来 1 起始的序号，直接开这张的大图 */
     window.addEventListener('message', function (e) {
         if (e.origin !== location.origin || !e.data || e.data.type !== 'lzx-photo-open') return;
-        var i = parseInt(e.data.index, 10) - 1;
-        if (!(i >= 0 && i < PHOTOS.length)) return;
-        cur = i; openLb(i);
+        var gi = parseInt(e.data.index, 10) - 1;
+        if (!(gi >= 0 && gi < PHOTOS.length)) return;
+        var p = PHOTOS[gi];
+        if (filter !== 'all' && VIEW.indexOf(p) < 0) applyFilter('all');
+        var vi = VIEW.indexOf(p);
+        if (vi >= 0) openLb(vi);
     });
     window.addEventListener('keydown', function (e) {
         if (lb.hidden) return;
@@ -515,6 +559,7 @@
     [400, 1200, 2600].forEach(function (t) { setTimeout(relayout, t); });
 
     /* ---------- 启动 ---------- */
+    renderFilters();
     setCount(0);
     build();
 })();

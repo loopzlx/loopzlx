@@ -3,6 +3,8 @@ title: "评论系统：用 GitHub Issues 当数据库"
 description: "不需要后端也不需要数据库：读评论匿名可读，写评论用 GitHub 账号，管理靠 GitHub 自带的审核工具。"
 date: "2026-12-04"
 slug: "github-issues-comments"
+series: "buildlog"
+series_order: 4
 category: "开发"
 tags: [GitHub, Comments, 设计笔记]
 published: true

@@ -5,11 +5,21 @@
     var $ = function (s) { return document.querySelector(s); };
     var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
     var D = {
-        zh: { 'nav.contact': '联系', 'nav.guest': '留言板', 'nav.home': '← 主页', 'hero.sub': 'UI · Web · Motion。写代码、做游戏、也拍照。欢迎来聊天。',
+        zh: { 'nav.now': '近况', 'nav.contact': '联系', 'nav.guest': '留言板', 'nav.home': '← 主页', 'hero.sub': 'UI · Web · Motion。写代码、做游戏、也拍照。欢迎来聊天。',
+            'now.title': '最近在做什么', 'now.updated': '更新于 2026-12',
+            'now.1': '给 LOOPZLX 持续加功能：照片墙分类、博客系列，还有各种没人注意的小细节。',
+            'now.2': '维护 GameHub：osu! 和 Celeste 的 Web 复刻，手感与细节都尽量贴近原版。',
+            'now.3': '整理 Celeste Wiki 和站内工具集，顺手写点建站笔记。',
+            'now.4': '听歌、打 osu!，偶尔出门拍两张。',
             'contact.title': '联系我', 'guest.title': '留言板', 'foot.note': '静态站 · 留言由 GitHub Issues 提供', 'foot.top': '回到顶部 ↑', 'qr.close': '关闭',
             'guest.desc': '留言保存在 GitHub Issues，用 GitHub 账号登录后发布；可以点赞（表情）和回复。默认只显示最新 8 条，其余折叠。',
             'guest.total': '共 {n} 条留言', 'guest.total0': '还没有留言', 'qr.scan': '扫码打开：{x}', 'qq.note': 'QQ 群号 {n}（可复制）', 'copy': '复制', 'copied': '已复制', 'qr': '二维码' },
-        en: { 'nav.contact': 'Contact', 'nav.guest': 'Guestbook', 'nav.home': '← Home', 'hero.sub': 'UI · Web · Motion. I code, build games and take photos. Say hi.',
+        en: { 'nav.now': 'Now', 'nav.contact': 'Contact', 'nav.guest': 'Guestbook', 'nav.home': '← Home', 'hero.sub': 'UI · Web · Motion. I code, build games and take photos. Say hi.',
+            'now.title': 'What I\'m doing now', 'now.updated': 'Updated Dec 2026',
+            'now.1': 'Shipping small things on LOOPZLX: photo-wall filters, blog series, and lots of details nobody notices.',
+            'now.2': 'Maintaining GameHub — web recreations of osu! and Celeste, as faithful to the originals as I can make them.',
+            'now.3': 'Tidying up the Celeste Wiki and the tools suite, and writing notes about building this site.',
+            'now.4': 'Listening to music, playing osu!, and taking the occasional photo.',
             'contact.title': 'Contact', 'guest.title': 'Guestbook', 'foot.note': 'Static site · messages powered by GitHub Issues', 'foot.top': 'Back to top ↑', 'qr.close': 'Close',
             'guest.desc': 'Messages live in GitHub Issues. Sign in with GitHub to post; you can react (like) and reply. Only the latest 8 show by default — the rest are folded.',
             'guest.total': '{n} messages in total', 'guest.total0': 'No messages yet', 'qr.scan': 'Scan to open: {x}', 'qq.note': 'QQ group {n} (copyable)', 'copy': 'Copy', 'copied': 'Copied', 'qr': 'QR' }

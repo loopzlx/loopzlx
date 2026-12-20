@@ -1,7 +1,13 @@
 {
-  "version": "7.93.43",
+  "version": "7.93.44",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.44",
+      "date": "2026-12-20",
+      "note": "照片墙新增全部/实拍/插画/海报分类筛选；博客新增「建站实录」系列导航；关于页新增 Now 近况段",
+      "noteEn": "Photo wall category filters; blog series navigation; Now section on About"
+    },
     {
       "version": "7.93.43",
       "date": "2026-12-20",

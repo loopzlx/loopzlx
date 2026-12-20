@@ -3,6 +3,8 @@ title: "主题切换的首屏闪烁，是怎么被我治好的"
 description: "主题存在 localStorage，页面第一次渲染必然还没有它。这篇讲怎么在 CSP 允许范围内消掉那一帧闪烁。"
 date: "2026-12-05"
 slug: "theme-fouc"
+series: "buildlog"
+series_order: 5
 category: "技术"
 tags: [CSS, 主题, 前端]
 published: true

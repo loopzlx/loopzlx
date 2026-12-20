@@ -3,6 +3,8 @@ title: "Swiss theme notes"
 description: "How the Swiss (International Typographic Style) theme is built on CSS variables, and how Blog follows every theme."
 date: "2026-12-03"
 slug: "swiss-theme-notes"
+series: "buildlog"
+series_order: 2
 category: "Design"
 tags: [Design, Theme, Swiss]
 published: true

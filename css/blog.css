@@ -216,9 +216,9 @@ a { color: inherit; text-decoration: none; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
 
 /* Swiss：硬朗细线、零圆角、无阴影、红色强调（其余结构覆盖在 style.css 的 html.theme-paper 段，这里只补 Blog 自己的） */
-html.theme-paper :is(.bl-card, .bl-btn, .bl-chip, .bl-pin, .bl-select, .bl-search input, .bl-code, .bl-md img, .bl-pn a, .bl-friend, .bl-apply, .bl-cm-auth, .bl-c, .bl-badge, .bl-react, .bl-cm-sort, .bl-cm-edit textarea, .bl-cm-tok input, .bl-cm-pv, .bl-cover) { border-radius: 0 !important; }
+html.theme-paper :is(.bl-card, .bl-btn, .bl-chip, .bl-pin, .bl-select, .bl-search input, .bl-code, .bl-md img, .bl-pn a, .bl-series, .bl-series li a, .bl-friend, .bl-apply, .bl-cm-auth, .bl-c, .bl-badge, .bl-react, .bl-cm-sort, .bl-cm-edit textarea, .bl-cm-tok input, .bl-cm-pv, .bl-cover) { border-radius: 0 !important; }
 html.theme-paper .bl-fav, html.theme-paper .bl-av { border-radius: 0 !important; filter: grayscale(1); }
-html.theme-paper .bl-card, html.theme-paper .bl-c, html.theme-paper .bl-pn a, html.theme-paper .bl-friend, html.theme-paper .bl-cm-auth { background: #fff; border-color: #0a0a0a; }
+html.theme-paper .bl-card, html.theme-paper .bl-c, html.theme-paper .bl-pn a, html.theme-paper .bl-series, html.theme-paper .bl-friend, html.theme-paper .bl-cm-auth { background: #fff; border-color: #0a0a0a; }
 html.theme-paper .bl-card:hover, html.theme-paper .bl-friend:hover { box-shadow: inset 0 -4px 0 var(--primary); transform: none; }
 html.theme-paper .bl-top { border-bottom: 2px solid #0a0a0a; background: #fff; backdrop-filter: none; }
 html.theme-paper .bl-listhead h1, html.theme-paper .bl-ahead h1, html.theme-paper .bl-friends h1 { font-weight: 800; letter-spacing: -.04em; border-top: 6px solid #0a0a0a; padding-top: 10px; }
@@ -234,6 +234,15 @@ html.theme-paper .bl-md h2 { border-top: 0; padding-top: 0; }
 body.is-embedded .bl-tools a[href="../load.html"],
 body.is-embedded .bl-tools a[href="../admin.html"] { display: none; }
 
+.bl-series { margin: 34px 0 6px; padding: 16px 18px 14px; border: 1px solid var(--glass-border); border-radius: 12px; background: var(--glass-bg); }
+.bl-series h2 { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0 0 10px; font-size: 14px; letter-spacing: 0.1em; }
+.bl-series h2 small { color: var(--text-muted); font-weight: 400; font-size: 12px; letter-spacing: 0.04em; }
+.bl-series ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.bl-series li a { display: flex; align-items: baseline; gap: 12px; padding: 8px 10px; border-radius: 8px; color: var(--text-muted); text-decoration: none; font-size: 14px; line-height: 1.5; transition: color .2s ease, background .2s ease; }
+.bl-series li a:hover { color: var(--primary); background: var(--glass-bg); }
+.bl-series li b { flex: none; min-width: 22px; font-family: "Share Tech Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 400; font-size: 12px; letter-spacing: 0.08em; color: var(--text-muted); }
+.bl-series li.is-cur a { color: var(--text-main); font-weight: 700; }
+.bl-series li.is-cur b { color: var(--primary); }
 .bl-rel h2 { font-size: 15px; letter-spacing: 0.12em; margin: 32px 0 10px; }
 .bl-rel .bl-pn { margin: 0 0 28px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
 .bl-resume { margin: 0 0 14px; }

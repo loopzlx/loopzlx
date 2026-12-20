@@ -99,6 +99,23 @@ html, body {
 html.is-embed .hud-back, html.is-embed .hud-title { display: none; }
 .hud-tip { color: var(--dim); }
 .hud-count { color: var(--dim); font-variant-numeric: tabular-nums; }
+/* 分类筛选：底部居中，一枚枚胶囊；不挡拖动（只有按钮本身接收指针） */
+.hud-filters {
+  position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%);
+  display: flex; gap: 6px; pointer-events: auto;
+}
+.hud-filter {
+  appearance: none; -webkit-appearance: none;
+  border: 1px solid var(--line); border-radius: 99px;
+  background: rgba(18, 18, 18, .72);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  color: var(--dim); font: inherit; font-size: 10px; letter-spacing: .16em; text-transform: uppercase;
+  padding: 6px 11px; min-height: 30px; cursor: pointer; white-space: nowrap;
+  transition: background .2s ease, color .2s ease, border-color .2s ease;
+}
+.hud-filter:hover { color: var(--ink); border-color: rgba(242, 242, 242, .42); }
+.hud-filter.is-on { background: var(--ink); color: #111; border-color: var(--ink); }
+.hud-filter:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
 /* 大图查看 */
 .lb {

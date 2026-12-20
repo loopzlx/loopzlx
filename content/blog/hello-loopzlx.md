@@ -4,6 +4,8 @@ description: "Blog 上线了：Markdown 写文章、GitHub Issues 做评论，�
 date: "2026-12-05"
 updated: "2026-12-05"
 slug: "hello-loopzlx"
+series: "buildlog"
+series_order: 1
 category: "站务"
 tags:
   - LOOPZLX

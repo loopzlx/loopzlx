@@ -3,6 +3,8 @@ title: "纯静态站上线实录：从 zip 到两套域名"
 description: "把一个纯静态站从压缩包推到线上，中间踩了编码、构建产物、部署保护和权限四类坑。"
 date: "2026-12-05"
 slug: "static-site-deploy-notes"
+series: "buildlog"
+series_order: 3
 category: "技术"
 tags: [部署, Vercel, 踩坑]
 published: true

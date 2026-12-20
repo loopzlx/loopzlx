@@ -44,6 +44,19 @@
     function getFav() { try { return JSON.parse(localStorage.getItem(FAV) || '[]'); } catch (e) { return []; } }
     function jget(k) { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } }
     function jset(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+    var SERIES = { buildlog: { zh: '建站实录', en: 'Building LOOPZLX' } };
+    function seriesOf(p) {
+        if (!p.series) return [];
+        return POSTS.filter(function (x) { return x.series === p.series; })
+            .sort(function (a, b) { return ((a.series_order || 99) - (b.series_order || 99)) || (a.date < b.date ? -1 : a.date > b.date ? 1 : 0) || (a.slug < b.slug ? -1 : 1); });
+    }
+    function seriesHtml(p) {
+        var list = seriesOf(p);
+        if (list.length < 2) return '';
+        var nm = SERIES[p.series] ? SERIES[p.series][I.lang === 'en' ? 'en' : 'zh'] : p.series;
+        return '<section class="bl-series"><h2>' + esc(t('post.series')) + ' · ' + esc(nm) + '<small>' + esc(t('post.series.n', { n: list.length })) + '</small></h2><ol>' +
+            list.map(function (x, i) { return '<li' + (x.slug === p.slug ? ' class="is-cur"' : '') + '><a href="#/post/' + esc(x.slug) + '"><b>' + ('0' + (i + 1)).slice(-2) + '</b><span>' + esc(x.title) + '</span></a></li>'; }).join('') + '</ol></section>';
+    }
     function related(p) {
         return POSTS.filter(function (x) { return x.slug !== p.slug; }).map(function (x) {
             var s = x.tags.filter(function (g) { return p.tags.indexOf(g) >= 0; }).length * 2 + (x.category === p.category ? 1 : 0); return { x: x, s: s };
@@ -151,6 +164,7 @@
             (p.updated !== p.date ? '<span>· ' + esc(t('post.updated', { d: fmtDate(p.updated) })) + '</span>' : '') + '<span>· ' + esc(t('post.lang', { x: p.lang })) + '</span></div>' +
             '<div class="bl-actions"><button type="button" class="bl-btn" id="bl-share"><i class="fas fa-link"></i> ' + esc(t('post.share')) + '</button><button type="button" class="bl-btn' + (faved ? ' is-on' : '') + '" id="bl-fav"><i class="fas fa-star"></i> ' + esc(t(faved ? 'post.faved' : 'post.fav')) + '</button></div></header>' +
             '<div class="bl-md" id="bl-body">' + html + '</div>' +
+            seriesHtml(p) +
             '<nav class="bl-pn" aria-label="prev next">' + (prev ? '<a href="#/post/' + esc(prev.slug) + '"><small>← ' + esc(t('post.prev')) + '</small><span>' + esc(prev.title) + '</span></a>' : '<span></span>') + (next ? '<a class="is-next" href="#/post/' + esc(next.slug) + '"><small>' + esc(t('post.next')) + ' →</small><span>' + esc(next.title) + '</span></a>' : '<span></span>') + '</nav>' +
             (function () { var rel = related(p); return rel.length ? '<section class="bl-rel"><h2>' + esc(t('post.related')) + '</h2><div class="bl-pn">' + rel.map(function (x) { return '<a href="#/post/' + esc(x.slug) + '"><small>' + esc(x.category) + '</small><span>' + esc(x.title) + '</span></a>'; }).join('') + '</div></section>' : ''; })() +
             '<div id="bl-comments"></div></article>' +
