@@ -15,7 +15,7 @@
     if (!layer) return;
 
     var THEMES = ['theme-cyber', 'theme-sweet-pink', 'theme-sunset', 'theme-ocean', 'theme-paper'];
-    var CSS_HREF = 'css/tools.css?v=7.93.33';
+    var CSS_HREF = 'css/tools.css?v=7.93.34';
     var home = document.getElementById('tools-home');
     var backBtn = document.getElementById('tools-back');
     var themeBtn = document.getElementById('tools-theme');
@@ -78,10 +78,16 @@
         home.hidden = !!current;
         backBtn.hidden = !current;
         Object.keys(views).forEach(function (k) { views[k].hidden = k !== current; });
+        var ext = document.getElementById('tools-ext');
         if (current) {
             var f = views[current].querySelector('iframe');
             if (f.getAttribute('src') === 'about:blank') f.src = f.dataset.src;
-        } else stopScan();
+            /* 顶栏「新标签页」：只在某个工具打开时出现，指向该工具自己的独立页面 */
+            if (ext && f.dataset.src) { ext.href = f.dataset.src; ext.hidden = false; }
+        } else {
+            stopScan();
+            if (ext) { ext.hidden = true; ext.removeAttribute('href'); }
+        }
         closePalette();
         syncAll();
     }

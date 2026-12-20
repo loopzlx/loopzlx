@@ -1,6 +1,12 @@
 {
-  "version": "7.93.33",
+  "version": "7.93.34",
   "items": [
+    {
+      "version": "7.93.34",
+      "date": "2026-12-20",
+      "note": "照片墙改为站内覆盖层（不跳页），各内嵌页与工具页均有「新标签页」入口；工具页补 favicon，压缩 p20，补全 h1",
+      "noteEn": "Photos now open in an in-page overlay; every embedded page and tool has a New tab link; favicons, p20 optimization, h1 fixes"
+    },
     {
       "version": "7.93.33",
       "date": "2026-12-20",
@@ -12,12 +18,6 @@
       "date": "2026-12-20",
       "note": "照片墙图源加载：限并发 + 排队时跳过已判死的镜像，镜像卡住时 1.3s 即回退",
       "noteEn": "Photo loader: capped concurrency, skip dead mirror in queue, 1.3s failover"
-    },
-    {
-      "version": "7.93.31",
-      "date": "2026-12-20",
-      "note": "照片墙图片改走 gh-proxy 镜像，超时自动回退官方 raw / 站内副本；换上去水印高清人像",
-      "noteEn": "Photo wall now streams from gh-proxy mirror with timeout fallback; swapped in the watermark-free portrait"
     }
   ]
 }

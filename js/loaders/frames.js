@@ -1,4 +1,4 @@
-/* js/loaders/frames.js —— 字符引擎 / About 两个站内覆盖层（同源 iframe，不跳转）
+/* js/loaders/frames.js —— 字符引擎 / About / 照片墙 三个站内覆盖层（同源 iframe，不跳转）
  *
  * 与 Blog 覆盖层同一套外壳（#xxx-layer.lzx-layer + 右下角 ✕ / ESC 关闭），
  * 区别是这两个子页要跟站点同步主题与语言：
@@ -8,7 +8,7 @@
  *   子 → 父  {type:'lzx-overlay-close'}                   （子页里的关闭按钮）
  * About 页自带的 i18n 只在载入时读一次，所以语言 / 主题变化时重载 iframe（4.7K，无感）。
  *
- * 对外：window.GlyphWarp | window.AboutWarp = { open, close, toggle, isOpen }
+ * 对外：window.GlyphWarp | window.AboutWarp | window.PhotosWarp = { open, close, toggle, isOpen }
  */
 (function () {
     'use strict';
@@ -151,5 +151,20 @@
     window.AboutWarp = makeLayer({
         key: 'about', layerId: 'about-layer', slotId: 'about-slot', bodyClass: 'about-open',
         src: 'html/about/about.html', title: 'About · LOOPZLX', reloadOnChange: true
+    });
+    /* 照片墙：不给它传主题/语言（照片页是固定深色皮肤，自己的 HUD 只认 embed=1） */
+    window.PhotosWarp = makeLayer({
+        key: 'photos', layerId: 'photos-layer', slotId: 'photos-slot', bodyClass: 'photos-open',
+        src: 'html/photos/index.html', title: 'Photographs · LOOPZLX', reloadOnChange: false, palette: false
+    });
+
+    /* 主页影像墙 / 「看全部照片」等 <a href="html/photos/index.html"> 一律在当前页开覆盖层；
+       Ctrl / ⌘ / Shift 点击或中键仍按浏览器默认开新标签页（覆盖层里也有「新标签页」按钮） */
+    document.addEventListener('click', function (e) {
+        var a = e.target && e.target.closest && e.target.closest('a[href="html/photos/index.html"]');
+        if (!a || a.closest('#photos-layer') || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+        if (!window.PhotosWarp) return;
+        e.preventDefault();
+        window.PhotosWarp.open();
     });
 })();

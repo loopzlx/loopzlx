@@ -1607,7 +1607,7 @@ html.theme-paper .filter-btn.active { color: var(--primary); border-bottom: 3px 
 html.theme-paper .text-white\/70 { color: rgba(0,0,0,.72) !important; }
 html.theme-paper .tools-top, html.theme-paper .gh-top { background: #fff; backdrop-filter: none; border-bottom: 2px solid #0a0a0a; }
 html.theme-paper .tools-shell::before, html.theme-paper #gamehub-app::before { opacity: 1; background: linear-gradient(var(--grid-color) 1px, transparent 1px) 0 0 / 64px 64px, linear-gradient(90deg, var(--grid-color) 1px, transparent 1px) 0 0 / 64px 64px; }
-html.theme-paper .tools-hero h1, html.theme-paper .gh-hero h1 { letter-spacing: -.04em; padding-left: 0; text-align: left; font-size: clamp(40px, 9vw, 96px); }
+html.theme-paper .tools-hero :is(h1, .tools-hero-t), html.theme-paper .gh-hero h1 { letter-spacing: -.04em; padding-left: 0; text-align: left; font-size: clamp(40px, 9vw, 96px); }
 html.theme-paper .tools-hero, html.theme-paper .gh-hero { text-align: left; width: min(1040px, 100%); margin: 0 auto; }
 html.theme-paper .tools-hero p, html.theme-paper .gh-hero p { letter-spacing: 0.12em; color: #0a0a0a; border-top: 4px solid var(--primary); display: inline-block; padding-top: 8px; margin-top: 14px; }
 html.theme-paper .tools-card-ico, html.theme-paper .gh-card-ico { background: var(--primary); color: #fff; border: 0; }
@@ -1623,14 +1623,16 @@ html.theme-paper .gh-log, html.theme-paper .tools-log { background: #fff; border
 .gh-stack-name { text-align: left; }
 
 /* ---- Blog 页内覆盖层（不跳转，同源 iframe） ---- */
-#blog-layer, #glyph-layer, #about-layer {
+#blog-layer, #glyph-layer, #about-layer, #photos-layer {
   position: fixed; inset: 0; z-index: 68;
   opacity: 0; visibility: hidden; pointer-events: none;
   transition: opacity .26s ease, visibility .26s ease;
   background: var(--bg-base, #050208);
 }
-#blog-layer.is-open, #glyph-layer.is-open, #about-layer.is-open { opacity: 1; visibility: visible; pointer-events: auto; }
+#blog-layer.is-open, #glyph-layer.is-open, #about-layer.is-open, #photos-layer.is-open { opacity: 1; visibility: visible; pointer-events: auto; }
 #blog-slot, #glyph-slot, #about-slot { position: absolute; inset: 0; }
+#photos-slot { position: absolute; inset: 0; }
+#photos-slot iframe { display: block; width: 100%; height: 100%; border: 0; background: #141414; }
 #glyph-slot iframe, #about-slot iframe { display: block; width: 100%; height: 100%; border: 0; }
 .lzx-layer-close {
   position: fixed; right: 16px; bottom: 16px; z-index: 72;
@@ -1648,14 +1650,48 @@ html.theme-paper .gh-log, html.theme-paper .tools-log { background: #fff; border
 /* 覆盖层打开时把背景内容挂起：省掉后面那些装饰动画的重排重绘 */
 body.blog-open #app > :not(#blog-layer),
 body.glyph-open #app > :not(#glyph-layer),
-body.about-open #app > :not(#about-layer) { content-visibility: hidden; }
-body.blog-open, body.glyph-open, body.about-open { overflow: hidden; }
+body.about-open #app > :not(#about-layer),
+body.photos-open #app > :not(#photos-layer) { content-visibility: hidden; }
+body.blog-open, body.glyph-open, body.about-open, body.photos-open { overflow: hidden; }
+
+/* 覆盖层里的「新标签页」：与 ✕ 同一套胶囊；glyph / about 在右上，blog 在右下挨着 ✕ */
+.lzx-layer-ext {
+  position: fixed; z-index: 72; display: inline-flex; align-items: center; height: 34px; padding: 0 14px;
+  border-radius: 999px; font: 500 12px/1 'Share Tech Mono', ui-monospace, monospace; letter-spacing: .12em;
+  border: 1px solid rgba(255,255,255,.18); background: rgba(0,0,0,.55); color: #fff; text-decoration: none;
+  transition: border-color .2s ease, color .2s ease;
+}
+.lzx-layer-ext:hover { border-color: var(--primary, #8a2be2); color: var(--primary, #8a2be2); }
+#blog-layer .lzx-layer-ext { right: 98px; bottom: 16px; }
+#about-layer .lzx-layer-ext { top: 11px; right: 92px; bottom: auto; }
+/* 字符引擎顶栏自带一排控件（PNG / 刷新率 / 暂停），新标签页按钮改放画布右下角空白处，不压控件 */
+#glyph-layer .lzx-layer-ext { top: auto; bottom: 42px; right: 16px; }
+
+/* 照片墙覆盖层：整屏 iframe + 顶栏（标题 / 新标签页 / ✕）。照片页自身是深色，所以顶栏固定 #141414 不跟主题 */
+#photos-layer { background: #141414; }
+#photos-layer .lzx-frame-bar {
+  position: absolute; left: 0; right: 0; top: 0; height: calc(43px + env(safe-area-inset-top, 0px)); z-index: 2;
+  display: flex; align-items: center; gap: 12px; padding: 7px 12px 7px 16px;
+  padding-top: calc(7px + env(safe-area-inset-top, 0px)); padding-left: calc(16px + env(safe-area-inset-left, 0px));
+  border-bottom: 1px solid rgba(242,242,242,.12); background: #141414;
+  font: 400 10.5px/1 'Share Tech Mono', ui-monospace, monospace; letter-spacing: .16em; text-transform: uppercase; color: #f2f2f2;
+}
+#photos-layer .lzx-frame-bar b { color: #f2f2f2; font-weight: 600; }
+#photos-layer .lzx-frame-bar > span { flex: 1; }
+#photos-layer .lzx-frame-ext { color: rgba(242,242,242,.56); text-decoration: none; letter-spacing: .08em; }
+#photos-layer .lzx-frame-ext:hover { color: #f2f2f2; }
+#photos-layer .lzx-frame-x { flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(242,242,242,.24); background: transparent; color: #f2f2f2; cursor: pointer; }
+#photos-layer .lzx-frame-x:hover { border-color: #f2f2f2; }
+#photos-layer .lzx-frame-x:focus { outline: none; }
+#photos-layer .lzx-frame-x:focus-visible { outline: 2px solid #f2f2f2; outline-offset: -3px; }
+#photos-layer #photos-slot { top: calc(43px + env(safe-area-inset-top, 0px)); }
+@media (max-width: 767px) { #photos-layer .lzx-frame-bar { font-size: 10px; gap: 8px; } }
 
 /* ---- 简洁化：覆盖层去掉装饰性大标题 / 置顶角标 / 调试日志 ---- */
 /* de-ai-ui：大标题换成一行小标题，内容从顶部排，不再垂直漂浮 */
 .gh-hero, .tools-hero { display: flex !important; align-items: baseline; gap: 10px;
   width: min(1180px, 100%); margin: 0 auto 2px; text-align: left; }
-.gh-hero h1, .tools-hero h1 { margin: 0; font-size: 13px !important; font-weight: 650 !important;
+.gh-hero h1, .tools-hero :is(h1, .tools-hero-t) { margin: 0; font-size: 13px !important; font-weight: 650 !important;
   letter-spacing: .08em !important; padding-left: 0 !important; text-shadow: none !important; color: var(--text-main); }
 .gh-hero p, .tools-hero p { margin: 0 !important; font-size: 11px !important; letter-spacing: .02em !important; color: var(--text-muted); }
 .gh-card-pin, .tools-card-pin { display: none !important; }
@@ -2634,6 +2670,7 @@ html.theme-paper .pj-c h2 {
    ========================================= */
 /* 覆盖层右下（或右上）的 ✕ ESC：白底黑框，hover 反色，不再用半透明黑胶囊 */
 html.theme-paper .lzx-layer-close,
+html.theme-paper .lzx-layer-ext,
 html.theme-paper .lzx-tool-x {
   background: #fff !important;
   color: #0a0a0a !important;
@@ -2643,6 +2680,7 @@ html.theme-paper .lzx-tool-x {
 }
 html.theme-paper .lzx-layer-close span { color: #333 !important; font-size: 10px !important; letter-spacing: .16em !important; }
 html.theme-paper .lzx-layer-close:hover,
+html.theme-paper .lzx-layer-ext:hover,
 html.theme-paper .lzx-tool-x:hover { background: #0a0a0a !important; color: #fff !important; border-color: #0a0a0a !important; }
 html.theme-paper .lzx-layer-close:hover span { color: rgba(255,255,255,.7) !important; }
 
@@ -2728,7 +2766,7 @@ html.theme-brutal :is(#main-nav, .tools-top, .gh-top, .bl-top) { background: #f5
 html.theme-brutal :is(.tag, .chip, .badge, .pj-t span) { border: 2px solid #111 !important; background: #fffdf7 !important; color: #111 !important; border-radius: 0 !important; }
 html.theme-brutal kbd { background: #fffdf7 !important; border: 2px solid #111 !important; border-bottom-width: 3px !important; border-radius: 0 !important; color: #111 !important; }
 html.theme-brutal ::selection { background: #ffd60a; color: #111; }
-html.theme-brutal :is(.lzx-layer-close, .lzx-tool-x) { background: #111 !important; color: #fff !important; border-radius: 0 !important; border: 2px solid #111 !important; }
+html.theme-brutal :is(.lzx-layer-close, .lzx-layer-ext, .lzx-tool-x) { background: #111 !important; color: #fff !important; border-radius: 0 !important; border: 2px solid #111 !important; }
 
 /* 选择器里的小色块 */
 .lzx-pk-prev[data-t="theme-brutal"] b { background: linear-gradient(90deg, #ffd60a 0 34%, #111 34% 68%, #f5f3ee 68%); }

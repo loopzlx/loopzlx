@@ -110,6 +110,7 @@
         gallery: ['影像', 'Photographs'],
         gallery_hint: ['几张精选 · 点任意一张进图片集', 'A few frames · click any to open the set'],
         gallery_all: ['看全部照片 →', 'ALL PHOTOS →'],
+        new_tab: ['新标签页 ↗', 'New tab ↗'],
         all: ['全部', 'All'],
         dev: ['开发', 'Dev'],
         parkour: ['跑酷', 'Parkour'],

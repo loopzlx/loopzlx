@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:core v7.93.33 — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:core v7.93.34 — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/achievements.js、js/app/site-nav.js、js/app/oauth.js、js/app/leaderboard.js、js/app/audio-player.js、js/app/main.js、js/app/gallery.js、js/app/cmdk.js */
 /* ==== js/app/achievements.js ==== */
 /* achievements.js —— 跨模块成就系统
@@ -201,6 +201,7 @@
         { icon: 'fa-toolbox', en: 'Tools',                   zh: '工具',           type: 'button',   attrs: { 'data-tools-open': '' } },
         { icon: 'fa-terminal',en: 'Glyph Engine',            zh: '字符引擎',       type: 'button',   attrs: { 'data-glyph-open': '' } },
         { icon: 'fa-book',   en: 'Blog',                     zh: '博客',           href: '#blog',    attrs: { 'data-blog-open': '' } },
+        { icon: 'fa-star',   en: 'Photographs',              zh: '影像',           type: 'button',   attrs: { 'data-photos-open': '' } },
         { icon: 'fa-book',   en: 'Celeste Wiki',             zh: '蔚蓝百科',       href: 'html/wiki/wiki.html', target: '_blank' },
         { icon: 'fa-user',   en: 'About me · Guestbook',     zh: '关于我 · 留言板', type: 'button',   attrs: { 'data-about-open': '' } },
         { icon: 'fa-sliders',en: 'Console',                  zh: '控制台',         href: '#about',  attrs: { 'data-lzx-tool': 'about' } }
@@ -1727,6 +1728,7 @@ window.CyberAudioPlayer = (function () {
         gallery: ['影像', 'Photographs'],
         gallery_hint: ['几张精选 · 点任意一张进图片集', 'A few frames · click any to open the set'],
         gallery_all: ['看全部照片 →', 'ALL PHOTOS →'],
+        new_tab: ['新标签页 ↗', 'New tab ↗'],
         all: ['全部', 'All'],
         dev: ['开发', 'Dev'],
         parkour: ['跑酷', 'Parkour'],

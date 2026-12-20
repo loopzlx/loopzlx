@@ -6,6 +6,10 @@
    不做浮点累加，所以副本之间不会有 1px 级错位、更不会重叠。
    图片清单在 PHOTOS 里，换照片时改这个数组（或替换 img/photos/ 下同名文件）即可 */
 (function () {
+    /* 被主页覆盖层内嵌（?embed=1）：隐藏自己的返回箭头/标题，由覆盖层顶栏负责返回 / 新标签页 / 关闭 */
+    var EMBED = /[?&]embed=1\b/.test(location.search);
+    if (EMBED) document.documentElement.classList.add('is-embed');
+
     var PHOTOS = [
         ['p19', 100, 98], ['p20', 1, 1],
         ['p21', 1169, 730], ['p22', 1200, 1444], ['p23', 912, 461],
@@ -471,6 +475,11 @@
         if (e.target === lb || e.target.closest('.lb-close')) closeLb();
         else if (e.target.closest('.lb-prev')) stepLb(-1);
         else if (e.target.closest('.lb-next')) stepLb(1);
+    });
+    /* 内嵌时 Esc：大图开着 → 交给下面关大图；大图没开 → 通知父页收起覆盖层 */
+    window.addEventListener('keydown', function (e) {
+        if (!EMBED || e.key !== 'Escape' || !lb.hidden) return;
+        try { parent.postMessage({ type: 'lzx-overlay-close' }, location.origin); } catch (err) {}
     });
     window.addEventListener('keydown', function (e) {
         if (lb.hidden) return;

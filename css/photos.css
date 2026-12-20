@@ -94,7 +94,9 @@ html, body {
   transition: background .2s ease, color .2s ease, border-color .2s ease;
 }
 .hud-back:hover { background: var(--ink); color: #111; border-color: var(--ink); }
-.hud-title { color: var(--dim); }
+.hud-title { color: var(--dim); margin: 0; font: inherit; letter-spacing: inherit; text-transform: inherit; }
+/* 被主页覆盖层内嵌时：顶栏已经有标题 / 新标签页 / ✕，这里藏掉自带的返回与标题，只留拖动提示和计数 */
+html.is-embed .hud-back, html.is-embed .hud-title { display: none; }
 .hud-tip { color: var(--dim); }
 .hud-count { color: var(--dim); font-variant-numeric: tabular-nums; }
 
