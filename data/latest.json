@@ -1,6 +1,12 @@
 {
-  "version": "7.93.25",
+  "version": "7.93.26",
   "items": [
+    {
+      "version": "7.93.26",
+      "date": "2026-12-20",
+      "note": "照片集新增 3 张插画（秋林 / 雪山星空 / 羽翼草莓），数量 23 张",
+      "noteEn": "Photos: add 3 illustrations (autumn woods / starry peaks / winged berry)"
+    },
     {
       "version": "7.93.25",
       "date": "2026-12-20",
@@ -12,12 +18,6 @@
       "date": "2026-12-20",
       "note": "照片墙：修掉无限循环时卡片重叠/贴死，接缝间距补齐",
       "noteEn": "Photos wall: fix card overlap at infinite-loop seams"
-    },
-    {
-      "version": "7.93.23",
-      "date": "2026-12-20",
-      "note": "照片集改成二维无缝循环：横向整墙首尾相接、纵向每列按真实列高接续（列高改为量测，不再有 1px 累积错位/重叠）；手机两列刚好铺满",
-      "noteEn": "Photo set is now a seamless 2D loop: horizontal wrap by wall width, vertical wrap by measured column height (no drift/overlap); mobile fits exactly two columns"
     }
   ]
 }

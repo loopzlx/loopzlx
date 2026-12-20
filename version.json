@@ -1,7 +1,13 @@
 {
-  "version": "7.93.25",
+  "version": "7.93.26",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.26",
+      "date": "2026-12-20",
+      "note": "照片集新增 3 张插画（秋林 / 雪山星空 / 羽翼草莓），数量 23 张",
+      "noteEn": "Photos: add 3 illustrations (autumn woods / starry peaks / winged berry)"
+    },
     {
       "version": "7.93.25",
       "date": "2026-12-20",
