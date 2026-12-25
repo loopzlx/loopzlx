@@ -1,0 +1,177 @@
+{
+ "generated": "7.93.56",
+ "modules": {
+  "osu": {
+   "files": [
+    "css/osu.css",
+    "html/osu/osu.html",
+    "img/osu/mode-catch.jpg",
+    "img/osu/mode-mania.jpg",
+    "js/mobile-landscape.js",
+    "js/osu/osu-audio.js",
+    "js/osu/osu-beatmap.js",
+    "js/osu/osu-boot.js",
+    "js/osu/osu-classics.js",
+    "js/osu/osu-core.js",
+    "js/osu/osu-editor.js",
+    "js/osu/osu-game.js",
+    "js/osu/osu-i18n.js",
+    "js/osu/osu-mode-catch.js",
+    "js/osu/osu-mode-mania.js",
+    "js/osu/osu-mode-standard.js",
+    "js/osu/osu-mode-taiko.js",
+    "js/osu/osu-replay.js",
+    "js/osu/osu-settings.js",
+    "js/osu/osu-skin.js",
+    "js/osu/osu-storyboard.js",
+    "js/osu/osu-touch.js",
+    "js/vendor/jszip.min.js",
+    "img/osu/mode-std.jpg",
+    "img/osu/mode-taiko.jpg",
+    "js/osu/osu-ui.js"
+   ],
+   "bytes": 1315390
+  },
+  "gamehub": {
+   "files": [
+    "css/gamehub-lab.css",
+    "css/gamehub.css",
+    "html/gamehub/gamehub.html",
+    "html/gamehub/wasm/host.html",
+    "html/gamehub/wasm/host.js",
+    "js/gamehub/game-2048.js",
+    "js/gamehub/game-lab.js",
+    "js/gamehub/game-minesweeper.js",
+    "js/gamehub/game-snake.js",
+    "js/gamehub/game-wasm.js",
+    "js/gamehub/gamehub-core.js",
+    "js/gamehub/gamehub-i18n.js",
+    "js/gamehub/gamehub-lab-lang.js",
+    "js/gamehub/gamehub-lb.js"
+   ],
+   "bytes": 216274
+  },
+  "celeste": {
+   "files": [
+    "css/celeste.css",
+    "html/celeste/celeste.html",
+    "js/celeste/celeste-boot.js",
+    "js/celeste/celeste-core.js",
+    "js/celeste/celeste-editor.js",
+    "js/celeste/celeste-entities.js",
+    "js/celeste/celeste-i18n.js",
+    "js/celeste/celeste-level-1a.js",
+    "js/celeste/celeste-level.js",
+    "js/celeste/celeste-player.js",
+    "js/celeste/celeste-render.js",
+    "js/celeste/celeste-settings.js",
+    "js/celeste/celeste-ui.js"
+   ],
+   "bytes": 246486
+  },
+  "tools": {
+   "files": [
+    "css/tools/ascii.css",
+    "css/tools/convert.css",
+    "css/tools/desk.css",
+    "css/tools/keymon.css",
+    "css/tools/media.css",
+    "css/tools/songid.css",
+    "css/tools/speed.css",
+    "css/tools/tool-page.css",
+    "css/tools/type.css",
+    "css/tools/unicode.css",
+    "css/tools.css",
+    "html/tools/ascii.html",
+    "html/tools/convert.html",
+    "html/tools/desk.html",
+    "html/tools/keymon.html",
+    "html/tools/lan-share.html",
+    "html/tools/media.html",
+    "html/tools/songid.html",
+    "html/tools/speed.html",
+    "html/tools/toolkit.html",
+    "html/tools/type.html",
+    "html/tools/unicode.html",
+    "html/tools/vpn-node-manager.html",
+    "js/tools/ascii.js",
+    "js/tools/convert.js",
+    "js/tools/desk.js",
+    "js/tools/keymon.js",
+    "js/tools/media.js",
+    "js/tools/songid.js",
+    "js/tools/speed.js",
+    "js/tools/tool-i18n.js",
+    "js/tools/tool-shared.js",
+    "js/tools/type.js",
+    "js/vendor/jszip.min.js",
+    "js/tools/unicode.js",
+    "js/vendor/lame.min.js"
+   ],
+   "bytes": 836878
+  },
+  "glyph": {
+   "files": [
+    "html/glyph/index.html"
+   ],
+   "bytes": 146774
+  },
+  "photos": {
+   "files": [
+    "css/photos.css",
+    "html/photos/index.html",
+    "img/photos/p19.webp",
+    "img/photos/p23.webp",
+    "img/photos/p24.webp",
+    "img/photos/p27.webp",
+    "img/photos/p28.webp",
+    "js/photos.js",
+    "img/photos/p20.webp",
+    "img/photos/p21.webp",
+    "img/photos/p22.webp",
+    "img/photos/p25.webp",
+    "img/photos/p26.webp"
+   ],
+   "bytes": 1185704
+  },
+  "blog": {
+   "files": [
+    "blog/data/config.json",
+    "blog/data/friends.json",
+    "blog/data/posts.json",
+    "blog/feed.xml",
+    "blog/index.html",
+    "blog/worker/vercel/api/callback.js",
+    "blog/worker/vercel/api/login.js",
+    "blog/write.html",
+    "css/blog.css",
+    "js/blog/blog-app.js",
+    "js/blog/blog-comments.js",
+    "js/blog/blog-i18n.js",
+    "js/blog/blog-theme-init.js",
+    "js/blog/blog-track.js",
+    "js/blog/blog-write.js",
+    "js/vendor/marked.min.js",
+    "js/vendor/purify.min.js",
+    "js/vendor/highlight.min.js"
+   ],
+   "bytes": 372826
+  },
+  "wiki": {
+   "files": [
+    "html/wiki/css/celeste.css",
+    "html/wiki/js/celeste.js",
+    "html/wiki/wiki.html"
+   ],
+   "bytes": 619190
+  },
+  "about": {
+   "files": [
+    "css/about.css",
+    "html/about/about.html",
+    "js/about/about.js"
+   ],
+   "bytes": 19810
+  }
+ }
+}

@@ -288,6 +288,11 @@
                     <span class="tools-card-name" data-i18n="unicode">UNICODE</span>
                     <span class="tools-card-desc" data-i18n="look_up_any_character_block">Look up any character, block or code point</span>
                 </button>
+                <button type="button" class="tools-card" data-tool="keymon">
+                    <span class="tools-card-ico">⌨</span>
+                    <span class="tools-card-name" data-i18n="keymon">KEY MONITOR</span>
+                    <span class="tools-card-desc" data-i18n="key_hold_touch_ms">Keyboard hold · touch duration (ms)</span>
+                </button>
             </div>
             <div class="tools-log" aria-live="polite"><span>[TOOLS]</span> <span data-i18n="3_utilities_available_runs_locally">3 utilities available · Runs locally in your browser</span></div>
         </div>
@@ -303,6 +308,7 @@
         <section class="tools-view" data-view="speed" hidden><iframe id="speed-frame" title="SPEED TEST" data-src="html/tools/speed.html" src="about:blank"></iframe></section>
         <section class="tools-view" data-view="ascii" hidden><iframe id="ascii-frame" title="ASCII TOOLBOX" data-src="html/tools/ascii.html" src="about:blank"></iframe></section>
         <section class="tools-view" data-view="unicode" hidden><iframe id="unicode-frame" title="UNICODE" data-src="html/tools/unicode.html" src="about:blank"></iframe></section>
+        <section class="tools-view" data-view="keymon" hidden><iframe id="keymon-frame" title="KEY MONITOR" data-src="html/tools/keymon.html" src="about:blank"></iframe></section>
     </div>
 </div>
 
@@ -366,7 +372,7 @@
         <div class="log-head">
             <span class="log-dots" aria-hidden="true"><i></i><i></i><i></i></span>
             <span class="log-title" data-i18n="console">CONSOLE</span>
-            <span id="kernel-ver" class="log-ver">KERNEL_V7.93.55_OS</span>
+            <span id="kernel-ver" class="log-ver">KERNEL_V7.93.56_OS</span>
             <span class="log-head-mid" data-i18n="system_output">SYSTEM OUTPUT</span>
             <span id="log-mode">STABLE</span>
             <button type="button" id="log-clear" class="log-clear" data-i18n="clear">CLEAR</button>

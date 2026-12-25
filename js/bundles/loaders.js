@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:loaders v7.93.55 — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:loaders v7.93.56 — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/loaders/osu.js、js/loaders/gamehub.js、js/loaders/celeste.js、js/loaders/tools.js、js/loaders/blog.js、js/loaders/frames.js */
 /* ==== js/loaders/osu.js ==== */
 /* js/loaders/osu.js —— 把 html/osu/osu.html 片段以覆盖层方式注入主页，不跳转页面
@@ -16,7 +16,7 @@
     ];
     var JSZIP = ['js/vendor/jszip.min.js'];   /* 已本地化，不再回退 CDN */
 
-    var VER = '?v=7.93.54';
+    var VER = '?v=7.93.55';
 
     /* 强制横屏模块：loader 一载入就预加载（全屏必须趁用户点击的手势内触发） */
     if (!window.MobileLandscape) {
@@ -35,7 +35,7 @@
     function loadScript(src) {
         return new Promise(function (resolve, reject) {
             var s = document.createElement('script');
-            s.src = src + '?v=7.93.54';  /* 版本号：避免浏览器拿旧的缓存脚本 */
+            s.src = src + '?v=7.93.55';  /* 版本号：避免浏览器拿旧的缓存脚本 */
             s.async = false;
             s.onload = function () { resolve(); };
             s.onerror = function () { reject(new Error('script fail: ' + src)); };
@@ -50,7 +50,7 @@
         if (document.querySelector('link[data-osu-css]')) return;
         var l = document.createElement('link');
         l.rel = 'stylesheet';
-        l.href = CSS_PATH + '?v=7.93.54';
+        l.href = CSS_PATH + '?v=7.93.55';
         l.setAttribute('data-osu-css', '1');
         document.head.appendChild(l);
     }
@@ -251,7 +251,7 @@
     function loadScript(src) {
         return new Promise(function (resolve, reject) {
             var s = document.createElement('script');
-            s.src = src + '?v=7.93.54';  /* 版本号：避免浏览器拿旧的缓存脚本 */
+            s.src = src + '?v=7.93.55';  /* 版本号：避免浏览器拿旧的缓存脚本 */
             s.async = false;
             s.onload = function () { resolve(); };
             s.onerror = function () { reject(new Error('script fail: ' + src)); };
@@ -415,7 +415,7 @@
         'js/celeste/celeste-boot.js',
         'js/celeste/celeste-editor.js'
     ];
-    var VER = '?v=7.93.54';
+    var VER = '?v=7.93.55';
 
     var loaded = false;
     var isOpen = false;
@@ -570,7 +570,7 @@
     if (!layer) return;
 
     var THEMES = ['theme-cyber', 'theme-sweet-pink', 'theme-sunset', 'theme-ocean', 'theme-paper'];
-    var CSS_HREF = 'css/tools.css?v=7.93.54';
+    var CSS_HREF = 'css/tools.css?v=7.93.55';
     var home = document.getElementById('tools-home');
     var backBtn = document.getElementById('tools-back');
     var themeBtn = document.getElementById('tools-theme');
@@ -636,7 +636,15 @@
         var ext = document.getElementById('tools-ext');
         if (current) {
             var f = views[current].querySelector('iframe');
-            if (f.getAttribute('src') === 'about:blank') f.src = f.dataset.src;
+            if (f.getAttribute('src') === 'about:blank') {
+                f.src = f.dataset.src;
+                f.addEventListener('load', function once() {
+                    f.removeEventListener('load', once);
+                    try { f.focus(); if (f.contentWindow) f.contentWindow.focus(); } catch (e) {}
+                });
+            } else {
+                requestAnimationFrame(function () { try { f.focus(); if (f.contentWindow) f.contentWindow.focus(); } catch (e) {} });
+            }
             /* 顶栏「新标签页」：只在某个工具打开时出现，指向该工具自己的独立页面 */
             if (ext && f.dataset.src) { ext.href = f.dataset.src; ext.hidden = false; }
         } else {

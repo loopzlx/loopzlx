@@ -458,6 +458,7 @@
             '    <div class="lzx-tool-tabs">' +
             '      <button data-tab="about" class="on">' + L('概览', 'Overview') + '</button>' +
             '      <button data-tab="look">' + L('外观', 'Look') + '</button>' +
+            '      <button data-tab="load">' + L('预加载', 'Preload') + '</button>' +
             '      <button data-tab="save">' + L('存档', 'Save') + '</button>' +
             '      <button data-tab="account">' + L('账号', 'Account') + '</button>' +
             '      <button data-tab="data">' + L('数据', 'Data') + '</button>' +
@@ -482,7 +483,7 @@
         /* 切语言时同步分区名，并就地重画当前分区（存档面板保留已填内容） */
         window.addEventListener('lzx-language-change', function () {
             if (wrap) {
-                var LAB = { about: ['概览', 'Overview'], look: ['外观', 'Look'], save: ['存档', 'Save'],
+                var LAB = { about: ['概览', 'Overview'], look: ['外观', 'Look'], load: ['预加载', 'Preload'], save: ['存档', 'Save'],
                             account: ['账号', 'Account'], data: ['数据', 'Data'], diag: ['自检', 'Diag'] };
                 wrap.querySelectorAll('.lzx-tool-tabs button').forEach(function (b) {
                     var pair = LAB[b.getAttribute('data-tab')]; if (pair) b.textContent = L(pair[0], pair[1]);
@@ -511,6 +512,7 @@
         body.innerHTML = ''; body.onclick = null;
         if (name === 'about') renderAbout(body);
         else if (name === 'look') renderLook(body);
+        else if (name === 'load') renderPreload(body);
         else if (name === 'account') renderAccount(body);
         else if (name === 'data') renderData(body);
         else if (name === 'save') renderSave(body);
@@ -644,6 +646,161 @@
                 st.textContent = L('完成：处理 ' + done + ' 个榜单，更新 ' + up + ' 个。', 'Done: ' + done + ' boards processed, ' + up + ' updated.');
             };
         });
+    }
+
+    /* ---------- 控制台：预加载 ---------- */
+    function fmtBytes(n) {
+        n = Number(n) || 0;
+        if (n >= 1048576) return (n / 1048576).toFixed(2) + ' MB';
+        if (n >= 1024) return (n / 1024).toFixed(0) + ' KB';
+        return n + ' B';
+    }
+    function renderPreload(body) {
+        var P = window.LZXPreload;
+        if (!P) { body.innerHTML = '<div class="lzx-tool-pane"><div class="lzx-co-note">' + L('预加载模块未加载。', 'Preload module not loaded.') + '</div></div>'; return; }
+        var settings = P.getSettings();
+        var st = P.getState();
+        var man = null;
+        body.innerHTML = '';
+        var pane = el('div', 'lzx-tool-pane lzx-co');
+        pane.id = 'lzx-pre-pane';
+        pane.innerHTML =
+            '<div class="lzx-co-t">' + L('预加载', 'PRELOAD') + '</div>' +
+            '<div class="lzx-co-note">' + L('开启后，站点空闲时会在后台提前缓存所选模块的页面与资源；之后打开模块更快，断网时也能用。默认关闭，未开启时不会消耗任何流量。', 'When on, the site quietly caches the pages and assets of the selected modules in the background while idle, so they open faster and stay available offline. Off by default — nothing is downloaded until you enable it.') + '</div>' +
+            toggleRow('co-pre-on', L('开启预加载', 'Enable preload'), settings.on) +
+            '<div class="lzx-co-t">' + L('触发时机', 'WHEN TO RUN') + '</div>' +
+            '<div class="lzx-co-seg" id="co-pre-mode">' +
+            '<button type="button" data-pre-mode="idle" class="' + (settings.mode === 'idle' ? 'on' : '') + '">' + L('空闲时', 'When idle') + '</button>' +
+            '<button type="button" data-pre-mode="load" class="' + (settings.mode === 'load' ? 'on' : '') + '">' + L('打开后', 'After load') + '</button></div>' +
+            '<div class="lzx-co-t">' + L('网络策略', 'NETWORK') + '</div>' +
+            '<div class="lzx-co-seg" id="co-pre-net">' +
+            '<button type="button" data-pre-net="wifi" class="' + (settings.net === 'wifi' ? 'on' : '') + '">' + L('仅 Wi‑Fi / 快速网络', 'Wi‑Fi / fast only') + '</button>' +
+            '<button type="button" data-pre-net="any" class="' + (settings.net === 'any' ? 'on' : '') + '">' + L('始终', 'Always') + '</button></div>' +
+            '<div class="lzx-co-note">' + L('「仅 Wi‑Fi / 快速网络」会在省流量模式或 2G / 3G 网络下自动跳过，避免在手机上偷跑流量。', '“Wi‑Fi / fast only” skips the run on data-saver mode or 2G / 3G networks, so it will not quietly use mobile data.') + '</div>' +
+            '<div class="lzx-co-t">' + L('预加载模块', 'MODULES') + '</div>' +
+            '<div class="lzx-pre-mods" id="co-pre-mods"><div class="lzx-co-note">' + L('读取清单中…', 'Loading manifest…') + '</div></div>' +
+            '<div class="lzx-co-t">' + L('操作', 'ACTIONS') + '</div>' +
+            '<div class="lzx-co-btns"><button type="button" id="co-pre-run"' + (settings.on && !st.running ? '' : ' disabled') + '>' + L('立即预加载', 'Preload now') + '</button>' +
+            '<button type="button" id="co-pre-stop"' + (st.running ? '' : ' disabled') + '>' + L('停止', 'Stop') + '</button>' +
+            '<button type="button" id="co-pre-clear">' + L('清除预加载缓存', 'Clear preload cache') + '</button></div>' +
+            '<div class="lzx-pre-progress"><i id="co-pre-fill"></i></div>' +
+            '<div class="lzx-pre-state" id="co-pre-state"></div>' +
+            '<div class="lzx-co-note">' + L('预加载只会提前下载，不会自动打开模块；「清除预加载缓存」只删除这些模块的离线缓存，不影响存档与成绩。浏览器自己的 HTTP 缓存由浏览器管理。', 'Preloading only downloads ahead and never opens a module by itself. “Clear preload cache” removes only these modules from the offline cache; saves and scores are untouched. The browser’s own HTTP cache is managed by the browser.') + '</div>';
+        body.appendChild(pane);
+
+        var modsBox = pane.querySelector('#co-pre-mods');
+        var fillEl = pane.querySelector('#co-pre-fill');
+        var stateEl = pane.querySelector('#co-pre-state');
+        var runBtn = pane.querySelector('#co-pre-run');
+        var stopBtn = pane.querySelector('#co-pre-stop');
+
+        function modRow(id) {
+            var meta = P.MODULES.filter(function (m) { return m.id === id; })[0] || { id: id, zh: id, en: id };
+            var on = !!P.getSettings().modules[id];
+            var info = man && man.modules && man.modules[id];
+            var txt;
+            if (!info) txt = L('清单不可用', 'unavailable');
+            else {
+                var size = fmtBytes(info.bytes);
+                var done = P.getDone();
+                var rec = done && done.ver === man.generated && done.modules && done.modules[id];
+                if (rec) txt = size + ' · ' + L('已缓存', 'cached') + ' · ' + new Date(rec.at || done.at || Date.now()).toLocaleTimeString();
+                else if (done && done.ver && done.ver !== man.generated) txt = size + ' · ' + L('版本已更新，需重新预加载', 'new version — refresh needed');
+                else txt = size + ' · ' + L('未预加载', 'not preloaded');
+            }
+            return '<div class="lzx-co-row lzx-pre-row"><span class="lzx-pre-meta"><b>' + esc(meta.zh) + (LANG() === 'zh' ? '' : ' <span class="lzx-pre-en">' + esc(meta.en) + '</span>') + '</b><i>' + esc(txt) + '</i></span>' +
+                '<button type="button" class="lzx-co-tg' + (on ? ' on' : '') + '" data-pre-mod="' + esc(id) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + (on ? 'ON' : 'OFF') + '</button></div>';
+        }
+        function drawMods() {
+            if (!man || !man.modules) { modsBox.innerHTML = '<div class="lzx-co-note">' + L('预加载清单不可用，请刷新后再试。', 'Preload manifest is unavailable — refresh and try again.') + '</div>'; return; }
+            modsBox.innerHTML = P.MODULES.filter(function (m) { return man.modules[m.id]; }).map(function (m) { return modRow(m.id); }).join('');
+        }
+        function paintProgress() {
+            var cur = P.getState();
+            var pct = cur.totalFiles ? Math.min(100, Math.round(cur.doneFiles / cur.totalFiles * 100)) : (cur.finishedAt && !cur.running ? 100 : 0);
+            if (fillEl) fillEl.style.width = (cur.running ? pct : (cur.finishedAt ? 100 : 0)) + '%';
+            if (runBtn) runBtn.disabled = !P.getSettings().on || cur.running;
+            if (stopBtn) stopBtn.disabled = !cur.running;
+            var txt = '';
+            if (cur.running) {
+                txt = L('正在预加载 ', 'Preloading ') + (cur.moduleLabel || '') + ' · ' + cur.doneFiles + '/' + cur.totalFiles + ' · ' + pct + '%' + (cur.failed ? ' · ' + cur.failed + L(' 个失败', ' failed') : '');
+            } else if (cur.error) {
+                txt = L('预加载失败：', 'Preload failed: ') + cur.error;
+            } else if (cur.skipped === 'off') txt = L('预加载未开启。', 'Preload is off.');
+            else if (cur.skipped === 'network') txt = L('当前网络不满足策略，本次已跳过。', 'Current network does not meet the policy — skipped.');
+            else if (cur.skipped === 'empty') txt = L('没有选择任何模块。', 'No modules selected.');
+            else if (cur.skipped === 'cancelled') txt = L('已停止。', 'Stopped.');
+            else if (cur.skipped === 'cleared') txt = L('预加载缓存已清除。', 'Preload cache cleared.');
+            else if (cur.finishedAt) {
+                txt = L('上次预加载：', 'Last run: ') + (cur.modulesDone || 0) + L(' 个模块', ' modules') + ' · ' + fmtBytes(cur.totalBytes) + ' · ' + new Date(cur.finishedAt).toLocaleTimeString() + (cur.failed ? ' · ' + cur.failed + L(' 个失败', ' failed') : '');
+            } else {
+                var done = P.getDone();
+                if (done && done.at && done.modules) {
+                    var ids = Object.keys(done.modules), b = 0;
+                    ids.forEach(function (k) { b += Number(done.modules[k] && done.modules[k].bytes) || 0; });
+                    txt = L('上次预加载：', 'Last run: ') + ids.length + L(' 个模块', ' modules') + ' · ' + fmtBytes(b) + ' · ' + new Date(done.at).toLocaleString() +
+                        (man && done.ver !== man.generated ? ' · ' + L('网站已更新，建议重新预加载', 'site updated — preload again to refresh') : '');
+                } else {
+                    txt = L('尚未预加载。打开上方开关后，下次进入站点会自动执行；也可以点「立即预加载」。', 'Not preloaded yet. Turn the switch on and it runs automatically next visit — or click “Preload now”.');
+                }
+            }
+            if (stateEl) stateEl.textContent = txt;
+        }
+        pane.__paint = function () { paintProgress(); };
+        pane.__draw = function () { drawMods(); paintProgress(); };
+
+        body.onclick = function (e) {
+            var P2 = window.LZXPreload; if (!P2) return;
+            var tg = e.target.closest('.lzx-co-tg');
+            if (tg && tg.id === 'co-pre-on') {
+                var nextOn = !P2.getSettings().on;
+                P2.saveSettings({ on: nextOn });
+                if (!nextOn) P2.stop();
+                else setTimeout(function () { if (P2.getSettings().on && !P2.getState().running) P2.run(); }, 1200);
+                renderPreload(body); return;
+            }
+            var md = e.target.closest('[data-pre-mode]');
+            if (md) { P2.saveSettings({ mode: md.getAttribute('data-pre-mode') }); renderPreload(body); return; }
+            var nt = e.target.closest('[data-pre-net]');
+            if (nt) { P2.saveSettings({ net: nt.getAttribute('data-pre-net') }); renderPreload(body); return; }
+            var mb = e.target.closest('[data-pre-mod]');
+            if (mb) { var id = mb.getAttribute('data-pre-mod'); var mods = {}; mods[id] = !P2.getSettings().modules[id]; P2.saveSettings({ modules: mods }); renderPreload(body); return; }
+            var id2 = e.target.id;
+            if (id2 === 'co-pre-run') {
+                paintProgress();
+                P2.run().then(function () { if (body.isConnected && curTab === 'load') renderPreload(body); });
+                return;
+            }
+            if (id2 === 'co-pre-stop') { P2.stop(); paintProgress(); return; }
+            if (id2 === 'co-pre-clear') {
+                var btn = e.target; btn.disabled = true; btn.textContent = L('正在清除…', 'Clearing…');
+                P2.clearCache().then(function () { if (body.isConnected && curTab === 'load') renderPreload(body); })
+                  .catch(function () { if (body.isConnected && curTab === 'load') renderPreload(body); });
+            }
+        };
+
+        paintProgress();
+        P.manifest().then(function (m) {
+            if (!body.isConnected) return;
+            man = m; drawMods(); paintProgress();
+        }).catch(function (err) {
+            if (!body.isConnected) return;
+            modsBox.innerHTML = '<div class="lzx-co-note">' + L('预加载清单读取失败：', 'Could not load the preload manifest: ') + esc(String((err && err.message) || err)) + '</div>';
+            paintProgress();
+        });
+
+        /* 监听后台预加载进度（全局只注册一次） */
+        if (!window.__lzxPreBound) {
+            window.__lzxPreBound = true;
+            window.addEventListener('lzx-preload-state', function () {
+                if (!wrap || wrap.hidden || curTab !== 'load') return;
+                var p = wrap.querySelector('#lzx-pre-pane'); if (p && p.__paint) p.__paint();
+            });
+            window.addEventListener('lzx-preload-done', function () {
+                if (!wrap || wrap.hidden || curTab !== 'load') return;
+                var b = wrap.querySelector('.lzx-tool-body'); if (b) renderPreload(b);
+            });
+        }
     }
 
     function renderData(body) {

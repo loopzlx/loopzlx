@@ -74,6 +74,7 @@
       var out = $('#a-out'); if (out) out.onclick = function (e) { e.preventDefault(); logout(); };
       var f = $('#a-form'); if (f) { f.removeAttribute('disabled'); f.classList.remove('is-locked'); }
       showTab(location.hash.slice(1));
+      if (draftDirty) { var dm = $('#a-msg'); if (dm && !dm.textContent.trim()) { dm.className = 'ad-msg'; dm.textContent = '已恢复本地草稿，可继续编辑或点「丢弃草稿」清空。'; } }
       loadList(); loadOverview();
       return;
     }
@@ -104,11 +105,14 @@
 
   function lockForm() { var f = $('#a-form'); if (f) { f.setAttribute('disabled', ''); f.classList.add('is-locked'); } }
 
+  var CURTAB = 'overview';
   function showTab(name) {
-    if (['overview', 'write', 'posts'].indexOf(name) < 0) name = 'overview';
+    if (['overview', 'write', 'posts', 'comments'].indexOf(name) < 0) name = 'overview';
+    CURTAB = name;
     document.querySelectorAll('.ad-tab').forEach(function (b) { b.classList.toggle('is-on', b.dataset.tab === name); });
     document.querySelectorAll('.ad-sec').forEach(function (s) { s.classList.toggle('is-on', s.dataset.sec === name); });
     if (location.hash.slice(1) !== name) history.replaceState(null, '', '#' + name);
+    if (name === 'comments' && authed()) loadComments();
   }
 
   /* ---------- 概览 ---------- */
@@ -127,11 +131,19 @@
           if (r.ok) { var d = await r.json(); Object.keys(d).forEach(function (k) { views += Number(d[k]) || 0; }); }
         } catch (e) {}
       }
+      var openComments = null;
+      if (CFG.comments && CFG.comments.repo) {
+        try {
+          var iss = await gh('/repos/' + CFG.comments.repo + '/issues?state=open&labels=' + encodeURIComponent(CFG.comments.label || 'blog-comment') + '&per_page=100');
+          if (Array.isArray(iss)) openComments = iss.filter(function (x) { return !x.pull_request; }).length;
+        } catch (e) {}
+      }
       if (stats) stats.innerHTML =
         '<div class="ad-stat"><b>' + posts.filter(function (p) { return !p.draft; }).length + '</b><span>已发布</span></div>' +
         '<div class="ad-stat"><b>' + draft + '</b><span>草稿</span></div>' +
         '<div class="ad-stat"><b>' + pinned + '</b><span>置顶</span></div>' +
-        '<div class="ad-stat"><b>' + views + '</b><span>总阅读</span></div>';
+        '<div class="ad-stat"><b>' + views + '</b><span>总阅读</span></div>' +
+        (openComments != null ? '<div class="ad-stat"><b>' + openComments + '</b><span>待处理评论</span></div>' : '');
     } catch (e) {
       if (stats) stats.innerHTML = '<div class="ad-stat"><b>—</b><span>读取失败</span></div>';
     }
@@ -220,8 +232,10 @@
         draft: !d.published, minutes: readMin(text), issue: 0, text: text.slice(0, 2400).toLowerCase()
       };
       var old = idx.posts.find(function (p) { return p.slug === d.slug; });
-      collect.issue = old && old.issue ? old.issue : 0;
+      collect.issue = old && old.issue ? old.issue : (Number(collect.issue) || 0);
       if (old) { entry.date = old.date; entry.issue = old.issue || 0; entry.updated = today(); }
+      entry.issue = collect.issue || 0;
+      d.md = collect().md;   /* 用补全后的 issue 重新生成 frontmatter（草稿也要保留原 issue） */
 
       /* 存草稿：只写源文件，不进公开索引；原来是已发布的，撤回线上产物 */
       if (!d.published) {
@@ -238,6 +252,7 @@
         out.className = 'ad-msg is-ok';
         out.innerHTML = '草稿已保存 <b>' + esc(d.slug) + '</b> · <a href="' + esc(dc.html_url) + '" target="_blank" rel="noopener">提交记录</a>' +
           '<br>草稿不会出现在公开的博客列表里。';
+        clearDraft();
         loadList(); loadOverview();
         return;
       }
@@ -248,8 +263,8 @@
 
       var feed = feedXml(idx.posts);
 
-      // 新文章先建评论 Issue，把编号写进 frontmatter
-      if (!old && d.published && CFG.comments && CFG.comments.repo) {
+      // 新文章 / 还没有评论区的文章先建评论 Issue，把编号写进 frontmatter
+      if (d.published && CFG.comments && CFG.comments.repo && !entry.issue) {
         out.textContent = '创建评论区…';
         try {
           var iss = await gh('/repos/' + CFG.comments.repo + '/issues', { method: 'POST', body: {
@@ -273,7 +288,8 @@
       out.className = 'bl-wmsg is-ok';
       out.innerHTML = (d.published ? '已发布' : '已存草稿') + ' <b>' + esc(d.slug) + '</b> · <a href="' + esc(commit.html_url) + '" target="_blank" rel="noopener">提交记录</a>' +
         '<br>GitHub Pages 镜像约 40 秒自动生效；主站 loopzlx.vercel.app 需要部署一次（告诉我就行）。';
-      loadList();
+      clearDraft();
+      loadList(); loadOverview();
     } catch (e) {
       out.className = 'bl-wmsg is-bad';
       out.textContent = '失败：' + e.message;
@@ -342,6 +358,7 @@
       out.innerHTML = '已删除 <b>' + esc(slug) + '</b> · <a href="' + esc(commit.html_url) + '" target="_blank" rel="noopener">提交记录</a>' +
         '<br>GitHub Pages 镜像约 40 秒生效；主站需要部署一次。';
       loadList();
+      loadOverview();
     } catch (e) {
       out.className = 'bl-wmsg is-bad';
       out.textContent = '删除失败：' + e.message;
@@ -349,15 +366,69 @@
   }
 
   /* ---------- 文章列表（已发布 + 草稿） ---------- */
+  function unq(s) { return String(s == null ? '' : s).trim().replace(/^"(.*)"$/, '$1').replace(/^'(.*)'$/, '$1'); }
   function parseFM(txt) {
-    var m = String(txt).match(/^---\n([\s\S]*?)\n---/);
-    var meta = {};
+    var m = String(txt).match(/^---\r?\n([\s\S]*?)\r?\n---/);
+    var meta = {}, curList = null;
     if (!m) return meta;
-    m[1].split("\n").forEach(function (line) {
+    m[1].split(/\r?\n/).forEach(function (line) {
+      var li = line.match(/^\s+-\s+(.*)$/);
+      if (li && curList) { meta[curList].push(unq(li[1])); return; }
       var kv = line.match(/^(\w+):\s*(.*)$/);
-      if (kv) meta[kv[1]] = kv[2].trim().replace(/^"|"$/g, "");
+      if (!kv) return;
+      var k = kv[1], v = kv[2].trim();
+      curList = null;
+      if (v === '') { meta[k] = []; curList = k; return; }
+      if (k === 'tags' && /^\[.*\]$/.test(v)) { meta.tags = v.slice(1, -1).split(',').map(function (x) { return unq(x); }).filter(Boolean); return; }
+      meta[k] = unq(v);
     });
+    if (meta.tags == null) meta.tags = [];
     return meta;
+  }
+
+  var postRows = [];
+
+  function renderPostList() {
+    var box = $('#a-list');
+    if (!box) return;
+    var showDraft = $('#a-filter') ? $('#a-filter').value : 'all';
+    var q = ($('#a-search') ? $('#a-search').value : '').trim().toLowerCase();
+    var byState = postRows.filter(function (r) { return showDraft === 'all' || (showDraft === 'draft' ? r.draft : !r.draft); });
+    var list = byState.filter(function (r) {
+      if (!q) return true;
+      return (r.title + ' ' + r.slug + ' ' + r.cat + ' ' + (r.tags || []).join(' ')).toLowerCase().indexOf(q) >= 0;
+    });
+    var bulk = $('#a-bulk');
+    if (bulk) {
+      var published = list.filter(function (r) { return !r.draft; }).length;
+      bulk.textContent = '共 ' + list.length + ' 篇 · 已发布 ' + published + ' · 草稿 ' + (list.length - published);
+    }
+    box.innerHTML = list.length ? list.map(function (r) {
+      var sub = esc(r.slug) + (r.date ? ' · ' + esc(r.date) : '') + (r.cat ? ' · ' + esc(r.cat) : '') +
+        ((r.tags && r.tags.length) ? ' · #' + esc(r.tags.slice(0, 3).join(' #')) : '');
+      return '<li><span class="ad-slug"><a href="#" data-open="' + esc(r.path) + '">' + esc(r.title || r.slug) + '</a>' +
+        (r.pinned && !r.draft ? ' <span class="ad-badge">置顶</span>' : '') +
+        (r.draft ? ' <span class="ad-badge">草稿</span>' : '') +
+        '<span class="ad-sub">' + sub + '</span></span>' +
+        '<span class="ad-item-acts">' +
+        (!r.draft ? '<a class="btn" href="blog/index.html#/post/' + encodeURIComponent(r.slug) + '" target="_blank" rel="noopener">查看</a>' : '') +
+        (!r.draft ? '<button type="button" class="btn ad-pin" data-pin="' + esc(r.slug) + '" data-pinned="' + (r.pinned ? '1' : '0') + '">' + (r.pinned ? '取消置顶' : '置顶') + '</button>' : '') +
+        (r.draft ? '<button type="button" class="btn" data-pub="' + esc(r.slug) + '">发布</button>' : '') +
+        '<button type="button" class="btn ad-del" data-del="' + esc(r.slug) + '">删除</button>' +
+        '</span></li>';
+    }).join('') : '<li class="ad-msg">没有符合条件的文章</li>';
+    [].forEach.call(box.querySelectorAll('[data-open]'), function (a) {
+      a.onclick = function (e) { e.preventDefault(); openFile(a.getAttribute('data-open')); };
+    });
+    [].forEach.call(box.querySelectorAll('[data-del]'), function (b) {
+      b.onclick = function () { remove(b.getAttribute('data-del'), 0); };
+    });
+    [].forEach.call(box.querySelectorAll('[data-pub]'), function (b) {
+      b.onclick = function () { publishDraft(b.getAttribute('data-pub'), b); };
+    });
+    [].forEach.call(box.querySelectorAll('[data-pin]'), function (b) {
+      b.onclick = function () { togglePin(b.getAttribute('data-pin'), b.getAttribute('data-pinned') === '1', b); };
+    });
   }
 
   async function loadList() {
@@ -370,32 +441,49 @@
       var idx = idxFile ? JSON.parse(unb64(idxFile.content)) : { posts: [] };
       var pub = {};
       (idx.posts || []).forEach(function (p) { pub[p.slug] = p; });
-      var rows = (arr || []).filter(function (f) { return /\.md$/.test(f.name); }).map(function (f) {
+      postRows = (arr || []).filter(function (f) { return /\.md$/.test(f.name); }).map(function (f) {
         var slug = f.name.replace(/\.md$/, "");
         var info = pub[slug];
-        return { slug: slug, path: f.path, title: info ? info.title : "", date: info ? info.date : "", draft: !info, issue: info ? (info.issue || 0) : 0 };
+        return { slug: slug, path: f.path, title: info ? info.title : "", date: info ? info.date : "", draft: !info,
+          issue: info ? (info.issue || 0) : 0, cat: info ? (info.category || '') : '', tags: info ? (info.tags || []) : [], pinned: !!(info && info.pinned && !info.draft) };
       });
-      rows.sort(function (a, b) { return String(b.date).localeCompare(String(a.date)) || a.slug.localeCompare(b.slug); });
-      var showDraft = $('#a-filter') ? $('#a-filter').value : 'all';
-      var list = rows.filter(function (r) { return showDraft === 'all' || (showDraft === 'draft' ? r.draft : !r.draft); });
-      box.innerHTML = list.length ? list.map(function (r) {
-        return '<li><span class="ad-slug"><a href="#" data-open="' + esc(r.path) + '">' + esc(r.title || r.slug) + '</a>' +
-          (r.draft ? ' <span class="ad-badge">草稿</span>' : '') +
-          '<span class="ad-sub">' + esc(r.slug) + (r.date ? ' · ' + esc(r.date) : '') + '</span></span>' +
-          (r.draft ? '<button type="button" class="btn" data-pub="' + esc(r.slug) + '">发布</button>' : '') +
-          '<button type="button" class="btn ad-del" data-del="' + esc(r.slug) + '">删除</button></li>';
-      }).join('') : '<li class="ad-msg">没有符合条件的文章</li>';
-      [].forEach.call(box.querySelectorAll('[data-open]'), function (a) {
-        a.onclick = function (e) { e.preventDefault(); openFile(a.getAttribute('data-open')); };
-      });
-      [].forEach.call(box.querySelectorAll('[data-del]'), function (b) {
-        b.onclick = function () { remove(b.getAttribute('data-del'), 0); };
-      });
-      [].forEach.call(box.querySelectorAll('[data-pub]'), function (b) {
-        b.onclick = function () { publishDraft(b.getAttribute('data-pub'), b); };
-      });
+      postRows.sort(function (a, b) { return (b.pinned - a.pinned) || String(b.date).localeCompare(String(a.date)) || a.slug.localeCompare(b.slug); });
+      renderPostList();
     } catch (e) {
       box.innerHTML = '<li class="ad-msg is-bad">读取失败：' + esc(e.message) + '</li>';
+    }
+  }
+
+  /* 置顶 / 取消置顶（已发布文章） */
+  async function togglePin(slug, pinned, btn) {
+    var out = $('#a-msg'), next = !pinned;
+    try {
+      if (btn) { btn.disabled = true; btn.textContent = '…'; }
+      var f = await gh('/repos/' + CFG.repo + '/contents/content/blog/' + encodeURIComponent(slug) + '.md?ref=main');
+      if (!f) throw new Error('找不到 ' + slug);
+      var txt = unb64(f.content).replace(/\r\n/g, '\n');
+      if (/^pinned:\s*(true|false)\s*$/m.test(txt)) txt = txt.replace(/^pinned:\s*(true|false)\s*$/m, 'pinned: ' + next);
+      else if (/^published:/m.test(txt)) txt = txt.replace(/^published:/m, 'pinned: ' + next + '\npublished:');
+      else txt = txt.replace(/^---\n/, '---\npinned: ' + next + '\n');
+
+      var idxFile = await gh('/repos/' + CFG.repo + '/contents/blog/data/posts.json?ref=main');
+      var idx = JSON.parse(unb64(idxFile.content));
+      var entry = (idx.posts || []).find(function (p) { return p.slug === slug; });
+      if (!entry) throw new Error('索引里找不到 ' + slug);
+      entry.pinned = next;
+      idx.generated = today();
+      idx.posts.sort(function (a, b) { return (b.pinned - a.pinned) || String(b.date).localeCompare(String(a.date)); });
+
+      var commit = await commitFiles([
+        { path: 'content/blog/' + slug + '.md', content: txt },
+        { path: 'blog/data/posts.json', content: JSON.stringify({ generated: idx.generated, posts: idx.posts }, null, 1) },
+        { path: 'blog/feed.xml', content: feedXml(idx.posts) }
+      ], 'blog: ' + (next ? '置顶 ' : '取消置顶 ') + slug);
+      if (out) { out.className = 'ad-msg is-ok'; out.innerHTML = (next ? '已置顶 ' : '已取消置顶 ') + '<b>' + esc(slug) + '</b> · <a href="' + esc(commit.html_url) + '" target="_blank" rel="noopener">提交记录</a>'; }
+      loadList(); loadOverview();
+    } catch (e) {
+      if (out) { out.className = 'ad-msg is-bad'; out.textContent = '操作失败：' + e.message; }
+      if (btn) { btn.disabled = false; btn.textContent = pinned ? '取消置顶' : '置顶'; }
     }
   }
 
@@ -406,9 +494,8 @@
       if (btn) { btn.disabled = true; btn.textContent = '…'; }
       var f = await gh('/repos/' + CFG.repo + '/contents/content/blog/' + encodeURIComponent(slug) + '.md?ref=main');
       if (!f) throw new Error('找不到 ' + slug);
-      var txt = unb64(f.content).replace(/^published:\s*false\s*$/m, 'published: true');
+      var txt = unb64(f.content).replace(/\r\n/g, '\n').replace(/^published:\s*false\s*$/m, 'published: true');
       var meta = parseFM(txt);
-      meta.tags = meta.tags || [];
       var body = txt.split(/^---$/m).slice(2).join('---').trim();
 
       var idxFile = await gh('/repos/' + CFG.repo + '/contents/blog/data/posts.json?ref=main');
@@ -417,11 +504,11 @@
       var entry = {
         slug: slug, title: meta.title, description: meta.description || text.slice(0, 120),
         date: meta.date || today(), updated: today(), category: meta.category || '未分类',
-        tags: [], cover: meta.cover || '', pinned: meta.pinned === 'true', lang: meta.lang || 'zh-CN',
+        tags: Array.isArray(meta.tags) ? meta.tags : [], cover: meta.cover || '', pinned: meta.pinned === 'true', lang: meta.lang || 'zh-CN',
         draft: false, minutes: readMin(text), issue: meta.issue ? Number(meta.issue) : 0,
         text: text.slice(0, 2400).toLowerCase()
       };
-      if (CFG.comments && CFG.comments.repo) {
+      if (CFG.comments && CFG.comments.repo && !entry.issue) {
         try {
           var iss = await gh('/repos/' + CFG.comments.repo + '/issues', { method: 'POST', body: {
             title: '[blog] ' + entry.title, labels: ['blog-comment'],
@@ -435,8 +522,9 @@
       idx.posts.sort(function (a, b) { return (b.pinned - a.pinned) || b.date.localeCompare(a.date); });
       idx.generated = today();
 
+      var nextMd = /^issue:\s*\d+\s*$/m.test(txt) ? txt.replace(/^issue:\s*\d+\s*$/m, 'issue: ' + entry.issue) : txt.replace(/^---\n/, '---\nissue: ' + entry.issue + '\n');
       var commit = await commitFiles([
-        { path: 'content/blog/' + slug + '.md', content: txt.replace(/^issue:\s*\d+\s*$/m, 'issue: ' + entry.issue) },
+        { path: 'content/blog/' + slug + '.md', content: nextMd },
         { path: 'blog/posts/' + slug + '.md', content: body + '\n' },
         { path: 'blog/data/posts.json', content: JSON.stringify({ generated: idx.generated, posts: idx.posts }, null, 1) },
         { path: 'blog/feed.xml', content: feedXml(idx.posts) }
@@ -453,28 +541,26 @@
   async function openFile(path) {
     try {
       var f = await gh('/repos/' + CFG.repo + '/contents/' + path + '?ref=main');
-      var txt = unb64(f.content);
-      var m = txt.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
-      var meta = {}, body = txt;
-      if (m) {
-        body = m[2];
-        m[1].split('\n').forEach(function (line) {
-          var kv = line.match(/^(\w+):\s*(.*)$/);
-          if (!kv) return;
-          meta[kv[1]] = kv[2].trim().replace(/^"|"$/g, '');
-        });
-      }
+      var txt = unb64(f.content).replace(/\r\n/g, '\n');
+      var m = txt.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
+      var meta = parseFM(txt), body = m ? m[2] : txt;
       $('#a-title').value = meta.title || '';
       $('#a-slug').value = meta.slug || path.split('/').pop().replace(/\.md$/, '');
+      $('#a-slug').dataset.touched = '1';
       $('#a-date').value = meta.date || today();
       $('#a-cat').value = meta.category || '';
       $('#a-desc').value = meta.description || '';
       $('#a-body').value = body.trim();
-      $('#a-tags').value = '';
+      $('#a-tags').value = Array.isArray(meta.tags) ? meta.tags.join(', ') : '';
       $('#a-pub').checked = meta.published !== 'false';
       $('#a-pin').checked = meta.pinned === 'true';
+      collect.issue = Number(meta.issue) || 0;
       $('#a-msg').className = 'ad-msg';
-      $('#a-msg').textContent = '已载入 ' + path + '（标签请重新填写）';
+      $('#a-msg').textContent = '已载入 ' + path;
+      clearDraft();
+      updateStats();
+      renderPreview();
+      hidePreview();
       showTab('write');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (e) {
@@ -511,13 +597,240 @@
     });
   }
 
-  function insertAtCursor(text) {
+  function insertAtCursor(text, selectBack) {
     var ta = $('#a-body');
     if (!ta) return;
-    var p = ta.selectionStart || ta.value.length;
-    ta.value = ta.value.slice(0, p) + text + ta.value.slice(p);
-    ta.selectionStart = ta.selectionEnd = p + text.length;
+    var p = ta.selectionStart == null ? ta.value.length : ta.selectionStart;
+    var end = ta.selectionEnd == null ? p : ta.selectionEnd;
+    var ins = typeof text === 'string' ? text : (text.before || '') + (text.sel || '') + (text.after || '');
+    ta.value = ta.value.slice(0, p) + ins + ta.value.slice(end);
+    var caret = p + (selectBack != null ? selectBack : ins.length);
+    ta.selectionStart = ta.selectionEnd = caret;
     ta.focus();
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
+    updateStats();
+    if (!$('#a-pv').hidden) renderPreview();
+  }
+
+  /* 用选区包一层，或替换选区；无选区时插入占位文字并选中 */
+  function wrapSelection(before, after, ph) {
+    var ta = $('#a-body');
+    if (!ta) return;
+    var s = ta.selectionStart, e = ta.selectionEnd;
+    var sel = ta.value.slice(s, e);
+    var inner = sel || ph || '';
+    ta.value = ta.value.slice(0, s) + before + inner + after + ta.value.slice(e);
+    ta.selectionStart = s + before.length;
+    ta.selectionEnd = s + before.length + inner.length;
+    ta.focus();
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
+    updateStats();
+    if (!$('#a-pv').hidden) renderPreview();
+  }
+
+  function prefixLines(prefix) {
+    var ta = $('#a-body');
+    if (!ta) return;
+    var s = ta.selectionStart, e = ta.selectionEnd;
+    var val = ta.value;
+    var from = val.lastIndexOf('\n', s - 1) + 1;
+    var to = val.indexOf('\n', e);
+    if (to < 0) to = val.length;
+    var block = val.slice(from, to).split('\n').map(function (l) { return prefix + l; }).join('\n');
+    ta.value = val.slice(0, from) + block + val.slice(to);
+    ta.selectionStart = from;
+    ta.selectionEnd = from + block.length;
+    ta.focus();
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
+    updateStats();
+    if (!$('#a-pv').hidden) renderPreview();
+  }
+
+  function applyMd(kind) {
+    if (kind === 'h2') prefixLines('## ');
+    else if (kind === 'h3') prefixLines('### ');
+    else if (kind === 'bold') wrapSelection('**', '**', '粗体文字');
+    else if (kind === 'italic') wrapSelection('*', '*', '斜体文字');
+    else if (kind === 'code') wrapSelection('`', '`', 'code');
+    else if (kind === 'quote') prefixLines('> ');
+    else if (kind === 'ul') prefixLines('- ');
+    else if (kind === 'ol') prefixLines('1. ');
+    else if (kind === 'link') wrapSelection('[', '](https://example.com)', '链接文字');
+    else if (kind === 'img') wrapSelection('![', '](https://example.com/image.webp)', '图片描述');
+    else if (kind === 'codeblock') wrapSelection('\n```js\n', '\n```\n', '// code');
+    else if (kind === 'table') insertAtCursor('\n| 列 1 | 列 2 | 列 3 |\n| --- | --- | --- |\n| 内容 | 内容 | 内容 |\n');
+    else if (kind === 'hr') insertAtCursor('\n\n---\n\n');
+  }
+
+  /* ---------- 编辑器：字数 / 预览 / 本地草稿 ---------- */
+  var DRAFT_KEY = 'lzx.admin.draft';
+  var draftTimer = 0;
+  var draftDirty = false;
+  var pvTimer = 0;
+
+  function formData() {
+    return {
+      title: $('#a-title').value, slug: $('#a-slug').value, date: $('#a-date').value,
+      cat: $('#a-cat').value, desc: $('#a-desc').value, tags: $('#a-tags').value,
+      body: $('#a-body').value, pub: $('#a-pub').checked, pin: $('#a-pin').checked
+    };
+  }
+  function updateStats() {
+    var st = $('#a-wstat');
+    if (!st) return;
+    var body = $('#a-body').value || '';
+    var chars = body.replace(/\s/g, '').length;
+    var lines = body ? body.split('\n').length : 0;
+    var min = body.trim() ? readMin(plain(body)) : 0;
+    st.textContent = '字数 ' + chars + ' · 预计阅读 ' + min + ' 分钟 · ' + lines + ' 行';
+  }
+  function saveDraftNow() {
+    if (!authed()) return;
+    var d = formData();
+    if (!d.title.trim() && !d.body.trim() && !d.desc.trim()) return;
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify(Object.assign({ savedAt: Date.now() }, d))); draftDirty = true; showDraftNote(Date.now()); } catch (e) {}
+  }
+  function scheduleDraft() {
+    clearTimeout(draftTimer);
+    draftTimer = setTimeout(saveDraftNow, 650);
+  }
+  function showDraftNote(at) {
+    var n = $('#a-draft-note');
+    if (!n) return;
+    n.hidden = !at;
+    var t = $('#a-draft-time');
+    if (t && at) t.textContent = '（' + new Date(at).toLocaleString() + '）';
+  }
+  function clearDraft() {
+    clearTimeout(draftTimer);
+    try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
+    draftDirty = false;
+    showDraftNote(0);
+  }
+  function restoreDraft() {
+    var raw = null;
+    try { raw = localStorage.getItem(DRAFT_KEY); } catch (e) {}
+    if (!raw) return;
+    try {
+      var d = JSON.parse(raw);
+      if (!d || (!d.title && !d.body)) { showDraftNote(0); return; }
+      $('#a-title').value = d.title || '';
+      $('#a-slug').value = d.slug || '';
+      if (d.slug) $('#a-slug').dataset.touched = '1';
+      if (d.date) $('#a-date').value = d.date;
+      $('#a-cat').value = d.cat || '';
+      $('#a-desc').value = d.desc || '';
+      $('#a-tags').value = d.tags || '';
+      $('#a-body').value = d.body || '';
+      $('#a-pub').checked = d.pub !== false;
+      $('#a-pin').checked = !!d.pin;
+      draftDirty = true;
+      showDraftNote(d.savedAt || Date.now());
+      updateStats();
+      if (authed()) { /* 已登录时直接提示，不覆盖 message */ var m = $('#a-msg'); if (m) { m.className = 'ad-msg'; m.textContent = '已恢复 ' + new Date(d.savedAt || Date.now()).toLocaleString() + ' 的本地草稿'; } }
+    } catch (e) {}
+  }
+  function renderPreview() {
+    var box = $('#a-pv');
+    if (!box || box.hidden) return;
+    var src = $('#a-body').value;
+    box.innerHTML = window.marked ? (window.DOMPurify ? DOMPurify.sanitize(marked.parse(src), { FORBID_TAGS: ['style', 'iframe', 'form'] }) : esc(src)) : '<pre>' + esc(src) + '</pre>';
+  }
+  function hidePreview() {
+    var box = $('#a-pv'); if (box) box.hidden = true;
+    var btn = $('#a-preview'); if (btn) btn.textContent = '预览';
+    var note = $('#a-pv-note'); if (note) note.textContent = '';
+  }
+  function newPost(confirmIt) {
+    var has = $('#a-title').value.trim() || $('#a-body').value.trim() || $('#a-desc').value.trim();
+    if (confirmIt && has && !confirm('当前编辑内容会被清空，继续新建？')) return;
+    ['a-title', 'a-slug', 'a-cat', 'a-desc', 'a-tags', 'a-body'].forEach(function (id) { var e = $('#' + id); if (e) e.value = ''; });
+    $('#a-date').value = today();
+    delete $('#a-slug').dataset.touched;
+    $('#a-pub').checked = true; $('#a-pin').checked = false;
+    collect.issue = 0; collect.slug = '';
+    clearDraft();
+    updateStats(); hidePreview();
+    var m = $('#a-msg'); if (m) { m.className = 'ad-msg'; m.textContent = '已新建空白文章'; }
+    showTab('write');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ---------- 评论管理（GitHub Issues） ---------- */
+  var commentsCache = [];
+  function renderComments() {
+    var box = $('#a-clist');
+    if (!box) return;
+    var bulk = $('#a-c-bulk');
+    if (bulk) bulk.textContent = '共 ' + commentsCache.length + ' 条';
+    if (!commentsCache.length) { box.innerHTML = '<li class="ad-msg">暂无评论</li>'; return; }
+    box.innerHTML = commentsCache.map(function (it) {
+      var closed = it.state === 'closed';
+      var d = new Date(it.updated_at || it.created_at || Date.now());
+      var link = /^https:\/\/github\.com\//.test(it.html_url || '') ? it.html_url : '#';
+      return '<li class="ad-citem" data-num="' + Number(it.number) + '" data-state="' + (closed ? 'closed' : 'open') + '">' +
+        '<div class="ad-chead"><div class="ad-cmain"><a href="' + esc(link) + '" target="_blank" rel="noopener">' + esc(it.title || ('Issue #' + it.number)) + '</a>' +
+        ' <span class="ad-badge">' + (closed ? '已关闭' : '开放中') + '</span>' +
+        '<span class="ad-cmeta">#' + Number(it.number) + ' · @' + esc((it.user && it.user.login) || 'unknown') + ' · ' +
+        Number(it.comments || 0) + ' 条留言 · 更新于 ' + d.toLocaleString() + '</span></div>' +
+        '<div class="ad-cacts">' +
+        '<button type="button" class="btn" data-c="reply-toggle">回复</button>' +
+        '<button type="button" class="btn" data-c="toggle-state">' + (closed ? '重新打开' : '关闭') + '</button>' +
+        '</div></div>' +
+        '<div class="ad-creply" hidden><textarea placeholder="写回复，支持 Markdown…" aria-label="回复内容"></textarea>' +
+        '<div class="ad-cacts"><button type="button" class="btn" data-c="reply-cancel">取消</button>' +
+        '<button type="button" class="btn btn-primary" data-c="reply-send">发送回复</button></div></div></li>';
+    }).join('');
+  }
+  async function loadComments() {
+    var box = $('#a-clist');
+    if (!box || !authed()) return;
+    var repo = CFG && CFG.comments && CFG.comments.repo;
+    if (!repo) { box.innerHTML = '<li class="ad-msg">没有配置评论仓库</li>'; return; }
+    box.innerHTML = '<li class="ad-msg">读取中…</li>';
+    try {
+      var state = ($('#a-c-state') && $('#a-c-state').value) || 'open';
+      var arr = await gh('/repos/' + repo + '/issues?labels=' + encodeURIComponent((CFG.comments && CFG.comments.label) || 'blog-comment') + '&state=' + state + '&sort=updated&direction=desc&per_page=40');
+      commentsCache = (Array.isArray(arr) ? arr : []).filter(function (x) { return !x.pull_request; });
+      renderComments();
+    } catch (e) {
+      box.innerHTML = '<li class="ad-msg is-bad">读取失败：' + esc(e.message) + '</li>';
+    }
+  }
+  function cmsg(t, bad) {
+    var m = $('#a-c-msg'); if (!m) return;
+    m.className = 'ad-msg' + (bad ? ' is-bad' : ' is-ok');
+    m.textContent = t || '';
+  }
+  async function handleCommentAction(btn) {
+    var item = btn.closest('.ad-citem'); if (!item) return;
+    var num = Number(item.getAttribute('data-num'));
+    var repo = CFG.comments.repo;
+    var act = btn.getAttribute('data-c');
+    if (act === 'reply-toggle') { var rep = item.querySelector('.ad-creply'); if (rep) { rep.hidden = !rep.hidden; if (!rep.hidden) { var ta = rep.querySelector('textarea'); if (ta) ta.focus(); } } return; }
+    if (act === 'reply-cancel') { var rp = item.querySelector('.ad-creply'); if (rp) rp.hidden = true; return; }
+    if (act === 'reply-send') {
+      var box = item.querySelector('.ad-creply'), ta = box && box.querySelector('textarea');
+      var text = ta ? ta.value.trim() : '';
+      if (!text) { cmsg('回复内容不能为空', true); return; }
+      btn.disabled = true; btn.textContent = '发送中…';
+      try {
+        await gh('/repos/' + repo + '/issues/' + num + '/comments', { method: 'POST', body: { body: text } });
+        cmsg('已回复 #' + num, false);
+        await loadComments();
+      } catch (e) { cmsg('回复失败：' + e.message, true); btn.disabled = false; btn.textContent = '发送回复'; }
+      return;
+    }
+    if (act === 'toggle-state') {
+      var closed = item.getAttribute('data-state') === 'closed';
+      btn.disabled = true; btn.textContent = '…';
+      try {
+        var payload = closed ? { state: 'open' } : { state: 'closed', state_reason: 'completed' };
+        await gh('/repos/' + repo + '/issues/' + num, { method: 'PATCH', body: payload });
+        cmsg((closed ? '已重新打开 #' : '已关闭 #') + num, false);
+        await loadComments();
+      } catch (e) { cmsg('操作失败：' + e.message, true); btn.disabled = false; btn.textContent = closed ? '重新打开' : '关闭'; }
+    }
   }
 
   async function uploadImages(files) {
@@ -546,21 +859,71 @@
   }
 
   /* ---------- 启动 ---------- */
-  /* ---------- 启动 ---------- */
   document.addEventListener('DOMContentLoaded', function () {
     fetch('blog/data/config.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (c) {
       CFG = c; if (c.site) BLOG = c.site + 'blog/';
       $('#a-date').value = today();
+
+      /* 标题 → 自动 slug */
       $('#a-title').addEventListener('input', function () {
         if (!$('#a-slug').dataset.touched) $('#a-slug').value = slugify(this.value === '' ? '' : this.value);
       });
       $('#a-slug').addEventListener('input', function () { this.dataset.touched = '1'; });
+
+      /* 表单：自动保存本地草稿 + 字数统计 */
+      ['a-title', 'a-slug', 'a-date', 'a-cat', 'a-desc', 'a-tags', 'a-pub', 'a-pin'].forEach(function (id) {
+        var el = $('#' + id);
+        if (el) el.addEventListener('input', function () { updateStats(); scheduleDraft(); });
+      });
+      var ta = $('#a-body');
+      if (ta) {
+        ta.addEventListener('input', function () {
+          updateStats(); scheduleDraft();
+          if (!$('#a-pv').hidden) { clearTimeout(pvTimer); pvTimer = setTimeout(renderPreview, 180); }
+        });
+        ta.addEventListener('paste', function (e) {
+          var items = (e.clipboardData && e.clipboardData.items) || [], imgs = [];
+          for (var i = 0; i < items.length; i++) if (/^image\//.test(items[i].type)) { var f = items[i].getAsFile(); if (f) imgs.push(f); }
+          if (imgs.length) { e.preventDefault(); uploadImages(imgs); }
+        });
+      }
+
       $('#a-save').onclick = save;
+      $('#a-preview').onclick = function () {
+        var box = $('#a-pv'); var on = box.hidden;
+        if (on) { box.hidden = false; renderPreview(); this.textContent = '关闭预览'; }
+        else { box.hidden = true; this.textContent = '预览'; }
+        var note = $('#a-pv-note'); if (note) note.textContent = on ? '预览已开启 · 编辑时自动刷新' : '';
+      };
+      var newBtn = $('#a-new'); if (newBtn) newBtn.onclick = function () { newPost(true); };
+      var quickNew = $('#a-quick-new'); if (quickNew) quickNew.onclick = function () { newPost(true); };
+      var quickRefresh = $('#a-quick-refresh'); if (quickRefresh) quickRefresh.onclick = function () { loadOverview(); loadList(); };
+      var dropDraft = $('#a-draft-drop'); if (dropDraft) dropDraft.onclick = function () {
+        clearDraft();
+        var m = $('#a-msg'); if (m) { m.className = 'ad-msg'; m.textContent = '已丢弃本地草稿'; }
+      };
+      var mdTools = $('#a-mdtools');
+      if (mdTools) mdTools.addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-md]');
+        if (b) applyMd(b.getAttribute('data-md'));
+      });
+
       document.querySelectorAll('.ad-tab').forEach(function (b) { b.onclick = function () { showTab(b.dataset.tab); }; });
-      if (location.hash.length > 1) showTab(location.hash.slice(1)); // 支持 blog/write.html → #write 直落
+      if (location.hash.length > 1) showTab(location.hash.slice(1)); // 支持 admin.html#write 直落
       window.addEventListener('hashchange', function () { showTab(location.hash.slice(1)); });
-      var flt = $('#a-filter'); if (flt) flt.onchange = function () { loadList(); };
+
+      var flt = $('#a-filter'); if (flt) flt.onchange = renderPostList;
+      var search = $('#a-search'); if (search) search.addEventListener('input', renderPostList);
       var rf = $('#a-refresh'); if (rf) rf.onclick = function () { loadList(); loadOverview(); };
+
+      var cst = $('#a-c-state'); if (cst) cst.onchange = loadComments;
+      var crf = $('#a-c-refresh'); if (crf) crf.onclick = loadComments;
+      var clist = $('#a-clist');
+      if (clist) clist.addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-c]');
+        if (b) handleCommentAction(b);
+      });
+
       var imgIn = $('#a-img'), drop = $('#a-drop');
       if (imgIn) imgIn.onchange = function () { uploadImages(this.files); this.value = ''; };
       if (drop) {
@@ -569,17 +932,21 @@
         ['dragleave', 'drop'].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.remove('is-on'); }); });
         drop.addEventListener('drop', function (e) { if (e.dataTransfer && e.dataTransfer.files) uploadImages(e.dataTransfer.files); });
       }
-      var ta = $('#a-body');
-      if (ta) ta.addEventListener('paste', function (e) {
-        var items = (e.clipboardData && e.clipboardData.items) || [], imgs = [];
-        for (var i = 0; i < items.length; i++) if (/^image\//.test(items[i].type)) { var f = items[i].getAsFile(); if (f) imgs.push(f); }
-        if (imgs.length) { e.preventDefault(); uploadImages(imgs); }
+
+      /* 快捷键：Ctrl/⌘+S 提交，Ctrl/⌘+B/I/K 在正文里加粗 / 斜体 / 链接 */
+      window.addEventListener('keydown', function (e) {
+        if (!authed() || !(e.ctrlKey || e.metaKey) || e.altKey) return;
+        var k = String(e.key || '').toLowerCase();
+        if (k === 's') { if (CURTAB === 'write') { e.preventDefault(); save(); } return; }
+        if (CURTAB !== 'write' || document.activeElement !== $('#a-body')) return;
+        if (k === 'b') { e.preventDefault(); applyMd('bold'); }
+        else if (k === 'i') { e.preventDefault(); applyMd('italic'); }
+        else if (k === 'k') { e.preventDefault(); applyMd('link'); }
       });
-      $('#a-preview').onclick = function () {
-        var box = $('#a-pv'); var on = box.hasAttribute('hidden');
-        if (on) { box.innerHTML = window.marked ? (window.DOMPurify ? DOMPurify.sanitize(marked.parse($('#a-body').value), { FORBID_TAGS: ['style', 'iframe', 'form'] }) : esc($('#a-body').value)) : '<pre>' + esc($('#a-body').value) + '</pre>'; }
-        box.toggleAttribute('hidden', !on);
-      };
+
+      restoreDraft();
+      updateStats();
+      hidePreview();
       try { TOKEN = sessionStorage.getItem(TK) || ''; } catch (e) {}
       if (TOKEN) gh('/user').then(function (u) { LOGIN = u && u.login || ''; setStatus(); }).catch(function () { TOKEN = ''; setStatus(); });
       else setStatus();

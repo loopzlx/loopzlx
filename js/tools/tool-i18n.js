@@ -531,9 +531,30 @@
         "照片、渐变多的画面开抖动更顺眼，纯色或文字界面关抖动更干净、体积也更小。": "Dither looks better on photos and gradients; flat UI or text stays cleaner and smaller without it.",
     };
 
+    var KEYMON = {
+        "按键监测 · LOOPZLX": "Key Monitor · LOOPZLX",
+        "按键监测": "Key monitor",
+        "实时检测按键与触屏的按住时长（毫秒）。电脑端显示完整键盘，手机与平板自动切换为触屏计时。全部在本地运行。": "Measure how long keys and touches are held, in milliseconds. Desktop shows a full keyboard; phones and tablets switch to touch timing automatically. Everything runs locally.",
+        "监测模式": "Monitor mode",
+        "键盘": "Keyboard",
+        "触屏": "Touch",
+        "按住任意键开始计时": "Hold any key to start timing",
+        "松开后记录时长": "Release to record the duration",
+        "等待按键…": "Waiting for input…",
+        "触发次数": "Presses",
+        "最长时长": "Longest",
+        "最近一次": "Last",
+        "键盘按键监测": "Keyboard key monitor",
+        "触屏计时区": "Touch timing area",
+        "在这个区域按住，也可以多指同时触摸；每根手指抬起后单独记录时长。": "Hold inside this area, or touch with several fingers at once; each finger records its own duration when lifted.",
+        "最近记录": "Recent records",
+        "清空记录": "Clear records",
+        "暂无记录 — 按一下键盘或触摸屏幕试试": "No records yet — press a key or touch the screen",
+    };
+
     var DICTS = {
         desk: DESK, type: TYPE, speed: SPEED, songid: SONGID,
-        ascii: ASCII, unicode: UNI, media: MEDIA, 'lan-share': LAN, 'vpn-node-manager': VPN, convert: CONVERT
+        ascii: ASCII, unicode: UNI, media: MEDIA, 'lan-share': LAN, 'vpn-node-manager': VPN, convert: CONVERT, keymon: KEYMON
     };
     /* 页面自带语言开关（如 LAN Share / VPN 节点管理器）就交给它自己管，别抢 */
     if (document.querySelector('.lang-switch, #langZh, #lang-en, #lang-zh, .lang-btn')) return;

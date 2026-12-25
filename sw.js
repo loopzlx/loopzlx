@@ -4,7 +4,7 @@
  *   lzx-assets    图片、字体、图标      —— 跨版本保留
  *   lzx-media     音频、WASM、大体积资源 —— 跨版本保留，按条数封顶，先进先出
  */
-var CACHE = 'lzx-v7.93.55';
+var CACHE = 'lzx-v7.93.56';
 var CORE = [
   "./",
   "./admin.html",
@@ -34,6 +34,7 @@ var CORE = [
   "./assets/og/.ascii.hash",
   "./assets/og/.changelog.hash",
   "./assets/og/.desk.hash",
+  "./assets/og/.keymon.hash",
   "./assets/og/.lan-share.hash",
   "./assets/og/.licenses.hash",
   "./assets/og/.media.hash",
@@ -54,6 +55,7 @@ var CORE = [
   "./assets/og/ascii.png",
   "./assets/og/changelog.png",
   "./assets/og/desk.png",
+  "./assets/og/keymon.png",
   "./assets/og/lan-share.png",
   "./assets/og/licenses.png",
   "./assets/og/media.png",
@@ -99,6 +101,7 @@ var CORE = [
   "./css/tools/ascii.css",
   "./css/tools/convert.css",
   "./css/tools/desk.css",
+  "./css/tools/keymon.css",
   "./css/tools/media.css",
   "./css/tools/songid.css",
   "./css/tools/speed.css",
@@ -110,6 +113,7 @@ var CORE = [
   "./data/latest.json",
   "./data/osu-classics.json",
   "./data/precache-wiki.json",
+  "./data/preload.json",
   "./data/projects-pages.json",
   "./data/recent.json",
   "./data/repos.json",
@@ -137,6 +141,7 @@ var CORE = [
   "./html/tools/ascii.html",
   "./html/tools/convert.html",
   "./html/tools/desk.html",
+  "./html/tools/keymon.html",
   "./html/tools/lan-share.html",
   "./html/tools/media.html",
   "./html/tools/songid.html",
@@ -191,6 +196,7 @@ var CORE = [
   "./js/admin.js",
   "./js/app/adaptive.js",
   "./js/app/gallery.js",
+  "./js/app/preload.js",
   "./js/app/qr.js",
   "./js/blog/blog-app.js",
   "./js/blog/blog-comments.js",
@@ -246,6 +252,7 @@ var CORE = [
   "./js/tools/ascii.js",
   "./js/tools/convert.js",
   "./js/tools/desk.js",
+  "./js/tools/keymon.js",
   "./js/tools/media.js",
   "./js/tools/songid.js",
   "./js/tools/speed.js",

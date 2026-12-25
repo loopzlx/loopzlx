@@ -1,0 +1,98 @@
+/* 按键监测页样式：纯色扁平、无渐变，跟随站点六套主题 */
+.tp.km-page { --u: 38px; --kgap: 4px; }
+.tp .km-main { max-width: 1280px; margin: 0 auto; padding-bottom: 40px; display: flex; flex-direction: column; gap: 14px; }
+.tp .km-main .card { padding: 14px 16px; }
+
+/* ---------- 顶部读数 ---------- */
+.tp .km-top { display: flex; flex-direction: column; gap: 12px; }
+.tp .km-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.tp .km-seg { display: inline-flex; border: 1px solid var(--line); border-radius: var(--tp-r); overflow: hidden; background: var(--bg3); }
+.tp .km-seg button { border: 0 !important; background: none !important; color: var(--dim) !important; padding: 7px 16px; min-height: 34px; font: 600 12px/1 var(--mono); letter-spacing: .08em; cursor: pointer; }
+.tp .km-seg button.on { background: var(--accent) !important; color: #fff !important; }
+html.theme-brutal .tp .km-seg button.on { background: #111 !important; color: #ffd60a !important; }
+.tp .km-tip { font: 11px/1.4 var(--mono); color: var(--dim); letter-spacing: .04em; }
+.tp .km-readout { display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap; min-height: 58px; }
+.tp .km-big { display: flex; align-items: baseline; gap: 5px; font-family: var(--mono); line-height: 1; }
+.tp .km-big span { font-size: clamp(40px, 6vw, 58px); font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; color: var(--fg); }
+.tp .km-big small { font-size: 13px; font-weight: 500; color: var(--dim); letter-spacing: .06em; }
+.tp .km-meta { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.tp .km-meta b { font: 600 15px/1.3 var(--mono); color: var(--accent); word-break: break-word; }
+.tp .km-meta span { font: 11px/1.4 var(--mono); color: var(--dim); }
+.tp .km-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.tp .km-kpis > div { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--tp-r); background: var(--bg3); min-width: 0; }
+.tp .km-kpis span { font: 10px/1.3 var(--mono); color: var(--dim); letter-spacing: .08em; text-transform: uppercase; }
+.tp .km-kpis b { font: 600 14px/1.3 var(--mono); color: var(--fg); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- 键盘 ---------- */
+.tp .km-board { overflow: hidden; padding: 12px !important; }
+.tp .km-kb { display: flex; align-items: flex-start; gap: calc(var(--u) * .32); width: 100%; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; padding-bottom: 2px; }
+.tp .km-blk { display: flex; flex-direction: column; gap: var(--kgap); flex: none; }
+.tp .km-blk-main { width: calc(var(--u) * 15); }
+.tp .km-blk-nav { width: calc(var(--u) * 3); }
+.tp .km-blk-num { width: calc(var(--u) * 4); }
+.tp .km-board[hidden], .tp .km-touch[hidden] { display: none !important; }
+.tp .km-row { display: grid; gap: var(--kgap); width: 100%; }
+.tp .km-row.main { grid-template-columns: repeat(60, minmax(0, 1fr)); }
+.tp .km-blk-nav .km-row { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+.tp .km-blk-num .km-row { grid-template-columns: repeat(16, minmax(0, 1fr)); }
+.tp .km-k { position: relative; height: var(--kh, 34px); min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  border: 1px solid var(--line); border-radius: 5px; background: var(--bg3); color: var(--fg);
+  font: 600 10.5px/1 var(--mono); overflow: hidden; user-select: none; transition: background .06s, border-color .06s, color .06s, transform .06s; }
+.tp .km-k > i { font-style: normal; font-size: 8px; font-weight: 500; color: var(--dim); line-height: 1; }
+.tp .km-k > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 2px; }
+.tp .km-k > em { position: absolute; right: 2px; bottom: 2px; font-style: normal; font-size: 7.5px; line-height: 1; color: inherit; opacity: 0; pointer-events: none; font-variant-numeric: tabular-nums; }
+.tp .km-k.down { background: var(--btn-fill, var(--accent)) !important; border-color: var(--btn-fill, var(--accent)) !important; color: #fff !important; transform: translateY(1px); }
+.tp .km-k.down > i { color: rgba(255,255,255,.72); }
+.tp .km-k.down > em { opacity: 1; }
+html.theme-brutal .tp .km-k.down { background: #111 !important; border-color: #111 !important; color: #ffd60a !important; }
+.tp .km-sp { display: block; }
+/* 小键盘定位 */
+.tp .km-blk-num .km-num { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); grid-template-rows: repeat(5, var(--kh, 34px)); gap: var(--kgap); width: 100%; }
+.tp .km-blk-num .km-k { height: auto; font-size: 9px; }
+
+/* ---------- 触屏区 ---------- */
+.tp .km-touch { padding: 0 !important; overflow: hidden; }
+.tp .km-pad { position: relative; width: 100%; min-height: clamp(260px, 46vh, 480px); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: crosshair; background: var(--bg3); overflow: hidden; }
+.tp .km-pad-hint { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; padding: 20px; pointer-events: none; color: var(--dim); }
+.tp .km-pad-hint b { font: 700 14px/1.3 var(--mono); letter-spacing: .12em; color: var(--fg); }
+.tp .km-pad-hint span { font: 11px/1.6 var(--mono); max-width: 360px; }
+.tp .km-pad.has-touch .km-pad-hint { opacity: 0; }
+.tp .km-blobs { position: absolute; inset: 0; pointer-events: none; }
+.tp .km-blob { position: absolute; width: 76px; height: 76px; margin: -38px 0 0 -38px; border-radius: 50%;
+  border: 2px solid var(--accent); background: color-mix(in oklab, var(--accent) 18%, transparent);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  font-family: var(--mono); color: var(--fg); will-change: transform; }
+.tp .km-blob b { font-size: 10px; line-height: 1; color: var(--accent); }
+.tp .km-blob i { font-style: normal; font-size: 11px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+
+/* ---------- 历史 ---------- */
+.tp .km-hhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.tp .km-hhead h3 { margin: 0; font: 600 12px/1.3 var(--mono); letter-spacing: .08em; color: var(--dim); text-transform: uppercase; }
+.tp .km-hhead button { padding: 6px 12px; min-height: 32px; font-size: 12px; }
+.tp .km-log { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 0; max-height: 220px; overflow: auto; }
+.tp .km-log li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 2px; border-top: 1px solid var(--line); font: 12px/1.4 var(--mono); }
+.tp .km-log li:first-child { border-top: 0; }
+.tp .km-log .km-empty { color: var(--dim); justify-content: flex-start; }
+.tp .km-log .km-lname { min-width: 0; display: flex; align-items: center; gap: 8px; overflow: hidden; }
+.tp .km-log .km-lname b { font-weight: 600; color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tp .km-log .km-lname code { font: 10px/1 var(--mono); color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tp .km-log .km-lms { flex: none; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+.tp .km-log .km-kind { flex: none; font-size: 9px; padding: 2px 6px; border: 1px solid var(--line); border-radius: 999px; color: var(--dim); }
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 900px) {
+  .tp .km-board { overflow: visible; }
+  .tp .km-kb { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+@media (max-width: 640px) {
+  .tp .km-main { gap: 10px; padding-bottom: 28px; }
+  .tp .km-main .card { padding: 12px; }
+  .tp .km-readout { gap: 8px 14px; min-height: 48px; }
+  .tp .km-big span { font-size: 40px; }
+  .tp .km-kpis { gap: 6px; }
+  .tp .km-kpis > div { padding: 7px 8px; }
+  .tp .km-kpis b { font-size: 12px; }
+  .tp .km-board { padding: 10px !important; }
+  .tp .km-pad { min-height: clamp(300px, 54vh, 480px); }
+  .tp .km-blob { width: 66px; height: 66px; margin: -33px 0 0 -33px; }
+}

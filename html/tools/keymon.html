@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>按键监测 · LOOPZLX</title>
+<link rel="icon" href="../../assets/avatar.png">
+<script src="../../js/blog/blog-theme-init.js"></script>
+<link rel="stylesheet" href="../../css/fonts.css"><link rel="stylesheet" href="../../css/style.css">
+<link rel="stylesheet" href="../../css/tools/tool-page.css"><link rel="stylesheet" href="../../css/tools/keymon.css">
+    <link rel="canonical" href="https://loopzlx.vercel.app/html/tools/keymon.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="LOOPZLX">
+    <meta property="og:url" content="https://loopzlx.vercel.app/html/tools/keymon.html">
+    <meta property="og:title" content="按键监测 · LOOPZLX">
+    <meta property="og:image" content="https://loopzlx.vercel.app/assets/og/keymon.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="按键监测 · LOOPZLX">
+    <meta name="twitter:image" content="https://loopzlx.vercel.app/assets/og/keymon.png">
+</head><body class="tp km-page">
+<header>
+  <h1>按键监测</h1>
+  <div class="sub">实时检测按键与触屏的按住时长（毫秒）。电脑端显示完整键盘，手机与平板自动切换为触屏计时。全部在本地运行。</div>
+</header>
+<main class="km-main">
+  <section class="card km-top">
+    <div class="km-bar">
+      <div class="km-seg" role="group" aria-label="监测模式">
+        <button type="button" data-mode="keyboard" class="on">键盘</button>
+        <button type="button" data-mode="touch">触屏</button>
+      </div>
+      <span class="km-tip" id="km-tip">按住任意键开始计时</span>
+    </div>
+    <div class="km-readout" aria-live="off">
+      <div class="km-big"><span id="km-ms">0</span><small>ms</small></div>
+      <div class="km-meta">
+        <b id="km-key">等待按键…</b>
+        <span id="km-now">松开后记录时长</span>
+      </div>
+    </div>
+    <div class="km-kpis">
+      <div><span>触发次数</span><b id="km-count">0</b></div>
+      <div><span>最长时长</span><b id="km-max">—</b></div>
+      <div><span>最近一次</span><b id="km-last">—</b></div>
+    </div>
+  </section>
+
+  <section class="card km-board" id="km-board">
+    <div class="km-kb" id="km-kb" aria-label="键盘按键监测"></div>
+  </section>
+
+  <section class="card km-touch" id="km-touch" hidden>
+    <div class="km-pad" id="km-pad">
+      <div class="km-pad-hint" id="km-pad-hint">
+        <b>触屏计时区</b>
+        <span>在这个区域按住，也可以多指同时触摸；每根手指抬起后单独记录时长。</span>
+      </div>
+      <div class="km-blobs" id="km-blobs"></div>
+    </div>
+  </section>
+
+  <section class="card km-history">
+    <div class="km-hhead">
+      <h3>最近记录</h3>
+      <button type="button" class="ghost" id="km-clear">清空记录</button>
+    </div>
+    <ol class="km-log" id="km-log"><li class="km-empty">暂无记录 — 按一下键盘或触摸屏幕试试</li></ol>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+<script src="../../js/tools/tool-shared.js"></script>
+<script src="../../js/tools/tool-i18n.js"></script>
+<script src="../../js/tools/keymon.js"></script>
+</body></html>

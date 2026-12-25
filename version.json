@@ -1,7 +1,13 @@
 {
-  "version": "7.93.55",
+  "version": "7.93.56",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.56",
+      "date": "2026-12-25",
+      "note": "Glyph Tesseract 公式完整显示；Tools 新增按键监测（全键盘高亮 + 触屏毫秒计时）；控制台新增预加载设置；Admin 增加评论管理、Markdown 工具栏、本地草稿、搜索与置顶",
+      "noteEn": "Glyph Tesseract labels fully visible; new Key Monitor tool (full keyboard highlight + touch-hold ms); Console preload settings; Admin gains comment management, Markdown toolbar, local drafts, search and pinning"
+    },
     {
       "version": "7.93.55",
       "date": "2026-12-25",

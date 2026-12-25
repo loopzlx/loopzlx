@@ -38,6 +38,7 @@ const TOOLS = [
     ['speed', 'Speed Test', '网速测速', '下行 / 上行 / 延迟', 'Down, up and latency'],
     ['type', 'Type & CSS', '字体与渐变', '字体展示 · 字符集 · CSS 渐变', 'Font specimens, glyphs, gradients'],
     ['unicode', 'Unicode', '字符查询', '码位 · 名称 · 易混字符', 'Code points, names, lookalikes'],
+    ['keymon', 'Key Monitor', '按键监测', '键盘按住 · 触屏时长（毫秒）', 'Key hold and touch duration in ms'],
     ['utils', 'Desk Tools', '桌面小工具', '打字测速 · 节拍器 · 帧率', 'Typing speed, metronome, FPS'],
 ];
 for (const [view, en, zh, zhDesc, enDesc] of TOOLS) {

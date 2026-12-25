@@ -89,7 +89,7 @@ body.is-video .pick-video{display:inline-flex;align-items:center;gap:6px}
 body.is-video .cap{padding-right:14px}
 @media(max-width:700px){
   .pick-video{top:10px;right:10px;height:38px;padding:0 14px;font-size:12px}
-  body.is-video .cap{bottom:8px;max-height:28%}
+  body.is-video .cap{bottom:8px;max-height:none}
 }
 
 /* ---- 覆盖层内嵌（父页面负责关闭按钮） ---- */
@@ -114,7 +114,7 @@ body.embed{--shadow:none}
   body{display:flex;flex-direction:column}
   header{flex:none}
   .wrap{flex:1;height:auto;min-height:0}
-  .cap{left:10px;right:10px;bottom:10px;max-width:none;max-height:34%;overflow:hidden;font-size:11px;padding:8px 10px;pointer-events:none}
+  .cap{left:10px;right:10px;bottom:10px;max-width:none;font-size:11px;padding:8px 10px;pointer-events:none}
   .hud{gap:6px}
   #info{display:none}
 }
@@ -142,7 +142,7 @@ body.embed .tbtn.embed-only{display:inline-flex;align-items:center;justify-conte
   nav button.on{background:var(--elev);box-shadow:inset 2px 0 0 var(--acc)}
   nav .sep{display:block;margin:10px 6px 4px;font-size:9px;font-weight:600;letter-spacing:.06em;white-space:nowrap}
   main{flex:1;min-height:0}
-  .cap{left:8px;right:8px;bottom:8px;max-width:none;max-height:30%;overflow:hidden;font-size:11px;
+  .cap{left:8px;right:8px;bottom:8px;max-width:none;font-size:11px;
     line-height:1.5;padding:8px 10px;border-radius:6px;background:rgba(10,10,11,.9);backdrop-filter:none;pointer-events:none}
   .pick-video{top:8px;right:8px;height:34px;padding:0 12px;font-size:11px;border-radius:6px}
 }
@@ -1676,11 +1676,22 @@ const tess = {
       ctx2.fillStyle = g;
       ctx2.beginPath(); ctx2.arc(p.x, p.y, r * 4, 0, 6.283); ctx2.fill();
     }
-    // 角落公式
-    ctx2.fillStyle = 'rgba(150,165,180,.5)';
-    ctx2.font = '600 ' + Math.round(11 * k) + 'px "DM Mono", monospace';
-    ctx2.fillText('R_xw(' + (a1 % 6.283).toFixed(2) + ')  R_yz(' + (a2 % 6.283).toFixed(2) + ')', 18 * k, 26 * k);
-    ctx2.fillText('P4: (x,y,z,w) → (x,y,z)·2.6/(2.55−w)', 18 * k, 46 * k);
+    // 角落公式（显式重置对齐：别的 demo 可能把 textAlign 留成 center，会把整行公式推出画布左缘）
+    ctx2.save();
+    ctx2.textAlign = 'left'; ctx2.textBaseline = 'alphabetic';
+    ctx2.fillStyle = 'rgba(160,178,194,.62)';
+    const cw = Math.max(1, stage.getBoundingClientRect().width || 1);
+    const sc = w / cw;                                   // 每个 CSS 像素对应的画布像素
+    let fs = 11 * sc;
+    const l1 = 'R_xw(' + (a1 % 6.283).toFixed(2) + ')  R_yz(' + (a2 % 6.283).toFixed(2) + ')';
+    const l2 = 'P4: (x,y,z,w) → (x,y,z)·2.6/(2.55−w)';
+    ctx2.font = '600 ' + fs.toFixed(2) + 'px "DM Mono", monospace';
+    const maxW = Math.max(40, w - 36 * sc);
+    const tw = Math.max(ctx2.measureText(l1).width, ctx2.measureText(l2).width);
+    if (tw > maxW) { fs = Math.max(7 * sc, fs * maxW / tw); ctx2.font = '600 ' + fs.toFixed(2) + 'px "DM Mono", monospace'; }
+    ctx2.fillText(l1, 18 * sc, 26 * sc);
+    ctx2.fillText(l2, 18 * sc, 26 * sc + Math.max(12 * sc, fs * 1.5));
+    ctx2.restore();
   }
 };
 

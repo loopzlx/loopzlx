@@ -24,6 +24,7 @@ const BUNDLES = {
   /* 首帧用不到：频谱/主题挑submenu/离线小标（effects）+ 存档码面板与自检（savecode） */
   deferred: [
     'js/app/effects.js',
+    'js/app/preload.js',
     'js/app/savecode.js',
   ],
   loaders: [

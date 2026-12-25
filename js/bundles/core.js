@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:core v7.93.55 — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:core v7.93.56 — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/achievements.js、js/app/site-nav.js、js/app/oauth.js、js/app/leaderboard.js、js/app/audio-player.js、js/app/main.js、js/app/gallery.js、js/app/cmdk.js */
 /* ==== js/app/achievements.js ==== */
 /* achievements.js —— 跨模块成就系统
@@ -2381,6 +2381,8 @@ window.CyberAudioPlayer = (function () {
         image_gif_text_to_ascii: ['图片 / GIF / 文字转字符画 · 编码', 'Image / GIF / text to ASCII · encoders'],
         unicode: ['字符查询', 'UNICODE'],
         look_up_any_character_block: ['查任意字符、区块与码位', 'Look up any character, block or code point'],
+        keymon: ['按键监测', 'KEY MONITOR'],
+        key_hold_touch_ms: ['键盘按住 · 触屏时长（毫秒）', 'Keyboard hold · touch duration (ms)'],
         '3_utilities_available_runs_locally': ['3 项工具可用 · 在浏览器本地运行', '3 utilities available · Runs locally in your browser'],
         i_o_interface: ['信号接口', 'I/O Interface'],
         console: ['控制台', 'CONSOLE'],

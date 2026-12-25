@@ -28,6 +28,7 @@ const PAGES = [
   ['songid', 'TOOLS', 'Song ID', 'Identify what is playing', 'html/tools/songid.html'],
   ['speed', 'TOOLS', 'Speed Test', 'Down, up and ping', 'html/tools/speed.html'],
   ['unicode', 'TOOLS', 'Unicode', 'Code points, names, encodings', 'html/tools/unicode.html'],
+  ['keymon', 'TOOLS', 'Key Monitor', 'Hold any key, see how long it lasts', 'html/tools/keymon.html'],
   ['desk', 'TOOLS', 'Desk Tools', 'Everyday small utilities', 'html/tools/desk.html'],
   ['lan-share', 'TOOLS', 'LAN Share', 'Browser-to-browser file transfer', 'html/tools/lan-share.html'],
   ['vpn', 'TOOLS', 'VPN Nodes', 'Subscription parser', 'html/tools/vpn-node-manager.html'],

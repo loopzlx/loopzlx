@@ -1831,6 +1831,21 @@ html.theme-paper .lzx-lb-me img, html.theme-paper .lzx-lb li img { border-radius
 html.theme-paper :is(.lzx-co-theme, .lzx-co-seg, .lzx-co-tg, .lzx-co-btns button) { border-radius: 0; border-color: #0a0a0a; }
 html.theme-paper .lzx-co-me img { border-radius: 0; }
 
+/* 控制台 · 预加载分区 */
+.lzx-pre-mods { display: flex; flex-direction: column; gap: 6px; }
+.lzx-pre-mods .lzx-co-row { padding: 9px 11px; margin: 0; border: 1px solid var(--glass-border); border-radius: 8px; background: rgba(255,255,255,.02); }
+.lzx-pre-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.lzx-pre-meta b { font-size: 12.5px; font-weight: 600; color: var(--text-main); line-height: 1.35; }
+.lzx-pre-meta b .lzx-pre-en { color: var(--text-muted); font-weight: 400; }
+.lzx-pre-meta i { font-style: normal; font-family: 'Share Tech Mono', monospace; font-size: 10px; letter-spacing: .02em; color: var(--text-muted); line-height: 1.45; word-break: break-word; }
+.lzx-pre-progress { height: 4px; border-radius: 2px; background: var(--glass-border); overflow: hidden; }
+.lzx-pre-progress i { display: block; width: 0; height: 100%; background: var(--primary); transition: width .16s linear; }
+.lzx-pre-state { font-family: 'Share Tech Mono', monospace; font-size: 10.5px; line-height: 1.65; color: var(--text-muted); word-break: break-word; }
+.lzx-pre-row .lzx-co-tg { flex: none; }
+html.theme-paper .lzx-pre-mods .lzx-co-row { border-radius: 0; border-color: #0a0a0a; }
+html.theme-paper .lzx-pre-progress { border-radius: 0; }
+html.theme-paper .lzx-co-seg { flex-wrap: wrap; max-width: 100%; }
+
 /* ==================== v7.24 手机端 UI 优化 ==================== */
 @media (max-width: 767px) {
     /* 抽屉改成实底：低端机 backdrop-filter 被关掉后，半透明会透出主页大字 */
@@ -4069,11 +4084,11 @@ html.theme-brutal .pl-tab.on { color: #111 !important; box-shadow: inset 0 -2px 
 
 
 /* ===== v7.93.55 手机端收尾 ===== */
-/* 控制台覆盖层：窄屏分区 tab 收窄，6 个分区一屏可见；关闭键给 38px 热区 */
+/* 控制台覆盖层：窄屏分区 tab 收窄，7 个分区一屏可见；关闭键给 38px 热区 */
 @media (max-width: 760px) {
-  .lzx-tool-tabs button { padding: 0 9px; font-size: 10px; letter-spacing: .02em; }
+  .lzx-tool-tabs button { padding: 0 6px; font-size: 9.5px; letter-spacing: 0; }
   .lzx-tool-x { top: 8px; right: 8px; width: 38px; height: 38px; }
-  .lzx-tool-head { padding-right: 54px; }
+  .lzx-tool-head { padding-right: 52px; }
 }
 /* 成就提示：覆盖层（GameHub / osu / Tools / Celeste / 博客等）里改成右下角紧凑单行，别整条盖住手机内容 */
 @media (max-width: 640px) {

@@ -83,12 +83,66 @@
   .ad-commits time{color:var(--ad-muted);font-size:12px;white-space:nowrap}
   .ad-badge{font-size:11px;border:1px solid var(--ad-line);border-radius:20px;padding:1px 8px;color:var(--ad-muted);margin-left:6px}
   .ad-sub{display:block;font-size:11px;color:var(--ad-muted);margin-top:2px}
-  .ad-filterbar{display:flex;gap:8px;margin-bottom:12px}
+  .ad-filterbar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
   .ad-filterbar select{width:auto;margin:0;padding:7px 10px;font-size:13px}
+  .ad-filterbar input[type=text]{width:auto;flex:1 1 180px;min-width:120px;margin:0;padding:7px 10px;font-size:13px;height:34px}
+  .ad-filterbar select{height:34px}
+  .ad-bulk{font-size:12px;color:var(--ad-muted);margin-right:auto;padding-left:2px}
+  .ad-item-acts{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end;flex:none}
+  .ad-item-acts a.btn{text-decoration:none;display:inline-flex;align-items:center;font-size:12px;padding:5px 10px}
+  .ad-pin{color:var(--ad-ok)}
+  .ad-pin:hover{border-color:var(--ad-ok)}
+  .ad-pv.is-on{display:block}
+  /* 编辑器工具栏 / 字数 / 本地草稿 */
+  .ad-mdtools{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+  .ad-mdtools button{border:1px solid var(--ad-line);background:var(--ad-panel);color:var(--ad-fg);border-radius:7px;
+    padding:5px 9px;font:12px/1.2 ui-monospace,Menlo,monospace;cursor:pointer;min-height:30px}
+  .ad-mdtools button:hover{border-color:var(--ad-accent)}
+  .ad-editor-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--ad-muted)}
+  .ad-wstat{font-family:ui-monospace,Menlo,monospace;font-size:11px}
+  .ad-draft-note{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 12px;margin-bottom:12px;border:1px solid var(--ad-line);border-radius:9px;background:var(--ad-panel);font-size:12px;color:var(--ad-muted)}
+  .ad-draft-note b{color:var(--ad-fg);font-weight:500}
+  .ad-draft-note button{margin-left:auto}
+  .ad-draft-note[hidden],.ad-creply[hidden]{display:none}
+  .ad-w-acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .ad-w-acts .ad-spacer{flex:1}
+  /* 评论管理 */
+  .ad-clist{list-style:none;margin:0;padding:0;border-top:1px solid var(--ad-line)}
+  .ad-citem{padding:12px 2px;border-bottom:1px solid var(--ad-line);font-size:13px}
+  .ad-chead{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap}
+  .ad-cmain{flex:1;min-width:200px;overflow:hidden}
+  .ad-cmain a{font-weight:600;text-decoration:none;font-size:14px;display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+  .ad-cmain a:hover{text-decoration:underline}
+  .ad-cmeta{display:block;font-size:11px;color:var(--ad-muted);margin-top:2px;line-height:1.5}
+  .ad-cacts{display:flex;gap:6px;flex-wrap:wrap;flex:none}
+  .ad-cacts .btn{font-size:12px;padding:5px 10px;text-decoration:none}
+  .ad-creply{margin-top:10px}
+  .ad-creply textarea{min-height:72px;margin:0 0 8px;font-family:inherit;font-size:13px;line-height:1.6}
+  .ad-creply .ad-cacts{justify-content:flex-end}
+  /* 概览 */
+  .ad-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:22px}
   .ad-drop{margin:-4px 0 16px;padding:14px;border:1px dashed var(--ad-line);border-radius:10px;text-align:center;font-size:13px;color:var(--ad-muted);cursor:pointer}
   .ad-drop span{display:block;font-size:11px;margin-top:4px;opacity:.75}
   .ad-drop.is-on{border-color:var(--ad-accent);color:var(--ad-fg)}
   .ad-h3{font-size:12px;letter-spacing:.08em;color:var(--ad-muted);margin:0 0 10px;font-weight:600}
+  .ad-bulk{margin-left:auto;margin-right:0}
+  @media (max-width:640px){
+    .ad-top{padding:12px 14px}
+    .ad-tabs{padding:8px 12px 0;overflow-x:auto;scrollbar-width:none}
+    .ad-tabs::-webkit-scrollbar{display:none}
+    .ad-tab{flex:none;white-space:nowrap;font-size:13px;padding:8px 11px}
+    .ad-main{padding:18px 14px 48px}
+    .ad-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .ad-filterbar input[type=text]{flex:1 1 100%}
+    .ad-bulk{margin-left:0;width:100%}
+    .ad-list li{flex-wrap:wrap}
+    .ad-list .ad-slug{flex:1 1 100%;white-space:normal}
+    .ad-item-acts{width:100%;justify-content:flex-start}
+    .ad-w-acts .ad-spacer{display:none}
+    .ad-mdtools button{padding:7px 10px;min-height:34px}
+    .ad-cacts{width:100%}
+    .ad-cacts .btn{padding:7px 10px;min-height:34px}
+  }
 </style>
 </head>
 <body>
@@ -102,6 +156,7 @@
   <button class="ad-tab is-on" data-tab="overview" role="tab">概览</button>
   <button class="ad-tab" data-tab="write" role="tab">写作</button>
   <button class="ad-tab" data-tab="posts" role="tab">文章</button>
+  <button class="ad-tab" data-tab="comments" role="tab">评论</button>
 </nav>
 
 <main class="ad-main">
@@ -127,6 +182,8 @@
     </div>
     <h2 class="ad-h3">快捷入口</h2>
     <div class="ad-links">
+      <button type="button" class="btn btn-primary" id="a-quick-new">写新文章</button>
+      <button type="button" class="btn" id="a-quick-refresh">刷新概览</button>
       <a class="btn" href="blog/index.html" target="_blank" rel="noopener">打开博客</a>
       <a class="btn" href="https://github.com/loopzlx/loopzlx" target="_blank" rel="noopener">源码仓库</a>
       <a class="btn" href="https://github.com/loopzlx/loopzlx-blog-comments/issues" target="_blank" rel="noopener">评论 Issues</a>
@@ -138,6 +195,12 @@
 
   <section class="ad-sec" id="sec-write" data-sec="write">
     <div id="a-form" class="is-locked">
+      <div class="ad-w-acts">
+        <button type="button" class="btn" id="a-new">＋ 新建文章</button>
+        <span class="ad-spacer"></span>
+        <span class="ad-wstat" id="a-wstat">字数 0 · 预计阅读 1 分钟 · 0 行</span>
+      </div>
+      <div class="ad-draft-note" id="a-draft-note" hidden>发现本地草稿 <b id="a-draft-time"></b><button type="button" class="btn" id="a-draft-drop">丢弃草稿</button></div>
       <label>标题<input type="text" id="a-title" placeholder="文章标题"></label>
       <div class="ad-row">
         <label>slug（留空自动）<input type="text" id="a-slug" placeholder="hello-loopzlx"></label>
@@ -146,7 +209,23 @@
       </div>
       <label>摘要<input type="text" id="a-desc" placeholder="一句话简介，留空用标题"></label>
       <label>标签（逗号分隔）<input type="text" id="a-tags" placeholder="前端, 随笔"></label>
+      <div class="ad-mdtools" id="a-mdtools" role="toolbar" aria-label="Markdown 快捷插入">
+        <button type="button" data-md="h2" title="二级标题">H2</button>
+        <button type="button" data-md="h3" title="三级标题">H3</button>
+        <button type="button" data-md="bold" title="粗体 (Ctrl/⌘+B)"><b>B</b></button>
+        <button type="button" data-md="italic" title="斜体 (Ctrl/⌘+I)"><i>I</i></button>
+        <button type="button" data-md="code" title="行内代码">`code`</button>
+        <button type="button" data-md="quote" title="引用">引用</button>
+        <button type="button" data-md="ul" title="无序列表">• 列表</button>
+        <button type="button" data-md="ol" title="有序列表">1. 列表</button>
+        <button type="button" data-md="link" title="链接 (Ctrl/⌘+K)">链接</button>
+        <button type="button" data-md="img" title="图片 Markdown">图片</button>
+        <button type="button" data-md="codeblock" title="代码块">代码块</button>
+        <button type="button" data-md="table" title="表格">表格</button>
+        <button type="button" data-md="hr" title="分割线">分割线</button>
+      </div>
       <label>正文（Markdown）<textarea id="a-body" placeholder="## 开头写正文…"></textarea></label>
+      <div class="ad-editor-foot"><span>支持 Markdown · 拖入 / 粘贴图片自动上传 · Ctrl/⌘+S 提交</span><span id="a-pv-note"></span></div>
       <div class="ad-drop" id="a-drop">🖼 点这里选图，或把图片拖进来 / 直接粘贴到正文框<span>自动压成 WebP（最长边 1600px）并插入 Markdown</span></div>
       <input type="file" id="a-img" accept="image/*" multiple hidden>
       <div class="ad-checks">
@@ -164,15 +243,32 @@
 
   <section class="ad-sec" id="sec-posts" data-sec="posts">
     <div class="ad-filterbar">
+      <input type="text" id="a-search" placeholder="搜索标题 / slug / 分类 / 标签" autocomplete="off">
       <select id="a-filter">
         <option value="all">全部</option>
         <option value="published">已发布</option>
         <option value="draft">草稿</option>
       </select>
       <button type="button" class="btn" id="a-refresh">刷新</button>
+      <span class="ad-bulk" id="a-bulk"></span>
     </div>
     <ul class="ad-list" id="a-list"><li class="ad-msg">登录后显示</li></ul>
-    <p class="ad-hint">点名字载入编辑器；删除会同时移除索引、RSS，并关闭对应评论 Issue。</p>
+    <p class="ad-hint">点名字载入编辑器；已发布文章可置顶或直接查看；删除会同时移除索引、RSS，并关闭对应评论 Issue。</p>
+  </section>
+
+  <section class="ad-sec" id="sec-comments" data-sec="comments">
+    <div class="ad-filterbar">
+      <select id="a-c-state">
+        <option value="open">开放中</option>
+        <option value="all">全部</option>
+        <option value="closed">已关闭</option>
+      </select>
+      <button type="button" class="btn" id="a-c-refresh">刷新</button>
+      <span class="ad-bulk" id="a-c-bulk"></span>
+    </div>
+    <div class="ad-msg" id="a-c-msg"></div>
+    <ul class="ad-clist" id="a-clist"><li class="ad-msg">登录后显示</li></ul>
+    <p class="ad-hint">回复会直接发到对应文章的评论 Issue；关闭后博客端不再显示新评论入口，重新打开即可恢复。</p>
   </section>
 </main>
 

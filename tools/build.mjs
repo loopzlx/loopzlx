@@ -59,6 +59,7 @@ const SEO_PAGES = [
   ['html/tools/songid.html', 'html/tools/songid.html', 'songid'],
   ['html/tools/speed.html', 'html/tools/speed.html', 'speed'],
   ['html/tools/unicode.html', 'html/tools/unicode.html', 'unicode'],
+  ['html/tools/keymon.html', 'html/tools/keymon.html', 'keymon'],
   ['html/tools/desk.html', 'html/tools/desk.html', 'desk'],
   ['html/tools/lan-share.html', 'html/tools/lan-share.html', 'lan-share'],
   ['html/tools/vpn-node-manager.html', 'html/tools/vpn-node-manager.html', 'vpn'],
@@ -125,6 +126,7 @@ const PAGES = [
   ['html/tools/songid.html', 'monthly', '0.4'],
   ['html/tools/speed.html', 'monthly', '0.4'],
   ['html/tools/unicode.html', 'monthly', '0.4'],
+  ['html/tools/keymon.html', 'monthly', '0.4'],
   ['html/tools/desk.html', 'monthly', '0.3'],
   ['html/tools/lan-share.html', 'monthly', '0.3'],
   ['html/tools/vpn-node-manager.html', 'monthly', '0.3'],
@@ -215,6 +217,33 @@ if (!fs.existsSync(path.join(ROOT, recentRel)) || rd(recentRel) !== recentStr) {
   wr(recentRel, recentStr);
   changed.push(recentRel);
 }
+
+/* 预加载分组清单：控制台「预加载」按模块拉取对应文件，组别与 js/app/preload.js 的 MODULES 一致 */
+const PRELOAD_GROUPS = {
+  osu: [/^\.\/html\/osu\//, /^\.\/css\/osu\.css$/, /^\.\/js\/osu\//, /^\.\/js\/mobile-landscape\.js$/, /^\.\/img\/osu\//, /^\.\/js\/vendor\/jszip\.min\.js$/],
+  gamehub: [/^\.\/html\/gamehub\//, /^\.\/css\/gamehub(?:-lab)?\.css$/, /^\.\/js\/gamehub\//],
+  celeste: [/^\.\/html\/celeste\//, /^\.\/css\/celeste\.css$/, /^\.\/js\/celeste\//],
+  tools: [/^\.\/html\/tools\//, /^\.\/css\/tools\//, /^\.\/css\/tools\.css$/, /^\.\/js\/tools\//, /^\.\/js\/vendor\/(?:jszip|lame)\.min\.js$/],
+  glyph: [/^\.\/html\/glyph\//],
+  photos: [/^\.\/html\/photos\//, /^\.\/css\/photos\.css$/, /^\.\/js\/photos\.js$/, /^\.\/img\/photos\//],
+  blog: [/^\.\/blog\//, /^\.\/css\/blog\.css$/, /^\.\/js\/blog\//, /^\.\/js\/vendor\/(?:marked|purify|highlight)\.min\.js$/],
+  wiki: [/^\.\/html\/wiki\//],
+  about: [/^\.\/html\/about\//, /^\.\/css\/about\.css$/, /^\.\/js\/about\//],
+};
+const preload = { generated: VERSION, modules: {} };
+const allPreloadFiles = core.concat(lazy);
+for (const [id, rxs] of Object.entries(PRELOAD_GROUPS)) {
+  const seen = new Set(), files = [];
+  let bytes = 0;
+  for (const rel of allPreloadFiles) {
+    if (seen.has(rel) || !rxs.some((rx) => rx.test(rel))) continue;
+    seen.add(rel);
+    files.push(rel.replace(/^\.\//, ''));
+    try { bytes += fs.statSync(path.join(ROOT, rel)).size; } catch (e) {}
+  }
+  preload.modules[id] = { files, bytes };
+}
+writeIfChanged('data/preload.json', JSON.stringify(preload, null, 1) + '\n');
 
 const sw = rd('tools/sw.template.js')
   .replace('__CACHE__', 'lzx-v' + VERSION)

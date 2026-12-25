@@ -15,7 +15,7 @@
     if (!layer) return;
 
     var THEMES = ['theme-cyber', 'theme-sweet-pink', 'theme-sunset', 'theme-ocean', 'theme-paper'];
-    var CSS_HREF = 'css/tools.css?v=7.93.55';
+    var CSS_HREF = 'css/tools.css?v=7.93.56';
     var home = document.getElementById('tools-home');
     var backBtn = document.getElementById('tools-back');
     var themeBtn = document.getElementById('tools-theme');
@@ -81,7 +81,15 @@
         var ext = document.getElementById('tools-ext');
         if (current) {
             var f = views[current].querySelector('iframe');
-            if (f.getAttribute('src') === 'about:blank') f.src = f.dataset.src;
+            if (f.getAttribute('src') === 'about:blank') {
+                f.src = f.dataset.src;
+                f.addEventListener('load', function once() {
+                    f.removeEventListener('load', once);
+                    try { f.focus(); if (f.contentWindow) f.contentWindow.focus(); } catch (e) {}
+                });
+            } else {
+                requestAnimationFrame(function () { try { f.focus(); if (f.contentWindow) f.contentWindow.focus(); } catch (e) {} });
+            }
             /* 顶栏「新标签页」：只在某个工具打开时出现，指向该工具自己的独立页面 */
             if (ext && f.dataset.src) { ext.href = f.dataset.src; ext.hidden = false; }
         } else {
