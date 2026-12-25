@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:core v7.93.61 — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:core v7.93.62 — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/achievements.js、js/app/site-nav.js、js/app/oauth.js、js/app/leaderboard.js、js/app/audio-player.js、js/app/main.js、js/app/gallery.js、js/app/cmdk.js */
 /* ==== js/app/achievements.js ==== */
 /* achievements.js —— 跨模块成就系统
@@ -2578,9 +2578,9 @@ window.CyberAudioPlayer = (function () {
         sponsor_scan: ['微信扫码赞助，感谢支持。', 'Scan with WeChat to support. Thank you.'],
         sponsor_github: ['GitHub Sponsors', 'GitHub Sponsors'],
         straight_in_no_scroll: ['免翻 · 直接进', 'straight in · no scroll'],
-        osu_celeste: ['osu! · 蔚蓝', 'osu! · Celeste'],
-        '77_techs_frames': ['77 项技巧 · 帧数', '77 techs · frames'],
-        subpixel_save_editor: ['亚像素 · 存档编辑', 'subpixel · save editor'],
+        osu_celeste: ['osu! · 蔚蓝 · 街机', 'osu! · Celeste · arcade'],
+        '77_techs_frames': ['77 项技巧 · 帧数 · 源码', '77 techs · frames · source'],
+        local_tools: ['12 个本地工具 · 纯本地运行', '12 local tools · on-device'],
         dev_notes: ['开发笔记', 'dev notes'],
         latest: ['最近', 'LATEST'],
         updates: ['更新', 'UPDATES'],

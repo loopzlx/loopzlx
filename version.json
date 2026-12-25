@@ -1,7 +1,13 @@
 {
-  "version": "7.93.61",
+  "version": "7.93.62",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.62",
+      "date": "2026-12-25",
+      "note": "修正 QuickLaunch 卡片描述：GameHub 补充街机合集、Celeste Wiki 补充源码、Tools 改为 12 个纯本地工具（去掉误写的亚像素与存档编辑）",
+      "noteEn": "Correct QuickLaunch card descriptions: GameHub now notes its arcade collection, Celeste Wiki notes source excerpts, and Tools reads 12 on-device tools instead of the mistaken subpixel / save editor"
+    },
     {
       "version": "7.93.61",
       "date": "2026-12-25",

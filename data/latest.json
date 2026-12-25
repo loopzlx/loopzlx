@@ -1,6 +1,12 @@
 {
-  "version": "7.93.61",
+  "version": "7.93.62",
   "items": [
+    {
+      "version": "7.93.62",
+      "date": "2026-12-25",
+      "note": "修正 QuickLaunch 卡片描述：GameHub 补充街机合集、Celeste Wiki 补充源码、Tools 改为 12 个纯本地工具（去掉误写的亚像素与存档编辑）",
+      "noteEn": "Correct QuickLaunch card descriptions: GameHub now notes its arcade collection, Celeste Wiki notes source excerpts, and Tools reads 12 on-device tools instead of the mistaken subpixel / save editor"
+    },
     {
       "version": "7.93.61",
       "date": "2026-12-25",
@@ -12,12 +18,6 @@
       "date": "2026-12-25",
       "note": "修复主页 GitHub 登录按钮残留：首页片段改为带版本号并禁用强缓存，Service Worker 的代码请求强制向服务器校验，另加旧缓存兜底隐藏；后续发版不再出现旧首页片段缓存",
       "noteEn": "Fix the lingering home GitHub sign-in button: the home fragment is now fetched with a version query and no-cache, the Service Worker revalidates code requests, and stale cached fragments defensively hide the removed button"
-    },
-    {
-      "version": "7.93.59",
-      "date": "2026-12-25",
-      "note": "移除主页 GitHub 登录按钮，恢复原主页布局；GitHub 登录继续放在控制台账号区，登录一次后评论区、留言板、排行榜、控制台与后台仍全站共享并跨标签同步",
-      "noteEn": "Removed the home-page GitHub sign-in button to restore the original home layout; GitHub sign-in stays in the console account section and still persists site-wide across comments, guestbook, leaderboard, console and admin with live cross-tab sync"
     }
   ]
 }
