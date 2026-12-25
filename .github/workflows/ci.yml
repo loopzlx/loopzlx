@@ -1,0 +1,32 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Install Python Playwright (for regression + a11y)
+        run: python3 -m pip install playwright && python3 -m playwright install --with-deps chromium
+      - name: Build + consistency / budgets / links / i18n
+        run: npm run build
+      - name: Accessibility audit
+        run: npm run check:a11y
+      - name: Performance audit (LCP / CLS)
+        run: npm run check:perf
+      - name: Regression suite
+        run: npm test
