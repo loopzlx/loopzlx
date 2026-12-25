@@ -83,3 +83,13 @@ html.theme-brutal .tp .seg button.on {
   border: 2px solid #111111 !important;
 }
 html.theme-paper .tp .seg button.on { color: #ffffff !important; }
+
+
+/* 工具页内嵌在 Tools 覆盖层 iframe 时：grid/flex 子项必须能收缩到视口内，
+   否则 Chrome 的 min-content 会把 .layout 撑得比 iframe 宽（ASCII 等页右侧被裁） */
+.tp .layout { min-width: 0; }
+.tp .layout > * { min-width: 0; max-width: 100%; }
+.tp main, .tp .panel, .tp .side, .tp .card { min-width: 0; }
+@media (max-width: 900px) {
+  .tp .layout { grid-template-columns: minmax(0, 1fr) !important; }
+}

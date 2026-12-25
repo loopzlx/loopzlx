@@ -369,3 +369,13 @@ html.theme-brutal .bl-toast-av { border-radius: 0; }
 
 /* v7.96 被主页内嵌时给右下角的「新标签页 / 关闭」浮钮留出空间 */
 body.is-embedded .bl-main { padding-bottom: 86px; }
+
+
+/* v7.93.55：手机顶栏导航链接 40px 热区（博客 / 项目页共用 .bl-top） */
+@media (max-width: 640px) {
+  .bl-nav a { min-height: 40px; display: inline-flex; align-items: center; }
+}
+
+
+/* v7.93.55：博客内嵌时底部再留出浮层「新标签页 / 关闭」按钮的高度，页脚不再被压住 */
+body.is-embedded .bl-foot { padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }

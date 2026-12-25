@@ -4066,3 +4066,90 @@ html.theme-paper .playlist-header { background: #fff; border-bottom-color: #0a0a
 html.theme-paper .pl-tab.on { color: #0a0a0a !important; box-shadow: inset 0 -2px 0 #0a0a0a; }
 html.theme-brutal .playlist-panel { background: #fffdf7; border: 2px solid #111; box-shadow: 6px 6px 0 #111; }
 html.theme-brutal .pl-tab.on { color: #111 !important; box-shadow: inset 0 -2px 0 #111; }
+
+
+/* ===== v7.93.55 手机端收尾 ===== */
+/* 控制台覆盖层：窄屏分区 tab 收窄，6 个分区一屏可见；关闭键给 38px 热区 */
+@media (max-width: 760px) {
+  .lzx-tool-tabs button { padding: 0 9px; font-size: 10px; letter-spacing: .02em; }
+  .lzx-tool-x { top: 8px; right: 8px; width: 38px; height: 38px; }
+  .lzx-tool-head { padding-right: 54px; }
+}
+/* 成就提示：覆盖层（GameHub / osu / Tools / Celeste / 博客等）里改成右下角紧凑单行，别整条盖住手机内容 */
+@media (max-width: 640px) {
+  body.gamehub-open .lzx-ach-stack,
+  body.osu-open .lzx-ach-stack,
+  body.tools-open .lzx-ach-stack,
+  body.celeste-open .lzx-ach-stack,
+  body.blog-open .lzx-ach-stack,
+  body.glyph-open .lzx-ach-stack,
+  body.about-open .lzx-ach-stack,
+  body.photos-open .lzx-ach-stack {
+    top: auto; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); left: auto; right: 10px; align-items: flex-end;
+  }
+  body.gamehub-open .lzx-ach,
+  body.osu-open .lzx-ach,
+  body.tools-open .lzx-ach,
+  body.celeste-open .lzx-ach,
+  body.blog-open .lzx-ach,
+  body.glyph-open .lzx-ach,
+  body.about-open .lzx-ach,
+  body.photos-open .lzx-ach {
+    width: auto; max-width: calc(100vw - 20px); padding: 8px 12px; gap: 8px;
+  }
+  body.gamehub-open .lzx-ach em, body.gamehub-open .lzx-ach p,
+  body.osu-open .lzx-ach em, body.osu-open .lzx-ach p,
+  body.tools-open .lzx-ach em, body.tools-open .lzx-ach p,
+  body.celeste-open .lzx-ach em, body.celeste-open .lzx-ach p,
+  body.blog-open .lzx-ach em, body.blog-open .lzx-ach p,
+  body.glyph-open .lzx-ach em, body.glyph-open .lzx-ach p,
+  body.about-open .lzx-ach em, body.about-open .lzx-ach p,
+  body.photos-open .lzx-ach em, body.photos-open .lzx-ach p { display: none; }
+}
+
+
+/* v7.93.55：手机播放条 / 歌单真实可点热区 */
+@media (max-width: 480px) {
+  .audio-player { padding: 8px 10px; gap: 6px; }
+  .player-left { gap: 4px; }
+  .player-left .pl-mini { width: 30px; height: 30px; font-size: 10px; }
+  #play-btn { width: 36px; height: 36px; }
+  .player-right { gap: 4px; }
+  .player-right .pl-mini { width: 32px; height: 32px; font-size: 10px; }
+  #playlist-btn { width: 34px; height: 34px; }
+  .playlist-head-acts { gap: 2px; }
+  #fav-btn, #close-playlist { width: 36px; height: 36px; align-items: center; justify-content: center; opacity: .88 !important; }
+  #fav-btn { display: inline-flex; }
+  #close-playlist { display: inline-flex; }
+  .pl-tab { min-height: 40px; padding: 10px 4px !important; }
+}
+
+
+/* v7.93.55：搜索栏输入区撑满触控高度并避免 iOS 聚焦放大；命令行输入同步 */
+@media (max-width: 640px) {
+  .lzx-cmdk-top { min-height: 60px; padding: 8px 10px 8px 16px; gap: 8px; }
+  .lzx-cmdk-in { height: 44px; font-size: 16px; }
+  .lzx-cmdk-top kbd { display: none; }
+  .lzx-cmdk-x { width: 42px; height: 42px; }
+  #transmission .console-run { height: 36px; min-width: 52px; }
+  #transmission #danmaku-input.console-input { font-size: 16px; }
+  .playlist-search input { font-size: 16px; min-height: 44px; }
+}
+
+
+/* v7.93.55：手机首页顶部社交图标 40px 可点区域（视觉仍是小图标） */
+@media (max-width: 640px) {
+  #home .hero-social { gap: 2px; }
+  #home .hero-social .social-link { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; }
+}
+
+
+/* v7.93.55：网格背景的 200% 透视平面必须裁在固定容器里，否则 320/360 手机浏览器会把布局视口撑宽（全屏层跟着变宽） */
+.grid-container { overflow: hidden; contain: paint; }
+
+
+/* v7.93.55：320/360 极窄屏下 PHOTOGRAPHS 大标题不再撑宽整个首页（之前会把全屏层一起撑到 342px） */
+@media (max-width: 380px) {
+  #gallery .gal-head { gap: 8px 12px; }
+  #gallery .gal-head h2 { font-size: clamp(24px, 8.8vw, 34px) !important; line-height: 1.05; letter-spacing: 0; }
+}

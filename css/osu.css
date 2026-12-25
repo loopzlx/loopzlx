@@ -2833,3 +2833,42 @@ body[data-osu-mode="catch"] .osu-hud .hud-hits { bottom: calc(78px + env(safe-ar
   #osu-result.is-on:not(.has-skin-panel) .osu-res-hiterr,
   #osu-result.is-on:not(.has-skin-panel) .osu-res-dist-legend { display: none; }
 }
+
+
+/* ===== v7.93.55 横屏矮屏：主菜单压缩到一屏，四个模式同排、PLAY 等操作无需滚动即可看到 ===== */
+@media (orientation: landscape) and (max-height: 520px) {
+  #osu-menu { gap: 8px; padding: 8px 0 6px; }
+  .osu-menu-hero { display: flex; align-items: baseline; gap: 12px; }
+  .osu-menu-hero h1 { font-size: clamp(28px, 5.2vw, 42px); line-height: 1; }
+  .osu-menu-hero p { margin: 0; font-size: 9px; letter-spacing: .16em; }
+  .osu-mode-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .osu-mode-card { min-height: 72px; padding: 9px 10px; gap: 2px; }
+  .osu-mode-card b { font-size: 13px; }
+  .osu-mode-card span { font-size: 9px; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+  .osu-mode-card .mc-icon { font-size: 15px; }
+  .osu-mode-card .mc-tag { top: 5px; right: 5px; padding: 3px 5px; font-size: 7.5px; }
+  .osu-mode-card::before {
+    inset: 0; width: 100%;
+    background-image: linear-gradient(90deg, rgba(28,27,34,.94) 0%, rgba(28,27,34,.62) 58%, rgba(28,27,34,.38) 100%), var(--mc-img);
+    background-size: cover; background-position: center; opacity: .9; filter: none;
+  }
+  .osu-mode-card:hover::before, .osu-mode-card.is-active::before { transform: none; opacity: 1; }
+  .osu-menu-actions { gap: 6px; flex-wrap: nowrap; }
+  .osu-menu-actions .osu-btn { flex: 1 1 0; min-width: 0; padding: 8px 8px; font-size: 10px; letter-spacing: .06em; }
+  .osu-nowplaying { display: none; }
+  .osu-top { height: 48px; }
+  .osu-top-actions .osu-btn { padding: 7px 10px; font-size: 11px; }
+  .osu-icon-btn { width: 32px; height: 32px; }
+}
+
+
+/* v7.93.55 竖屏手机：模式卡配图铺满整张卡并压暗底部，文字不再挤在左侧半张卡里 */
+@media (max-width: 680px) and (orientation: portrait) {
+  .osu-mode-card::before {
+    width: 100%; right: 0;
+    background-image: linear-gradient(180deg, rgba(12,12,15,.30), rgba(12,12,15,.82)), var(--mode-art);
+    background-size: cover; background-position: center; opacity: .96; filter: none;
+  }
+  .osu-mode-card span { max-width: none; }
+  .osu-mode-card:hover::before, .osu-mode-card.is-active::before { transform: none; }
+}

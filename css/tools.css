@@ -263,3 +263,11 @@ body.tools-open #preloader { display: none !important; }
   .tools-card, .lzx-tool-card, .tools-item { text-align: left; }
   .tools-card > *, .lzx-tool-card > * { text-align: left; }
 }
+
+
+/* v7.93.55：手机 Tools 顶栏按钮放大到 36px 触摸热区 */
+@media (max-width: 640px) {
+  .tools-top { height: 56px; min-height: 0; padding: 8px 10px; }
+  .tools-btn { height: 36px; padding: 0 9px; }
+  .tools-top-left, .tools-top-actions { gap: 6px; }
+}

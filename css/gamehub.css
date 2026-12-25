@@ -869,3 +869,29 @@ body.gamehub-open #log-window { opacity: 0; pointer-events: none; }
   .gh-card b, .gh-card span, .gh-card p, .gh-card em { text-align: left; }
   .gh-card-ico { align-self: flex-start; }
 }
+
+
+/* ===== v7.93.55 手机端适配 ===== */
+/* 触屏按钮放大；可滚动视图允许纵向滑动，2048 / 蛇保持整屏手势不滚页 */
+#gamehub-app .gh-view { touch-action: pan-y; }
+#gamehub-app #gh-g2048, #gamehub-app #gh-snake { touch-action: none; }
+@media (max-width: 640px) {
+  #gamehub-app .gh-top { height: 54px; }
+  #gamehub-app .gh-btn { height: 36px; }
+  #gamehub-app .gh-chip { min-height: 36px; padding: 8px 12px; }
+  #gamehub-app .gh-hint { font-size: 10.5px; line-height: 1.5; }
+  /* 初级扫雷 9 列：用满手机宽度，格子从 21px 提到 30–38px，点按/长按才按得准 */
+  #gamehub-app .gh-mines-board[data-diff="easy"] { --gh-mine: clamp(28px, calc((100vw - 62px) / 9), 38px); }
+  #gamehub-app .gh-mines-board[data-diff="medium"] { --gh-mine: 22px; }
+  #gamehub-app .gh-mines-board[data-diff="hard"] { --gh-mine: 22px; }
+}
+/* 横屏矮屏（844×390 等）：2048 / 蛇棋盘按可用高度缩放，不用滚动就能看到整块棋盘 */
+@media (orientation: landscape) and (max-height: 520px) {
+  #gamehub-app .gh-view { gap: 8px; padding-top: 8px; }
+  #gamehub-app .gh-stage-2048, #gamehub-app .gh-stage-snake { width: min(100%, calc(100vh - 156px)); }
+  #gamehub-app .gh-stage-2048 { max-width: 100%; }
+  #gamehub-app .gh-bar { gap: 12px; flex-wrap: nowrap; align-items: center; }
+  #gamehub-app .gh-bar-actions { width: auto; margin-left: auto; gap: 6px; }
+  #gamehub-app .gh-score b { font-size: 18px; }
+  #gamehub-app .gh-snake-wrap { align-items: center; }
+}

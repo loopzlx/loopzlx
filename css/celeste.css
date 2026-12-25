@@ -460,3 +460,18 @@ body.celeste-open #preloader { display: none; }
 .cl-frame[data-portrait="1"] .cl-vignette { display: none; }
 .cl-frame[data-portrait="1"] .cl-pad-btn:not(.cl-stick) { max-height: 88px; max-width: 96px; border-radius: 16px; }
 .cl-frame[data-portrait="1"] .cl-pad-btn[data-k="jump"] { max-height: 112px; max-width: 112px; }
+
+
+/* ===== v7.93.55 手机：顶栏按钮给足触摸热区（竖屏不再缩到 19px 宽） ===== */
+@media (max-width: 640px) {
+  .cl-btn { min-height: 34px; min-width: 34px; height: 34px; padding: 0 10px; font-size: 10px; display: inline-flex; align-items: center; justify-content: center; }
+  .cl-top-actions { gap: 6px; }
+  .cl-top { gap: 6px 10px; padding: 8px 10px; }
+}
+@media (max-width: 360px) {
+  .cl-btn { height: 34px; min-height: 34px; min-width: 34px; padding: 0 8px; font-size: 9px; }
+}
+@media (orientation: landscape) and (max-height: 520px) and (pointer: coarse) {
+  .cl-top { padding: 5px 8px; min-height: 46px; gap: 8px; }
+  .cl-btn { height: 36px; min-height: 36px; min-width: 36px; padding: 0 10px; font-size: 10px; }
+}

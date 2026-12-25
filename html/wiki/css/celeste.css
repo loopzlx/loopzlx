@@ -491,3 +491,13 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding-top:16px;font-si
   .lead{font-size:12.5px}
   footer{margin-top:20px;padding-top:12px}
 }
+
+
+/* v7.93.55：手机 Wiki 工具条按钮 36px 热区，横向滑动仍可用 */
+@media(max-width:900px){
+  .bar button,.bacts button{min-height:36px;min-width:36px;padding:8px 11px;box-sizing:border-box}
+}
+
+
+/* v7.93.55：手机 Wiki 的提示框里长链接/长类名可折行，320 极窄屏不再整体右溢 */
+.callout, .callout a, .callout code, .lead, .card > summary { overflow-wrap: anywhere; }

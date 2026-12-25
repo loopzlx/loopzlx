@@ -188,3 +188,22 @@ html.is-embed .hud-back, html.is-embed .hud-title { display: none; }
   .lb { animation: none; }
   #zoom { transition: none !important; }
 }
+
+
+/* v7.93.55：手机 HUD 两行排布，筛选胶囊独立一行，计数不再压住 HUD 按钮 */
+@media (max-width: 720px) {
+  .hud { flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 12px; padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+  .hud-left { order: 1; }
+  .hud-right { order: 2; margin-left: auto; gap: 10px; }
+  .hud-filters {
+    order: 3; position: static; transform: none; flex: 1 1 100%;
+    justify-content: center; max-width: 100%; overflow-x: auto; overflow-y: hidden;
+    padding: 2px 0 1px; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .hud-filters::-webkit-scrollbar { display: none; }
+  .hud-filter { flex: none; min-height: 38px; padding: 0 14px; font-size: 10.5px; letter-spacing: .12em; }
+  .lb-btn { width: 44px; height: 44px; font-size: 18px; }
+  .lb-close { top: calc(10px + env(safe-area-inset-top, 0px)); }
+  .lb-prev { left: calc(8px + env(safe-area-inset-left, 0px)); }
+  .lb-next { right: calc(8px + env(safe-area-inset-right, 0px)); }
+}

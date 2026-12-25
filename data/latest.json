@@ -1,6 +1,12 @@
 {
-  "version": "7.93.54",
+  "version": "7.93.55",
   "items": [
+    {
+      "version": "7.93.55",
+      "date": "2026-12-25",
+      "note": "全站手机端适配：命令行支持大小写不敏感补全与 /he 回车执行；修复 320 极窄屏被网格背景和 PHOTOGRAPHS 标题撑宽；放大播放条/歌单/照片墙/工具条/成就提示触控热区；优化 Tools、GameHub 扫雷与 2048、osu 主菜单横竖屏模式卡、Celeste 顶栏、Glyph 全屏、控制台分区、Changelog、Wiki 长链接、博客文章与 About QR/联系按钮",
+      "noteEn": "Full mobile pass: case-insensitive console completion and /he + Enter execution; fixed 320px viewport widening from the grid backdrop and PHOTOGRAPHS heading; larger touch targets for player, playlist, photo HUD, tools, and achievement toast; refined Tools, GameHub minesweeper/2048, osu menu portraits/landscape mode cards, Celeste top bar, Glyph fullscreen, Console tabs, Changelog, Wiki long links, blog articles, and About QR/contact buttons"
+    },
     {
       "version": "7.93.54",
       "date": "2026-12-25",
@@ -12,12 +18,6 @@
       "date": "2026-12-25",
       "note": "悬浮歌词改为随页面下滑与音乐条同步渐显、首屏隐藏；位置贴播放条上沿自适应，字号按屏幕宽高与设备自适应",
       "noteEn": "Floating lyrics now fade in with the player on scroll and stay hidden at the top; position hugs the player top across devices and font size scales fluidly with viewport."
-    },
-    {
-      "version": "7.93.52",
-      "date": "2026-12-25",
-      "note": "歌词改为网易云式透明悬浮：去掉底框与标题条，只留文字停在中下方，上下行淡显、当前行柔和淡入",
-      "noteEn": "Centered lyrics now use a NetEase-style transparent lower-center overlay: no card or header, just text with dimmed adjacent lines and a soft line-in transition."
     }
   ]
 }

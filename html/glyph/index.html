@@ -146,6 +146,18 @@ body.embed .tbtn.embed-only{display:inline-flex;align-items:center;justify-conte
     line-height:1.5;padding:8px 10px;border-radius:6px;background:rgba(10,10,11,.9);backdrop-filter:none;pointer-events:none}
   .pick-video{top:8px;right:8px;height:34px;padding:0 12px;font-size:11px;border-radius:6px}
 }
+
+/* v7.93.55：360px 以下极窄屏，头部按钮再收一档，全部留在屏内且保持 32px 热区 */
+@media(max-width:360px){
+  header{padding:0 6px;gap:4px}
+  .brand{gap:4px}
+  .brand b{font-size:12px}
+  .hud{gap:4px}
+  .tbtn{height:32px;padding:0 7px;font-size:10px;min-width:32px}
+  body.embed .tbtn.embed-only{width:32px}
+  .back{font-size:0;width:32px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+  .back::before{content:'\2190';font-size:14px;line-height:1}
+}
 </style>
 <link rel="stylesheet" href="../../css/responsive.css"></head>
 <body>

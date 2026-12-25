@@ -152,6 +152,7 @@
         resetData();
         var wrap = $('gh-mines-board');
         if (!wrap) return;
+        wrap.setAttribute('data-diff', diff);
         wrap.style.gridTemplateColumns = 'repeat(' + cols + ', var(--gh-mine, 28px))';
         wrap.innerHTML = '';
         var frag = document.createDocumentFragment();

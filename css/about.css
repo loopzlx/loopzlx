@@ -60,3 +60,11 @@ html.theme-paper .ab-sec h2 { border-top: 4px solid #0a0a0a; padding-top: 10px; 
 body.ab-embed .bl-top { display: none; }
 body.ab-embed .bl-main { padding-top: clamp(20px, 3.5vw, 44px); }
 body.ab-embed .bl-foot { padding-bottom: 72px; }
+
+
+/* v7.93.55：手机 About 联系区的 QR / Copy 按钮给 36px 热区（横排不增高卡片） */
+@media (max-width: 640px) {
+  .ab-link { gap: 4px; padding: 5px; }
+  .ab-link-act { flex-direction: row; align-items: center; gap: 4px; }
+  .ab-link-act .bl-btn { min-height: 36px; padding: 0 9px; font-size: 11px; }
+}

@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:core v7.93.54 — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:core v7.93.55 — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/achievements.js、js/app/site-nav.js、js/app/oauth.js、js/app/leaderboard.js、js/app/audio-player.js、js/app/main.js、js/app/gallery.js、js/app/cmdk.js */
 /* ==== js/app/achievements.js ==== */
 /* achievements.js —— 跨模块成就系统
@@ -3476,7 +3476,8 @@ window.CyberAudioPlayer = (function () {
     function lzxSuggestCommands() {
         const di = $('danmaku-input'), box = $('console-suggest');
         if (!di || !box) return;
-        const v = di.value;
+        const rawV = di.value;
+        const v = rawV.toLowerCase();
         if (document.activeElement !== di || !v.startsWith('/') || v.length > 48) {
             box.hidden = true; box.innerHTML = ''; return;
         }
@@ -3803,7 +3804,24 @@ window.CyberAudioPlayer = (function () {
                         const sg = $('console-suggest');
                         if (sg && !sg.hidden) { e.preventDefault(); sg.hidden = true; sg.innerHTML = ''; return; }
                     }
-                    if (e.key === 'Enter') { sendDanmaku(); hi = -1; return; }
+                    if (e.key === 'Enter') {
+                        /* 手机软键盘没有 Tab：输入唯一前缀（如 /he）按回车直接补全并执行；
+                           多个候选时只补到公共前缀，避免误执行 */
+                        const v0 = di.value.trim();
+                        const lv = v0.toLowerCase();
+                        if (lv.startsWith('/') && lv.indexOf(' ') < 0 && !commands[lv]) {
+                            const hits = Object.keys(commands).filter(k => k.startsWith(lv));
+                            if (hits.length === 1) {
+                                di.value = hits[0] + ' ';
+                                sendDanmaku(); hi = -1; return;
+                            }
+                            if (hits.length > 1) {
+                                const pre = hits.reduce((a, b) => { let i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i++; return a.slice(0, i); });
+                                if (pre.length > lv.length) { di.value = pre; lzxSuggestCommands(); e.preventDefault(); return; }
+                            }
+                        }
+                        sendDanmaku(); hi = -1; return;
+                    }
                     if (e.key === 'ArrowUp') {
                         e.preventDefault();
                         if (!hist.length) return;
@@ -3820,7 +3838,7 @@ window.CyberAudioPlayer = (function () {
                     }
                     if (e.key === 'Tab') {
                         e.preventDefault();
-                        const v = di.value.trim();
+                        const v = di.value.trim().toLowerCase();
                         if (!v.startsWith('/')) return;
                         const sp = v.indexOf(' ');
                         if (sp < 0) {
