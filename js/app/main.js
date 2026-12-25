@@ -100,7 +100,6 @@
         sponsor_wechat: ['微信赞助', 'WeChat Pay'],
         sponsor_scan: ['微信扫码赞助，感谢支持。', 'Scan with WeChat to support. Thank you.'],
         sponsor_github: ['GitHub Sponsors', 'GitHub Sponsors'],
-        hero_tagline: ['在浏览器里造工具、游戏和一点小宇宙。', 'Tools, games & small universes, built in the browser.'],
         stat_site_pv: ['本站访问', 'site views'],
         stat_site_uv: ['独立访客', 'visitors'],
         straight_in_no_scroll: ['免翻 · 直接进', 'straight in · no scroll'],

@@ -29,6 +29,13 @@ npm run check:a11y     # 无障碍体检：对比度 / 可访问名 / aria / 重
 npm run release -- --patch --note "中文说明" --noteEn "English note"
 ```
 
+`npm test` 与 `npm run check:a11y` 都支持并发（用例之间互不共享状态）：
+
+```bash
+TEST_JOBS=3 npm test            # 并发跑 3 个浏览器用例（CI 里自动用 3；本地默认 1）
+A11Y_JOBS=6 npm run check:a11y  # 无障碍审计并发度（默认 4）
+```
+
 `npm run build` 内置性能预算（`tools/check.mjs`）：`core.js` gzip ≤ 96KB、`deferred.js` ≤ 64KB、`loaders.js` ≤ 20KB、Service Worker 预缓存总量 ≤ 6MB，超出直接失败。
 
 ## 发布与维护约定

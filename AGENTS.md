@@ -121,7 +121,7 @@
 ## 11. 提交前自检
 ```bash
 npm run build:all     # tailwind + icons + 版本号/sw
-bash tests/run.sh     # 全部应为绿色（依赖外网的检查离线会自动跳过）
+bash tests/run.sh     # 全部应为绿色（依赖外网的检查离线会自动跳过；CI 里 TEST_JOBS=3 并发跑）
 ```
 
 ## 11b. 验收清单（改完必须逐条过）

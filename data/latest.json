@@ -1,6 +1,12 @@
 {
-  "version": "7.93.67",
+  "version": "7.93.68",
   "items": [
+    {
+      "version": "7.93.68",
+      "date": "2026-12-25",
+      "note": "主页版式回到上一版：时钟/状态条回到首屏顶部、Quick Launch 恢复四宫格（含 Celeste Wiki）、最近更新回到右栏、首屏重新满屏；Quick Launch 与最近更新去掉紫色渐变底色，改纯平底；测试与无障碍审计改为并发执行，CI 从 11 分 44 秒降到约 4 分钟",
+      "noteEn": "Home layout back to the previous version: clock/status strip at the top of the hero, 4-card Quick Launch (Celeste Wiki included), updates card back in the right column, hero fills the first screen again; removed the purple gradient under Quick Launch and Latest Updates; tests and a11y audit now run in parallel, cutting CI from 11m44s to about 4m"
+    },
     {
       "version": "7.93.67",
       "date": "2026-12-25",
@@ -12,12 +18,6 @@
       "date": "2026-12-25",
       "note": "运维与体验加固：每 6 小时线上巡检（失败自动建 Issue）、OAuth 代理来源白名单与限流加固、评论防刷与备份恢复校验、照片墙 480/960 响应式变体、首屏 LCP/CLS 性能门禁、Service Worker 更新提示与离线兜底、首页首屏收敛、页脚无 Cookie 访问统计",
       "noteEn": "Ops & UX hardening: 6-hour uptime patrol with auto alert issues, hardened OAuth proxy (strict origin allowlist, rate limits), comment anti-spam with backup verify/restore, 480/960 responsive photo variants, LCP/CLS performance gate, Service Worker update prompt with offline fallback, tighter above-the-fold home, and cookieless footer traffic stats"
-    },
-    {
-      "version": "7.93.65",
-      "date": "2026-12-25",
-      "note": "全站维护加固：音乐外链四级回退（Pages → raw → jsDelivr → gh-proxy）、首页最近更新过滤内部维护条目、无障碍巡检扩展到全部页面/六主题/390·320 手机并修复剩余对比度、回归测试套件全量修复并通过",
-      "noteEn": "Site maintenance hardening: four-stage music source fallback (Pages → raw → jsDelivr → gh-proxy), home Latest Updates skips internal maintenance entries, the a11y audit now covers every page across six themes plus 390/320 mobile with remaining contrast fixes, and the regression suite is repaired and fully passing"
     }
   ]
 }

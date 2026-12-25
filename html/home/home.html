@@ -64,6 +64,15 @@
 
 <!-- 首页大标题 -->
 <section id="home" class="w-full hero-screen flex flex-col justify-center relative px-5 sm:px-6 py-24">
+    <div id="hero-meta" class="absolute top-20 sm:top-28 left-0 right-0 max-w-7xl mx-auto px-5 sm:px-12 flex justify-between items-start opacity-40 pointer-events-none">
+        <div class="text-[7px] sm:text-[10px] font-mono uppercase tracking-[0.2em] sm:tracking-[0.3em] text-left" style="color:var(--primary)" data-i18n="neural_link_stable">Neural Link: Stable</div>
+        <div class="flex items-baseline gap-2 sm:gap-3 font-mono text-right">
+            <div id="live-clock" class="text-xs sm:text-sm font-bold text-white tracking-widest opacity-80 whitespace-nowrap">00:00:00 <span class="text-[9px] font-normal opacity-50">UTC</span></div>
+            <span class="text-[7px] sm:text-[9px] text-gray-500 uppercase tracking-wider sm:tracking-widest opacity-70 whitespace-nowrap" aria-hidden="true">·</span>
+            <div id="live-date" class="text-[7px] sm:text-[9px] text-gray-500 uppercase tracking-wider sm:tracking-widest opacity-80 whitespace-nowrap">----.--.-- ---</div>
+        </div>
+    </div>
+
     <div class="hero-grid">
         <!-- 左：头像 / 名字 / 社交 / 打字机 -->
         <div class="hero-left">
@@ -76,7 +85,6 @@
                 </div>
             </div>
             <h1 class="text-4xl sm:text-6xl md:text-7xl font-black mb-4 sm:mb-5 text-white tracking-tighter uppercase reveal glitch-text" data-text=">loopzlx_"><span class="h1-mark">&gt;</span>loopzlx<span class="h1-caret">_</span></h1>
-            <p class="hero-tagline reveal" data-i18n="hero_tagline">Tools, games &amp; small universes, built in the browser.</p>
             <div class="hero-social flex gap-5 sm:gap-8 mb-6 sm:mb-8 justify-center reveal">
                 <a href="https://github.com/loopzlx" target="_blank" rel="noopener noreferrer" class="social-link text-xl sm:text-2xl" title="GitHub" aria-label="GitHub"><i class="fab fa-github"></i></a>
                 <a href="https://x.com/LoopelZ" target="_blank" rel="noopener noreferrer" class="social-link text-xl sm:text-2xl" title="X / @LoopelZ" aria-label="X"><i class="fab fa-x-twitter"></i></a>
@@ -106,6 +114,12 @@
                         <span class="hl-meta" data-i18n="osu_celeste">osu! · Celeste · arcade</span>
                         <em>PLAY</em>
                     </button>
+                    <a class="hl-card" href="html/wiki/wiki.html" target="_blank" rel="noopener">
+                        <i class="fas fa-book-open"></i>
+                        <span class="hl-name">Celeste Wiki</span>
+                        <span class="hl-meta" data-i18n="77_techs_frames">77 techs · frames · source</span>
+                        <em>READ</em>
+                    </a>
                     <button type="button" class="hl-card" data-tools-open>
                         <i class="fas fa-toolbox"></i>
                         <span class="hl-name">Tools</span>
@@ -121,6 +135,18 @@
                 </div>
             </div>
 
+            <!-- 最近更新：读 version.json 的 changelog 前三条 -->
+            <div class="hero-updates" id="hero-updates">
+                <div class="hl-head">
+                    <span class="hl-title"><span data-i18n="latest">LATEST</span><span data-i18n="updates">UPDATES</span></span>
+                    <span class="hl-sub">V<b id="hu-ver">—</b></span>
+                </div>
+                <ol class="hu-list" id="hu-list"><li class="hu-item hu-empty">loading…</li></ol>
+                <div class="hu-foot">
+                    <a href="html/changelog/changelog.html" data-i18n="full_log">FULL LOG ↗</a>
+                </div>
+            </div>
+
             
         </div>
     </div>
@@ -132,34 +158,6 @@
             <b>KINETIC BY DESIGN.</b>
             <i data-i18n="code_shapes_the_logic_movement">Code shapes the logic. Movement defies gravity.</i>
         </div>
-    </div>
-</section>
-
-<!-- 首屏下沉信息：状态/时钟细条 + 最近更新（不打断第一眼的头像、名字、定位和三个入口） -->
-<div id="hero-meta" class="hero-meta-strip" aria-hidden="true">
-    <div class="hm-inner">
-        <div class="hm-link" style="color:var(--primary)" data-i18n="neural_link_stable">Neural Link: Stable</div>
-        <div class="hm-clock">
-            <div id="live-clock" class="hm-time">00:00:00 <span>UTC</span></div>
-            <span class="hm-dot" aria-hidden="true">·</span>
-            <div id="live-date" class="hm-date">----.--.-- ---</div>
-        </div>
-    </div>
-</div>
-
-<section id="updates-band" class="updates-band" aria-label="Latest updates">
-    <div class="ub-inner">
-    <!-- 最近更新：读 version.json 的 changelog 前三条 -->
-    <div class="hero-updates" id="hero-updates">
-        <div class="hl-head">
-            <span class="hl-title"><span data-i18n="latest">LATEST</span><span data-i18n="updates">UPDATES</span></span>
-            <span class="hl-sub">V<b id="hu-ver">—</b></span>
-        </div>
-        <ol class="hu-list" id="hu-list"><li class="hu-item hu-empty">loading…</li></ol>
-        <div class="hu-foot">
-            <a href="html/changelog/changelog.html" data-i18n="full_log">FULL LOG ↗</a>
-        </div>
-    </div>
     </div>
 </section>
 
@@ -392,7 +390,7 @@
         <div class="log-head">
             <span class="log-dots" aria-hidden="true"><i></i><i></i><i></i></span>
             <span class="log-title" data-i18n="console">CONSOLE</span>
-            <span id="kernel-ver" class="log-ver">KERNEL_V7.93.67_OS</span>
+            <span id="kernel-ver" class="log-ver">KERNEL_V7.93.68_OS</span>
             <span class="log-head-mid" data-i18n="system_output">SYSTEM OUTPUT</span>
             <span id="log-mode">STABLE</span>
             <button type="button" id="log-clear" class="log-clear" data-i18n="clear">CLEAR</button>

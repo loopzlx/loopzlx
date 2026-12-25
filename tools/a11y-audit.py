@@ -11,6 +11,7 @@
     python3 tools/a11y-audit.py --quick                 # 只跑默认主题 + 手机宽度 + 键盘（快速自查）
     python3 tools/a11y-audit.py --page home --theme theme-paper
     python3 tools/a11y-audit.py --no-mobile --no-keyboard --no-serve
+    A11Y_JOBS=6 python3 tools/a11y-audit.py    # 并发度（默认 4）
 """
 import asyncio, os, sys, json, subprocess, time, urllib.request
 from pathlib import Path
@@ -389,33 +390,52 @@ async def main():
         async with async_playwright() as p:
             b = await p.chromium.launch(executable_path=(os.environ.get("CHROMIUM") or None), args=["--no-sandbox"])
             mobile_only = has("--mobile-only")
-            print(f"== 桌面：{0 if mobile_only else len(pages)} 页 × {len(themes)} 主题 (1280×900)")
-            for theme in ([] if mobile_only else themes):
-                for label, path, wait, boot in pages:
-                    res = await audit_one(b, label, path, wait, boot, theme, 1280, 900)
-                    key = f"{label}@{theme}"
-                    report[key] = res
-                    if report_line(key, res):
-                        pass
-                    for k in keys:
-                        total[k] += len(res.get(k, []))
+            # 并发跑页面审计：每个审计大部分时间在等页面渲染/动画，串行纯粹浪费 CI 时间。
+            # A11Y_JOBS / --jobs 控制并发度（默认 4，CI 上够用且不会互相抢 CPU 太多）。
+            try:
+                jobs_n = int(val("--jobs") or os.environ.get("A11Y_JOBS") or 4)
+            except ValueError:
+                jobs_n = 4
+            sem = asyncio.Semaphore(max(1, jobs_n))
 
-            mobile_only = has("--mobile-only")
+            tasks = []   # (key, 说明分组, 协程工厂)
+            if not mobile_only:
+                desktop = [(label, path, wait, boot, theme) for theme in themes for label, path, wait, boot in pages]
+                print(f"== 桌面：{len(pages)} 页 × {len(themes)} 主题 (1280×900)　并发 {jobs_n}")
+            else:
+                desktop = []
+            mob = []
             if not quick and not has("--no-mobile") and (not only or mobile_only):
                 mob = [x for x in MOBILE_PAGES if only is None or x == only]
                 print(f"== 手机：{len(mob)} 页 × {len(MOBILE_WIDTHS)} 宽度")
-                for w in MOBILE_WIDTHS:
-                    for label in mob:
-                        pg_info = next((x for x in PAGES if x[0] == label), None)
-                        if not pg_info: continue
-                        _, path, wait, boot = pg_info
-                        wait_m = min(wait, 900)
-                        res = await audit_one(b, label, path, wait_m, boot, DEFAULT_THEME, w, 844, tag=f"@{w}")
-                        key = f"{label}@{w}"
-                        report[key] = res
-                        report_line(key, res)
-                        for k in keys:
-                            total[k] += len(res.get(k, []))
+
+            order = []
+
+            async def guarded(key, coro_factory):
+                async with sem:
+                    return key, await coro_factory()
+
+            coros = []
+            for label, path, wait, boot, theme in desktop:
+                key = f"{label}@{theme}"
+                order.append(key)
+                coros.append(guarded(key, lambda l=label, p_=path, w=wait, bt=boot, t=theme: audit_one(b, l, p_, w, bt, t, 1280, 900)))
+            for w in MOBILE_WIDTHS:
+                for label in mob:
+                    pg_info = next((x for x in PAGES if x[0] == label), None)
+                    if not pg_info:
+                        continue
+                    _, path, wait, boot = pg_info
+                    key = f"{label}@{w}"
+                    order.append(key)
+                    coros.append(guarded(key, lambda l=label, p_=path, w_=min(wait, 900), bt=boot, vw=w: audit_one(b, l, p_, w_, bt, DEFAULT_THEME, vw, 844, tag=f"@{vw}")))
+
+            for key, res in await asyncio.gather(*coros):
+                report[key] = res
+            for key in order:
+                report_line(key, report[key])
+                for k in keys:
+                    total[k] += len(report[key].get(k, []))
 
             kb_fail = 0
             if not has("--no-keyboard") and not only and not mobile_only:
