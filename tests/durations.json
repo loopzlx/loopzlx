@@ -29,5 +29,6 @@
   "92-cn-mirror.py": 4.5,
   "91-console.py": 4,
   "89-about.py": 3.5,
-  "85-admin-token.py": 2.5
+  "85-admin-token.py": 2.5,
+  "93-stats.py": 9
 }

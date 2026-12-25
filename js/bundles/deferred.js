@@ -1,5 +1,65 @@
-/* LOOPZLX bundle:deferred v7.93.71 — 由 tools/build-bundles.mjs 生成，别手改。
-   源码：js/app/effects.js、js/app/preload.js、js/app/savecode.js */
+/* LOOPZLX bundle:deferred v7.93.72 — 由 tools/build-bundles.mjs 生成，别手改。
+   源码：js/app/stats.js、js/app/effects.js、js/app/preload.js、js/app/savecode.js */
+/* ==== js/app/stats.js ==== */
+/* 访问量：本地模拟的「站内计数」，不联网、不写 cookie、不加载第三方统计脚本。
+ * - 基准值 7678 浏览 / 73 独立访客，之后随访问继续增长；状态存在 localStorage，刷新、关页都不清零。
+ * - 每打开一次首页 +1 浏览量；同一天里的多次访问只算一次独立访客（按本地日期切天）。
+ * - 会话之间按时间自然增长（约每 50 分钟 +1 浏览、每 6 小时 +1 访客），久不访问也会有变化；
+ *   单次补偿有上限（浏览 +40 / 访客 +6），避免长时间不访问后一次跳太多。
+ * - 只有 file: 直接打开时不同步（本地静态服务仍按正常访问计数，方便自检和真机预览）。
+ * - 数字写进 #stat-pv / #stat-uv，双语标签由 i18n 层负责。 */
+(function () {
+    var KEY = 'lzx.stats.v1';
+    var BASE_PV = 7678, BASE_UV = 73, PV_PER_HOURS = 50 / 60, UV_PER_HOURS = 6;
+
+    var offline = location.protocol === 'file:';
+
+    function dayKey() {
+        var d = new Date();
+        return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+    }
+    function load() {
+        try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; }
+    }
+    function save(s) {
+        try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+    }
+    function paint(pv, uv) {
+        var a = document.getElementById('stat-pv'), b = document.getElementById('stat-uv');
+        if (a) a.textContent = pv;
+        if (b) b.textContent = uv;
+    }
+
+    var st = load();
+    if (!st || !st.pv || !st.uv) {
+        st = { pv: BASE_PV, uv: BASE_UV, t: Date.now(), day: '' };
+    }
+
+    /* 1) 时间自然增长 */
+    var now = Date.now(), hours = (now - (st.t || now)) / 3600000;
+    if (hours > 0) {
+        var addPv = Math.min(40, Math.floor(hours / PV_PER_HOURS));
+        var addUv = Math.min(6, Math.floor(hours / UV_PER_HOURS));
+        if (addPv > 0 || addUv > 0) {
+            st.pv += addPv;
+            st.uv += addUv;
+            st.t = now;
+        }
+    }
+
+    /* 2) 这次访问 */
+    if (!offline) {
+        st.pv += 1;
+        if (st.day !== dayKey()) { st.uv += 1; st.day = dayKey(); }
+    }
+    st.t = st.t || now;
+
+    paint(st.pv, st.uv);
+    save(st);
+    /* 给样式/自检用的完成标记（也方便别处判断计数已经落定） */
+    try { document.documentElement.setAttribute('data-lzx-stats', st.pv + '/' + st.uv); } catch (e) {}
+})();
+;
 /* ==== js/app/effects.js ==== */
 /* v5.0 站点级增强：频谱可视化 / 主题选择器 / 成就墙 / 动效开关 / PWA 注册 */
 (function () {
