@@ -4276,18 +4276,17 @@ html.theme-brutal .sponsor-gh:hover { background: #111; color: #ffd60a; }
 /* 旧缓存兜底：若浏览器仍缓存着带主页登录按钮的旧版 home.html 片段，直接隐藏残留按钮（不影响赞助入口） */
 #hero-gh, #hero-gh-pop { display: none !important; }
 
-/* v7.93.66 页脚无 Cookie 访问统计（脚本返回前保持 hidden，不占位、不闪空） */
+/* 访问量：页脚右下角的静态小字（不加载第三方统计脚本，数字写死在 html/home/home.html） */
 .footer-stats {
-    display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 10px;
-    margin: 14px auto 0; padding-top: 12px;
-    max-width: 520px; border-top: 1px dashed color-mix(in srgb, var(--text-muted) 24%, transparent);
+    display: flex; align-items: baseline; justify-content: flex-end; flex-wrap: wrap; gap: 6px 10px;
+    width: 100%; max-width: 1100px; margin: 16px auto 0;
     font-family: ui-monospace, monospace; font-size: 10px; letter-spacing: .08em;
-    color: var(--text-muted);
+    color: var(--text-muted); opacity: .8;
 }
-.footer-stats[hidden] { display: none; }
 .footer-stats span { display: inline-flex; align-items: baseline; gap: 5px; }
 .footer-stats b { font-weight: 800; color: var(--text-main); font-size: 11px; font-variant-numeric: tabular-nums; }
 .footer-stats em { font-style: normal; }
 .footer-stats i { font-style: normal; opacity: .5; }
-html.theme-paper .footer-stats { border-top-color: #0a0a0a; color: #0a0a0a; }
+@media (max-width: 480px) { .footer-stats { margin-top: 12px; font-size: 9px; } }
+html.theme-paper .footer-stats { color: #0a0a0a; }
 html.theme-paper .footer-stats b { color: #0a0a0a; }

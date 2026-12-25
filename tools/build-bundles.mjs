@@ -25,7 +25,6 @@ const BUNDLES = {
     'js/app/effects.js',
     'js/app/preload.js',
     'js/app/savecode.js',
-    'js/app/analytics.js',
   ],
   loaders: [
     'js/loaders/osu.js',
