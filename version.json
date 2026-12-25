@@ -1,7 +1,13 @@
 {
-  "version": "7.93.49",
+  "version": "7.93.50",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.50",
+      "date": "2026-12-25",
+      "note": "音乐条移除最左侧方形封面，歌名空间放宽；内置 16 首带时间轴歌词（同名 .lrc 放音乐仓库自动加载，raw 镜像兜底）",
+      "noteEn": "Music bar drops the leftmost square cover and gives the track title more room; 16 tracks now ship timed LRC lyrics loaded automatically with a raw-mirror fallback"
+    },
     {
       "version": "7.93.49",
       "date": "2026-12-25",

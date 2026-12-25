@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:core v7.93.49 — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:core v7.93.50 — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/achievements.js、js/app/site-nav.js、js/app/oauth.js、js/app/leaderboard.js、js/app/audio-player.js、js/app/main.js、js/app/gallery.js、js/app/cmdk.js */
 /* ==== js/app/achievements.js ==== */
 /* achievements.js —— 跨模块成就系统
@@ -1123,10 +1123,20 @@ window.CyberAudioPlayer = (function () {
                 var entry = { status: 'loading', lines: [], source: '' };
                 lyrCache[track.src] = entry;
                 var url = String(track.src).replace(/\.m4a(\?.*)?$/i, '.lrc$1');
-                return fetch(url, { cache: 'no-cache' }).then(function (r) {
-                    if (!r.ok) throw new Error('no lrc');
-                    return r.text();
-                }).then(function (txt) {
+                var urls = [url];
+                if (/^https:\/\/loopzlx\.github\.io\/loopzlx-music\//.test(url)) {
+                    urls.push(url.replace('https://loopzlx.github.io/loopzlx-music/', 'https://raw.githubusercontent.com/loopzlx/loopzlx-music/main/'));
+                }
+                function fetchLyrics(u, i) {
+                    return fetch(u, { cache: 'no-cache' }).then(function (r) {
+                        if (!r.ok) throw new Error('no lrc');
+                        return r.text();
+                    }).catch(function (err) {
+                        if (i + 1 < urls.length) return fetchLyrics(urls[i + 1], i + 1);
+                        throw err;
+                    });
+                }
+                return fetchLyrics(urls[0], 0).then(function (txt) {
                     var l = parseLrc(txt);
                     if (!l.length) throw new Error('empty lrc');
                     entry.status = 'ok'; entry.lines = l; entry.source = 'auto';

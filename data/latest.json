@@ -1,6 +1,12 @@
 {
-  "version": "7.93.49",
+  "version": "7.93.50",
   "items": [
+    {
+      "version": "7.93.50",
+      "date": "2026-12-25",
+      "note": "音乐条移除最左侧方形封面，歌名空间放宽；内置 16 首带时间轴歌词（同名 .lrc 放音乐仓库自动加载，raw 镜像兜底）",
+      "noteEn": "Music bar drops the leftmost square cover and gives the track title more room; 16 tracks now ship timed LRC lyrics loaded automatically with a raw-mirror fallback"
+    },
     {
       "version": "7.93.49",
       "date": "2026-12-25",
@@ -12,12 +18,6 @@
       "date": "2026-12-20",
       "note": "作品页改为站内窗口引入详情：点击项目不跳转页面，窗口内可切换上下篇、切换语言，顶栏提供新标签页打开",
       "noteEn": "Projects open inline in an in-page window without leaving the list; prev/next and language toggle work inside, with a new-tab button"
-    },
-    {
-      "version": "7.93.47",
-      "date": "2026-12-20",
-      "note": "照片墙 p23 改标为《蔚蓝》（Celeste）玛德琳插画并更新描述",
-      "noteEn": "Photo p23 relabeled as a Celeste illustration of Madeline"
     }
   ]
 }

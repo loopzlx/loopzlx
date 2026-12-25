@@ -3400,7 +3400,7 @@ html.theme-brutal .pl-recent-top { background: #fbf8f0; }
    ========================================================= */
 .audio-player-wrapper.is-visible::before { display: none !important; }
 .audio-player {
-  width: 468px; padding: 12px 14px; gap: 12px;
+  width: 480px; padding: 12px 14px; gap: 12px;
   background: #0a0714; border: 1px solid var(--pl-line); border-radius: 0;
   box-shadow: 8px 8px 0 -2px rgba(0, 0, 0, .32);
 }
@@ -3498,7 +3498,7 @@ html.theme-brutal .disc-anim { border: 2px solid #111; }
 html.theme-brutal .lyr-line.is-on { background: #f0ebdf; box-shadow: inset 3px 0 0 #111; }
 
 @media (max-width: 768px) {
-  .audio-player { width: min(460px, calc(100vw - 40px)); padding: 10px 12px; gap: 9px; }
+  .audio-player { width: min(470px, calc(100vw - 40px)); padding: 10px 12px; gap: 9px; }
   .disc-anim { width: 38px; height: 38px; }
   .player-right .pl-mini { width: 23px; height: 23px; }
   #playlist-btn { width: 26px; height: 26px; }
