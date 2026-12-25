@@ -3533,12 +3533,14 @@ html.theme-brutal .lyr-line.is-on { background: #f0ebdf; box-shadow: inset 3px 0
 
 /* —— 中部歌词层（关闭歌单/歌词面板后出现）：透明底、只有字，停在中下方 —— */
 #lzx-lyr-center {
-  position: fixed; left: 0; right: 0; bottom: clamp(112px, 15vh, 170px); z-index: 60;
+  position: fixed; left: 0; right: 0; bottom: var(--lzx-lyric-anchor, 112px); z-index: 60;
   display: flex; justify-content: center; padding: 0 24px; pointer-events: none;
-  opacity: 0; visibility: hidden; transform: translateY(8px);
-  transition: opacity .28s ease, transform .28s ease, visibility .28s ease;
+  opacity: 0; visibility: hidden; transform: translateY(10px);
+  transition: opacity .5s cubic-bezier(.22, .8, .2, 1), transform .5s cubic-bezier(.22, .8, .2, 1), visibility .5s;
 }
 #lzx-lyr-center.show { opacity: 1; visibility: visible; transform: none; }
+/* 和音乐条同一套逻辑：首屏不显示，往下滑过 240px 后一起淡入 */
+body:not(.player-revealed) #lzx-lyr-center { opacity: 0; visibility: hidden; transform: translateY(10px); }
 .lzx-lc-box {
   width: min(760px, 100%); padding: 0; text-align: center;
   background: transparent; color: var(--text-main);
@@ -3546,31 +3548,31 @@ html.theme-brutal .lyr-line.is-on { background: #f0ebdf; box-shadow: inset 3px 0
 }
 .lzx-lc-kicker { display: none; }
 .lzx-lc-prev, .lzx-lc-next {
-  min-height: 20px; font-size: 14px; line-height: 1.55; color: var(--text-main);
+  min-height: 20px; font-size: clamp(12px, min(.35vw + 9px, 1.9vh), 15px); line-height: 1.55; color: var(--text-main);
   opacity: .34; text-shadow: 0 1px 2px rgba(0, 0, 0, .9), 0 1px 8px rgba(0, 0, 0, .78);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.lzx-lc-prev { margin-bottom: 8px; }
-.lzx-lc-next { margin-top: 8px; opacity: .46; }
+.lzx-lc-prev { margin-bottom: clamp(4px, .8vh, 8px); }
+.lzx-lc-next { margin-top: clamp(4px, .8vh, 8px); opacity: .46; }
 .lzx-lc-main { min-height: 38px; display: flex; align-items: center; justify-content: center; }
 .lzx-lc-main.is-line {
-  display: block; font-size: clamp(20px, 2.2vw, 30px); line-height: 1.42; font-weight: 800;
+  display: block; font-size: clamp(17px, min(1.1vw + 11.5px, 3.2vh), 30px); line-height: 1.42; font-weight: 800;
   letter-spacing: .02em; color: var(--text-main); overflow-wrap: anywhere;
   text-shadow: 0 1px 2px rgba(0, 0, 0, .95), 0 2px 12px rgba(0, 0, 0, .86), 0 0 28px rgba(0, 0, 0, .58);
   animation: lcLineIn .34s ease both;
 }
 @keyframes lcLineIn { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
 .lzx-lc-main.is-state {
-  font-size: 14px; letter-spacing: .06em; color: var(--text-main); opacity: .72;
+  font-size: clamp(12px, min(.3vw + 10px, 1.7vh), 15px); letter-spacing: .06em; color: var(--text-main); opacity: .72;
   text-shadow: 0 1px 2px rgba(0, 0, 0, .9), 0 1px 8px rgba(0, 0, 0, .78);
 }
 .lzx-lc-main.is-instr { flex-direction: column; gap: 7px; }
 .lzx-lc-main.is-instr b {
-  font-size: 26px; font-weight: 800; letter-spacing: .24em; color: var(--text-main);
+  font-size: clamp(20px, min(.9vw + 13px, 2.9vh), 28px); font-weight: 800; letter-spacing: .24em; color: var(--text-main);
   text-shadow: 0 1px 2px rgba(0, 0, 0, .95), 0 2px 12px rgba(0, 0, 0, .86), 0 0 28px rgba(0, 0, 0, .58);
 }
 .lzx-lc-main.is-instr span {
-  font: 400 11px/1.4 'Share Tech Mono', ui-monospace, monospace;
+  font: 400 clamp(10px, min(.25vw + 8px, 1.4vh), 12px)/1.4 'Share Tech Mono', ui-monospace, monospace;
   letter-spacing: .14em; text-transform: uppercase; color: var(--text-main);
   opacity: .55; text-shadow: 0 1px 2px rgba(0, 0, 0, .9), 0 1px 8px rgba(0, 0, 0, .78);
 }
@@ -3584,14 +3586,16 @@ body.cmdk-open #lzx-lyr-center, body.lzx-modal #lzx-lyr-center, body.nav-open #l
   opacity: 0 !important; visibility: hidden !important;
 }
 @media (max-width: 640px) {
-  #lzx-lyr-center { bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); padding: 0 18px; }
-  .lzx-lc-main { min-height: 30px; }
-  .lzx-lc-main.is-line { font-size: 20px; line-height: 1.45; }
-  .lzx-lc-main.is-state { font-size: 13px; }
-  .lzx-lc-main.is-instr b { font-size: 21px; letter-spacing: .22em; }
-  .lzx-lc-prev, .lzx-lc-next { font-size: 12px; }
-  .lzx-lc-prev { margin-bottom: 5px; }
-  .lzx-lc-next { margin-top: 5px; }
+  #lzx-lyr-center { padding: 0 16px; }
+  .lzx-lc-box { width: min(100%, 540px); }
+  .lzx-lc-main { min-height: 28px; }
+  .lzx-lc-main.is-line { font-size: clamp(17px, min(4.7vw + 1px, 4.2vh), 23px); line-height: 1.45; }
+  .lzx-lc-main.is-state { font-size: clamp(12px, min(3.2vw, 2.4vh), 14px); }
+  .lzx-lc-main.is-instr b { font-size: clamp(19px, min(5vw + 1px, 4.5vh), 24px); letter-spacing: .2em; }
+  .lzx-lc-main.is-instr span { font-size: 10px; }
+  .lzx-lc-prev, .lzx-lc-next { font-size: clamp(11px, min(3vw, 2.4vh), 13px); }
+  .lzx-lc-prev { margin-bottom: clamp(3px, .8vh, 6px); }
+  .lzx-lc-next { margin-top: clamp(3px, .8vh, 6px); }
 }
 @media (prefers-reduced-motion: reduce) { .lzx-lc-main.is-line { animation: none; } }
 

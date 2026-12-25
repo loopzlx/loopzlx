@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:deferred v7.93.52 — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:deferred v7.93.53 — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/effects.js、js/app/savecode.js */
 /* ==== js/app/effects.js ==== */
 /* v5.0 站点级增强：频谱可视化 / 主题选择器 / 成就墙 / 动效开关 / PWA 注册 */
@@ -1163,26 +1163,43 @@
         return Math.round(h / 24) + 'd';
     }
 
-    /* 播放器：首屏不显示，往下滑淡入；进入任一覆盖层常驻 */
+    /* 播放器：首屏不显示，往下滑淡入；进入任一覆盖层常驻。
+       悬浮歌词跟随同一状态（body.player-revealed），并贴着播放条上沿自适应定位。 */
     function initPlayerReveal() {
         var wrap = document.getElementById('audio-wrapper');
         if (!wrap) return;
+        var playerEl = document.getElementById('audio-container');
         var OVERLAY = ['osu-open', 'gamehub-open', 'celeste-open'];
         var logWin = document.getElementById('log-window');
+        function syncLyricAnchor() {
+            if (!playerEl) return;
+            var bottom = 10;
+            try {
+                var b = parseFloat(getComputedStyle(wrap).bottom);
+                if (isFinite(b)) bottom = b;
+            } catch (e) { }
+            var h = playerEl.offsetHeight || wrap.offsetHeight || 68;
+            var gap = window.innerWidth <= 640 ? 14 : 18;
+            document.documentElement.style.setProperty('--lzx-lyric-anchor', Math.round(bottom + h + gap) + 'px');
+        }
         function sync() {
             var overlay = OVERLAY.some(function (c) { return document.body.classList.contains(c); });
             var show = overlay || window.scrollY > 240 || window.innerHeight < 520;
             wrap.classList.toggle('is-visible', show);
+            document.body.classList.toggle('player-revealed', show);
             /* 日志窗现在在「I/O 接口」命令行下方，属于文档流，常显，不参与浮层显隐；
                于是它再也不会压住 STACK MIX 的 bar / 百分比。 */
             if (logWin && logWin.classList.contains('is-visible') && !logWin.closest('#transmission')) {
                 logWin.classList.remove('is-visible');
             }
         }
+        function onResize() { sync(); syncLyricAnchor(); }
         window.addEventListener('scroll', sync, { passive: true });
-        window.addEventListener('resize', sync);
+        window.addEventListener('resize', onResize);
         setInterval(sync, 500);
         sync();
+        syncLyricAnchor();
+        setTimeout(syncLyricAnchor, 300);
     }
 
     function boot() {
