@@ -1,7 +1,13 @@
 {
-  "version": "7.93.53",
+  "version": "7.93.54",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.54",
+      "date": "2026-12-25",
+      "note": "歌词切到下一句时增加交叉渐变：旧句向上淡出、新句从下方淡入，支持减少动效设置",
+      "noteEn": "Lyric line changes now cross-fade: the old line fades upward while the new line fades in from below, with reduced-motion support."
+    },
     {
       "version": "7.93.53",
       "date": "2026-12-25",

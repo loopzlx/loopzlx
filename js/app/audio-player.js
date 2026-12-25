@@ -617,12 +617,24 @@ window.CyberAudioPlayer = (function () {
                 var cur = idx >= 0 ? lines[idx] : null;
                 var nxt = lines[Math.max(0, idx + 1)];
                 prev.textContent = idx > 0 ? (lines[idx - 1].text || '♪') : '';
+                var curNode = main.querySelector('.lzx-lc-cur');
+                var oldText = curNode ? curNode.textContent : '';
+                var nextText = cur ? (cur.text || '♪') : (lines[0] ? (lines[0].text || '♪') : '');
                 main.className = 'lzx-lc-main is-line';
-                main.textContent = cur ? (cur.text || '♪') : (lines[0] ? (lines[0].text || '♪') : '');
-                /* 换行时让主歌词轻轻上浮淡入，和网易云一样不突兀 */
-                main.style.animation = 'none';
-                void main.offsetWidth;
-                main.style.animation = '';
+                main.innerHTML = '';
+                /* 旧行向上淡出，新行从下方轻轻淡入，形成交叉过渡 */
+                if (oldText && oldText !== nextText) {
+                    var ghost = document.createElement('span');
+                    ghost.className = 'lzx-lc-ghost';
+                    ghost.setAttribute('aria-hidden', 'true');
+                    ghost.textContent = oldText;
+                    main.appendChild(ghost);
+                    setTimeout(function () { if (ghost.parentNode) ghost.parentNode.removeChild(ghost); }, 380);
+                }
+                var curSpan = document.createElement('span');
+                curSpan.className = 'lzx-lc-cur';
+                curSpan.textContent = nextText;
+                main.appendChild(curSpan);
                 next.textContent = idx >= 0 ? (nxt ? (nxt.text || '♪') : '') : (lines[1] ? (lines[1].text || '♪') : '');
             }
             function refreshCenterLyrics(forceFetch) {

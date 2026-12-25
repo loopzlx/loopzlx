@@ -12,9 +12,9 @@
     "en": "Blueprint"
   },
   "update": {
-    "version": "7.93.53",
+    "version": "7.93.54",
     "date": "2026-12-25",
-    "note": "悬浮歌词改为随页面下滑与音乐条同步渐显、首屏隐藏；位置贴播放条上沿自适应，字号按屏幕宽高与设备自适应",
-    "noteEn": "Floating lyrics now fade in with the player on scroll and stay hidden at the top; position hugs the player top across devices and font size scales fluidly with viewport."
+    "note": "歌词切到下一句时增加交叉渐变：旧句向上淡出、新句从下方淡入，支持减少动效设置",
+    "noteEn": "Lyric line changes now cross-fade: the old line fades upward while the new line fades in from below, with reduced-motion support."
   }
 }
