@@ -7,6 +7,8 @@
     var API = 'https://api.github.com';
     var TK = 'lzx.blog.gh';            /* token 存储键 */
     var MAXLEN = 4000, COOLDOWN = 20;  /* 字数上限 / 两次发送间隔（秒，纯前端礼貌限制，真正的限流在 GitHub） */
+    /* 反垃圾：honeypot + 频率窗口 + 链接数上限 + 重复内容检测。都是纯前端威慑，不替代 GitHub 登录与仓库权限。 */
+    var MAX_LINKS = 3, FLOOD_MAX = 5, FLOOD_WINDOW = 10 * 60 * 1000, DUP_WINDOW = 10 * 60 * 1000;
     var t = function (k, v) { return window.BlogI18n.t(k, v); };
     var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
     var safeHtml = function (h) { return window.DOMPurify ? DOMPurify.sanitize(h, { ADD_ATTR: ['target'] }) : esc(h); };
@@ -224,6 +226,8 @@
                 '<div class="bl-cm-tabs" role="tablist"><button type="button" role="tab" class="is-on" data-tab="w">' + esc(t('c.write')) + '</button><button type="button" role="tab" data-tab="p">' + esc(t('c.preview')) + '</button><span class="bl-cm-count" id="bl-cm-cnt"></span></div>' +
                 '<textarea id="bl-cm-ta" maxlength="' + MAXLEN + '" placeholder="' + esc(t('c.ph')) + '" rows="5"></textarea>' +
                 '<div class="bl-cm-pv bl-md" id="bl-cm-pv" hidden></div>' +
+                /* honeypot：真实用户看不到也不会填，机器人批量填表时会中招；提交时发现非空就静默丢弃 */
+                '<div class="bl-hp" aria-hidden="true"><label>Website<input type="text" id="bl-cm-hp" tabindex="-1" autocomplete="off" spellcheck="false"></label></div>' +
                 '<div class="bl-cm-actions"><span class="bl-cm-hint" id="bl-cm-hint"></span><button type="button" class="bl-btn bl-btn-pri" id="bl-cm-send">' + esc(t('c.submit')) + '</button></div>';
             var ta = $('bl-cm-ta'), pv = $('bl-cm-pv'), cnt = $('bl-cm-cnt'), send = $('bl-cm-send'), hint = $('bl-cm-hint');
             ta.value = saved;
@@ -247,8 +251,30 @@
                 var body = ta.value.trim();
                 if (!body) { say(t('c.empty'), 'bad'); return; }
                 if (body.length > MAXLEN) { say(t('c.toolong', { n: MAXLEN }), 'bad'); return; }
+                var hp = $('bl-cm-hp');
+                if (hp && hp.value.trim()) {      /* honeypot 命中：假装成功，不请求 GitHub */
+                    ta.value = ''; upd(); try { localStorage.removeItem(draftKey); } catch (e) {}
+                    say(t('c.posted'), 'ok');
+                    return;
+                }
+                /* 去掉零宽字符后再做重复/链接检查，避免用不可见字符绕过 */
+                var norm = body.replace(/[\u200B-\u200D\uFEFF]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+                var links = (body.match(/https?:\/\/|www\./gi) || []).length;
+                if (links > MAX_LINKS && !(S.me && repo.split('/')[0].toLowerCase() === String(S.me.login || '').toLowerCase())) {
+                    say(t('c.spam'), 'bad'); return;
+                }
+                var now = Date.now();
+                var log = [];
+                try { log = JSON.parse(localStorage.getItem('lzx.blog.postlog') || '[]'); if (!Array.isArray(log)) log = []; } catch (e) { log = []; }
+                log = log.filter(function (x) { return typeof x === 'number' && now - x < FLOOD_WINDOW; });
+                if (log.length >= FLOOD_MAX) { say(t('c.flood'), 'bad'); return; }
+                var lastBody = null;
+                try { lastBody = JSON.parse(localStorage.getItem('lzx.blog.lastbody') || 'null'); } catch (e) { lastBody = null; }
+                var hash = 0;
+                for (var hi = 0; hi < norm.length; hi++) hash = ((hash << 5) - hash + norm.charCodeAt(hi)) | 0;
+                if (lastBody && lastBody.h === hash && now - lastBody.t < DUP_WINDOW) { say(t('c.dupe'), 'bad'); return; }
                 var last = 0; try { last = +localStorage.getItem('lzx.blog.lastpost') || 0; } catch (e) {}
-                var wait = Math.ceil(COOLDOWN - (Date.now() - last) / 1000);
+                var wait = Math.ceil(COOLDOWN - (now - last) / 1000);
                 if (wait > 0) { say(t('c.cooldown', { n: wait }), 'bad'); return; }
                 if (S.busy) return; S.busy = true; send.disabled = true; send.textContent = t('c.sending');
                 try {
@@ -257,7 +283,12 @@
                         S.issue = made.data.number; try { sessionStorage.setItem('lzx.blog.issue.' + post.slug, S.issue); } catch (e) {}
                     }
                     await gh('/repos/' + repo + '/issues/' + S.issue + '/comments', { method: 'POST', body: { body: body } });
-                    ta.value = ''; upd(); try { localStorage.removeItem(draftKey); localStorage.setItem('lzx.blog.lastpost', String(Date.now())); } catch (e) {}
+                    ta.value = ''; upd(); try {
+                        localStorage.removeItem(draftKey);
+                        localStorage.setItem('lzx.blog.lastpost', String(Date.now()));
+                        log.push(Date.now()); localStorage.setItem('lzx.blog.postlog', JSON.stringify(log.slice(-FLOOD_MAX)));
+                        localStorage.setItem('lzx.blog.lastbody', JSON.stringify({ h: hash, t: Date.now() }));
+                    } catch (e) {}
                     S.replyTo = ''; say(t('c.posted'), 'ok'); await reload();
                 } catch (e) { say(errText(e), 'bad'); if (e.kind === 'auth') { S.me = null; renderAuth(); renderEditor(); } }
                 S.busy = false; send.disabled = false; send.textContent = t('c.submit');

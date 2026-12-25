@@ -1,7 +1,13 @@
 {
-  "version": "7.93.65",
+  "version": "7.93.66",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.66",
+      "date": "2026-12-25",
+      "note": "运维与体验加固：每 6 小时线上巡检（失败自动建 Issue）、OAuth 代理来源白名单与限流加固、评论防刷与备份恢复校验、照片墙 480/960 响应式变体、首屏 LCP/CLS 性能门禁、Service Worker 更新提示与离线兜底、首页首屏收敛、页脚无 Cookie 访问统计",
+      "noteEn": "Ops & UX hardening: 6-hour uptime patrol with auto alert issues, hardened OAuth proxy (strict origin allowlist, rate limits), comment anti-spam with backup verify/restore, 480/960 responsive photo variants, LCP/CLS performance gate, Service Worker update prompt with offline fallback, tighter above-the-fold home, and cookieless footer traffic stats"
+    },
     {
       "version": "7.93.65",
       "date": "2026-12-25",

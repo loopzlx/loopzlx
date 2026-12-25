@@ -1886,18 +1886,18 @@ html.theme-paper .lzx-co-seg { flex-wrap: wrap; max-width: 100%; }
 }
 
 /* ==================== v7.26 首屏：QUICK LAUNCH + LATEST UPDATES（替换贡献墙） ==================== */
-#home .hero-launch, #home .hero-updates {
+#home .hero-launch, .hero-updates {
     position: relative; border: 1px solid var(--glass-border); border-radius: 12px;
     padding: 14px 16px 12px; overflow: hidden;
     background: color-mix(in srgb, var(--log-bg) 82%, var(--bg-base));
     box-shadow: 0 14px 34px rgba(0, 0, 0, .28);
 }
-#home .hero-updates { margin-top: 12px; }
-#home .hero-launch::before, #home .hero-updates::before {
+.hero-updates { margin-top: 12px; }
+#home .hero-launch::before, .hero-updates::before {
     content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
     background: radial-gradient(120% 100% at 100% 0%, color-mix(in srgb, var(--primary) 12%, transparent), transparent 62%);
 }
-#home .hero-launch > *, #home .hero-updates > * { position: relative; }
+#home .hero-launch > *, .hero-updates > * { position: relative; }
 
 .hl-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
 .hl-title { font-size: 10px; font-weight: 800; letter-spacing: 0.16em; color: var(--text-main); }
@@ -1947,7 +1947,7 @@ html.theme-paper .lzx-co-seg { flex-wrap: wrap; max-width: 100%; }
 .hu-foot a:hover { text-decoration: underline; }
 
 @media (max-width: 767px) {
-    #home .hero-launch, #home .hero-updates { border-radius: 12px; padding: 12px 12px 12px; }
+    #home .hero-launch, .hero-updates { border-radius: 12px; padding: 12px 12px 12px; }
     .hl-card { padding: 10px 12px 12px; }
     .hl-name { font-size: 10.5px; }
 }
@@ -4279,3 +4279,58 @@ html.theme-brutal .sponsor-gh:hover { background: #111; color: #ffd60a; }
 
 /* 旧缓存兜底：若浏览器仍缓存着带主页登录按钮的旧版 home.html 片段，直接隐藏残留按钮（不影响赞助入口） */
 #hero-gh, #hero-gh-pop { display: none !important; }
+
+/* ==================== v7.93.66 首屏收敛 ==================== */
+/* 第一眼只保留：头像 / 名字 / 一句定位 / 三个主入口。时钟与最近更新下沉为独立区块。 */
+.hero-tagline {
+    max-width: 44ch; margin: 0 0 22px;
+    font-size: 13px; line-height: 1.7; letter-spacing: .01em;
+    color: var(--text-muted);
+}
+.hero-meta-strip {
+    width: 100%; max-width: 1300px; margin: 0 auto;
+    padding: 10px 12px;
+    border-top: 1px solid var(--glass-border);
+    border-bottom: 1px solid var(--glass-border);
+    opacity: .62;
+}
+.hm-inner { display: flex; align-items: center; justify-content: space-between; gap: 8px 20px; flex-wrap: wrap; }
+.hm-link, .hm-time, .hm-date { font-family: ui-monospace, monospace; letter-spacing: .16em; text-transform: uppercase; }
+.hm-link { font-size: 9px; }
+.hm-clock { display: flex; align-items: baseline; gap: 8px; margin-left: auto; }
+.hm-time { font-size: 12px; font-weight: 700; color: var(--text-main); }
+.hm-time span { font-size: 9px; font-weight: 400; opacity: .5; }
+.hm-date { font-size: 8px; color: var(--text-muted); }
+.hm-dot { color: var(--text-muted); }
+.updates-band { width: 100%; padding: 10px 20px 0; }
+.ub-inner { max-width: 1300px; margin: 0 auto; }
+.hero-updates { margin-top: 0; }
+.hl-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 700px) {
+    .hero-tagline { font-size: 12px; margin-bottom: 16px; }
+    .hl-grid { grid-template-columns: 1fr; }
+    .updates-band { padding: 8px 16px 0; }
+    .hm-link { font-size: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .hero-tagline, .hero-meta-strip, .updates-band { animation: none !important; }
+}
+
+/* v7.93.66 页脚无 Cookie 访问统计（脚本返回前保持 hidden，不占位、不闪空） */
+.footer-stats {
+    display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 10px;
+    margin: 14px auto 0; padding-top: 12px;
+    max-width: 520px; border-top: 1px dashed color-mix(in srgb, var(--text-muted) 24%, transparent);
+    font-family: ui-monospace, monospace; font-size: 10px; letter-spacing: .08em;
+    color: var(--text-muted);
+}
+.footer-stats[hidden] { display: none; }
+.footer-stats span { display: inline-flex; align-items: baseline; gap: 5px; }
+.footer-stats b { font-weight: 800; color: var(--text-main); font-size: 11px; font-variant-numeric: tabular-nums; }
+.footer-stats em { font-style: normal; }
+.footer-stats i { font-style: normal; opacity: .5; }
+html.theme-paper .footer-stats { border-top-color: #0a0a0a; color: #0a0a0a; }
+html.theme-paper .footer-stats b { color: #0a0a0a; }
+
+/* 首屏下沉后不再硬撑满一屏，避免内容少时留下大片空白；更新区紧接在 teaser 之后 */
+#home.hero-screen { min-height: auto; }

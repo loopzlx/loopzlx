@@ -15,6 +15,7 @@
         { id: 'p26', slot: 'd', zh: '锐利进气', en: 'Sharp intake' },
         { id: 'p28', slot: 'e', zh: '灰蓝图纸', en: 'Blueprint' }
     ];
+    var W = { p19: 1097, p20: 1280, p21: 1169, p22: 1200, p23: 912, p24: 1086, p25: 1200, p26: 1400, p27: 1400, p28: 1400 };
     var HREF = 'html/photos/index.html';
 
     function isZh() { return (document.documentElement.lang || 'en').indexOf('zh') === 0; }
@@ -26,11 +27,17 @@
         var a = document.createElement('a');
         a.className = 'gal-shot g-' + item.slot;
         a.href = HREF;
-        a.innerHTML = '<img alt="" width="720" height="960">' +
+        a.innerHTML = '<img alt="" width="720" height="960" loading="' + (i === 0 ? 'eager' : 'lazy') + '" decoding="async">' +
             '<span class="gal-cap"><i></i><span></span></span>' +
             '<span class="gal-go"></span>';
         var img = a.querySelector('img');
-        img.src = 'img/photos/' + item.id + '.webp';
+        /* 主页作品墙用响应式变体：480（手机/1x）与 960（2x/大格），原图作为最大候选；带宽不会被 5 张 1400px 图吃满 */
+        var v480 = 'img/photos/' + item.id + '-480.webp';
+        var v960 = 'img/photos/' + item.id + '-960.webp';
+        var full = 'img/photos/' + item.id + '.webp';
+        img.src = v480;
+        img.srcset = v480 + ' 480w, ' + (item.id === 'p23' ? full + ' 912w' : v960 + ' 960w, ' + full + ' ' + (W[item.id] || 1400) + 'w');
+        img.sizes = item.slot === 'a' ? '(max-width: 767px) 92vw, 38vw' : (item.slot === 'd' ? '(max-width: 767px) 92vw, 52vw' : '(max-width: 767px) 46vw, 24vw');
         var cap = a.querySelector('.gal-cap');
         cap.querySelector('i').textContent = ('0' + (i + 1)).slice(-2);
         cap.querySelector('span').textContent = capText(item);

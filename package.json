@@ -1,7 +1,7 @@
 {
   "name": "loopzlx-site",
   "private": true,
-  "version": "7.93.65",
+  "version": "7.93.66",
   "description": "LOOPZLX cyber portfolio（纯静态站）。版本号以 version.json 为准。",
   "scripts": {
     "build:css": "node tools/build-tailwind.mjs",
@@ -24,7 +24,13 @@
     "build:bundles": "node tools/build-bundles.mjs",
     "release": "node tools/release.mjs",
     "test:theme": "python3 tests/theme-matrix.py",
-    "check:a11y": "python3 tools/a11y-audit.py"
+    "check:a11y": "python3 tools/a11y-audit.py",
+    "check:perf": "python3 tools/perf-audit.py",
+    "check:uptime": "python3 tools/uptime-check.py",
+    "comments:backup": "node tools/backup-comments.mjs ./comments-backup.json",
+    "comments:verify": "node tools/restore-comments.mjs ./comments-backup.json --verify",
+    "comments:restore": "node tools/restore-comments.mjs ./comments-backup.json --apply",
+    "comments:check": "node tools/restore-comments.mjs ./comments-backup.json --check"
   },
   "devDependencies": {
     "pinyin-pro": "^3.29.5",

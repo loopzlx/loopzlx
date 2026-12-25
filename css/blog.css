@@ -378,3 +378,6 @@ body.is-embedded .bl-main { padding-bottom: 86px; }
 
 /* v7.93.55：博客内嵌时底部再留出浮层「新标签页 / 关闭」按钮的高度，页脚不再被压住 */
 body.is-embedded .bl-foot { padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+
+/* 评论 honeypot：对真实用户和读屏器都隐藏，位置移出视口 */
+.bl-hp { position: absolute !important; left: -9999px !important; top: auto; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }

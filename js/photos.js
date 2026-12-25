@@ -68,8 +68,18 @@
     var HEAD_TIMEOUT = 1300, BODY_TIMEOUT = 20000;
     var MAX_FETCH = 6;                            /* 同时只放 6 个头请求：图多时一起挤，镜像反而排队超时 */
     var hostDead = [false, false, false], mirrorMiss = 0;
-    var photoUrl = {};                            /* name -> Promise<可用地址>，一次就够 */
+    var photoUrl = {};                            /* name+variant -> Promise<可用地址>，一次就够 */
     var running = 0, waiters = [];
+
+    /* 响应式变体：480 / 960 / 原图。按「显示宽度 × DPR」选最近一档；原图本身更小时直接原图，避免请求不存在的文件 */
+    function variantFor(p, cssPx) {
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        var target = Math.round((cssPx || 300) * dpr);
+        if (target <= 560) return p.rw > 480 ? '-480' : '';
+        if (target <= 1100) return p.rw > 960 ? '-960' : '';
+        return '';
+    }
+    function fileOf(p, variant) { return p.name + (variant || '') + (p.ext || '.webp'); }
 
     function slot() {
         return new Promise(function (res) {
@@ -92,10 +102,10 @@
     }
 
     /* 只在原始 raw 拿不到时才没收镜像：镜像不能用时本页不再等它，避免每张图都白等 1.6s */
-    function grabFrom(p, h) {
+    function grabFrom(p, h, variant) {
         return slot().then(function () {
             if (hostDead[h]) { release(); throw new Error('host dead'); }   /* 排队期间被判死了，轮到它就直接跳 */
-            return grab(HOSTS[h] + p.name + (p.ext || '.jpg'), HEAD_TIMEOUT, BODY_TIMEOUT);
+            return grab(HOSTS[h] + fileOf(p, variant), HEAD_TIMEOUT, BODY_TIMEOUT);
         }).then(function (b) {
             release();
             if (h === 0) mirrorMiss = 0;
@@ -107,29 +117,32 @@
         });
     }
 
-    function photoSrc(p) {
-        if (photoUrl[p.name]) return photoUrl[p.name];
+    function photoSrc(p, variant) {
+        var key = p.name + (variant || '');
+        if (photoUrl[key]) return photoUrl[key];
         var chain = null;
         if (!window.fetch || !window.URL || !URL.createObjectURL) {
-            photoUrl[p.name] = Promise.resolve(HOSTS[2] + p.name + (p.ext || '.jpg'));
-            return photoUrl[p.name];
+            photoUrl[key] = Promise.resolve(HOSTS[2] + fileOf(p, variant));
+            return photoUrl[key];
         }
         /* 判死是「用到那一刻」才判：排在队列里等着的图，轮到它时镜像已经被判死就跳过，不再白等一轮 */
         [0, 1, 2].forEach(function (h) {
-            var go = function () { return grabFrom(p, h); };
+            var go = function () { return grabFrom(p, h, variant); };
             chain = chain ? chain.catch(go) : go();
         });
         /* 三条路都断：退回站内直连（浏览器原生加载，最后一道） */
-        photoUrl[p.name] = chain.catch(function () { return HOSTS[2] + p.name + (p.ext || '.jpg'); });
-        return photoUrl[p.name];
+        photoUrl[key] = chain.catch(function () { return HOSTS[2] + fileOf(p, variant); });
+        return photoUrl[key];
     }
 
-    /* 把图挂到某个 <img> 上：同一张图只下载一次，所有副本共享 blob */
-    function paint(img, p) {
+    /* 把图挂到某个 <img> 上：同一张图同一档变体只下载一次，所有副本共享 blob */
+    function paint(img, p, variant) {
+        if (variant === undefined) variant = variantFor(p, colW || 300);
         img._p = p;
+        img._variant = variant;
         var gen = (img._srcGen || 0) + 1;
         img._srcGen = gen;
-        photoSrc(p).then(function (url) {
+        photoSrc(p, variant).then(function (url) {
             if (gen !== img._srcGen || !img.isConnected) return;
             img.src = url;
         });
@@ -235,9 +248,9 @@
         ents.forEach(function (en) {
             if (!en.isIntersecting) return;
             io.unobserve(en.target);
-            paint(en.target, en.target._p);
+            paint(en.target, en.target._p, en.target._variant);
         });
-    }, { rootMargin: '900px 0px' }) : null;
+    }, { rootMargin: '600px 0px' }) : null;
 
     function makeCard(p, lazy) {
         var btn = document.createElement('button');
@@ -252,8 +265,10 @@
         img.decoding = 'async';
         img.draggable = false;
         img._p = p;
+        var variant = variantFor(p, colW || 300);
+        img._variant = variant;
         if (lazy && io) io.observe(img);          /* 滚到附近再挂真地址 */
-        else paint(img, p);
+        else paint(img, p, variant);
         btn.appendChild(img);
         btn.addEventListener('mouseenter', function () { var vi = VIEW.indexOf(p); if (vi > -1) setCount(vi); });
         btn.addEventListener('click', function () { if (moved < 6) { var vi = VIEW.indexOf(p); if (vi > -1) openLb(vi); } });
@@ -362,7 +377,7 @@
         setTimeout(function () {
             Array.prototype.forEach.call(stage.querySelectorAll('img'), function (im) {
                 if (im.naturalWidth || !im._p || !im.getAttribute('src')) return;
-                paint(im, im._p);
+                paint(im, im._p, im._variant);
             });
         }, 6000);
 
@@ -608,7 +623,7 @@
     function openLb(i) {
         if (!(i >= 0 && i < VIEW.length)) return;
         var p = VIEW[i];
-        paint(lbImg, p);
+        paint(lbImg, p, variantFor(p, Math.min(window.innerWidth * 0.92, 1200)));
         lbCap.textContent = ('0' + (i + 1)).slice(-2) + ' / ' + VIEW.length + ' · ' + titleOf(p);
         lbImg.alt = titleOf(p);
         if (lbMeta) {

@@ -1,5 +1,5 @@
-/* LOOPZLX bundle:deferred v7.93.65 — 由 tools/build-bundles.mjs 生成，别手改。
-   源码：js/app/effects.js、js/app/preload.js、js/app/savecode.js */
+/* LOOPZLX bundle:deferred v7.93.66 — 由 tools/build-bundles.mjs 生成，别手改。
+   源码：js/app/effects.js、js/app/preload.js、js/app/savecode.js、js/app/analytics.js */
 /* ==== js/app/effects.js ==== */
 /* v5.0 站点级增强：频谱可视化 / 主题选择器 / 成就墙 / 动效开关 / PWA 注册 */
 (function () {
@@ -534,17 +534,46 @@
         if (!('serviceWorker' in navigator)) return;
         if (location.protocol === 'file:') return;
         try {
-            var hadCtl = !!navigator.serviceWorker.controller, shown = false;
-            navigator.serviceWorker.addEventListener('controllerchange', function () {
-                if (!hadCtl || shown) return; shown = true;   /* 首次安装不提示；已有旧版在控制页面时才提示 */
+            var shown = false, reg = null, lastCheck = 0;
+            function promptUpdate() {
+                if (shown || document.getElementById('lzx-update')) return;
+                if (!navigator.serviceWorker.controller) return;   /* 首次安装不提示；已有旧版在控制页面时才提示 */
+                shown = true;
                 var zh = !/^en/i.test(document.documentElement.lang || '');
                 var b = document.createElement('button'); b.type = 'button'; b.id = 'lzx-update';
                 b.textContent = zh ? '有新版本 · 点击刷新' : 'New version · tap to reload';
-                b.style.cssText = 'position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:99999;padding:10px 16px;border:1px solid var(--primary,#a78bfa);background:var(--bg-base,#0b0710);color:var(--text-main,#fff);font:600 13px/1 system-ui,sans-serif;letter-spacing:.04em;cursor:pointer;border-radius:var(--lzx-radius,10px)';
-                b.onclick = function () { location.reload(); };
+                b.setAttribute('aria-label', zh ? '有新版本，点击刷新页面' : 'New version available, reload page');
+                b.style.cssText = 'position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:99999;padding:10px 16px;border:1px solid var(--primary,#a78bfa);background:var(--bg-base,#0b0710);color:var(--text-main,#fff);font:600 13px/1 system-ui,sans-serif;letter-spacing:.04em;cursor:pointer;border-radius:var(--lzx-radius,10px);box-shadow:0 10px 30px rgba(0,0,0,.35)';
+                b.onclick = function () {
+                    /* 如果新 SW 还在 waiting，先让它接管，再刷新；否则直接刷新 */
+                    if (reg && reg.waiting) reg.waiting.postMessage({ type: 'skip-waiting' });
+                    location.reload();
+                };
                 document.body.appendChild(b);
-            });
-            navigator.serviceWorker.register('./sw.js').catch(function () {});
+            }
+            navigator.serviceWorker.addEventListener('controllerchange', promptUpdate);
+            navigator.serviceWorker.register('./sw.js').then(function (r) {
+                reg = r;
+                if (r.waiting && navigator.serviceWorker.controller) promptUpdate();
+                r.addEventListener('updatefound', function () {
+                    var w = r.installing;
+                    if (!w) return;
+                    w.addEventListener('statechange', function () {
+                        if (w.state === 'installed' && navigator.serviceWorker.controller) promptUpdate();
+                    });
+                });
+            }).catch(function () {});
+            /* 长驻页面（不刷新）每 5 分钟看一次更新：切回标签页 / 恢复联网 / 30 分钟定时都会触发 */
+            function checkUpdate(force) {
+                if (!reg || document.visibilityState === 'hidden') return;
+                var now = Date.now();
+                if (!force && now - lastCheck < 5 * 60 * 1000) return;
+                lastCheck = now;
+                reg.update().catch(function () {});
+            }
+            document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') checkUpdate(false); });
+            window.addEventListener('online', function () { checkUpdate(true); });
+            setInterval(function () { checkUpdate(false); }, 30 * 60 * 1000);
             initOfflineBadge();
         } catch (e) {}
     }
@@ -2665,4 +2694,54 @@
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
     else boot();
+})();
+;
+/* ==== js/app/analytics.js ==== */
+/* 无 Cookie 访问统计：按需、异步加载不蒜子（busuanzi）公开统计脚本，只展示「本站访问 / 独立访客」两个聚合数。
+ * - 不写 cookie，不存 localStorage 标识；脚本本身不含 cookie/localStorage 逻辑（见 tools 文档）。
+ * - 隐私开关：localStorage.setItem('lzx.stats', 'off') 后不再加载；window.LZX_ANALYTICS = false 同样跳过。
+ * - 本地预览（localhost / 127.0.0.1 / file:）不加载，避免开发时刷高计数。
+ * - 统计服务不可用 / 被拦截时，页脚统计块保持隐藏，不出现空格或报错。 */
+(function () {
+    if (window.LZX_ANALYTICS === false) return;
+    if (location.protocol === 'file:') return;
+    var host = location.hostname;
+    if (!host || host === 'localhost' || host === '127.0.0.1' || host === '[::1]') return;
+    try { if (localStorage.getItem('lzx.stats') === 'off') return; } catch (e) {}
+
+    function boot() {
+        var wrap = document.getElementById('footer-stats');
+        if (!wrap) return;
+        var timer = null;
+        function numeric(id) {
+            var el = document.getElementById(id);
+            return !!(el && /^\d+$/.test((el.textContent || '').trim()));
+        }
+        function check() {
+            if (numeric('busuanzi_value_site_pv') || numeric('busuanzi_value_site_uv')) {
+                if (wrap.hidden) wrap.hidden = false;
+                return true;
+            }
+            return false;
+        }
+        timer = setInterval(function () {
+            if (check() && timer) { clearInterval(timer); timer = null; }
+        }, 300);
+        setTimeout(function () {
+            if (timer) { clearInterval(timer); timer = null; }
+            check();
+        }, 9000);
+        var s = document.createElement('script');
+        s.src = 'https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js';
+        s.async = true;
+        s.referrerPolicy = 'no-referrer';
+        s.onerror = function () {
+            if (timer) { clearInterval(timer); timer = null; }
+            wrap.hidden = true;
+        };
+        document.head.appendChild(s);
+    }
+
+    if (document.readyState === 'complete') boot();
+    else window.addEventListener('load', boot, { once: true });
 })();

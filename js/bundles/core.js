@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:core v7.93.65 — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:core v7.93.66 — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/achievements.js、js/app/site-nav.js、js/app/oauth.js、js/app/audio-player.js、js/app/main.js、js/app/gallery.js、js/app/cmdk.js */
 /* ==== js/app/achievements.js ==== */
 /* achievements.js —— 跨模块成就系统
@@ -2304,6 +2304,9 @@ window.CyberAudioPlayer = (function () {
         sponsor_wechat: ['微信赞助', 'WeChat Pay'],
         sponsor_scan: ['微信扫码赞助，感谢支持。', 'Scan with WeChat to support. Thank you.'],
         sponsor_github: ['GitHub Sponsors', 'GitHub Sponsors'],
+        hero_tagline: ['在浏览器里造工具、游戏和一点小宇宙。', 'Tools, games & small universes, built in the browser.'],
+        stat_site_pv: ['本站访问', 'site views'],
+        stat_site_uv: ['独立访客', 'visitors'],
         straight_in_no_scroll: ['免翻 · 直接进', 'straight in · no scroll'],
         osu_celeste: ['osu! · 蔚蓝 · 街机', 'osu! · Celeste · arcade'],
         '77_techs_frames': ['77 项技巧 · 帧数 · 源码', '77 techs · frames · source'],
@@ -4221,6 +4224,7 @@ window.CyberAudioPlayer = (function () {
         { id: 'p26', slot: 'd', zh: '锐利进气', en: 'Sharp intake' },
         { id: 'p28', slot: 'e', zh: '灰蓝图纸', en: 'Blueprint' }
     ];
+    var W = { p19: 1097, p20: 1280, p21: 1169, p22: 1200, p23: 912, p24: 1086, p25: 1200, p26: 1400, p27: 1400, p28: 1400 };
     var HREF = 'html/photos/index.html';
 
     function isZh() { return (document.documentElement.lang || 'en').indexOf('zh') === 0; }
@@ -4232,11 +4236,17 @@ window.CyberAudioPlayer = (function () {
         var a = document.createElement('a');
         a.className = 'gal-shot g-' + item.slot;
         a.href = HREF;
-        a.innerHTML = '<img alt="" width="720" height="960">' +
+        a.innerHTML = '<img alt="" width="720" height="960" loading="' + (i === 0 ? 'eager' : 'lazy') + '" decoding="async">' +
             '<span class="gal-cap"><i></i><span></span></span>' +
             '<span class="gal-go"></span>';
         var img = a.querySelector('img');
-        img.src = 'img/photos/' + item.id + '.webp';
+        /* 主页作品墙用响应式变体：480（手机/1x）与 960（2x/大格），原图作为最大候选；带宽不会被 5 张 1400px 图吃满 */
+        var v480 = 'img/photos/' + item.id + '-480.webp';
+        var v960 = 'img/photos/' + item.id + '-960.webp';
+        var full = 'img/photos/' + item.id + '.webp';
+        img.src = v480;
+        img.srcset = v480 + ' 480w, ' + (item.id === 'p23' ? full + ' 912w' : v960 + ' 960w, ' + full + ' ' + (W[item.id] || 1400) + 'w');
+        img.sizes = item.slot === 'a' ? '(max-width: 767px) 92vw, 38vw' : (item.slot === 'd' ? '(max-width: 767px) 92vw, 52vw' : '(max-width: 767px) 46vw, 24vw');
         var cap = a.querySelector('.gal-cap');
         cap.querySelector('i').textContent = ('0' + (i + 1)).slice(-2);
         cap.querySelector('span').textContent = capText(item);

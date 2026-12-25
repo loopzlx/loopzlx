@@ -531,17 +531,46 @@
         if (!('serviceWorker' in navigator)) return;
         if (location.protocol === 'file:') return;
         try {
-            var hadCtl = !!navigator.serviceWorker.controller, shown = false;
-            navigator.serviceWorker.addEventListener('controllerchange', function () {
-                if (!hadCtl || shown) return; shown = true;   /* 首次安装不提示；已有旧版在控制页面时才提示 */
+            var shown = false, reg = null, lastCheck = 0;
+            function promptUpdate() {
+                if (shown || document.getElementById('lzx-update')) return;
+                if (!navigator.serviceWorker.controller) return;   /* 首次安装不提示；已有旧版在控制页面时才提示 */
+                shown = true;
                 var zh = !/^en/i.test(document.documentElement.lang || '');
                 var b = document.createElement('button'); b.type = 'button'; b.id = 'lzx-update';
                 b.textContent = zh ? '有新版本 · 点击刷新' : 'New version · tap to reload';
-                b.style.cssText = 'position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:99999;padding:10px 16px;border:1px solid var(--primary,#a78bfa);background:var(--bg-base,#0b0710);color:var(--text-main,#fff);font:600 13px/1 system-ui,sans-serif;letter-spacing:.04em;cursor:pointer;border-radius:var(--lzx-radius,10px)';
-                b.onclick = function () { location.reload(); };
+                b.setAttribute('aria-label', zh ? '有新版本，点击刷新页面' : 'New version available, reload page');
+                b.style.cssText = 'position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:99999;padding:10px 16px;border:1px solid var(--primary,#a78bfa);background:var(--bg-base,#0b0710);color:var(--text-main,#fff);font:600 13px/1 system-ui,sans-serif;letter-spacing:.04em;cursor:pointer;border-radius:var(--lzx-radius,10px);box-shadow:0 10px 30px rgba(0,0,0,.35)';
+                b.onclick = function () {
+                    /* 如果新 SW 还在 waiting，先让它接管，再刷新；否则直接刷新 */
+                    if (reg && reg.waiting) reg.waiting.postMessage({ type: 'skip-waiting' });
+                    location.reload();
+                };
                 document.body.appendChild(b);
-            });
-            navigator.serviceWorker.register('./sw.js').catch(function () {});
+            }
+            navigator.serviceWorker.addEventListener('controllerchange', promptUpdate);
+            navigator.serviceWorker.register('./sw.js').then(function (r) {
+                reg = r;
+                if (r.waiting && navigator.serviceWorker.controller) promptUpdate();
+                r.addEventListener('updatefound', function () {
+                    var w = r.installing;
+                    if (!w) return;
+                    w.addEventListener('statechange', function () {
+                        if (w.state === 'installed' && navigator.serviceWorker.controller) promptUpdate();
+                    });
+                });
+            }).catch(function () {});
+            /* 长驻页面（不刷新）每 5 分钟看一次更新：切回标签页 / 恢复联网 / 30 分钟定时都会触发 */
+            function checkUpdate(force) {
+                if (!reg || document.visibilityState === 'hidden') return;
+                var now = Date.now();
+                if (!force && now - lastCheck < 5 * 60 * 1000) return;
+                lastCheck = now;
+                reg.update().catch(function () {});
+            }
+            document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') checkUpdate(false); });
+            window.addEventListener('online', function () { checkUpdate(true); });
+            setInterval(function () { checkUpdate(false); }, 30 * 60 * 1000);
             initOfflineBadge();
         } catch (e) {}
     }

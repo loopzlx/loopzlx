@@ -4,7 +4,7 @@
  *   lzx-assets    图片、字体、图标      —— 跨版本保留
  *   lzx-media     音频、WASM、大体积资源 —— 跨版本保留，按条数封顶，先进先出
  */
-var CACHE = 'lzx-v7.93.65';
+var CACHE = 'lzx-v7.93.66';
 var CORE = [
   "./",
   "./admin.html",
@@ -157,10 +157,27 @@ var CORE = [
   "./img/celeste/terrain-tower.png",
   "./img/osu/mode-catch.jpg",
   "./img/osu/mode-mania.jpg",
+  "./img/photos/p19-480.webp",
+  "./img/photos/p19-960.webp",
   "./img/photos/p19.webp",
+  "./img/photos/p20-480.webp",
+  "./img/photos/p21-480.webp",
+  "./img/photos/p22-480.webp",
+  "./img/photos/p22-960.webp",
+  "./img/photos/p23-480.webp",
   "./img/photos/p23.webp",
+  "./img/photos/p24-480.webp",
+  "./img/photos/p24-960.webp",
   "./img/photos/p24.webp",
+  "./img/photos/p25-480.webp",
+  "./img/photos/p25-960.webp",
+  "./img/photos/p26-480.webp",
+  "./img/photos/p26-960.webp",
+  "./img/photos/p27-480.webp",
+  "./img/photos/p27-960.webp",
   "./img/photos/p27.webp",
+  "./img/photos/p28-480.webp",
+  "./img/photos/p28-960.webp",
   "./img/photos/p28.webp",
   "./img/projects/celeste-layer-brutal.svg",
   "./img/projects/celeste-layer-cyber.svg",
@@ -196,6 +213,7 @@ var CORE = [
   "./js/about/about.js",
   "./js/admin.js",
   "./js/app/adaptive.js",
+  "./js/app/analytics.js",
   "./js/app/gallery.js",
   "./js/app/preload.js",
   "./js/app/qr.js",
@@ -304,6 +322,7 @@ self.addEventListener('message', function (e) {
     });
     if (e.waitUntil) e.waitUntil(job);
   }
+  if (d.type === 'skip-waiting') { self.skipWaiting(); }
   if (d.type === 'wiki-clear') {
     var del = caches.delete(WIKI).then(function () { if (port) port.postMessage({ ok: true, n: 0 }); });
     if (e.waitUntil) e.waitUntil(del);
@@ -329,7 +348,7 @@ self.addEventListener('fetch', function (e) {
   /* ?v= 只是破缓存用：离线匹配时忽略查询串，否则带版本号的请求永远命不中预缓存 */
   var MATCH = { ignoreSearch: true };
   var path = url.pathname;
-  var isCode = /\.(html|js|css|json|md)$/.test(path) || path.slice(-1) === '/';
+  var isCode = req.mode === 'navigate' || /\.(html|js|css|json|md)$/.test(path) || path.slice(-1) === '/';
   var isMedia = /\.(m4a|mp3|wav|ogg|opus|flac|wasm|mp4|webm)$/i.test(path);
   var store = isMedia ? MEDIA : ASSET;
 

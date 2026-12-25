@@ -1,50 +1,59 @@
-# loopzlx-oauth · Vercel 版（多域名白名单）
+# loopzlx-oauth · Vercel 版（多域名白名单 + 基础加固）
 
-替换 Vercel 项目 `loopzlx-oauth` 里的 `api/login.js` 和 `api/callback.js` 即可，前端 `js/app/oauth.js`、`config.json` 都不用动。
+生产项目 `loopzlx-oauth`（`https://loopzlx-oauth.vercel.app`）的源码副本。改这里之后，同步到 `loopzlx/loopzlx-oauth` 仓库的 `api/` 会自动触发 Vercel 部署；前端 `js/app/oauth.js`、`blog/data/config.json` 不用动。
 
-## 它解决什么
+## 端点
 
-旧版只认一个域名，`postMessage` 的目标写死，所以只有 `https://loopzlx.vercel.app` 能登录，预览域名 / localhost 只掉回 Token。
-新版把「允许的站点域名」放进环境变量，`/api/login` 接收前端传的 `?origin=`，白名单内就记进 `lzx_site` cookie，回调时按这个 cookie 决定 `postMessage` 的目标。
+| 路径 | 作用 |
+|---|---|
+| `GET /api/login?client_id=…&origin=…` | 校验 client_id 与来源白名单，写 `lzx_state` / `lzx_site` cookie，302 去 GitHub |
+| `GET /api/callback?code=…&state=…` | 校验 state 与来源，用 code 换 token，把 token `postMessage` 给白名单里的那个域名后关窗 |
+
+## 安全策略
+
+- **来源白名单**：`?origin=` 必须在 `SITE_ORIGIN` 里，不在白名单直接 `403 origin not allowed`（不再静默回退到首个域名）。浏览器带 `Referer` 时同样校验 Referer 来源。
+- **state 校验**：`/api/callback` 要求 URL 的 `state` 与 HttpOnly `lzx_state` cookie 一致；失败返回 400，并回传 `{ error }` 给前端。
+- **postMessage 目标**：只从白名单取值；通配符（如 `https://*.vercel.app`）只匹配单层子域。
+- **限流**：单实例内存限流（`/login` 每 IP 20 次/分钟，`/callback` 30 次/分钟），超限返回 429 + `Retry-After`。Vercel 多实例下为近似值，不是强一致的网关限流。
+- **Token 不落日志**：`console.log` 只记录 state 是否通过、站点、是否有 token，不打印 token 本身。
+- **响应头**：`Cache-Control: no-store`、`X-Content-Type-Options: nosniff`、`X-Frame-Options: DENY`、`Referrer-Policy: no-referrer`；回调页带 CSP（只允许内联脚本）。
 
 ## 部署
 
-1. 覆盖仓库里的 `api/login.js`、`api/callback.js`（本目录 `api/` 下两个文件）。
+1. 把本目录 `api/login.js`、`api/callback.js` 同步到 `loopzlx/loopzlx-oauth` 仓库并推送（Vercel 自动部署）。
 2. Vercel → 项目 → Settings → Environment Variables：
 
 | 变量 | 值 | 说明 |
 |---|---|---|
 | `GITHUB_CLIENT_ID` | `Ov23liBhopuAUnpJa6hW` | 公开，可留明文 |
 | `GITHUB_CLIENT_SECRET` | 你的 secret | 只放这里，别写进代码 |
-| `SITE_ORIGIN` | `https://loopzlx.vercel.app,https://你的预览域名` | 英文逗号分隔，不带路径、不带结尾 `/` |
-| `OAUTH_BASE` | `https://loopzlx-oauth.vercel.app` | 可选。拼 `redirect_uri` 用；写死它，预览域名点登录也能回到同一个回调 |
+| `SITE_ORIGIN` | `https://loopzlx.vercel.app,https://loopzlx.github.io,https://*.vercel.app,http://localhost:8770` | 英文逗号分隔，不带路径、不带结尾 `/`；按实际需要的来源保留，不要放 `*` 泛域名以外的宽泛通配 |
+| `OAUTH_BASE` | `https://loopzlx-oauth.vercel.app` | 拼 `redirect_uri` 用；写死它，预览域名点登录也能回到同一个回调 |
 
-3. Redeploy（推仓库会自动触发）。
-4. GitHub → Settings → Developer settings → OAuth Apps → 你的 App，Authorization callback URL 保持
-   `https://loopzlx-oauth.vercel.app/api/callback`，不用改。
-
-## 以后加域名
-
-只改 `SITE_ORIGIN`，加一个逗号分隔的地址，重新部署即可。前端不用改，GitHub 回调也不用改。
+3. GitHub → Settings → Developer settings → OAuth Apps → 该 App 的 Authorization callback URL 保持 `https://loopzlx-oauth.vercel.app/api/callback`。
+4. 密钥 / Token 轮换：若曾把 Client Secret 贴到聊天或日志里，去 GitHub OAuth App 重新生成并只更新 Vercel 环境变量，然后 Redeploy。
 
 ## 验证
 
 ```bash
-# 白名单内的域名 → 302 到 GitHub，且 cookie 里是它
+# 白名单内 → 302 到 GitHub，cookie 里是它
 curl -si "https://loopzlx-oauth.vercel.app/api/login?client_id=Ov23liBhopuAUnpJa6hW&origin=https://loopzlx.vercel.app" | grep -iE "^(HTTP|location|set-cookie)"
 
-# 非白名单 → 退回 SITE_ORIGIN 的第一个
-curl -si "https://loopzlx-oauth.vercel.app/api/login?client_id=Ov23liBhopuAUnpJa6hW&origin=https://evil.example" | grep -i set-cookie
+# 非白名单 → 期望 403 origin not allowed
+curl -si "https://loopzlx-oauth.vercel.app/api/login?client_id=Ov23liBhopuAUnpJa6hW&origin=https://evil.example" | head -1
 
-# state 不对 → 400 state mismatch
+# state 不对 → 期望 400，页面回传 error: state
 curl -si "https://loopzlx-oauth.vercel.app/api/callback?state=x&code=y" | head -1
+
+# 限流 → 连续请求 25 次后出现 429
+for i in $(seq 1 25); do curl -s -o /dev/null -w "%{http_code}\n" "https://loopzlx-oauth.vercel.app/api/login?client_id=Ov23liBhopuAUnpJa6hW&origin=https://evil.example"; done | sort | uniq -c
 ```
 
-浏览器侧：主域名和预览域名各点一次「用 GitHub 登录」，两次都应该弹出授权页并在结束后自动关窗、拿到 token。
+## 本地自测
+
+`api/login.js` 与 `callback.js` 是纯 CommonJS 函数，可在本地用 mock `req/res` 直接跑（见 `tests/92-maintenance.py` 或临时 node 脚本）。
 
 ## 注意
 
-- 如果那个仓库的 `package.json` 写了 `"type": "module"`，CommonJS 的 `require` 会报错。两种改法：把两个文件的后缀改成 `.cjs`（Vercel 认），或者把 `module.exports = async (req,res)=>` 换成 `export default async function handler(req,res)`，`require` 换成 `import`。
-- `api/views.js`（文章阅读数代理）不在这次改动范围内，别覆盖。
-- OAuth App 申请的是 `public_repo`，权限比 fine-grained Token 宽；只是登录留言/评论够用，在意的话继续用 Token 登录。
-- `api/callback.js` 会多传一个 `redirect_uri` 给 GitHub 换 token，这个必须和授权时一致，否则 GitHub 返回 `redirect_uri_mismatch`。
+- 申请的 scope 是 `public_repo`，比 fine-grained Token 宽；普通登录评论/留言够用，在意权限的用户仍可继续用个人 fine-grained Token 登录。
+- 若仓库里加了 `package.json` 且写了 `"type": "module"`，把两个文件改成 `.cjs`，或把 `module.exports` 换成 `export default async function handler`，`require` 换成 `import`。

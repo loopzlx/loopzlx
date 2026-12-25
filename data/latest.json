@@ -1,6 +1,12 @@
 {
-  "version": "7.93.65",
+  "version": "7.93.66",
   "items": [
+    {
+      "version": "7.93.66",
+      "date": "2026-12-25",
+      "note": "运维与体验加固：每 6 小时线上巡检（失败自动建 Issue）、OAuth 代理来源白名单与限流加固、评论防刷与备份恢复校验、照片墙 480/960 响应式变体、首屏 LCP/CLS 性能门禁、Service Worker 更新提示与离线兜底、首页首屏收敛、页脚无 Cookie 访问统计",
+      "noteEn": "Ops & UX hardening: 6-hour uptime patrol with auto alert issues, hardened OAuth proxy (strict origin allowlist, rate limits), comment anti-spam with backup verify/restore, 480/960 responsive photo variants, LCP/CLS performance gate, Service Worker update prompt with offline fallback, tighter above-the-fold home, and cookieless footer traffic stats"
+    },
     {
       "version": "7.93.65",
       "date": "2026-12-25",
@@ -12,12 +18,6 @@
       "date": "2026-12-25",
       "note": "删除 GitHub 排行榜：移除 GameHub 的 RANK 卡片与榜单页、osu 曲目详情 RANK、成绩自动上报与控制台同步；控制台保留 GitHub 登录，评论区、留言板与后台继续共用登录态；已删除评论仓库的 3 条排行榜 Issues 和 leaderboard 标签",
       "noteEn": "Remove the GitHub leaderboard: dropped the GameHub RANK card and board view, the RANK panel in osu! beatmap details, score auto-reporting and console sync; GitHub sign-in stays in the console and remains shared by comments, guestbook and admin; deleted the 3 leaderboard issues and the leaderboard label from the comments repo"
-    },
-    {
-      "version": "7.93.62",
-      "date": "2026-12-25",
-      "note": "修正 QuickLaunch 卡片描述：GameHub 补充街机合集、Celeste Wiki 补充源码、Tools 改为 12 个纯本地工具（去掉误写的亚像素与存档编辑）",
-      "noteEn": "Correct QuickLaunch card descriptions: GameHub now notes its arcade collection, Celeste Wiki notes source excerpts, and Tools reads 12 on-device tools instead of the mistaken subpixel / save editor"
     }
   ]
 }

@@ -1,5 +1,5 @@
 {
- "generated": "7.93.65",
+ "generated": "7.93.66",
  "modules": {
   "osu": {
    "files": [
@@ -119,19 +119,38 @@
    "files": [
     "css/photos.css",
     "html/photos/index.html",
+    "img/photos/p19-480.webp",
+    "img/photos/p19-960.webp",
     "img/photos/p19.webp",
+    "img/photos/p20-480.webp",
+    "img/photos/p21-480.webp",
+    "img/photos/p22-480.webp",
+    "img/photos/p22-960.webp",
+    "img/photos/p23-480.webp",
     "img/photos/p23.webp",
+    "img/photos/p24-480.webp",
+    "img/photos/p24-960.webp",
     "img/photos/p24.webp",
+    "img/photos/p25-480.webp",
+    "img/photos/p25-960.webp",
+    "img/photos/p26-480.webp",
+    "img/photos/p26-960.webp",
+    "img/photos/p27-480.webp",
+    "img/photos/p27-960.webp",
     "img/photos/p27.webp",
+    "img/photos/p28-480.webp",
+    "img/photos/p28-960.webp",
     "img/photos/p28.webp",
     "js/photos.js",
+    "img/photos/p20-960.webp",
     "img/photos/p20.webp",
+    "img/photos/p21-960.webp",
     "img/photos/p21.webp",
     "img/photos/p22.webp",
     "img/photos/p25.webp",
     "img/photos/p26.webp"
    ],
-   "bytes": 1185704
+   "bytes": 2167497
   },
   "blog": {
    "files": [
@@ -154,7 +173,7 @@
     "js/vendor/purify.min.js",
     "js/vendor/highlight.min.js"
    ],
-   "bytes": 377672
+   "bytes": 387543
   },
   "wiki": {
    "files": [

@@ -40,6 +40,7 @@ self.addEventListener('message', function (e) {
     });
     if (e.waitUntil) e.waitUntil(job);
   }
+  if (d.type === 'skip-waiting') { self.skipWaiting(); }
   if (d.type === 'wiki-clear') {
     var del = caches.delete(WIKI).then(function () { if (port) port.postMessage({ ok: true, n: 0 }); });
     if (e.waitUntil) e.waitUntil(del);
@@ -65,7 +66,7 @@ self.addEventListener('fetch', function (e) {
   /* ?v= 只是破缓存用：离线匹配时忽略查询串，否则带版本号的请求永远命不中预缓存 */
   var MATCH = { ignoreSearch: true };
   var path = url.pathname;
-  var isCode = /\.(html|js|css|json|md)$/.test(path) || path.slice(-1) === '/';
+  var isCode = req.mode === 'navigate' || /\.(html|js|css|json|md)$/.test(path) || path.slice(-1) === '/';
   var isMedia = /\.(m4a|mp3|wav|ogg|opus|flac|wasm|mp4|webm)$/i.test(path);
   var store = isMedia ? MEDIA : ASSET;
 
