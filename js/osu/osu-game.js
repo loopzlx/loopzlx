@@ -229,7 +229,7 @@ var OSU = window.Osu = window.Osu || {};
       OSU.sb.load({ sprites: sbSprites }, (it && it.sbUrls) || null);
     }
     S.view = 'play';
-    OSU.ui.showView('play');
+    if (OSU.ui && OSU.ui.showView) OSU.ui.showView('play');   /* 极慢设备上 ui 模块可能还没挂上，别让开局整场抛错 */
     /* 站内的成就提示条会盖住右上角分数，进局内先收掉 */
     if (window.LZXAch && window.LZXAch.hideAll) { try { window.LZXAch.hideAll(); } catch (e) {} }
     OSU.game.resize();

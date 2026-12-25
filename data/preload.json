@@ -1,5 +1,5 @@
 {
- "generated": "7.93.69",
+ "generated": "7.93.70",
  "modules": {
   "osu": {
    "files": [
@@ -30,7 +30,7 @@
     "img/osu/mode-taiko.jpg",
     "js/osu/osu-ui.js"
    ],
-   "bytes": 1313507
+   "bytes": 1313617
   },
   "gamehub": {
    "files": [

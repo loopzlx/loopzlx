@@ -1,7 +1,14 @@
 {
-  "version": "7.93.69",
+  "version": "7.93.70",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.70",
+      "date": "2026-12-25",
+      "note": "修复并发跑测试时的偶发失败：判读视图用例等 OSU.ui 就绪后再开局（osu-game.start 对未挂载的 ui 做兜底）",
+      "noteEn": "Fix a flaky regression under parallel runs: judge-view test now waits for OSU.ui before starting; osu-game.start guards a missing ui module",
+      "internal": true
+    },
     {
       "version": "7.93.69",
       "date": "2026-12-25",

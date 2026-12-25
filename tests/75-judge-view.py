@@ -55,7 +55,8 @@ async def main():
 
         # --- std 判定 ---
         await pg.evaluate("() => window.OsuWarp.open()")
-        await pg.wait_for_function("() => window.OSU && OSU.game && OSU.S", timeout=45000)
+        # start() 里要用 OSU.ui.showView / OSU.bm / OSU.modes，等这些都到齐再开局，避免并发跑测试时抢在模块加载前
+        await pg.wait_for_function("() => window.OSU && OSU.game && OSU.S && OSU.ui && OSU.ui.showView && OSU.bm && OSU.modes", timeout=45000)
         r = await pg.evaluate("""() => {
             OSU.game.start(OSU.bm.demoChart('std'), 'std');
             OSU.addHit('PERFECT', 0, 0); OSU.addHit('GREAT', 0, 0);
