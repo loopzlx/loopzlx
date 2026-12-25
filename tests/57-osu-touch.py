@@ -40,6 +40,14 @@ async def main():
             await pg.wait_for_function("()=>{const c=document.getElementById('osu-cv');return c.getBoundingClientRect().width>100}", timeout=15000)
             await pg.wait_for_timeout(900)
 
+        async def wait_state(expr, timeout=4000):
+            """触屏状态给一点收敛时间：CI 上多进程并发跑测试时，CDP 触屏事件的落点会晚几十毫秒。"""
+            try:
+                await pg.wait_for_function(expr, timeout=timeout)
+                return True
+            except Exception:
+                return False
+
         # ---------- mania：两根手指按不同列 ----------
         await start("mania")
         cv = await canvas_rect()
@@ -52,14 +60,15 @@ async def main():
         await pg.wait_for_timeout(60)
         await touch("touchStart", [{"x": x1, "y": y, "id": 1}, {"x": x2, "y": y, "id": 2}])
         await pg.wait_for_timeout(120)
-        held = await pg.evaluate("()=>Object.assign({}, Osu.S.held)")
-        print("mania cols", cols, "held", held)
         c1 = int(0.28 * cols)
         c2 = int(0.78 * cols)
+        await wait_state(f"()=>Osu.S.held['{c1}']===true && Osu.S.held['{c2}']===true")
+        held = await pg.evaluate("()=>Object.assign({}, Osu.S.held)")
+        print("mania cols", cols, "held", held)
         assert held.get(str(c1)) is True, f"第一指没按到第 {c1} 列：{held}"
         assert held.get(str(c2)) is True, f"第二指没按到第 {c2} 列（还是只按第 0 列？）：{held}"
         await touch("touchEnd", [])
-        await pg.wait_for_timeout(150)
+        await wait_state("()=>!Object.values(Object.assign({},Osu.S.held)).some(Boolean)")
         held = await pg.evaluate("()=>Object.assign({}, Osu.S.held)")
         assert not any(held.values()), f"抬手后有键卡住：{held}"
         await pg.evaluate("()=>Osu.game.quit()")
@@ -75,12 +84,13 @@ async def main():
         await touch("touchStart", [{"x": cv["x"] + cv["w"] * 0.12, "y": cy, "id": 5},
                                    {"x": cx + 20, "y": cy, "id": 6}])
         await pg.wait_for_timeout(120)
+        await wait_state("()=>Osu.S.held['1']===true && Osu.S.held['2']===true")
         held = await pg.evaluate("()=>Object.assign({}, Osu.S.held)")
         print("taiko held", held)
         assert held.get("1") is True, f"左侧 ka 没按下：{held}"
         assert held.get("2") is True, f"中间 don 没按下：{held}"
         await touch("touchEnd", [])
-        await pg.wait_for_timeout(150)
+        await wait_state("()=>!Object.values(Object.assign({},Osu.S.held)).some(Boolean)")
         held = await pg.evaluate("()=>Object.assign({}, Osu.S.held)")
         assert not any(held.values()), f"taiko 抬手卡键：{held}"
         await pg.evaluate("()=>Osu.game.quit()")
@@ -93,12 +103,13 @@ async def main():
         await pg.wait_for_timeout(60)
         await touch("touchStart", [{"x": cx - 60, "y": cy, "id": 7}, {"x": cx + 60, "y": cy, "id": 8}])
         await pg.wait_for_timeout(120)
+        await wait_state("()=>(Osu.touch.map.touches||[]).length===2 && Osu.S.cursor.down===true")
         st = await pg.evaluate("()=>({n:(Osu.touch.map.touches||[]).length, owner: !!Osu.touch.map.owner, down: Osu.S.cursor.down})")
         print("std state", st)
         assert st["n"] == 2, f"std 应跟踪 2 个触点：{st}"
         assert st["down"] is True, "std 有触点按着时光标应处于按下状态"
         await touch("touchEnd", [])
-        await pg.wait_for_timeout(200)
+        await wait_state("()=>(Osu.touch.map.touches||[]).length===0 && Osu.S.cursor.down===false")
         st = await pg.evaluate("()=>({n:(Osu.touch.map.touches||[]).length, down: Osu.S.cursor.down})")
         assert st["n"] == 0 and st["down"] is False, f"std 抬手未复位：{st}"
 

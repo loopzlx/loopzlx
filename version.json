@@ -1,7 +1,14 @@
 {
-  "version": "7.93.72",
+  "version": "7.93.73",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.73",
+      "date": "2026-12-25",
+      "note": "触屏多指用例改成等状态收敛再断言（并发跑时的偶发误报）",
+      "noteEn": "Touch multi-finger test now waits for state convergence before asserting (fixes flaky parallel runs)",
+      "internal": true
+    },
     {
       "version": "7.93.72",
       "date": "2026-12-25",
