@@ -12,9 +12,9 @@
     "en": "Blueprint"
   },
   "update": {
-    "version": "7.93.60",
+    "version": "7.93.61",
     "date": "2026-12-25",
-    "note": "修复主页 GitHub 登录按钮残留：首页片段改为带版本号并禁用强缓存，Service Worker 的代码请求强制向服务器校验，另加旧缓存兜底隐藏；后续发版不再出现旧首页片段缓存",
-    "noteEn": "Fix the lingering home GitHub sign-in button: the home fragment is now fetched with a version query and no-cache, the Service Worker revalidates code requests, and stale cached fragments defensively hide the removed button"
+    "note": "Service Worker 的 HTML / JS / CSS / JSON 请求改为每次向服务器校验，发版后不再命中旧代码缓存",
+    "noteEn": "Service Worker now revalidates HTML / JS / CSS / JSON with the server on every request, so new releases never stick on cached code"
   }
 }

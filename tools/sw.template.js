@@ -72,7 +72,7 @@ self.addEventListener('fetch', function (e) {
   if (isCode) {
     /* 代码走网络优先，断网回落缓存 —— 改代码能立刻生效 */
     e.respondWith(
-      fetch(req).then(function (res) {
+      fetch(req, { cache: 'no-cache' }).then(function (res) {
         if (res && res.ok) { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(req, copy); }); }
         return res;
       }).catch(function () {

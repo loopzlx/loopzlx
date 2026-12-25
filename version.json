@@ -1,7 +1,13 @@
 {
-  "version": "7.93.60",
+  "version": "7.93.61",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.61",
+      "date": "2026-12-25",
+      "note": "Service Worker 的 HTML / JS / CSS / JSON 请求改为每次向服务器校验，发版后不再命中旧代码缓存",
+      "noteEn": "Service Worker now revalidates HTML / JS / CSS / JSON with the server on every request, so new releases never stick on cached code"
+    },
     {
       "version": "7.93.60",
       "date": "2026-12-25",

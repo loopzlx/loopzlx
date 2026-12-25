@@ -4,7 +4,7 @@
  *   lzx-assets    图片、字体、图标      —— 跨版本保留
  *   lzx-media     音频、WASM、大体积资源 —— 跨版本保留，按条数封顶，先进先出
  */
-var CACHE = 'lzx-v7.93.60';
+var CACHE = 'lzx-v7.93.61';
 var CORE = [
   "./",
   "./admin.html",
@@ -337,7 +337,7 @@ self.addEventListener('fetch', function (e) {
   if (isCode) {
     /* 代码走网络优先，断网回落缓存 —— 改代码能立刻生效 */
     e.respondWith(
-      fetch(req).then(function (res) {
+      fetch(req, { cache: 'no-cache' }).then(function (res) {
         if (res && res.ok) { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(req, copy); }); }
         return res;
       }).catch(function () {
