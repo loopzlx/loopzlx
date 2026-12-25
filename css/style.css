@@ -4290,3 +4290,38 @@ html.theme-brutal .sponsor-gh:hover { background: #111; color: #ffd60a; }
 @media (max-width: 480px) { .footer-stats { margin-top: 12px; font-size: 9px; } }
 html.theme-paper .footer-stats { color: #0a0a0a; }
 html.theme-paper .footer-stats b { color: #0a0a0a; }
+
+/* ===== v7.93.75 歌单面板手机端适配 ===== */
+/* 关闭键改成真按钮：图标字号钉死 + 关掉系统字体放大，避免手机上 ✕ 被撑成一大块 */
+.playlist-header { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+.playlist-header > span:first-child { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.playlist-head-acts { flex: 0 0 auto; }
+#close-playlist { border: 0; background: none; padding: 0; margin: 0; font: inherit; letter-spacing: 0; color: var(--text-muted); }
+#close-playlist .pl-x { display: block; font-size: 15px; line-height: 1; }
+.playlist-head-acts .pl-fav-btn i { font-size: 12px; line-height: 1; }
+
+@media (max-width: 640px) {
+  .playlist-panel { width: calc(100vw - 20px); max-width: none; height: min(64vh, 500px); max-height: min(64vh, 500px); border-radius: 12px; }
+  .playlist-header { padding: 9px 12px; align-items: center; letter-spacing: .1em; }
+  .playlist-head-acts { gap: 2px; }
+  #fav-btn, #close-playlist { width: 34px; height: 34px; }
+  .playlist-scroll-area::-webkit-scrollbar { width: 3px; }
+  .playlist-scroll-area::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .16); }
+  html.theme-paper .playlist-scroll-area::-webkit-scrollbar-thumb,
+  html.theme-brutal .playlist-scroll-area::-webkit-scrollbar-thumb { background: rgba(10, 10, 10, .18); }
+  .audio-player { scrollbar-width: thin; }
+  .audio-player-wrapper { bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (max-width: 380px) {
+  .pl-tab { font-size: 9.5px; letter-spacing: 0; padding: 9px 2px !important; }
+  #fav-btn, #close-playlist { width: 32px; height: 32px; }
+  /* 320/360 这种窄屏：上一首/下一首让位给歌名，否则标题会被挤成 0 宽 */
+  #prev-btn, #next-btn { display: none !important; }
+  .playlist-header { font-size: 9.5px; }
+}
+
+/* 触屏没有 hover：点一下播放条不要把整条边框点亮成紫色（手机上 hover 会粘住） */
+@media (hover: none) {
+  .audio-player:hover { border-color: var(--pl-line) !important; }
+  html.theme-brutal .audio-player:hover { border-color: #111 !important; }
+}

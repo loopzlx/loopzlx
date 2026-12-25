@@ -1,6 +1,12 @@
 {
-  "version": "7.93.74",
+  "version": "7.93.75",
   "items": [
+    {
+      "version": "7.93.75",
+      "date": "2026-12-25",
+      "note": "手机端歌单面板适配：关闭键改成真按钮 + 字号钉死，系统字体放大不再把 ✕ 撑成一大块；面板改贴边 12px 圆角、高度随屏高；滚动条收细调暗；触屏点完播放条不再粘住紫色描边；320/360 窄屏隐藏切歌键，把宽度让给歌名",
+      "noteEn": "Mobile playlist panel pass: the close control is a real button with a locked icon size, so system font boosting can no longer blow up the ✕; panel hugs the edges with a 12px radius and a screen-height-based size; slimmer, dimmer scrollbar; tapping the player bar no longer leaves a sticky purple outline on touch; on 320/360px screens the skip buttons step aside so the track title has room"
+    },
     {
       "version": "7.93.74",
       "date": "2026-12-25",
@@ -12,12 +18,6 @@
       "date": "2026-12-25",
       "note": "访问量改成会自己涨的本地计数：从 7678 浏览 / 73 访客起步，每开一次首页 +1 浏览，隔天算一次新访客，久不来按时间补涨（单次封顶），数据存在浏览器里不清零",
       "noteEn": "Visit counter now keeps growing on its own: starts at 7,678 views / 73 visitors, +1 view per home visit, a new visitor per new day, and time-based catch-up when you've been away"
-    },
-    {
-      "version": "7.93.71",
-      "date": "2026-12-25",
-      "note": "访问量移到页脚右下角，改成静态数字（7678 本站访问 · 73 独立访客），不再加载第三方统计脚本，首屏少一个外部请求",
-      "noteEn": "Visit counter moved to the footer's bottom-right corner with static numbers (7,678 views · 73 visitors); the third-party analytics script is gone"
     }
   ]
 }
