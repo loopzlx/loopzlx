@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:core v7.93.64 — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:core v7.93.65 — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/achievements.js、js/app/site-nav.js、js/app/oauth.js、js/app/audio-player.js、js/app/main.js、js/app/gallery.js、js/app/cmdk.js */
 /* ==== js/app/achievements.js ==== */
 /* achievements.js —— 跨模块成就系统
@@ -1504,32 +1504,33 @@ window.CyberAudioPlayer = (function () {
                 });
             }
 
-            /* 音源失效处理：解析直链失败 → 试 alt 备用直链 → 仍失败则标记「失效」并（在用户想播放时）自动顺延到下一首可用曲目；
-               整张歌单连续失败一圈就停下，避免空转。attempt 编号用来忽略同一次失败触发的重复回调（error 事件 + play() reject）。 */
+            /* 音源失效处理：主源（GitHub Pages）→ raw.githubusercontent → jsDelivr → gh-proxy → alt，
+               任一源失败自动切下一个镜像；全部失败才标记「失效」并（在用户想播放时）自动顺延下一首。
+               GitHub Pages 偶尔 503，多镜像兜底避免单曲/整张歌单单点失效。attempt 编号用来忽略过期回调。 */
             let shuffleOn = false;
             let repeatMode = 0; // 0 off / 1 all / 2 one
-            let altTried = -1;
-
-            /* GitHub 加速：直连 loopzlx.github.io 在国内常被掐到几十 KB/s，改走 gh-proxy.com 的 Cloudflare 节点。
-               代理挂了 / 8 秒内没缓冲起来，就整场会话退回直连，不再反复尝试。 */
-            const MUSIC_PROXY = 'https://gh-proxy.com/https://raw.githubusercontent.com/loopzlx/loopzlx-music/main/audio/';
-            const proxySrc = (u) => (typeof u === 'string' && u.indexOf('/loopzlx-music/audio/') !== -1)
-                ? MUSIC_PROXY + u.split('/loopzlx-music/audio/')[1] : null;
-            let proxyAlive = true;
-            let usingProxy = false;
-            let proxyTimer = 0;
-            const proxyTried = new Set();
-            const dropProxy = (why) => {
-                if (!proxyAlive) return;
-                proxyAlive = false;
-                usingProxy = false;
-                clearTimeout(proxyTimer);
-                logFunc('Audio: ' + why + ' — falling back to direct source');
-            };
             let attempt = 0;
+            let srcIdx = 0;
             let wantPlay = false;      // 用户当前是否希望在播放（点了播放 / 选了曲目 / 自动连播）
             let failStreak = 0;        // 连续失败的曲目数
             const deadTracks = new Set();
+            const MUSIC_RAW = 'https://raw.githubusercontent.com/loopzlx/loopzlx-music/main/audio/';
+            const MUSIC_JSD = 'https://cdn.jsdelivr.net/gh/loopzlx/loopzlx-music@main/audio/';
+            const MUSIC_PROXY = 'https://gh-proxy.com/' + MUSIC_RAW;
+            const mirrorSrc = (u, base) => {
+                if (typeof u !== 'string') return null;
+                const m = u.match(/\/loopzlx-music\/audio\/([^?#]+)/);
+                return m ? base + m[1] : null;
+            };
+            function sourcesFor(track) {
+                const out = [], add = (u) => { if (u && out.indexOf(u) < 0) out.push(u); };
+                add(track && track.src);
+                add(mirrorSrc(track && track.src, MUSIC_RAW));
+                add(mirrorSrc(track && track.src, MUSIC_JSD));
+                add(mirrorSrc(track && track.src, MUSIC_PROXY));
+                add(track && track.alt);
+                return out;
+            }
             const setDead = (i, on) => {
                 if (on) deadTracks.add(i); else deadTracks.delete(i);
                 document.querySelectorAll('.playlist-item').forEach((el) => {
@@ -1549,29 +1550,14 @@ window.CyberAudioPlayer = (function () {
             const markOffline = (at) => {
                 if (at !== undefined && at !== attempt) return;     // 过期的失败回调
                 const t = allTracks[currentTrackIndex];
-                if (t && !proxyTried.has(currentTrackIndex)) {      // 直连失败 → 用代理救一次
-                    const p = proxyAlive ? proxySrc(t.src) : null;
-                    if (p) {
-                        proxyTried.add(currentTrackIndex);
-                        usingProxy = true;
-                        attempt++;
-                        logFunc('Audio: direct failed, retrying via proxy');
-                        audio.src = p;
-                        const atp = attempt;
-                        if (wantPlay) audio.play().catch((e) => onPlayFail(e, atp));
-                        return;
-                    }
-                }
-                if (usingProxy) {                                     // 代理也失败 → 回到直连，交给后续逻辑判死
-                    usingProxy = false;
-                }
-                if (t && t.alt && altTried !== currentTrackIndex) {
-                    altTried = currentTrackIndex;
+                const chain = t ? sourcesFor(t) : [];
+                if (t && srcIdx < chain.length - 1) {                // 当前源失败 → 依次尝试下一个镜像
+                    srcIdx++;
                     attempt++;
-                    logFunc('Audio: parser failed, falling back to direct link');
-                    audio.src = t.alt;
-                    const at2 = attempt;
-                    audio.play().catch((e) => onPlayFail(e, at2));
+                    const atNext = attempt;
+                    logFunc('Audio: source ' + srcIdx + ' failed, trying mirror ' + (srcIdx + 1) + '/' + chain.length);
+                    audio.src = chain[srcIdx];
+                    if (wantPlay) audio.play().catch((e) => onPlayFail(e, atNext));
                     return;
                 }
                 attempt++;                                           // 本曲已定性为失效，后续重复回调一律忽略
@@ -1605,10 +1591,10 @@ window.CyberAudioPlayer = (function () {
                 }
                 markOffline(at);
             };
-            audio.addEventListener('error', () => markOffline());
+            audio.addEventListener('error', () => markOffline(attempt));
             audio.addEventListener('waiting', () => { if (wantPlay && cont) cont.classList.add('buffering'); });
             audio.addEventListener('stalled', () => { if (wantPlay && cont) cont.classList.add('buffering'); });
-            audio.addEventListener('canplay', () => { clearTimeout(proxyTimer); if (cont) cont.classList.remove('buffering'); });
+            audio.addEventListener('canplay', () => { if (cont) cont.classList.remove('buffering'); });
             audio.addEventListener('playing', () => {
                 failStreak = 0;
                 if (cont) cont.classList.remove('buffering');
@@ -1649,7 +1635,7 @@ window.CyberAudioPlayer = (function () {
                 currentTrackIndex = index;
                 savePrefs();
                 updateMediaSession();
-                altTried = -1;
+                srcIdx = 0;
                 attempt++;
                 if (autoPlay) wantPlay = true;
                 const track = allTracks[index];
@@ -1669,9 +1655,7 @@ window.CyberAudioPlayer = (function () {
                 if (cont) { cont.classList.remove('no-signal'); cont.classList.toggle('buffering', !!autoPlay); }
                 if (playIcon) playIcon.className = 'fas fa-play';
                 
-                clearTimeout(proxyTimer);
-                usingProxy = false;
-                audio.src = track.src;
+                audio.src = sourcesFor(track)[0] || track.src;
                 warmNext();
                 if (trackNameLabel) trackNameLabel.textContent = track.title; 
                 if (artistEl) artistEl.textContent = track.artist || '';
@@ -3630,7 +3614,7 @@ window.CyberAudioPlayer = (function () {
         const isZh = () => (document.documentElement.lang || 'en').indexOf('zh') === 0;
         function paint() {
             if (!payload) return;
-            const items = (payload.items || payload.changelog || []).slice(0, 2);
+            const items = (payload.items || payload.changelog || []).filter(c => !c.internal).slice(0, 2);
             if (!items.length) { list.innerHTML = '<li class="hu-item hu-empty">—</li>'; return; }
             const zh = isZh();
             list.innerHTML = '';

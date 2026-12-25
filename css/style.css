@@ -11,6 +11,7 @@
     --img-filter: grayscale(100%) contrast(1.1) brightness(0.7) sepia(100%) hue-rotate(220deg);
     --img-filter-hover: grayscale(0%) contrast(1) brightness(1) sepia(0%);
     --logo-color: var(--primary);
+    --on-primary: #fff;
 }
 
 .theme-hacker { 
@@ -23,10 +24,11 @@
     --img-filter: grayscale(100%) contrast(1.2) brightness(0.6) sepia(100%) hue-rotate(70deg);
     --img-filter-hover: grayscale(0%) contrast(1.1) brightness(1) sepia(100%) hue-rotate(70deg);
     --logo-color: #00ff41;
+    --on-primary: #001a00;
 }
 
 .theme-sweet-pink {
-    --primary: #E6397C; --secondary: #ff8cb3; --grid-color: rgba(230, 57, 124, 0.1); 
+    --primary: #D92E70; --secondary: #ff8cb3; --grid-color: rgba(230, 57, 124, 0.1); 
     --bg-base: #1A1A1D; --text-main: #f5f5f5; --text-muted: rgba(255, 255, 255, 0.6);
     --glass-bg: rgba(230, 57, 124, 0.05); --glass-border: rgba(255,255,255,.06);
     --nav-bg: rgba(26, 26, 29, 0.85); --log-bg: rgba(20, 20, 22, 0.95);
@@ -35,6 +37,7 @@
     --img-filter: grayscale(100%) contrast(1.2) brightness(0.8) sepia(100%) hue-rotate(310deg) saturate(250%);
     --img-filter-hover: grayscale(0%) contrast(1) brightness(1) sepia(0%);
     --logo-color: #E6397C;
+    --on-primary: #fff;
 }
 
 .theme-sunset {
@@ -47,6 +50,7 @@
     --img-filter: grayscale(100%) contrast(1.2) brightness(0.7) sepia(100%) hue-rotate(340deg) saturate(300%);
     --img-filter-hover: grayscale(0%) contrast(1) brightness(1) sepia(50%) hue-rotate(340deg);
     --logo-color: #ff6b35;
+    --on-primary: #1a0b0b;
 }
 
 .theme-ocean {
@@ -59,6 +63,7 @@
     --img-filter: grayscale(100%) contrast(1.1) brightness(0.7) sepia(100%) hue-rotate(150deg);
     --img-filter-hover: grayscale(0%) contrast(1) brightness(1) sepia(50%) hue-rotate(150deg);
     --logo-color: #00b4d8;
+    --on-primary: #04131f;
 }
 
 .theme-synthwave {
@@ -72,6 +77,7 @@
     --img-filter: grayscale(100%) contrast(1.15) brightness(0.72) sepia(100%) hue-rotate(275deg) saturate(280%);
     --img-filter-hover: grayscale(0%) contrast(1) brightness(1) sepia(35%) hue-rotate(275deg) saturate(200%);
     --logo-color: #ff2d95;
+    --on-primary: #111;
 }
 
 .theme-sneaker {
@@ -84,6 +90,7 @@
     --img-filter: grayscale(100%) contrast(1.1) brightness(1.05);
     --img-filter-hover: grayscale(100%) contrast(1) brightness(1);
     --logo-color: #111;
+    --on-primary: #fff;
 }
 
 .theme-paper {
@@ -97,6 +104,7 @@
     --img-filter: grayscale(100%) contrast(1.12) brightness(1.02);
     --img-filter-hover: grayscale(0%) contrast(1) brightness(1);
     --logo-color: #111111;
+    --on-primary: #fff;
     --font-swiss: 'Inter', 'Helvetica Neue', Helvetica, Arial, 'Noto Sans SC', sans-serif;
 }
 
@@ -260,7 +268,7 @@ html.theme-paper #lzx-rail > i { box-shadow: none; }
 .playing .disc-anim { animation-play-state: running; }
 @keyframes rotate { from { transform: rotate(0); } to { transform: rotate(360deg); } }
 
-#play-btn { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: var(--primary); color: var(--bg-base); transition: transform 0.2s, background 0.3s; }
+#play-btn { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: var(--primary); color: var(--on-primary, #fff); transition: transform 0.2s, background 0.3s; }
 #play-btn:hover { transform: scale(1.1); }
 
 .player-middle { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
@@ -573,6 +581,8 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; -moz-user
 .lzx-picker-head b { color: var(--primary-ink, var(--primary)); letter-spacing: 0.12em; }
 .lzx-picker-head i { cursor: pointer; opacity: .6; font-style: normal; padding: 4px; }
 .lzx-picker-head i:hover { opacity: 1; color: var(--primary-ink, var(--primary)); }
+.lzx-pk-x { cursor: pointer; opacity: .6; font-style: normal; padding: 4px 6px; background: none; border: 0; color: inherit; font: inherit; font-size: 18px; line-height: 1; }
+.lzx-pk-x:hover, .lzx-pk-x:focus-visible { opacity: 1; color: var(--primary-ink, var(--primary)); }
 .lzx-pk-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
 .lzx-pk-item {
     position: relative; display: grid; grid-template-columns: 52px 1fr 14px; align-items: center; gap: 12px;
@@ -1798,7 +1808,7 @@ html.theme-paper #live-clock { color: #0a0a0a !important; opacity: 1; }
 .lzx-co-theme.on, .lzx-co-theme:hover { border-color: var(--primary); }
 .lzx-co-seg { display: inline-flex; border: 1px solid var(--glass-border); border-radius: 8px; overflow: hidden; width: fit-content; }
 .lzx-co-seg button { background: none; border: 0; padding: 7px 16px; color: var(--text-muted); cursor: pointer; font: inherit; }
-.lzx-co-seg button.on { background: var(--primary); color: var(--bg-base); }
+.lzx-co-seg button.on { background: var(--primary); color: var(--on-primary, #fff); }
 .lzx-co-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px dashed var(--glass-border); font-size: 13px; }
 .lzx-co-tg { min-width: 54px; cursor: pointer; padding: 5px 10px; background: transparent; border: 1px solid var(--glass-border); border-radius: 8px; color: var(--text-muted); font: inherit; font-size: 12px; }
 .lzx-co-tg.on { color: var(--primary-ink, var(--primary)); border-color: var(--primary); }
@@ -2737,6 +2747,7 @@ html.theme-brutal #hero-avatar {
 html.theme-brutal {
   --primary: #111111;
   --secondary: #ffd60a;
+  --on-primary: #fff;
   --bg-base: #f5f3ee;
   --text-main: #111111;
   --text-muted: #4a4a4a;
@@ -2831,7 +2842,42 @@ html.theme-brutal .lzx-picker-card {
    BRUTAL = 米白 + 3px 黑框 + 硬阴影 + 黄色点缀。
    ========================================= */
 html.theme-paper  { --log-bg: #ffffff; }
+
 html.theme-brutal { --log-bg: #f5f3ee; }
+/* brutal 浅色底上的小字：黄色角标/绿色状态直接放米白底对比度不足，改墨色与深绿 */
+html.theme-brutal .hl-card em { color: #111 !important; opacity: .72; }
+html.theme-brutal #transmission #log-mode { color: #166534 !important; border-color: rgba(22, 101, 52, .45) !important; }
+/* brutal 的文章代码块统一黑底高对比（浅底配暗色语法高亮会糊成一片） */
+html.theme-brutal .bl-code { background: #111 !important; border-color: #111 !important; }
+html.theme-brutal .bl-code-bar { color: #d8d4c8; border-bottom-color: rgba(255,255,255,.16); }
+html.theme-brutal .bl-code-bar button { color: #d8d4c8; border-color: rgba(255,255,255,.28); }
+html.theme-brutal .bl-code-bar button:hover { color: #ffd60a; border-color: #ffd60a; }
+html.theme-brutal .bl-code pre { color: #f5f3ee; }
+html.theme-brutal .bl-code .hljs-comment,
+html.theme-brutal .bl-code .hljs-quote { color: #b8b3a6; }
+html.theme-brutal .bl-code .hljs-keyword,
+html.theme-brutal .bl-code .hljs-selector-tag,
+html.theme-brutal .bl-code .hljs-literal,
+html.theme-brutal .bl-code .hljs-doctag { color: #ffd60a; }
+html.theme-brutal .bl-code .hljs-string,
+html.theme-brutal .bl-code .hljs-regexp,
+html.theme-brutal .bl-code .hljs-addition,
+html.theme-brutal .bl-code .hljs-attribute,
+html.theme-brutal .bl-code .hljs-template-variable { color: #7ee787; }
+html.theme-brutal .bl-code .hljs-number,
+html.theme-brutal .bl-code .hljs-symbol,
+html.theme-brutal .bl-code .hljs-bullet,
+html.theme-brutal .bl-code .hljs-built_in,
+html.theme-brutal .bl-code .hljs-type,
+html.theme-brutal .bl-code .hljs-variable { color: #79c0ff; }
+html.theme-brutal .bl-code .hljs-title,
+html.theme-brutal .bl-code .hljs-section,
+html.theme-brutal .bl-code .hljs-name { color: #ffa657; }
+html.theme-brutal .bl-code .hljs-deletion { color: #ff7b72; }
+html.theme-brutal .bl-pin { background: #ffd60a !important; color: #111 !important; }
+/* 手机端 logo 放大一档，跨过 WCAG 大字号 3:1 门槛，同时保持右侧按钮不换行 */
+@media (max-width: 639px) { #main-nav #logo-main { font-size: 1.25rem; } }
+
 
 /* —— 胶囊本体 —— */
 html.theme-paper .audio-player {
@@ -2859,7 +2905,7 @@ html.theme-brutal #play-btn:hover { background: #333; transform: none; }
 
 /* —— 文字 —— */
 html.theme-paper #current-track-name { color: #0a0a0a; font-weight: 900; letter-spacing: -.01em; }
-html.theme-paper .time-display { color: #8a8a8a; }
+html.theme-paper .time-display { color: #6b6b6b; }
 html.theme-brutal #current-track-name { color: #111; font-weight: 900; }
 html.theme-brutal .time-display { color: #6b665c; }
 html.theme-paper .pl-mini:hover,

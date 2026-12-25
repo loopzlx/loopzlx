@@ -111,8 +111,8 @@
     background: transparent; transition: border-color .2s, color .2s, background .2s, filter .2s;
 }
 .pr-btn:hover, .pr-btn:focus-visible { border-color: var(--primary); color: var(--primary-ink, var(--primary)); }
-.pr-btn.pri { background: var(--primary); border-color: var(--primary); color: var(--bg-base); font-weight: 700; }
-.pr-btn.pri:hover, .pr-btn.pri:focus-visible { color: var(--bg-base); filter: brightness(1.1); }
+.pr-btn.pri { background: var(--primary); border-color: var(--primary); color: var(--on-primary, #fff); font-weight: 700; }
+.pr-btn.pri:hover, .pr-btn.pri:focus-visible { color: var(--on-primary, #fff); filter: brightness(1.1); }
 .pr-cmd { display: grid; gap: 6px; width: 100%; text-align: left; cursor: pointer; color: inherit; font: inherit; transition: border-color .2s; }
 .pr-cmd:hover, .pr-cmd:focus-visible { border-color: var(--primary); }
 .pr-cmd span { font-family: monospace; font-size: 9.5px; letter-spacing: 0.2em; color: var(--primary-ink, var(--primary)); }

@@ -9,7 +9,7 @@ const OSU = {
  ui:{showPause:()=>{},showCountdown:()=>{},showView:()=>{}},
  settings:{num:()=>0,on:()=>false},
 };
-const context={window:{Osu:OSU},performance:{now:()=>perf},document:{hidden:false,getElementById:()=>null},requestAnimationFrame:()=>{},setInterval:()=>1,clearInterval:()=>{},Math,console};
+const context={performance:{now:()=>perf},document:{hidden:false,getElementById:()=>null,addEventListener:()=>{},removeEventListener:()=>{},querySelectorAll:()=>[]},window:{Osu:OSU,addEventListener:()=>{},removeEventListener:()=>{}},requestAnimationFrame:()=>{},setInterval:()=>1,clearInterval:()=>{},Math,console};
 vm.runInNewContext(fs.readFileSync('js/osu/osu-game.js','utf8'),context);
 const G=OSU.game;
 // Transition audio -> wall: establishes anchor at current song time.

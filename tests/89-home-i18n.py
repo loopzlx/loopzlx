@@ -33,7 +33,7 @@ async def one(b, preset):
 
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(executable_path=os.environ.get("CHROMIUM", "/usr/local/bin/chromium"), args=["--no-sandbox"])
+        b = await p.chromium.launch(executable_path=(os.environ.get("CHROMIUM") or None), args=["--no-sandbox"])
         fails = 0
 
         en, errs = await one(b, None)

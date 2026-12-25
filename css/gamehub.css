@@ -43,7 +43,8 @@
   background: color-mix(in srgb, var(--bg-base, #050208) 72%, transparent); backdrop-filter: blur(14px);
 }
 .gh-brand { font-size: 16px; font-weight: 800; letter-spacing: 0.17em; color: var(--text-main, #fff); white-space: nowrap; }
-.gh-brand b { color: var(--gh-accent, #8a2be2); }
+.gh-brand b { color: color-mix(in oklab, var(--gh-accent, #8a2be2) 68%, #fff); }
+html.theme-paper .gh-brand b, html.theme-brutal .gh-brand b { color: #111; }
 .gh-sub { margin-left: 10px; font-size: 9px; font-weight: 400; letter-spacing: 0.16em; color: var(--text-muted, #a78bcc); }
 .gh-top-actions { display: flex; gap: 8px; }
 

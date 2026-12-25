@@ -72,7 +72,7 @@ async def main():
             OSU.addHit('PERFECT', 0, 0);
             return Object.assign({}, OSU.S.counts);
         }""")
-        check("taiko 仍保留 PERFECT", "PERFECT" in t, t)
+        check("taiko 也归一为 GREAT（无 PERFECT）", "GREAT" in t and "PERFECT" not in t, t)
 
         # --- 分区记忆 ---
         last = await pg.evaluate("() => localStorage.getItem('lzx.lastview')")
@@ -98,7 +98,7 @@ async def main():
             ring: !!(document.querySelector('.lzx-aw-prog .ring-fg')),
             nan: /NaN/.test(document.querySelector('.lzx-aw-sum').textContent)
         })""")
-        check("成就墙 18 项 + 徽章 + 环形", aw["items"] == 18 and aw["badge"] == 18 and aw["ring"], aw)
+        check("成就墙 21 项 + 徽章 + 环形", aw["items"] == 21 and aw["badge"] == 21 and aw["ring"], aw)
         check("成就墙无 NaN", aw["nan"] is False, aw)
 
         await pg.evaluate("() => document.querySelector('.lzx-aw-x').click()")
@@ -110,8 +110,8 @@ async def main():
             prev: document.querySelectorAll('.lzx-pk-prev').length,
             resume: !!document.getElementById('lzx-pk-resume')
         })""")
-        check("主题面板 8 项 + 预览块 + RESUME 开关",
-              pk["items"] == 8 and pk["prev"] == 8 and pk["resume"], pk)
+        check("主题面板 6 项 + 预览块 + RESUME 开关",
+              pk["items"] == 6 and pk["prev"] == 6 and pk["resume"], pk)
 
         await b.close()
 

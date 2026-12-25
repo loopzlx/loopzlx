@@ -1,5 +1,5 @@
 {
- "generated": "7.93.64",
+ "generated": "7.93.65",
  "modules": {
   "osu": {
    "files": [
@@ -48,7 +48,7 @@
     "js/gamehub/gamehub-i18n.js",
     "js/gamehub/gamehub-lab-lang.js"
    ],
-   "bytes": 212366
+   "bytes": 212474
   },
   "celeste": {
    "files": [
@@ -154,7 +154,7 @@
     "js/vendor/purify.min.js",
     "js/vendor/highlight.min.js"
    ],
-   "bytes": 377711
+   "bytes": 377672
   },
   "wiki": {
    "files": [
@@ -170,7 +170,7 @@
     "html/about/about.html",
     "js/about/about.js"
    ],
-   "bytes": 19810
+   "bytes": 20478
   }
  }
 }

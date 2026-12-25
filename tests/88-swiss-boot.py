@@ -16,7 +16,7 @@ async def main():
         hit = asyncio.Event()
         async def slow(route):
             hit.set(); await asyncio.sleep(4); await route.continue_()
-        await ctx.route("**/js/loaders/blog.js*", slow)
+        await ctx.route("**/js/bundles/core.js*", slow)
         await pg.goto(B + "/load.html"); await asyncio.wait_for(hit.wait(), 15); await pg.wait_for_timeout(300)
         ok(await pg.evaluate("!!document.getElementById('lzx-boot')"), "脚本未载完时加载动画仍在")
         await pg.wait_for_function("!document.getElementById('lzx-boot')", timeout=20000)

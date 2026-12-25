@@ -31,7 +31,7 @@ async def main():
         await pg.evaluate("sessionStorage.clear()")
         await pg.fill("#a-tok", "tok-owner"); await pg.click("#a-tok-f button"); await pg.wait_for_timeout(600)
         ok(not await pg.locator("#a-gate").is_visible(), "站长 Token 进入后台")
-        ok(await pg.evaluate("sessionStorage.getItem('lzx.write.token')") == "tok-owner" and await pg.evaluate("localStorage.getItem('lzx.write.token')") is None, "Token 只在 sessionStorage")
+        ok(await pg.evaluate("()=>{const a=JSON.parse(localStorage.getItem('lzx.gh.auth')||'{}');return a.token==='tok-owner' && localStorage.getItem('lzx.write.token')===null && sessionStorage.getItem('lzx.write.token')===null}"), "Token 持久保存在统一登录存储 lzx.gh.auth")
         ok(not errs, "无 JS 报错 " + str(errs))
         await b.close()
     raise SystemExit(1 if bad else 0)

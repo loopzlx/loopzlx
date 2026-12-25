@@ -1,8 +1,9 @@
 """工具页双语巡检：desk / speed / songid 默认英文、可切中文、无横向溢出、无 JS 报错。"""
-import asyncio, sys
+import asyncio, os, sys
 from playwright.async_api import async_playwright
 
-BASE = "http://localhost:8770"
+PORT = os.environ.get("PORT", "8770")
+BASE = f"http://localhost:{PORT}"
 PAGES = ["desk", "speed", "songid", "ascii", "unicode", "media"]
 # lan-share / vpn-node-manager 自带语言开关，不接本层（见 tool-i18n.js 的早退）
 # 允许保留的中文：语言名按钮 / 切换器本身
@@ -67,7 +68,7 @@ async def native_pages(b):
 async def main():
     fails = []
     async with async_playwright() as pw:
-        b = await pw.chromium.launch(executable_path="/usr/local/bin/chromium", args=["--no-sandbox"])
+        b = await pw.chromium.launch(executable_path=(os.environ.get("CHROMIUM") or None), args=["--no-sandbox"])
         for name in PAGES:
             for w, h, mobile in [(1100, 900, False), (390, 844, True)]:
                 ctx = await b.new_context(viewport={"width": w, "height": h}, is_mobile=mobile,

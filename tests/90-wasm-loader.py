@@ -4,7 +4,7 @@ from playwright.async_api import async_playwright
 
 BASE = os.environ.get("PORT", "8770")
 BASE = "http://localhost:%s" % os.path.basename(BASE) if not BASE.startswith("http") else BASE
-CHROMIUM = os.environ.get("CHROMIUM", "/usr/local/bin/chromium")
+CHROMIUM = os.environ.get("CHROMIUM") or None
 
 HTML = """<!doctype html><html><head><meta charset="utf-8"><title>booting</title></head>
 <body style="background:#111;color:#0f0;font:16px monospace"><h1 id="out">...</h1>

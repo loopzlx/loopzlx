@@ -1,12 +1,19 @@
 {
-  "version": "7.93.64",
+  "version": "7.93.65",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.65",
+      "date": "2026-12-25",
+      "note": "全站维护加固：音乐外链四级回退（Pages → raw → jsDelivr → gh-proxy）、首页最近更新过滤内部维护条目、无障碍巡检扩展到全部页面/六主题/390·320 手机并修复剩余对比度、回归测试套件全量修复并通过",
+      "noteEn": "Site maintenance hardening: four-stage music source fallback (Pages → raw → jsDelivr → gh-proxy), home Latest Updates skips internal maintenance entries, the a11y audit now covers every page across six themes plus 390/320 mobile with remaining contrast fixes, and the regression suite is repaired and fully passing"
+    },
     {
       "version": "7.93.64",
       "date": "2026-12-25",
       "note": "自检修复：Celeste Wiki 深色导航计数对比度略低（4.48）已调亮到达标；无障碍审计跳过 aria-hidden 装饰字标",
-      "noteEn": "Self-check fix: brightened the Celeste Wiki dark nav counter to pass contrast (was 4.48); a11y audit now skips aria-hidden decorative wordmark"
+      "noteEn": "Self-check fix: brightened the Celeste Wiki dark nav counter to pass contrast (was 4.48); a11y audit now skips aria-hidden decorative wordmark",
+      "internal": true
     },
     {
       "version": "7.93.63",
@@ -24,13 +31,15 @@
       "version": "7.93.61",
       "date": "2026-12-25",
       "note": "Service Worker 的 HTML / JS / CSS / JSON 请求改为每次向服务器校验，发版后不再命中旧代码缓存",
-      "noteEn": "Service Worker now revalidates HTML / JS / CSS / JSON with the server on every request, so new releases never stick on cached code"
+      "noteEn": "Service Worker now revalidates HTML / JS / CSS / JSON with the server on every request, so new releases never stick on cached code",
+      "internal": true
     },
     {
       "version": "7.93.60",
       "date": "2026-12-25",
       "note": "修复主页 GitHub 登录按钮残留：首页片段改为带版本号并禁用强缓存，Service Worker 的代码请求强制向服务器校验，另加旧缓存兜底隐藏；后续发版不再出现旧首页片段缓存",
-      "noteEn": "Fix the lingering home GitHub sign-in button: the home fragment is now fetched with a version query and no-cache, the Service Worker revalidates code requests, and stale cached fragments defensively hide the removed button"
+      "noteEn": "Fix the lingering home GitHub sign-in button: the home fragment is now fetched with a version query and no-cache, the Service Worker revalidates code requests, and stale cached fragments defensively hide the removed button",
+      "internal": true
     },
     {
       "version": "7.93.59",

@@ -5,6 +5,7 @@
  *   node tools/release.mjs --patch --note "中文说明" --noteEn "English note"
  *   node tools/release.mjs --minor --note "…" --noteEn "…"            # 有功能级改动
  *   node tools/release.mjs --patch --note "…" --noteEn "…" --push     # 直接推 GitHub
+ *   node tools/release.mjs --patch --internal --note "…"             # 纯维护条目：只进 changelog，不上首页
  *   不带 --note 时用 git 最近一条提交标题兜底（仍建议手写）
  *
  * 推送需要一个 PAT：export GITHUB_TOKEN=ghp_xxx 之后加 --push
@@ -46,7 +47,9 @@ if (!noteEn) noteEn = note;
 
 const today = new Date().toISOString().slice(0, 10);
 cfg.version = next;
-cfg.changelog = [{ version: next, date: today, note, noteEn }, ...(cfg.changelog || [])];
+const entry = { version: next, date: today, note, noteEn };
+if (has('--internal')) entry.internal = true;
+cfg.changelog = [entry, ...(cfg.changelog || [])];
 fs.writeFileSync(VJ, JSON.stringify(cfg, null, 2) + '\n');
 console.log(`version.json → ${next}`);
 

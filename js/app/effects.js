@@ -158,18 +158,21 @@
 
     /* ---------------- 2. 主题选择器 / 设置面板 ---------------- */
     function initThemePicker() {
-        var isOpen = false, box = null;
+        var isOpen = false, box = null, lastFocus = null;
 
         function motionOn() { return localStorage.getItem('lzx.motion') !== 'off'; }
 
         function build() {
             box = document.createElement('div');
             box.className = 'lzx-picker';
+            box.setAttribute('role', 'dialog');
+            box.setAttribute('aria-modal', 'true');
+            box.setAttribute('aria-label', ZH() ? '外观与设置' : 'Appearance & settings');
             box.innerHTML =
                 '<div class="lzx-picker-card">' +
                   '<div class="lzx-picker-head"><span>' + (ZH() ? '外观 ' : 'APPEARANCE ') + '<b id="lzx-pk-cur">' +
                     (window.CyberTheme ? (window.CyberTheme.mode && window.CyberTheme.mode() === 'auto' ? 'AUTO' : (window.CyberTheme.current() === 'theme-paper' ? 'SWISS 2.0' : window.CyberTheme.current().replace('theme-', '').toUpperCase())) : '') +
-                  '</b></span><i class="fas fa-times" id="lzx-pk-x"></i></div>' +
+                  '</b></span><button type="button" class="lzx-pk-x" id="lzx-pk-x" aria-label="' + (ZH() ? '关闭' : 'Close') + '">×</button></div>' +
                   '<div class="lzx-pk-grid">' +
                     THEMES.map(function (t) {
                         return '<button class="lzx-pk-item" data-theme="' + t.id + '">' +
@@ -198,7 +201,7 @@
             document.body.appendChild(box);
 
             box.addEventListener('click', function (e) {
-                if (e.target === box || e.target.id === 'lzx-pk-x') { close(); return; }
+                if (e.target === box || e.target.id === 'lzx-pk-x' || (e.target.closest && e.target.closest('#lzx-pk-x'))) { close(); return; }
                 var it = e.target.closest('.lzx-pk-item');
                 if (it) {
                     var id = it.dataset.theme;
@@ -253,6 +256,7 @@
 
         function open() {
             if (!box) build();
+            lastFocus = document.activeElement;
             paint();
             /* 先让浏览器完成一次样式计算，再切 .show，opacity 过渡才会生效；
                直接切类会「先黑后现」闪一下。 */
@@ -261,8 +265,19 @@
                 requestAnimationFrame(function () { box.classList.add('show'); });
             }
             isOpen = true;
+            setTimeout(function () {
+                var cur = box.querySelector('.lzx-pk-item.on') || box.querySelector('button');
+                if (cur) { try { cur.focus({ preventScroll: true }); } catch (e) {} }
+            }, 30);
         }
-        function close() { if (box) box.classList.remove('show'); isOpen = false; }
+        function close() {
+            if (!box || !isOpen) return;
+            box.classList.remove('show');
+            isOpen = false;
+            var back = (lastFocus && lastFocus.isConnected) ? lastFocus : null;
+            if (!back) back = document.getElementById('theme-toggle') || document.getElementById('mobile-theme-toggle');
+            if (back && back.focus) { try { back.focus({ preventScroll: true }); } catch (e) {} }
+        }
 
         setTimeout(function () { if (!box) build(); }, 1500);
 
@@ -277,7 +292,15 @@
         });
 
         document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape' && isOpen) close();
+            if (!isOpen || !box) return;
+            if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+            if (e.key !== 'Tab') return;
+            var f = Array.prototype.slice.call(box.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'))
+                .filter(function (el) { return el.offsetParent !== null && !el.disabled; });
+            if (!f.length) return;
+            var first = f[0], last = f[f.length - 1], active = document.activeElement;
+            if (e.shiftKey && (active === first || !box.contains(active))) { e.preventDefault(); last.focus(); }
+            else if (!e.shiftKey && active === last) { e.preventDefault(); first.focus(); }
         });
 
         window.LZXAppearance = { open: open, close: close, motionOn: motionOn };
@@ -341,17 +364,30 @@
         }
     }
 
+    var lastAchFocus = null;
     function openAchWall() {
         if (!window.LZXAch) return;
+        lastAchFocus = document.activeElement;
         if (!wall) {
             wall = document.createElement('div');
             wall.className = 'lzx-achwall';
+            wall.setAttribute('role', 'dialog');
+            wall.setAttribute('aria-modal', 'true');
+            wall.setAttribute('aria-label', 'Achievements');
             document.body.appendChild(wall);
             wall.addEventListener('click', function (e) {
                 if (e.target === wall || e.target.closest('.lzx-aw-x')) closeAchWall();
             });
             document.addEventListener('keydown', function (e) {
-                if (e.key === 'Escape' && wallOpen) closeAchWall();
+                if (!wallOpen || !wall) return;
+                if (e.key === 'Escape') { e.preventDefault(); closeAchWall(); return; }
+                if (e.key !== 'Tab') return;
+                var f = Array.prototype.slice.call(wall.querySelectorAll('.lzx-aw-card button, .lzx-aw-card input'))
+                    .filter(function (el) { return el.offsetParent !== null && !el.disabled; });
+                if (!f.length) return;
+                var first = f[0], last = f[f.length - 1], active = document.activeElement;
+                if (e.shiftKey && (active === first || !wall.contains(active))) { e.preventDefault(); last.focus(); }
+                else if (!e.shiftKey && active === last) { e.preventDefault(); first.focus(); }
             });
         }
         renderAchWall();
@@ -359,11 +395,19 @@
         requestAnimationFrame(function () { wall.classList.add('show'); });
         document.body.classList.add('lzx-modal');
         wallOpen = true;
+        setTimeout(function () {
+            var xb = wall.querySelector('.lzx-aw-x');
+            if (xb) { try { xb.focus({ preventScroll: true }); } catch (e) {} }
+        }, 30);
     }
     function closeAchWall() {
+        if (!wallOpen) return;
         if (wall) wall.classList.remove('show');
         document.body.classList.remove('lzx-modal');
         wallOpen = false;
+        var back = (lastAchFocus && lastAchFocus.isConnected) ? lastAchFocus : null;
+        if (!back) back = document.getElementById('ach-toggle') || document.getElementById('m-ach-toggle');
+        if (back && back.focus) { try { back.focus({ preventScroll: true }); } catch (e) {} }
     }
     /* 给终端 /open achievements、深链 ?ach 与 More 菜单用 */
     window.LZXAchWall = {

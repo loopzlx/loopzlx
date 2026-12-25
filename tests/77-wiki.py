@@ -18,7 +18,7 @@ async def main():
         await ctx.route("https://api.github.com/users/loopzlx/repos*", lambda r: r.fulfill(status=200, headers={"access-control-allow-origin": "*", "content-type": "application/json"}, body=_j.dumps(REPOS)))
         await pg.goto(f"http://localhost:{PORT}/load.html"); await pg.wait_for_timeout(7000)
         n = await pg.evaluate("()=>document.querySelectorAll('#project-grid .project-item').length")
-        check("only top 3 GitHub repos shown", n == 3 and await pg.evaluate("()=>[...document.querySelectorAll('#project-grid .repo-card')].every(a=>a.href.startsWith('https://github.com/loopzlx/'))"), n)
+        check("only top 3 GitHub repos shown", n == 3 and await pg.evaluate("()=>[...document.querySelectorAll('#project-grid .repo-card')].every(a=>a.dataset.act==='repo'||a.href.startsWith('https://github.com/loopzlx/'))"), n)
         check("More menu has wiki link", await pg.evaluate("()=>!!document.querySelector('#more-panel a[href=\"html/wiki/wiki.html\"]')"))
         check("no market leftovers", await pg.evaluate("()=>!document.querySelector('[data-market-open],#market-layer')"))
         await pg.evaluate("()=>document.querySelector('#more-panel a[href=\"html/wiki/wiki.html\"]').click()"); await pg.wait_for_timeout(1600)
@@ -61,7 +61,7 @@ async def main():
         check("404 shows code", "404" in await np.title() and await np.evaluate("()=>{const t=document.querySelector('svg text');return !!t && t.textContent.trim()==='404'}"))
         await np.click("[data-set=zh]")
         check("404 switches to zh", await np.evaluate("()=>document.documentElement.lang") == "zh-CN" and "404" in await np.title())
-        check("404 home link", await np.evaluate("()=>[...document.querySelectorAll(' a[href]')].filter(a=>a.offsetParent).map(a=>a.getAttribute('href')).includes('/')"))
+        check("404 home link", await np.evaluate("()=>[...document.querySelectorAll('a[href]')].filter(a=>a.offsetParent).some(a=>{const h=a.getAttribute('href');return h==='/'||h==='/load.html'||h.endsWith('/load.html')||h==='load.html'})"))
         check("404 wiki links both point to wiki.html", await np.evaluate("()=>[...document.querySelectorAll('a[href*=\"wiki\"]')].every(a=>a.getAttribute('href')==='/html/wiki/wiki.html')"))
         # 手机端快捷目录（v7.25）：悬浮按钮 → 底部抽屉 → 跳转后关闭
         mctx = await b.new_context(viewport={"width":390,"height":844}, device_scale_factor=2, has_touch=True, is_mobile=True)

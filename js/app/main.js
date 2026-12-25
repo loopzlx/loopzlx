@@ -1410,7 +1410,7 @@
         const isZh = () => (document.documentElement.lang || 'en').indexOf('zh') === 0;
         function paint() {
             if (!payload) return;
-            const items = (payload.items || payload.changelog || []).slice(0, 2);
+            const items = (payload.items || payload.changelog || []).filter(c => !c.internal).slice(0, 2);
             if (!items.length) { list.innerHTML = '<li class="hu-item hu-empty">—</li>'; return; }
             const zh = isZh();
             list.innerHTML = '';

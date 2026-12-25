@@ -13,7 +13,7 @@ async ([type, pts]) => {
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path=(os.environ.get("CHROMIUM") or None), args=["--no-sandbox"])
-        ctx = await b.new_context(viewport={"width": 412, "height": 892}, has_touch=True, is_mobile=True,
+        ctx = await b.new_context(viewport={"width": 892, "height": 412}, has_touch=True, is_mobile=True,
                                   device_scale_factor=2)
         pg = await ctx.new_page()
         errs = []

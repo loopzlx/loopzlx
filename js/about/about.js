@@ -13,7 +13,8 @@
             'now.4': '听歌、打 osu!，偶尔出门拍两张。',
             'contact.title': '联系我', 'guest.title': '留言板', 'foot.note': '静态站 · 留言由 GitHub Issues 提供', 'foot.top': '回到顶部 ↑', 'qr.close': '关闭',
             'guest.desc': '留言保存在 GitHub Issues，用 GitHub 账号登录后发布；可以点赞（表情）和回复。默认只显示最新 8 条，其余折叠。',
-            'guest.total': '共 {n} 条留言', 'guest.total0': '还没有留言', 'qr.scan': '扫码打开：{x}', 'qq.note': 'QQ 群号 {n}（可复制）', 'copy': '复制', 'copied': '已复制', 'qr': '二维码' },
+            'guest.total': '共 {n} 条留言', 'guest.total0': '还没有留言', 'qr.scan': '扫码打开：{x}', 'qq.note': 'QQ 群号 {n}（可复制）', 'copy': '复制', 'copied': '已复制', 'qr': '二维码',
+            'guest.note': '访问提示：GitHub Pages 波动时可改用镜像 loopzlx.vercel.app；GitHub 登录不可用时，可在评论区改用个人 GitHub Token 兜底（只保存在本机浏览器）。' },
         en: { 'nav.now': 'Now', 'nav.contact': 'Contact', 'nav.guest': 'Guestbook', 'nav.home': '← Home', 'hero.sub': 'UI · Web · Motion. I code, build games and take photos. Say hi.',
             'now.title': 'What I\'m doing now', 'now.updated': 'Updated Dec 2026',
             'now.1': 'Shipping small things on LOOPZLX: photo-wall filters, blog series, and lots of details nobody notices.',
@@ -22,7 +23,8 @@
             'now.4': 'Listening to music, playing osu!, and taking the occasional photo.',
             'contact.title': 'Contact', 'guest.title': 'Guestbook', 'foot.note': 'Static site · messages powered by GitHub Issues', 'foot.top': 'Back to top ↑', 'qr.close': 'Close',
             'guest.desc': 'Messages live in GitHub Issues. Sign in with GitHub to post; you can react (like) and reply. Only the latest 8 show by default — the rest are folded.',
-            'guest.total': '{n} messages in total', 'guest.total0': 'No messages yet', 'qr.scan': 'Scan to open: {x}', 'qq.note': 'QQ group {n} (copyable)', 'copy': 'Copy', 'copied': 'Copied', 'qr': 'QR' }
+            'guest.total': '{n} messages in total', 'guest.total0': 'No messages yet', 'qr.scan': 'Scan to open: {x}', 'qq.note': 'QQ group {n} (copyable)', 'copy': 'Copy', 'copied': 'Copied', 'qr': 'QR',
+            'guest.note': 'Tip: if GitHub Pages is slow or down, use the mirror loopzlx.vercel.app. If GitHub sign-in is unavailable, use a personal GitHub token in the comments (stored only in this browser).' }
     };
     /* 站内覆盖层内嵌：?embed=1 隐藏自带头栏（关闭交给父页面的 ✕ / ESC），?lang= 指定语言 */
     var Q = new URLSearchParams(location.search);

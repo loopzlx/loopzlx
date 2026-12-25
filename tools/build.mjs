@@ -190,7 +190,8 @@ const core = ['./'], lazy = [];
    否则每次访问都要拉一份 30KB+ 的 version.json。完整版仍留在 version.json，给 /changelog 页用。 */
 const latest = {
   version: VERSION,
-  items: (CFG.changelog || []).slice(0, 3).map((c) => ({ version: c.version, date: c.date, note: c.note, noteEn: c.noteEn || c.note })),
+  /* internal:true 的纯维护条目（SW/缓存/构建等）只进完整 changelog，不上首页 */
+  items: (CFG.changelog || []).filter((c) => !c.internal).slice(0, 3).map((c) => ({ version: c.version, date: c.date, note: c.note, noteEn: c.noteEn || c.note })),
 };
 const latestStr = JSON.stringify(latest, null, 2) + '\n';
 const latestRel = 'data/latest.json';

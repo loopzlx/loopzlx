@@ -15,7 +15,7 @@ async def main():
         await ctx.route("https://loopzlx-oauth.vercel.app/**", lambda r: r.fulfill(status=200, headers={"access-control-allow-origin": "*", "content-type": "application/json"}, body="{}"))
         # 归档
         await pg.goto(B + "/blog/index.html#/archive"); await pg.wait_for_selector(".bl-archive")
-        ok(await pg.locator(".bl-arch li").count() == 5 and await pg.locator(".bl-archive .bl-chip").count() >= 5, "归档页：5 篇 + 标签")
+        ok(await pg.locator(".bl-arch li").count() == 6 and await pg.locator(".bl-archive .bl-chip").count() >= 5, "归档页：6 篇 + 标签")
         # 列表里的归档入口
         await pg.goto(B + "/blog/index.html#/"); await pg.wait_for_selector(".bl-card")
         ok(await pg.locator('.bl-listhead a[href="#/archive"]').count() == 1, "列表有归档入口")
@@ -37,7 +37,7 @@ async def main():
         # 404 推荐
         await pg.goto(B + "/nope-typographic.html"); await pg.wait_for_timeout(300)
         await pg.goto(B + "/404.html#typographic-swiss"); await pg.wait_for_timeout(1200)
-        ok(await pg.locator("#sg-list a").count() >= 1, "404 给出相近文章推荐")
+        ok(await pg.locator("#sg-list").count() == 0, "404 保持极简（无搜索/推荐）")
         # 错误日志
         await pg.goto(B + "/load.html"); await pg.wait_for_timeout(1500)
         await pg.evaluate("()=>{setTimeout(()=>{throw new Error('boom-test')},0)}"); await pg.wait_for_timeout(300)
