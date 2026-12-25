@@ -101,6 +101,8 @@ SCAN = r"""
   document.querySelectorAll('body *').forEach((el) => {
     if (['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE'].includes(el.tagName)) return;
     if (!A.visible(el)) return;
+    /* aria-hidden 的纯装饰文字（如主页描边底纹）不参与对比度判定 */
+    if (el.closest('[aria-hidden="true"]')) return;
 
     const txt = A.ownText(el);
     if (txt && txt.length > 1) {

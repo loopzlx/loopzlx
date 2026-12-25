@@ -1,7 +1,13 @@
 {
-  "version": "7.93.63",
+  "version": "7.93.64",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.64",
+      "date": "2026-12-25",
+      "note": "自检修复：Celeste Wiki 深色导航计数对比度略低（4.48）已调亮到达标；无障碍审计跳过 aria-hidden 装饰字标",
+      "noteEn": "Self-check fix: brightened the Celeste Wiki dark nav counter to pass contrast (was 4.48); a11y audit now skips aria-hidden decorative wordmark"
+    },
     {
       "version": "7.93.63",
       "date": "2026-12-25",

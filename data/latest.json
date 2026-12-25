@@ -1,6 +1,12 @@
 {
-  "version": "7.93.63",
+  "version": "7.93.64",
   "items": [
+    {
+      "version": "7.93.64",
+      "date": "2026-12-25",
+      "note": "自检修复：Celeste Wiki 深色导航计数对比度略低（4.48）已调亮到达标；无障碍审计跳过 aria-hidden 装饰字标",
+      "noteEn": "Self-check fix: brightened the Celeste Wiki dark nav counter to pass contrast (was 4.48); a11y audit now skips aria-hidden decorative wordmark"
+    },
     {
       "version": "7.93.63",
       "date": "2026-12-25",
@@ -12,12 +18,6 @@
       "date": "2026-12-25",
       "note": "修正 QuickLaunch 卡片描述：GameHub 补充街机合集、Celeste Wiki 补充源码、Tools 改为 12 个纯本地工具（去掉误写的亚像素与存档编辑）",
       "noteEn": "Correct QuickLaunch card descriptions: GameHub now notes its arcade collection, Celeste Wiki notes source excerpts, and Tools reads 12 on-device tools instead of the mistaken subpixel / save editor"
-    },
-    {
-      "version": "7.93.61",
-      "date": "2026-12-25",
-      "note": "Service Worker 的 HTML / JS / CSS / JSON 请求改为每次向服务器校验，发版后不再命中旧代码缓存",
-      "noteEn": "Service Worker now revalidates HTML / JS / CSS / JSON with the server on every request, so new releases never stick on cached code"
     }
   ]
 }

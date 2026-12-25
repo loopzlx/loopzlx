@@ -12,9 +12,9 @@
     "en": "Blueprint"
   },
   "update": {
-    "version": "7.93.63",
+    "version": "7.93.64",
     "date": "2026-12-25",
-    "note": "删除 GitHub 排行榜：移除 GameHub 的 RANK 卡片与榜单页、osu 曲目详情 RANK、成绩自动上报与控制台同步；控制台保留 GitHub 登录，评论区、留言板与后台继续共用登录态；已删除评论仓库的 3 条排行榜 Issues 和 leaderboard 标签",
-    "noteEn": "Remove the GitHub leaderboard: dropped the GameHub RANK card and board view, the RANK panel in osu! beatmap details, score auto-reporting and console sync; GitHub sign-in stays in the console and remains shared by comments, guestbook and admin; deleted the 3 leaderboard issues and the leaderboard label from the comments repo"
+    "note": "自检修复：Celeste Wiki 深色导航计数对比度略低（4.48）已调亮到达标；无障碍审计跳过 aria-hidden 装饰字标",
+    "noteEn": "Self-check fix: brightened the Celeste Wiki dark nav counter to pass contrast (was 4.48); a11y audit now skips aria-hidden decorative wordmark"
   }
 }
