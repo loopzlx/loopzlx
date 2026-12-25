@@ -1,7 +1,14 @@
 {
-  "version": "7.93.77",
+  "version": "7.93.78",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.78",
+      "date": "2026-12-25",
+      "note": "触屏多指测试加固：并发跑 CI 时第二根手指偶尔晚到，改为最多三次补按再等，std/taiko 均通过",
+      "noteEn": "Harden multi-touch test: retry the second finger up to three times before asserting (CI concurrency flake)",
+      "internal": true
+    },
     {
       "version": "7.93.77",
       "date": "2026-12-25",

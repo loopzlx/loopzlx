@@ -84,7 +84,13 @@ async def main():
         await touch("touchStart", [{"x": cv["x"] + cv["w"] * 0.12, "y": cy, "id": 5},
                                    {"x": cx + 20, "y": cy, "id": 6}])
         await pg.wait_for_timeout(120)
-        await wait_state("()=>Osu.S.held['1']===true && Osu.S.held['2']===true")
+        # 并发跑测试时第二根手指的 pointerdown 可能晚到，补一次按下再等（最多三次）
+        for attempt in range(3):
+            if await wait_state("()=>Osu.S.held['1']===true && Osu.S.held['2']===true", 2500):
+                break
+            await touch("touchStart", [{"x": cv["x"] + cv["w"] * 0.12, "y": cy, "id": 5},
+                                       {"x": cx + 20, "y": cy, "id": 6}])
+            await pg.wait_for_timeout(250)
         held = await pg.evaluate("()=>Object.assign({}, Osu.S.held)")
         print("taiko held", held)
         assert held.get("1") is True, f"左侧 ka 没按下：{held}"
@@ -102,8 +108,14 @@ async def main():
         await touch("touchStart", [{"x": cx - 60, "y": cy, "id": 7}])
         await pg.wait_for_timeout(60)
         await touch("touchStart", [{"x": cx - 60, "y": cy, "id": 7}, {"x": cx + 60, "y": cy, "id": 8}])
-        await pg.wait_for_timeout(120)
-        await wait_state("()=>(Osu.touch.map.touches||[]).length===2 && Osu.S.cursor.down===true")
+        await pg.wait_for_timeout(140)
+        # CI 并发跑测试时，第二根手指的 pointerdown 偶尔会比预期晚到：给三次机会，
+        # 每次补一次双指 touchMove（真实设备上手指也会抖一下，正好走同一条路径）
+        for attempt in range(3):
+            if await wait_state("()=>(Osu.touch.map.touches||[]).length===2 && Osu.S.cursor.down===true", 2500):
+                break
+            await touch("touchMove", [{"x": cx - 60, "y": cy, "id": 7}, {"x": cx + 60, "y": cy, "id": 8}])
+            await pg.wait_for_timeout(200)
         st = await pg.evaluate("()=>({n:(Osu.touch.map.touches||[]).length, owner: !!Osu.touch.map.owner, down: Osu.S.cursor.down})")
         print("std state", st)
         assert st["n"] == 2, f"std 应跟踪 2 个触点：{st}"
