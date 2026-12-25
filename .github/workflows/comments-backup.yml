@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  issues: read
 jobs:
   backup:
     runs-on: ubuntu-latest
@@ -12,7 +13,12 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - run: node tools/backup-comments.mjs "$RUNNER_TEMP/comments.json"
-        env: { GITHUB_TOKEN: '${{ secrets.COMMENTS_READ_TOKEN || github.token }}' }
+        env: { GITHUB_TOKEN: '${{ secrets.COMMENTS_READ_TOKEN }}' }
+      - name: Validate backup schema
+        run: node tools/restore-comments.mjs "$RUNNER_TEMP/comments.json" --check
+      - name: Verify backup against live issues
+        run: node tools/restore-comments.mjs "$RUNNER_TEMP/comments.json" --verify
+        env: { GITHUB_TOKEN: '${{ secrets.COMMENTS_READ_TOKEN }}' }
       - name: push to backup branch
         run: |
           git config user.name "backup-bot"; git config user.email "backup-bot@users.noreply.github.com"
