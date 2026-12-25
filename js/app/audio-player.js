@@ -619,6 +619,10 @@ window.CyberAudioPlayer = (function () {
                 prev.textContent = idx > 0 ? (lines[idx - 1].text || '♪') : '';
                 main.className = 'lzx-lc-main is-line';
                 main.textContent = cur ? (cur.text || '♪') : (lines[0] ? (lines[0].text || '♪') : '');
+                /* 换行时让主歌词轻轻上浮淡入，和网易云一样不突兀 */
+                main.style.animation = 'none';
+                void main.offsetWidth;
+                main.style.animation = '';
                 next.textContent = idx >= 0 ? (nxt ? (nxt.text || '♪') : '') : (lines[1] ? (lines[1].text || '♪') : '');
             }
             function refreshCenterLyrics(forceFetch) {

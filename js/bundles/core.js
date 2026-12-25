@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:core v7.93.51 — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:core v7.93.52 — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/achievements.js、js/app/site-nav.js、js/app/oauth.js、js/app/leaderboard.js、js/app/audio-player.js、js/app/main.js、js/app/gallery.js、js/app/cmdk.js */
 /* ==== js/app/achievements.js ==== */
 /* achievements.js —— 跨模块成就系统
@@ -1327,6 +1327,10 @@ window.CyberAudioPlayer = (function () {
                 prev.textContent = idx > 0 ? (lines[idx - 1].text || '♪') : '';
                 main.className = 'lzx-lc-main is-line';
                 main.textContent = cur ? (cur.text || '♪') : (lines[0] ? (lines[0].text || '♪') : '');
+                /* 换行时让主歌词轻轻上浮淡入，和网易云一样不突兀 */
+                main.style.animation = 'none';
+                void main.offsetWidth;
+                main.style.animation = '';
                 next.textContent = idx >= 0 ? (nxt ? (nxt.text || '♪') : '') : (lines[1] ? (lines[1].text || '♪') : '');
             }
             function refreshCenterLyrics(forceFetch) {

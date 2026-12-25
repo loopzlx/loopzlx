@@ -1,7 +1,13 @@
 {
-  "version": "7.93.51",
+  "version": "7.93.52",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.52",
+      "date": "2026-12-25",
+      "note": "歌词改为网易云式透明悬浮：去掉底框与标题条，只留文字停在中下方，上下行淡显、当前行柔和淡入",
+      "noteEn": "Centered lyrics now use a NetEase-style transparent lower-center overlay: no card or header, just text with dimmed adjacent lines and a soft line-in transition."
+    },
     {
       "version": "7.93.51",
       "date": "2026-12-25",

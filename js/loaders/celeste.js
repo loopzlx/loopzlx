@@ -18,7 +18,7 @@
         'js/celeste/celeste-boot.js',
         'js/celeste/celeste-editor.js'
     ];
-    var VER = '?v=7.93.51';
+    var VER = '?v=7.93.52';
 
     var loaded = false;
     var isOpen = false;

@@ -12,9 +12,9 @@
     "en": "Blueprint"
   },
   "update": {
-    "version": "7.93.51",
+    "version": "7.93.52",
     "date": "2026-12-25",
-    "note": "音乐条修复手机时长/进度并新增中部长歌词与纯音乐显示；去主页页脚渐变，成就墙、主题面板、搜索、命令行、歌单与项目窗口统一扁平化；修复手机搜索关闭，Glyph 手机全屏桌面布局，简化 Wiki/GameHub/Tools 与各处新标签按钮",
-    "noteEn": "Fixed mobile player duration/progress, added centered lyrics with instrumental state, flattened footer gradients plus achievements/theme picker/search/console/playlist/project chrome, fixed mobile search close, full-screen Glyph on phones, simplified Wiki/GameHub/Tools and embed controls."
+    "note": "歌词改为网易云式透明悬浮：去掉底框与标题条，只留文字停在中下方，上下行淡显、当前行柔和淡入",
+    "noteEn": "Centered lyrics now use a NetEase-style transparent lower-center overlay: no card or header, just text with dimmed adjacent lines and a soft line-in transition."
   }
 }
