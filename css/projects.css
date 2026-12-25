@@ -295,3 +295,25 @@ html.theme-paper .pr-win-lang:hover, html.theme-brutal .pr-win-lang:hover { colo
   .pr-win.open { animation: none; }
   .pr-win-ext, .pr-win-x { transition: none; }
 }
+
+/* v7.94 项目窗口「打开方式」偏好切换：站内引入 / 新标签页 */
+.pr-openmode { flex: none; display: inline-flex; align-items: center; gap: 0; height: 30px; border: 1px solid var(--glass-border); border-radius: 8px; overflow: hidden; }
+.pr-openmode-label { display: none; }
+.pr-openmode button { appearance: none; border: 0; background: transparent; color: var(--text-muted); font: inherit; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; height: 100%; padding: 0 9px; cursor: pointer; white-space: nowrap; transition: background .16s, color .16s; }
+.pr-openmode button + button { border-left: 1px solid var(--glass-border); }
+.pr-openmode button:hover { color: var(--text-main); }
+.pr-openmode button.is-on { background: var(--primary); color: var(--bg-base, #050208); font-weight: 700; }
+.pr-openmode button:focus-visible { outline: 2px solid var(--primary); outline-offset: -3px; }
+html.theme-paper .pr-openmode { border-radius: 0; border-color: #0a0a0a; }
+html.theme-paper .pr-openmode button { color: #0a0a0a; border-radius: 0; }
+html.theme-paper .pr-openmode button + button { border-left-color: #0a0a0a; }
+html.theme-paper .pr-openmode button.is-on { background: #0a0a0a; color: #fff; }
+html.theme-brutal .pr-openmode { border-radius: 0; border: 2px solid #111; }
+html.theme-brutal .pr-openmode button { color: #111; border-radius: 0; }
+html.theme-brutal .pr-openmode button + button { border-left-color: #111; }
+html.theme-brutal .pr-openmode button.is-on { background: #111; color: #ffd60a; }
+@media (max-width: 720px) {
+  .pr-win-kicker { display: none; }
+  .pr-openmode { height: 32px; }
+  .pr-openmode button { padding: 0 7px; font-size: 9px; letter-spacing: .02em; }
+}

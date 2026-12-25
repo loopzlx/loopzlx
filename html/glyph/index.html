@@ -80,6 +80,18 @@ canvas.on{display:block}
   .cap{left:12px;right:12px;max-width:none;bottom:12px;font-size:11.5px}
 }
 
+/* ---- 视频转字符：手机端显式选择按钮 ---- */
+.pick-video{display:none;position:absolute;right:12px;top:12px;z-index:6;height:36px;padding:0 14px;
+  border:1px solid color-mix(in srgb, var(--acc) 70%, transparent);border-radius:999px;background:var(--elev);
+  color:var(--acc);font:600 12px/1 var(--font);cursor:pointer;touch-action:manipulation}
+.pick-video:active{background:var(--acc);color:#0A0A0B}
+body.is-video .pick-video{display:inline-flex;align-items:center;gap:6px}
+body.is-video .cap{padding-right:14px}
+@media(max-width:700px){
+  .pick-video{top:10px;right:10px;height:38px;padding:0 14px;font-size:12px}
+  body.is-video .cap{bottom:8px;max-height:28%}
+}
+
 /* ---- 覆盖层内嵌（父页面负责关闭按钮） ---- */
 body.embed .back{display:none}
 body.embed header{padding-left:14px;padding-right:78px}
@@ -98,12 +110,16 @@ body.embed{--shadow:none}
   nav button.on{background:color-mix(in srgb, var(--acc) 16%, transparent);border-color:var(--acc);box-shadow:none}
   nav button i{width:auto;font-size:10px}
   main{flex:1;min-height:0}
-  .cap{left:10px;right:10px;bottom:10px;max-width:none;max-height:40%;overflow:auto;font-size:11.5px;padding:10px 12px}
+  html,body{height:100%;height:100dvh}
+  body{display:flex;flex-direction:column}
+  header{flex:none}
+  .wrap{flex:1;height:auto;min-height:0}
+  .cap{left:10px;right:10px;bottom:10px;max-width:none;max-height:34%;overflow:hidden;font-size:11px;padding:8px 10px;pointer-events:none}
   .hud{gap:6px}
   #info{display:none}
 }
 </style>
-</head>
+<link rel="stylesheet" href="../../css/responsive.css"></head>
 <body>
 <header>
   <a class="back" href="../../index.html" aria-label="Back to loopzlx">← LOOPZLX</a>
@@ -159,6 +175,7 @@ body.embed{--shadow:none}
     <canvas id="c2d"></canvas>
     <canvas id="cgl"></canvas>
     <div class="cap" id="cap"></div>
+    <button type="button" class="pick-video" id="pick-video">＋ 选择视频 / GIF</button>
     <div class="toast" id="toast"></div>
   </main>
 </div>
@@ -798,12 +815,17 @@ const v2a = {
     sizeTo(c2d, S.scale, 1.5);
     if (this.video) return;
     const v = document.createElement('video');
-    v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto';
-    v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
+    v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true; v.preload = 'auto';
+    v.disableRemotePlayback = true;
+    v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', ''); v.setAttribute('x5-playsinline', '');
     v.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:0.01;pointer-events:none;z-index:-1';
     document.body.appendChild(v);
     this.video = v;
     v.addEventListener('loadeddata', () => { const p2 = v.play(); if (p2 && p2.catch) p2.catch(() => {}); });
+    v.addEventListener('error', () => {
+      this.loadError = true;
+      toast(lang === 'en' ? 'Cannot decode this video · try MP4 (H.264) / WebM' : '这个视频格式无法解码，试试 MP4 (H.264) / WebM');
+    });
     this.off = document.createElement('canvas');
     this.offCtx = this.off.getContext('2d', { willReadFrequently: true });
     this.styles = new Map();
@@ -838,6 +860,7 @@ const v2a = {
     if (!file) return;
     this.decMode = false;
     this.frames = null;
+    this.loadError = false;
     const isAnimated = /^image\//.test(file.type) || /\.(gif|webp|png|apng)$/i.test(file.name);
     if (isAnimated) {
       try {
@@ -861,6 +884,13 @@ const v2a = {
     if (p2 && p2.catch) p2.catch(() => {});
     this.name = file.name;
     toast('已载入 ' + (file.name.length > 26 ? file.name.slice(0, 24) + '…' : file.name));
+    /* 手机相册里部分 HEVC / MOV 已不触发 loadeddata，这里主动探测一次 */
+    setTimeout(() => {
+      if (this.imgMode === 'video' && !this.loadError && v.readyState < 1) {
+        this.loadError = true;
+        toast(lang === 'en' ? 'Video not ready · try MP4 (H.264)' : '视频还没准备好，换 MP4 (H.264) 试试');
+      }
+    }, 4000);
   },
 
   // 当前该画哪一帧的图源
@@ -3025,6 +3055,7 @@ function applyLang(l){
   $('#pause').textContent = S.paused ? T('resume') : T('pause');
   $('#rec').textContent = $('#rec').classList.contains('on') ? T('recording') : T('rec');
   $('#q').title = lang === 'en' ? 'Render resolution' : '渲染分辨率';
+  var pv = $('#pick-video'); if (pv) pv.textContent = lang === 'en' ? '＋ Choose video / GIF' : '＋ 选择视频 / GIF';
   if (S.name) $('#cap').innerHTML = capFor(S.name);
 }
 function applyPalette(v){
@@ -3060,6 +3091,7 @@ function show(name) {
   c2d.classList.toggle('on', d.type !== 'gl');
   cgl.classList.toggle('on', d.type === 'gl');
   S.name = name;
+  document.body.classList.toggle('is-video', name === 'video');
   $('#cap').innerHTML = capFor(name);
   $('#info').textContent = '';
   if (cur && cur.onHide && cur !== d) cur.onHide();
@@ -3133,10 +3165,19 @@ stage.addEventListener('drop', e => {
 });
 const fileInput = document.createElement('input');
 fileInput.type = 'file';
-fileInput.accept = 'video/*,image/gif,image/*';
-fileInput.style.display = 'none';
+fileInput.accept = 'video/*,.mov,.mp4,.webm,image/gif,image/*';
+fileInput.setAttribute('aria-hidden', 'true');
+fileInput.tabIndex = -1;
+/* 手机 Safari / 微信内置浏览器：不能 display:none，否则程序点不出选择器；留在屏幕外 1px 即可 */
+fileInput.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none';
 document.body.appendChild(fileInput);
 fileInput.addEventListener('change', () => { if (fileInput.files[0]) v2a.load(fileInput.files[0]); });
+const pickBtn = $('#pick-video');
+if (pickBtn) pickBtn.addEventListener('click', e => {
+  e.preventDefault(); e.stopPropagation();
+  fileInput.value = '';
+  fileInput.click();
+});
 
 const fileInputA = document.createElement('input');
 fileInputA.type = 'file';

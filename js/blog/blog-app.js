@@ -93,6 +93,15 @@
         var inner = p.cover ? '<img loading="lazy" alt="" src="' + esc(p.cover) + '" onerror="this.remove()">' : '';
         return '<div class="bl-cover" style="--h:' + hue(p.slug) + '">' + inner + '<span>' + esc(p.title.slice(0, 1)) + '</span></div>';
     }
+    function featureCard(p) {
+        var zh = !(window.BlogI18n && window.BlogI18n.lang === 'en');
+        return '<article class="bl-feature"><a class="bl-feature-link" href="#/post/' + esc(p.slug) + '">' + cover(p) +
+            '<div class="bl-feature-body"><div class="bl-meta"><span class="bl-pin">' + (zh ? '最新' : 'Latest') + '</span>' +
+            '<span class="bl-chip bl-chip-cat">' + esc(p.category) + '</span>' +
+            '<time>' + esc(fmtDate(p.date)) + '</time><span>· ' + esc(t('post.min', { n: p.minutes })) + '</span></div>' +
+            '<h2>' + esc(p.title) + '</h2><p>' + esc(p.description) + '</p>' +
+            '<span class="bl-feature-more">' + (zh ? '阅读全文' : 'Read article') + ' <i aria-hidden="true">→</i></span></div></a></article>';
+    }
     function card(p) {
         return '<article class="bl-card' + (p.pinned ? ' is-pinned' : '') + '"><a class="bl-card-link" href="#/post/' + esc(p.slug) + '">' + cover(p) +
             '<div class="bl-card-body"><div class="bl-meta">' + (p.pinned ? '<span class="bl-pin">' + esc(t('list.pinned')) + '</span>' : '') + (p.draft ? '<span class="bl-pin">' + esc(t('list.draft')) + '</span>' : '') +
@@ -116,6 +125,8 @@
         }
         var pages = Math.max(1, Math.ceil(list.length / per)); if (page > pages) page = pages;
         var slice = list.slice((page - 1) * per, page * per);
+        var feature = (!kind && page === 1 && slice.length) ? slice[0] : null;
+        var rest = feature ? slice.slice(1) : slice;
         var cats = {}, tags = {};
         POSTS.forEach(function (p) { cats[p.category] = (cats[p.category] || 0) + 1; p.tags.forEach(function (x) { tags[x] = (tags[x] || 0) + 1; }); });
         var base = kind ? [kind, val] : [];
@@ -129,7 +140,8 @@
             '<div class="bl-listhead"><h1>' + esc(filterTxt || t('list.title')) + '</h1><span class="bl-muted">' + esc(t('list.count', { n: list.length })) + '</span> <a class="bl-link" href="#/archive">' + esc(t('arch.link')) + '</a>' +
             (filterTxt ? ' <a class="bl-link" href="#/">' + esc(t('list.clear')) + '</a>' : '') + '</div>' +
             seriesBlock +
-            (slice.length ? '<div class="bl-grid">' + slice.map(card).join('') + '</div>' : '<p class="bl-state">' + esc(POSTS.length ? t('state.noresult') : t('state.empty')) + '</p>') + pager + '</section>' +
+            (feature ? featureCard(feature) : '') +
+            (rest.length ? '<div class="bl-grid">' + rest.map(card).join('') + '</div>' : (!feature ? '<p class="bl-state">' + esc(POSTS.length ? t('state.noresult') : t('state.empty')) + '</p>' : '')) + pager + '</section>' +
             '<aside class="bl-side"><form class="bl-search" role="search" id="bl-sf"><input type="search" id="bl-q" placeholder="' + esc(t('list.search')) + '" value="' + esc(kind === 'search' ? val : '') + '" aria-label="' + esc(t('list.search')) + '"><button class="bl-btn" type="submit" aria-label="search"><i class="fas fa-magnifying-glass"></i></button></form>' +
             '<h3>' + esc(t('list.cats')) + '</h3><ul class="bl-catlist"><li><a href="#/"' + (!kind ? ' class="is-on"' : '') + '>' + esc(t('list.all')) + ' <b>' + POSTS.length + '</b></a></li>' +
             Object.keys(cats).sort().map(function (c) { return '<li><a href="#/cat/' + encodeURIComponent(c) + '"' + (kind === 'cat' && val === c ? ' class="is-on"' : '') + '>' + esc(c) + ' <b>' + cats[c] + '</b></a></li>'; }).join('') + '</ul>' +
@@ -179,7 +191,7 @@
             '<header class="bl-ahead"><div class="bl-chips"><a class="bl-chip bl-chip-cat" href="#/cat/' + encodeURIComponent(p.category) + '">' + esc(p.category) + '</a>' + p.tags.map(function (x) { return '<a class="bl-chip" href="#/tag/' + encodeURIComponent(x) + '">#' + esc(x) + '</a>'; }).join('') + '</div>' +
             '<h1>' + esc(p.title) + '</h1><div class="bl-meta"><time>' + esc(fmtDate(p.date)) + '</time><span>· ' + esc(t('post.min', { n: p.minutes })) + '</span>' + (fmtAgo(p.date) ? '<span>· ' + esc(fmtAgo(p.date)) + '</span>' : '') + '<span class="bl-views" data-views="' + esc(p.slug) + '"></span>' +
             (p.updated !== p.date ? '<span>· ' + esc(t('post.updated', { d: fmtDate(p.updated) })) + '</span>' : '') + '<span>· ' + esc(t('post.lang', { x: p.lang })) + '</span></div>' +
-            '<div class="bl-actions"><button type="button" class="bl-btn" id="bl-share"><i class="fas fa-link"></i> ' + esc(t('post.share')) + '</button><button type="button" class="bl-btn' + (faved ? ' is-on' : '') + '" id="bl-fav"><i class="fas fa-star"></i> ' + esc(t(faved ? 'post.faved' : 'post.fav')) + '</button></div></header>' +
+            '<div class="bl-actions"><button type="button" class="bl-btn" id="bl-share"><i class="fas fa-link"></i> ' + esc(t('post.share')) + '</button><button type="button" class="bl-btn' + (faved ? ' is-on' : '') + '" id="bl-fav"><i class="fas fa-star"></i> ' + esc(t(faved ? 'post.faved' : 'post.fav')) + '</button><span class="bl-fs" role="group" aria-label="字号"><button type="button" class="bl-btn" id="bl-fs-dec" aria-label="缩小字号">A−</button><button type="button" class="bl-btn" id="bl-fs-inc" aria-label="放大字号">A+</button></span></div></header>' +
             '<div class="bl-md" id="bl-body">' + html + '</div>' +
             seriesHtml(p) +
             '<nav class="bl-pn" aria-label="prev next">' + (prev ? '<a href="#/post/' + esc(prev.slug) + '"><small>← ' + esc(t('post.prev')) + '</small><span>' + esc(prev.title) + '</span></a>' : '<span></span>') + (next ? '<a class="is-next" href="#/post/' + esc(next.slug) + '"><small>' + esc(t('post.next')) + ' →</small><span>' + esc(next.title) + '</span></a>' : '<span></span>') + '</nav>' +
@@ -187,6 +199,14 @@
             '<div id="bl-comments"></div></article>' +
             '<aside class="bl-side bl-toc-wrap"><details class="bl-toc" open><summary>' + esc(t('post.toc')) + '</summary><ul id="bl-toc"></ul></details></aside></div>';
         fillViews(); hitView(slug);
+        (function () {
+            var FS = [15, 16, 17, 18, 19], fk = 'lzx.blog.fs', idx = Math.max(0, Math.min(4, +jget(fk) || 1));
+            function applyFs() { document.documentElement.style.setProperty('--bl-fs', FS[idx] + 'px'); var a = $('#bl-fs-dec'), b = $('#bl-fs-inc'); if (a) a.disabled = idx === 0; if (b) b.disabled = idx === FS.length - 1; }
+            applyFs();
+            var fd = $('#bl-fs-dec'), fi = $('#bl-fs-inc');
+            if (fd) fd.onclick = function () { idx = Math.max(0, idx - 1); jset(fk, idx); applyFs(); };
+            if (fi) fi.onclick = function () { idx = Math.min(FS.length - 1, idx + 1); jset(fk, idx); applyFs(); };
+        })();
         (function () {
             var rd = jget('lzx.blog.read'); rd[slug] = Date.now(); jset('lzx.blog.read', rd);
             (function () {
@@ -345,6 +365,7 @@
     I.apply();
     Promise.all([fetchJSON('data/config.json'), fetchJSON('data/posts.json')]).then(function (r) {
         CFG = r[0]; POSTS = (r[1].posts || []);
+        if (window.BlogComments && BlogComments.bootReplies) BlogComments.bootReplies(CFG);
         window.addEventListener('hashchange', route); route();
     }).catch(function () { main.innerHTML = '<p class="bl-state">' + esc(t('state.error')) + '</p>'; });
 })();

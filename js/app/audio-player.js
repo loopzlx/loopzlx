@@ -166,6 +166,10 @@ window.CyberAudioPlayer = (function () {
             const currentTimeEl = document.getElementById('current-time');
             const totalTimeEl = document.getElementById('total-time');
             const playIcon = document.getElementById('play-icon');
+            const discCover = document.getElementById('disc-cover');
+            const artistEl = document.getElementById('current-track-artist');
+            const lyricsBtn = document.getElementById('lyrics-btn');
+            const lrcFile = document.getElementById('lrc-file');
             
             if (!playBtn || !audio) return;
 
@@ -333,7 +337,10 @@ window.CyberAudioPlayer = (function () {
                     b.classList.toggle('on', on);
                     b.setAttribute('aria-selected', on ? 'true' : 'false');
                 });
+                if (playlistPanel) playlistPanel.classList.toggle('is-lyrics', plTab === 'lyrics');
+                if (lyricsBtn) { lyricsBtn.classList.toggle('on', plTab === 'lyrics'); lyricsBtn.setAttribute('aria-pressed', plTab === 'lyrics' ? 'true' : 'false'); }
                 if (!playlistList) return;
+                if (plTab === 'lyrics') { renderLyrics(); return; }
                 if (plTab === 'all') {
                     if (shelfLang !== LZH()) { shelfLang = LZH(); playlistHTML = shelfHtml() + baseTracksHTML; }
                     playlistList.innerHTML = playlistHTML;
@@ -363,6 +370,147 @@ window.CyberAudioPlayer = (function () {
             }
             if (playlistList) { baseTracksHTML = playlistList.innerHTML; playlistHTML = shelfHtml() + baseTracksHTML; playlistList.innerHTML = playlistHTML; }
             var shelfLang = LZH();
+
+            /* ---- v7.95 歌词：同名 .lrc 自动读取 + 本地 .lrc 导入，按播放进度高亮滚动 ---- */
+            function groupIndexAt(index) {
+                var base = 0;
+                for (var gi = 0; gi < playlists.length; gi++) {
+                    var total = groupTracks(playlists[gi]).length;
+                    if (index < base + total) return gi;
+                    base += total;
+                }
+                return 0;
+            }
+            function parseLrc(text) {
+                var lines = [], off = 0;
+                var raw = String(text || '').replace(/^\uFEFF/, '').replace(/\r/g, '').split('\n');
+                var timeRe = /\[(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?\]/g;
+                for (var i = 0; i < raw.length; i++) {
+                    var line = raw[i], m = /^\s*\[offset:\s*([+-]?\d+)\]\s*$/i.exec(line);
+                    if (m) { off = (+m[1]) / 1000; continue; }
+                    var times = [], mm;
+                    timeRe.lastIndex = 0;
+                    while ((mm = timeRe.exec(line))) {
+                        var frac = mm[3] ? parseFloat('0.' + mm[3]) : 0;
+                        times.push((+mm[1]) * 60 + (+mm[2]) + frac);
+                    }
+                    if (!times.length) continue;
+                    var txt = line.replace(timeRe, '').trim();
+                    for (var k = 0; k < times.length; k++) lines.push({ t: Math.max(0, times[k] + off), text: txt });
+                }
+                lines.sort(function (a, b) { return a.t - b.t; });
+                return lines;
+            }
+            var lyrCache = {}, lyrMsg = '';
+            function escLrc(v) { return escP(v); }
+            function ensureLyrics(track, force) {
+                if (!track || !track.src) return Promise.resolve({ status: 'none', lines: [] });
+                if (!force && lyrCache[track.src]) return Promise.resolve(lyrCache[track.src]);
+                var saved = '';
+                try { saved = localStorage.getItem('lzx.lrc.' + track.src) || ''; } catch (e) {}
+                if (!force && saved) {
+                    var sl = parseLrc(saved);
+                    if (sl.length) { lyrCache[track.src] = { status: 'ok', lines: sl, source: 'local' }; return Promise.resolve(lyrCache[track.src]); }
+                }
+                var entry = { status: 'loading', lines: [], source: '' };
+                lyrCache[track.src] = entry;
+                var url = String(track.src).replace(/\.m4a(\?.*)?$/i, '.lrc$1');
+                return fetch(url, { cache: 'no-cache' }).then(function (r) {
+                    if (!r.ok) throw new Error('no lrc');
+                    return r.text();
+                }).then(function (txt) {
+                    var l = parseLrc(txt);
+                    if (!l.length) throw new Error('empty lrc');
+                    entry.status = 'ok'; entry.lines = l; entry.source = 'auto';
+                    return entry;
+                }).catch(function () {
+                    if (saved) { var rest = parseLrc(saved); if (rest.length) { entry.status = 'ok'; entry.lines = rest; entry.source = 'local'; return entry; } }
+                    entry.status = 'none'; entry.lines = []; entry.source = '';
+                    return entry;
+                });
+            }
+            function renderLyrics() {
+                if (!playlistList) return;
+                var track = allTracks[currentTrackIndex] || {};
+                var zh = LZH();
+                if (!track.src) { playlistList.innerHTML = ''; return; }
+                var entry = lyrCache[track.src];
+                if (!entry) {
+                    ensureLyrics(track).then(function () { if (plTab === 'lyrics') renderLyrics(); });
+                    entry = lyrCache[track.src] || { status: 'loading', lines: [], source: '' };
+                }
+                var body = '';
+                if (entry.status === 'loading') {
+                    body = '<div class="lyr-state"><i></i><span>' + (zh ? '正在寻找歌词…' : 'Looking for lyrics…') + '</span></div>';
+                } else if (entry.status === 'ok') {
+                    var rows = entry.lines.map(function (l, i) {
+                        return '<button type="button" class="lyr-line" data-t="' + l.t.toFixed(2) + '" data-i="' + i + '">' +
+                            (l.text ? escLrc(l.text) : '<span class="lyr-instr" aria-label="间奏">♪</span>') + '</button>';
+                    }).join('');
+                    body = '<div class="lyr-lines" id="lyr-lines">' + rows + '</div>';
+                } else {
+                    body = '<div class="lyr-empty"><b>' + (zh ? '暂无歌词' : 'No lyrics yet') + '</b>' +
+                        '<span>' + (zh ? '音乐仓库里放了同名 .lrc 会自动读取；也可以载入本地歌词文件，仅保存在这台设备。' : 'A same-name .lrc in the music repo loads automatically, or pick a local .lrc — stored on this device only.') + '</span>' +
+                        '<div class="lyr-empty-acts"><button type="button" class="lyr-btn" id="lyr-upload">' + (zh ? '载入 .lrc 文件' : 'Load .lrc file') + '</button>' +
+                        '<button type="button" class="lyr-btn" id="lyr-retry">' + (zh ? '重新检查' : 'Check again') + '</button></div>' +
+                        '<em>' + (zh ? '纯音乐或暂未收录 · 不支持时也可手动选择文件' : 'Instrumental or not indexed yet · manual file supported') + '</em></div>';
+                }
+                var badge = entry.source === 'local' ? (zh ? '本地 LRC' : 'LOCAL LRC') : (entry.source === 'auto' ? 'LRC' : '');
+                playlistList.innerHTML = '<div class="lyr-view">' +
+                    '<div class="lyr-head"><div class="lyr-title"><b>' + escLrc(track.title || '') + '</b><em>' + escLrc(track.artist || '—') + '</em></div>' +
+                    (badge ? '<span class="lyr-badge">' + escLrc(badge) + '</span>' : '') + '</div>' +
+                    body +
+                    (entry.status === 'ok' ? '<div class="lyr-foot"><button type="button" class="lyr-link" id="lyr-upload">' + (zh ? '换一份 .lrc' : 'Replace .lrc') + '</button><button type="button" class="lyr-link" id="lyr-reload">' + (zh ? '重新读取' : 'Reload') + '</button></div>' : '') +
+                    '</div>' + (lyrMsg ? '<em class="lyr-msg">' + escLrc(lyrMsg) + '</em>' : '');
+                playlistList.scrollTop = 0;
+                if (entry.status === 'ok') syncLyrics(audio.currentTime || 0, true);
+            }
+            function syncLyrics(t, force) {
+                var wrap = document.getElementById('lyr-lines');
+                if (!wrap) return;
+                var entry = lyrCache[(allTracks[currentTrackIndex] || {}).src];
+                if (!entry || entry.status !== 'ok' || !entry.lines.length) return;
+                var idx = -1;
+                for (var i = 0; i < entry.lines.length; i++) {
+                    if (entry.lines[i].t <= t + 0.18) idx = i; else break;
+                }
+                if (wrap._idx === idx && !force) return;
+                wrap._idx = idx;
+                var els = wrap.querySelectorAll('.lyr-line');
+                for (var k = 0; k < els.length; k++) {
+                    els[k].classList.toggle('is-on', k === idx);
+                    els[k].classList.toggle('is-passed', k < idx);
+                }
+                if (idx >= 0 && els[idx] && playlistList) {
+                    var r = els[idx].getBoundingClientRect(), pr = playlistList.getBoundingClientRect();
+                    if (force || r.top < pr.top + 50 || r.bottom > pr.bottom - 36) {
+                        var top = r.top - pr.top + playlistList.scrollTop;
+                        playlistList.scrollTo({ top: Math.max(0, top - playlistList.clientHeight * 0.38), behavior: force ? 'auto' : 'smooth' });
+                    }
+                }
+            }
+            if (lrcFile) lrcFile.addEventListener('change', function () {
+                var f = lrcFile.files && lrcFile.files[0];
+                if (!f) return;
+                var tr = allTracks[currentTrackIndex];
+                var rd = new FileReader();
+                rd.onload = function () {
+                    var txt = String(rd.result || ''), lines = parseLrc(txt);
+                    if (!tr) return;
+                    if (!lines.length) {
+                        lyrMsg = LZH() ? '这个文件里没有带 [mm:ss] 时间轴的歌词行' : 'No [mm:ss] timed lyric lines found in this file';
+                        renderLyrics();
+                    } else {
+                        lyrMsg = '';
+                        try { localStorage.setItem('lzx.lrc.' + tr.src, txt); } catch (e) {}
+                        lyrCache[tr.src] = { status: 'ok', lines: lines, source: 'local' };
+                        renderLyrics();
+                    }
+                    lrcFile.value = '';
+                };
+                rd.readAsText(f, 'utf-8');
+            });
+
             if (tabEls.length) {
                 tabEls.forEach(function (b) { b.addEventListener('click', function () { plTab = b.dataset.tab; paintTabs(); }); });
             }
@@ -381,6 +529,18 @@ window.CyberAudioPlayer = (function () {
             /* 收藏列表里那颗 ♥ 取消收藏，不触发播放 */
             if (playlistList) {
                 playlistList.addEventListener('click', function (e) {
+                    var lyr = e.target.closest('.lyr-line');
+                    if (lyr) {
+                        var lt = parseFloat(lyr.dataset.t);
+                        if (isFinite(lt)) { try { audio.currentTime = lt; } catch (err) {} syncLyrics(lt, true); }
+                        return;
+                    }
+                    if (e.target.closest('#lyr-upload')) { if (lrcFile) { lrcFile.value = ''; lrcFile.click(); } return; }
+                    if (e.target.closest('#lyr-retry') || e.target.closest('#lyr-reload')) {
+                        var trl = allTracks[currentTrackIndex];
+                        if (trl) { lyrMsg = ''; ensureLyrics(trl, true).then(function () { if (plTab === 'lyrics') renderLyrics(); }); renderLyrics(); }
+                        return;
+                    }
                     var un = e.target.closest('.pl-unfav');
                     if (!un) return;
                     e.stopPropagation();
@@ -393,6 +553,17 @@ window.CyberAudioPlayer = (function () {
             }
             updateCounts();
             updateFavBtn();
+            if (lyricsBtn) lyricsBtn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                var open = playlistPanel && playlistPanel.classList.contains('show');
+                if (plTab === 'lyrics' && open) { playlistPanel.classList.remove('show'); return; }
+                plTab = 'lyrics';
+                if (!open) togglePlaylist(); else paintTabs();
+            });
+            window.addEventListener('lzx-language-change', function () {
+                if (lyricsBtn) lyricsBtn.title = LZH() ? '歌词' : 'Lyrics';
+                if (plTab === 'lyrics' && playlistPanel && playlistPanel.classList.contains('show')) renderLyrics();
+            });
 
             // 折叠交互：一级 group 手风琴，二级 folder 同组内手风琴
             function paintFolder(el, on) {
@@ -639,6 +810,10 @@ window.CyberAudioPlayer = (function () {
                 audio.src = track.src;
                 warmNext();
                 if (trackNameLabel) trackNameLabel.textContent = track.title; 
+                if (artistEl) artistEl.textContent = track.artist || '';
+                if (discCover) discCover.className = 'disc-anim art-' + (groupIndexAt(index) % 5);
+                lyrMsg = '';
+                if (plTab === 'lyrics') { renderLyrics(); if (playlistList) playlistList.scrollTop = 0; }
                 
                 if(progressFill) progressFill.style.width = '0%';
                 if(railFill) railFill.style.width = '0%';
@@ -1064,6 +1239,7 @@ window.CyberAudioPlayer = (function () {
                 if (railFill) railFill.style.width = `${percent}%`;
                 if (progressHandle) progressHandle.style.left = `${percent}%`;
                 if (currentTimeEl) currentTimeEl.textContent = formatTime(audio.currentTime);
+                if (plTab === 'lyrics' && playlistPanel && playlistPanel.classList.contains('show')) syncLyrics(audio.currentTime);
             });
 
             let isDragging = false;

@@ -288,15 +288,25 @@
         if (news) news.addEventListener('click', function () { newGame(); GH.toast(GH.t ? GH.t('toast.newgame') : 'NEW GAME'); });
         if (on) on.addEventListener('click', function () { newGame(); });
 
-        document.addEventListener('keydown', function (e) {
+        /* 电脑键盘：方向键 / WASD 全局捕获，输入框与解锁弹层输入时不拦截 */
+        function onKey(e) {
             if (!GH.isOpen || GH.view !== 'g2048') return;
-            var k = e.key.toLowerCase();
-            if (k === 'arrowleft' || k === 'a') { e.preventDefault(); M.move('left'); }
-            else if (k === 'arrowright' || k === 'd') { e.preventDefault(); M.move('right'); }
-            else if (k === 'arrowup' || k === 'w') { e.preventDefault(); M.move('up'); }
-            else if (k === 'arrowdown' || k === 's') { e.preventDefault(); M.move('down'); }
-            else if (k === 'z' || k === 'backspace') { e.preventDefault(); M.undo(); }
-        });
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
+            var tg = e.target;
+            if (tg && (tg.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/i.test(tg.tagName || ''))) return;
+            if (tg && tg.closest && tg.closest('#gh-unlock, .gh-unlock-card')) return;
+            var k = (e.key || '').toLowerCase();
+            var dir = (k === 'arrowleft' || k === 'a') ? 'left'
+                : (k === 'arrowright' || k === 'd') ? 'right'
+                : (k === 'arrowup' || k === 'w') ? 'up'
+                : (k === 'arrowdown' || k === 's') ? 'down' : '';
+            if (dir) { e.preventDefault(); e.stopPropagation(); M.move(dir); return; }
+            if (k === 'z' || k === 'backspace') { e.preventDefault(); e.stopPropagation(); M.undo(); }
+        }
+        window.addEventListener('keydown', onKey, true);
+        /* 鼠标点棋盘后把焦点还给游戏（防止焦点停在按钮上被方向键误触） */
+        var board = $('gh-2048-board');
+        if (board) board.addEventListener('pointerdown', function () { try { document.activeElement && document.activeElement.blur && document.activeElement.blur(); } catch (err) {} });
     };
 
     M.onShow = function (active) {

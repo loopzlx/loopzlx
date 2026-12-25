@@ -168,6 +168,7 @@
         pl_tab_all: ['歌单', 'Shelf'],
         pl_tab_recent: ['最近', 'Recent'],
         pl_tab_fav: ['收藏', 'Liked'],
+        pl_tab_lyrics: ['歌词', 'Lyrics'],
         auto: ['跟随系统', 'Auto'],
     };
 

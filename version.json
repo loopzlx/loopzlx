@@ -1,7 +1,13 @@
 {
-  "version": "7.93.48",
+  "version": "7.93.49",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.49",
+      "date": "2026-12-25",
+      "note": "作品窗口新增打开方式切换（站内/新标签）；2048 支持方向键；字符引擎视频转字符手机端适配；全站自适应分辨率；博客登录后回复提醒右下角 2 秒渐隐、首页精选大卡与文章字号调节；音乐条改版去渐变，新增带时间轴的歌词面板与本地 LRC 导入",
+      "noteEn": "Project window adds an Inline / New-tab switch; 2048 arrow-key support; mobile-friendly video-to-ASCII in Glyph Engine; fluid site-wide responsive scaling; blog reply toast fading after 2 seconds plus a featured card and post font-size controls; redesigned gradient-free music bar with timed LRC lyrics and local file import"
+    },
     {
       "version": "7.93.48",
       "date": "2026-12-20",

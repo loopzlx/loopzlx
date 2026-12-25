@@ -1338,7 +1338,7 @@ body.tools-open .lzx-ach-stack { top: auto; bottom: 14px; }
 .audio-player-wrapper.is-visible { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
 .audio-player-wrapper.is-visible::before {
     content: ''; position: absolute; inset: -34px -34px -14px -34px; z-index: -1; pointer-events: none;
-    background: radial-gradient(120% 100% at 0% 100%, color-mix(in srgb, var(--bg-base) 78%, transparent), transparent 72%);
+    background: none;
 }
 /* canvas 尺寸交给 JS，避免 CSS 写死高度导致下半截被裁 */
 #gh-canvas { height: auto !important; }
@@ -3326,18 +3326,18 @@ html.theme-brutal .playlist-header { background: #f5f3ee; }
 .pl-cover-art { position: relative; display: block; width: 100%; aspect-ratio: 1 / 1; overflow: hidden;
   border: 1px solid var(--pl-line); background: #19122b; }
 .pl-cover-art::before { content: ''; position: absolute; inset: 0; z-index: 1;
-  background: repeating-linear-gradient(90deg, transparent 0 9px, rgba(255, 255, 255, .13) 9px 10px); }
+  background: none; }
 .pl-cover-art::after { content: ''; position: absolute; left: -22%; right: -22%; top: 45%; height: 14%; z-index: 1;
   transform: rotate(-18deg); background: rgba(255, 255, 255, .2); }
 .pl-cover-art b { position: absolute; left: 7px; bottom: 5px; z-index: 2; font: 700 23px/1 'Share Tech Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   letter-spacing: -.04em; color: #fff; }
 .pl-cover-cnt { position: absolute; right: 6px; top: 5px; z-index: 2; font-style: normal;
   font: 700 8.5px/1 'Share Tech Mono', ui-monospace, monospace; color: rgba(255, 255, 255, .85); }
-.pl-cover-art.art-0 { background: linear-gradient(135deg, #ff4fa3 0%, #8a3cff 55%, #22104a 100%); }
-.pl-cover-art.art-1 { background: linear-gradient(135deg, #0f766e 0%, #22c55e 48%, #11351f 100%); }
-.pl-cover-art.art-2 { background: linear-gradient(135deg, #240b0b 0%, #b01224 55%, #2b0d10 100%); }
-.pl-cover-art.art-3 { background: linear-gradient(135deg, #ff7a18 0%, #c13584 52%, #2a145c 100%); }
-.pl-cover-art.art-4 { background: linear-gradient(135deg, #7f1d1d 0%, #e0533c 58%, #f0dcc2 100%); }
+.pl-cover-art.art-0 { background: #6d28d9; }
+.pl-cover-art.art-1 { background: #0f766e; }
+.pl-cover-art.art-2 { background: #991b1b; }
+.pl-cover-art.art-3 { background: #b45309; }
+.pl-cover-art.art-4 { background: #1d4ed8; }
 .pl-cover-name { font-size: 9px; line-height: 1.3; letter-spacing: .07em; color: var(--pl-dim);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pl-cover:hover .pl-cover-name, .pl-cover:focus-visible .pl-cover-name { color: var(--primary-ink, var(--primary)); }
@@ -3393,3 +3393,134 @@ html.theme-brutal .pl-recent-top { background: #fbf8f0; }
   html body::before, html body::after { display: none !important; background: none !important; }
   .audio-player-wrapper, #log-window, #main-nav, .lzx-ach-stack { display: none !important; }
 }
+
+/* =========================================================
+   v7.95 音乐条 UI 升级：方形专辑封面 + 歌手信息 + 歌词按钮 + 歌词面板
+   所有样式均用实色 / 直线几何，音乐组件内不使用 CSS 渐变（gradient）
+   ========================================================= */
+.audio-player-wrapper.is-visible::before { display: none !important; }
+.audio-player {
+  width: 468px; padding: 12px 14px; gap: 12px;
+  background: #0a0714; border: 1px solid var(--pl-line); border-radius: 0;
+  box-shadow: 8px 8px 0 -2px rgba(0, 0, 0, .32);
+}
+.audio-player:hover { border-color: var(--primary); box-shadow: 8px 8px 0 -2px rgba(0, 0, 0, .4); }
+.player-left { gap: 6px; }
+.player-right { gap: 2px; }
+
+.pl-cover-art { background: #6d28d9; }
+.pl-cover-art::before { content: ''; position: absolute; left: 11%; top: 11%; width: 24%; height: 24%; z-index: 1; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.5); }
+.pl-cover-art::after { content: ''; position: absolute; left: 0; right: 0; top: 18%; bottom: auto; height: 2px; z-index: 1; transform: none; background: rgba(255,255,255,.3); box-shadow: 0 5px 0 rgba(255,255,255,.18), 0 10px 0 rgba(255,255,255,.1); }
+.pl-cover-art.art-0 { background: #6d28d9; }
+.pl-cover-art.art-1 { background: #0f766e; }
+.pl-cover-art.art-2 { background: #991b1b; }
+.pl-cover-art.art-3 { background: #b45309; }
+.pl-cover-art.art-4 { background: #1d4ed8; }
+
+/* 方形专辑封面：当前歌单色 + 几何线块，不旋转不渐变 */
+.disc-anim { display: block !important;
+  position: relative; flex: none; width: 42px; height: 42px; border-radius: 0; border: 1px solid rgba(255,255,255,.22);
+  background: #6d28d9; animation: none !important; overflow: hidden;
+}
+.disc-anim::before { content: ''; position: absolute; left: 8px; top: 8px; width: 11px; height: 11px; border: 1px solid rgba(255,255,255,.55); background: rgba(255,255,255,.16); }
+.disc-anim::after { content: ''; position: absolute; left: 0; right: 0; bottom: 9px; height: 2px; width: auto; background: rgba(255,255,255,.36); border: 0; border-radius: 0; box-shadow: 0 5px 0 rgba(255,255,255,.2), 0 -26px 0 rgba(255,255,255,.14); }
+.disc-anim.art-0 { background: #6d28d9; }
+.disc-anim.art-1 { background: #0f766e; }
+.disc-anim.art-2 { background: #991b1b; }
+.disc-anim.art-3 { background: #b45309; }
+.disc-anim.art-4 { background: #1d4ed8; }
+
+#play-btn { width: 36px; height: 36px; border-radius: 0; background: var(--primary); color: #fff; transition: background .2s, color .2s; }
+#play-btn:hover { transform: none; background: color-mix(in srgb, var(--primary) 86%, #fff); }
+.audio-player .pl-mini { width: 26px; height: 26px; border-radius: 0; font-size: 10.5px; border: 1px solid transparent; }
+.audio-player .pl-mini:hover { background: rgba(255,255,255,.08); }
+.audio-player .pl-mini.on { background: color-mix(in srgb, var(--primary) 22%, transparent); }
+.player-left .pl-mini { width: 24px; height: 24px; }
+.pl-lyrics-btn { font-family: "Share Tech Mono", ui-monospace, monospace; font-size: 9.5px; font-weight: 700; line-height: 1; letter-spacing: .02em; color: var(--pl-dim); }
+.pl-lyrics-btn.on { color: var(--primary-ink, var(--primary)); border-color: var(--primary); }
+#playlist-btn { width: 28px; height: 28px; border-radius: 0; }
+#playlist-btn:hover { transform: none; }
+
+.player-middle { gap: 5px; }
+.player-info-row { align-items: center; gap: 8px; }
+.player-meta { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.player-label { max-width: 100%; font-size: 12px; font-weight: 700; letter-spacing: .01em; line-height: 1.25; }
+.player-artist { display: block; font: 400 9px/1.25 "Share Tech Mono", ui-monospace, monospace; letter-spacing: .05em;
+  color: var(--pl-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.player-artist:empty { display: none; }
+.time-display { flex: none; display: inline-flex; align-items: baseline; gap: 3px; font-size: 9.5px; letter-spacing: .02em; }
+.time-display i { font-style: normal; opacity: .45; }
+.progress-container { padding: 4px 0 3px; }
+.progress-bar-bg { height: 3px; border-radius: 0; background: rgba(255,255,255,.16); overflow: visible; transition: height .15s; }
+.progress-container:hover .progress-bar-bg { height: 5px; }
+.progress-bar-fill { border-radius: 0; background: var(--primary); box-shadow: none; }
+.progress-handle { width: 9px; height: 9px; border-radius: 0; background: #fff; border: 1px solid var(--primary); transform: translate(-50%, -50%) scale(0); }
+.progress-container:hover .progress-handle, .progress-bar-bg.dragging .progress-handle { transform: translate(-50%, -50%) scale(1); }
+
+/* 歌词面板 */
+.playlist-panel.is-lyrics .playlist-search { display: none; }
+.playlist-tabs .pl-tab[data-tab="lyrics"] { flex: .8; }
+.lyr-view { display: flex; flex-direction: column; min-height: 100%; padding: 2px 4px 6px; }
+.lyr-head { flex: none; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 2px 4px 10px; border-bottom: 1px solid var(--pl-line); }
+.lyr-title { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.lyr-title b { font-size: 12px; line-height: 1.35; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lyr-title em { font-style: normal; font-family: "Share Tech Mono", ui-monospace, monospace; font-size: 9px; font-weight: 400; line-height: 1.3; letter-spacing: .05em; color: var(--pl-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lyr-badge { flex: none; padding: 3px 6px; border: 1px solid var(--pl-line); font-family: "Share Tech Mono", ui-monospace, monospace; font-size: 8px; font-weight: 600; line-height: 1; letter-spacing: .1em; color: var(--primary-ink, var(--primary)); }
+.lyr-lines { display: flex; flex-direction: column; padding: 10px 0 4px; }
+.lyr-line { appearance: none; -webkit-appearance: none; display: block; width: 100%; border: 0; background: transparent; text-align: left; cursor: pointer;
+  padding: 7px 8px; font-family: inherit; font-size: 12.5px; line-height: 1.55; font-weight: 500; color: var(--pl-dim); opacity: .72; transition: color .18s, opacity .18s, background .18s; overflow-wrap: anywhere; }
+.lyr-line:hover { background: rgba(255,255,255,.06); color: var(--text-main); opacity: 1; }
+.lyr-line.is-passed { opacity: .48; }
+.lyr-line.is-on { color: var(--text-main); opacity: 1; font-weight: 700; background: rgba(255,255,255,.07); box-shadow: inset 2px 0 0 var(--primary); }
+.lyr-line:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.lyr-instr { color: var(--primary-ink, var(--primary)); letter-spacing: .2em; }
+.lyr-state { display: flex; align-items: center; justify-content: center; gap: 9px; padding: 34px 8px; color: var(--pl-dim); font-size: 11px; letter-spacing: .06em; }
+.lyr-state i { width: 12px; height: 12px; border: 1.5px solid var(--pl-line); border-top-color: var(--primary); border-radius: 50%; animation: lyrSpin .8s linear infinite; }
+@keyframes lyrSpin { to { transform: rotate(360deg); } }
+.lyr-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 26px 8px 18px; }
+.lyr-empty b { font-size: 13px; color: var(--text-main); }
+.lyr-empty span { font-size: 11px; line-height: 1.65; color: var(--pl-dim); }
+.lyr-empty em { font-style: normal; font-size: 9px; line-height: 1.5; color: var(--pl-dim); opacity: .75; }
+.lyr-msg { display: block; margin: 8px 4px 0; font-style: normal; color: #ff8f8f; font-size: 10px; line-height: 1.5; }
+.lyr-empty .lyr-msg { margin: 0; opacity: 1; }
+.lyr-empty-acts { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0; }
+.lyr-btn { appearance: none; -webkit-appearance: none; height: 30px; padding: 0 10px; border: 1px solid var(--pl-line); background: transparent; color: var(--text-main);
+  font-family: inherit; font-size: 10px; font-weight: 600; line-height: 1; letter-spacing: .04em; cursor: pointer; }
+.lyr-btn:hover, .lyr-btn:focus-visible { border-color: var(--primary); color: var(--primary-ink, var(--primary)); }
+.lyr-foot { flex: none; display: flex; justify-content: flex-end; gap: 12px; padding: 10px 4px 2px; border-top: 1px solid var(--pl-line); }
+.lyr-link { border: 0; background: none; padding: 0; color: var(--pl-dim); font: inherit; font-size: 9.5px; letter-spacing: .04em; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.lyr-link:hover { color: var(--primary-ink, var(--primary)); }
+html.theme-paper .disc-anim { border-color: #0a0a0a; filter: grayscale(1) contrast(1.15); }
+html.theme-brutal .disc-anim { filter: grayscale(1) contrast(1.15); }
+html.theme-paper .lyr-line.is-on { background: #f2f2f2; }
+html.theme-paper .lyr-line:hover { background: #f7f7f7; }
+html.theme-brutal .disc-anim { border: 2px solid #111; }
+html.theme-brutal .lyr-line.is-on { background: #f0ebdf; box-shadow: inset 3px 0 0 #111; }
+
+@media (max-width: 768px) {
+  .audio-player { width: min(460px, calc(100vw - 40px)); padding: 10px 12px; gap: 9px; }
+  .disc-anim { width: 38px; height: 38px; }
+  .player-right .pl-mini { width: 23px; height: 23px; }
+  #playlist-btn { width: 26px; height: 26px; }
+}
+@media (max-width: 480px) {
+  .audio-player { width: min(360px, calc(100vw - 20px)); padding: 8px 9px; gap: 7px; }
+  .player-left { gap: 4px; }
+  .player-left .pl-mini { display: inline-flex !important; width: 21px; height: 21px; font-size: 9px; }
+  .disc-anim { width: 34px; height: 34px; }
+  #play-btn { width: 32px; height: 32px; }
+  .player-right { gap: 1px; }
+  .player-right .pl-mini { width: 22px; height: 22px; font-size: 9.5px; }
+  #shuffle-btn, #sleep-btn { display: none; }
+  #playlist-btn { width: 25px; height: 25px; }
+  .player-label { font-size: 11px; }
+  .player-artist { font-size: 8px; }
+  .time-display { font-size: 8.5px; }
+  .playlist-panel { width: min(360px, calc(100vw - 20px)); }
+}
+@media (max-width: 767px) {
+  .disc-anim { display: block !important; }
+  #prev-btn, #next-btn { display: inline-flex !important; }
+  #shuffle-btn, #repeat-btn, #vol-btn { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) { .lyr-state i { animation: none; } }

@@ -92,6 +92,7 @@
 
     /* ---------- 组件 ---------- */
     function mount(el, post, cfg, opts) {
+        replyCfg = cfg.comments || cfg;
         var C = cfg.comments, repo = C.repo, pageSize = C.pageSize || 20;
         var step = (opts && opts.visible) || 0, shown = step;
         var S = { issue: 0, count: 0, order: 'desc', next: 0, loading: false, me: null, replyTo: '', busy: false, seq: 0 };
@@ -139,11 +140,11 @@
                 ev.preventDefault();
                 var tok = $('bl-cm-tokin').value.trim(); if (!tok) return;
                 setToken(tok, $('bl-cm-rem').checked);
-                try { S.me = (await gh('/user')).data; renderAuth(); renderEditor(); renderList(true); say('', ''); }
+                try { S.me = (await gh('/user')).data; renderAuth(); renderEditor(); renderList(true); say('', ''); checkReplies(S.me); }
                 catch (e) { clearToken(); say(e.kind === 'auth' ? t('c.token.bad') : errText(e), 'bad'); }
             };
             var o = $('bl-cm-oauth');
-            if (o) o.onclick = function () { oauthPopup(oauth, function (tok) { setToken(tok, false); gh('/user').then(function (r) { S.me = r.data; renderAuth(); renderEditor(); renderList(true); }).catch(function (e) { clearToken(); say(errText(e), 'bad'); }); }); };
+            if (o) o.onclick = function () { oauthPopup(oauth, function (tok) { setToken(tok, false); gh('/user').then(function (r) { S.me = r.data; renderAuth(); renderEditor(); renderList(true); checkReplies(S.me); }).catch(function (e) { clearToken(); say(errText(e), 'bad'); }); }); };
         }
         function oauthPopup(oauth, done) {
             if (window.LZXOAuth && LZXOAuth.usable(oauth)) {
@@ -342,10 +343,84 @@
 
         /* —— 启动 —— */
         renderAuth(); renderEditor();
-        if (getToken()) gh('/user').then(function (r) { S.me = r.data; renderAuth(); renderEditor(); renderList(); }).catch(function (e) { if (e.kind !== 'net') { renderAuth(); } });
+        if (getToken()) gh('/user').then(function (r) { S.me = r.data; renderAuth(); renderEditor(); renderList(); checkReplies(S.me); }).catch(function (e) { if (e.kind !== 'net') { renderAuth(); } });
         reload();
         return { reload: reload, destroy: function () { S.seq++; } };
     }
 
-    window.BlogComments = { mount: mount, _gh: gh };
+    /* ---------- 登录后回复提醒：检查别人评论里 @我 的记录，右下角提示 2 秒后渐隐 ---------- */
+    var replyCfg = null, replyCheckedFor = '';
+    function replyToastCreate() {
+        var el = document.getElementById('bl-reply-toast');
+        if (el) return el;
+        el = document.createElement('div');
+        el.id = 'bl-reply-toast'; el.className = 'bl-toast'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
+        document.body.appendChild(el);
+        return el;
+    }
+    function showReplyToast(list, repo) {
+        if (!list || !list.length) return;
+        var zh = !(window.BlogI18n && window.BlogI18n.lang === 'en');
+        var c = list[list.length - 1], u = (c.user && c.user.login) || '?';
+        var body = String(c.body || '').replace(/<!--[\s\S]*?-->/g, '').replace(/@[\w-]+/g, '').replace(/[\r\n]+/g, ' ').trim();
+        if (body.length > 54) body = body.slice(0, 54) + '…';
+        var more = list.length > 1 ? (zh ? ' 等 ' + list.length + ' 条新回复' : ' and ' + (list.length - 1) + ' more') : '';
+        var el = replyToastCreate();
+        el.style.display = '';
+        el.innerHTML = '<a class="bl-toast-link" target="_blank" rel="noopener noreferrer">' +
+            '<img class="bl-toast-av" alt="" loading="lazy" referrerpolicy="no-referrer">' +
+            '<span class="bl-toast-txt"><b></b><small></small></span></a>' +
+            '<button type="button" class="bl-toast-x" aria-label="' + (zh ? '关闭' : 'Close') + '">✕</button>';
+        var a = el.querySelector('a');
+        a.href = c.html_url || ('https://github.com/' + repo + '/issues');
+        var av = el.querySelector('img');
+        if (c.user && c.user.avatar_url) av.src = c.user.avatar_url + (c.user.avatar_url.indexOf('?') >= 0 ? '&' : '?') + 's=64'; else av.remove();
+        el.querySelector('b').textContent = '@' + u + (zh ? ' 回复了你' : ' replied to you') + more;
+        el.querySelector('small').textContent = body || (zh ? '点击查看回复' : 'Open reply');
+        el.querySelector('.bl-toast-x').onclick = function (e) { e.preventDefault(); e.stopPropagation(); dismissToast(el); };
+        el.classList.remove('is-out', 'is-on');
+        void el.offsetWidth;
+        el.classList.add('is-on');
+        clearTimeout(el._t1); clearTimeout(el._t2);
+        el._t1 = setTimeout(function () { dismissToast(el); }, 2000);
+    }
+    function dismissToast(el) {
+        if (!el) return;
+        el.classList.remove('is-on');
+        el.classList.add('is-out');
+        clearTimeout(el._t2);
+        el._t2 = setTimeout(function () { el.classList.remove('is-out'); el.innerHTML = ''; el.style.display = 'none'; }, 700);
+    }
+    async function checkReplies(me) {
+        if (!me || !me.login || !replyCfg || !replyCfg.repo) return;
+        var login = String(me.login), low = login.toLowerCase();
+        if (replyCheckedFor === low) return;
+        replyCheckedFor = low;
+        var repo = replyCfg.repo;
+        try {
+            var r = await gh('/repos/' + repo + '/issues/comments?sort=created&direction=desc&per_page=100');
+            var arr = r.data || [];
+            var re = new RegExp('(^|[^A-Za-z0-9_-])@' + login.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|[^A-Za-z0-9_-])', 'i');
+            var hits = arr.filter(function (c) {
+                if (!c || !c.user || String(c.user.login || '').toLowerCase() === low) return false;
+                return re.test(String(c.body || ''));
+            });
+            if (!hits.length) return;
+            var sk = 'lzx.blog.replyseen.' + low, since = 0;
+            try { since = +localStorage.getItem(sk) || 0; } catch (e) {}
+            var newest = Math.max.apply(null, hits.map(function (c) { return +new Date(c.created_at) || 0; }));
+            var fresh = since ? hits.filter(function (c) { return (+new Date(c.created_at) || 0) > since; }) : hits.slice(0, 1);
+            try { localStorage.setItem(sk, String(Math.max(since, newest))); } catch (e) {}
+            if (fresh.length) showReplyToast(fresh, repo);
+        } catch (e) { /* 静默失败：不打扰阅读 */ }
+    }
+
+    /* 博客任意页面（含首页/文章）：只要本地有登录 token 就检查一次 @我 的回复，和评论区挂载互不重复 */
+    async function bootReplies(cfg) {
+        if (!replyCfg && cfg) replyCfg = cfg.comments || cfg;
+        if (getToken()) {
+            try { var r = await gh('/user'); await checkReplies(r.data); } catch (e) {}
+        }
+    }
+    window.BlogComments = { mount: mount, _gh: gh, checkReplies: checkReplies, bootReplies: bootReplies };
 })();

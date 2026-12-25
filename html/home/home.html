@@ -366,7 +366,7 @@
         <div class="log-head">
             <span class="log-dots" aria-hidden="true"><i></i><i></i><i></i></span>
             <span class="log-title" data-i18n="console">CONSOLE</span>
-            <span id="kernel-ver" class="log-ver">KERNEL_V7.93.48_OS</span>
+            <span id="kernel-ver" class="log-ver">KERNEL_V7.93.49_OS</span>
             <span class="log-head-mid" data-i18n="system_output">SYSTEM OUTPUT</span>
             <span id="log-mode">STABLE</span>
             <button type="button" id="log-clear" class="log-clear" data-i18n="clear">CLEAR</button>
@@ -420,6 +420,8 @@
                 <span data-i18n="pl_tab_recent">最近</span><em id="pt-n-recent">0</em></button>
             <button class="pl-tab" data-tab="fav" role="tab" aria-selected="false">
                 <span data-i18n="pl_tab_fav">收藏</span><em id="pt-n-fav">0</em></button>
+            <button class="pl-tab" data-tab="lyrics" role="tab" aria-selected="false">
+                <span data-i18n="pl_tab_lyrics">歌词</span></button>
         </div>
         <div class="playlist-search">
             <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
@@ -432,17 +434,20 @@
     <!-- 播放器胶囊 -->
     <div class="audio-player" id="audio-container">
         <div class="player-left">
+            <div class="disc-anim art-0" id="disc-cover" aria-hidden="true"></div>
             <button class="pl-mini" id="prev-btn" aria-label="Previous track"><i class="fas fa-backward-step"></i></button>
-            <div class="disc-anim" id="disc-cover"></div>
             <button id="play-btn" aria-label="Play/Pause"><i class="fas fa-play" id="play-icon"></i></button>
             <button class="pl-mini" id="next-btn" aria-label="Next track"><i class="fas fa-forward-step"></i></button>
         </div>
 
         <div class="player-middle">
             <div class="player-info-row">
-                <span class="player-label font-mono" id="current-track-name" title="点击打开歌单">STREAM</span>
+                <div class="player-meta">
+                    <span class="player-label font-mono" id="current-track-name" title="点击打开歌单">STREAM</span>
+                    <span class="player-artist" id="current-track-artist"></span>
+                </div>
                 <div class="time-display">
-                    <span id="current-time">00:00</span> / <span id="total-time">00:00</span>
+                    <span id="current-time">00:00</span><i>/</i><span id="total-time">00:00</span>
                 </div>
             </div>
             <div class="progress-container" id="progress-container">
@@ -458,6 +463,7 @@
             <button class="pl-mini" id="repeat-btn" aria-label="Repeat" title="循环：关 / 全部 / 单曲"><i class="fas fa-repeat"></i></button>
             <button class="pl-mini" id="vol-btn" aria-label="Volume" title="音量"><i class="fas fa-volume-high"></i></button>
             <button class="pl-mini" id="sleep-btn" aria-label="Sleep timer" aria-expanded="false" title="睡眠定时"><i class="fas fa-moon"></i></button>
+            <button class="pl-mini pl-lyrics-btn" id="lyrics-btn" aria-label="Lyrics" aria-pressed="false" title="歌词">词</button>
             <button id="playlist-btn" aria-label="Playlist"><i class="fas fa-list-ul"></i></button>
         </div>
         <div id="sleep-pop" role="menu" aria-label="Sleep timer">
@@ -466,5 +472,6 @@
         </div>
         <div id="vol-pop"><input type="range" id="vol-range" min="0" max="1" step="0.05" value="1" aria-label="Volume"></div>
         <audio id="bg-audio" preload="none"></audio>
+        <input type="file" id="lrc-file" accept=".lrc,.txt,text/plain" tabindex="-1" aria-hidden="true" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none">
     </div>
 </div>

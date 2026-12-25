@@ -98,6 +98,9 @@
     }
     function pathToRoot() { return '../../'; }
     function detailHref(id) { return 'project-' + encodeURIComponent(id) + '.html'; }
+    var OPENMODE_KEY = 'lzx.project.openMode';
+    function getOpenMode() { try { return localStorage.getItem(OPENMODE_KEY) === 'tab' ? 'tab' : 'embed'; } catch (e) { return 'embed'; } }
+    function setOpenMode(m) { try { localStorage.setItem(OPENMODE_KEY, m === 'tab' ? 'tab' : 'embed'); } catch (e) {} }
     function setMeta(sel, attr, val) {
         var el = document.head.querySelector(sel);
         if (!el) {
@@ -197,6 +200,10 @@
             if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
             e.preventDefault();
             var id = a.getAttribute('data-pid');
+            if (getOpenMode() === 'tab') {
+                window.open(detailHref(id), '_blank', 'noopener,noreferrer');
+                return;
+            }
             openProject(id, { push: true });
         };
     }
@@ -378,6 +385,8 @@
         win.setAttribute('aria-labelledby', 'pr-win-title');
         win.innerHTML = '<div class="pr-win-box"><div class="pr-win-bar">' +
             '<b class="pr-win-kicker"></b><span class="pr-win-title" id="pr-win-title"></span>' +
+            '<div class="pr-openmode" role="group"><span class="pr-openmode-label"></span>' +
+              '<button type="button" data-mode="embed"></button><button type="button" data-mode="tab"></button></div>' +
             '<button type="button" class="pr-win-lang"></button>' +
             '<a class="pr-win-ext" target="_blank" rel="noopener noreferrer"></a>' +
             '<button type="button" class="pr-win-x">✕</button></div>' +
@@ -391,6 +400,9 @@
             render();
             if (winOpen) openProject(winId, { push: false, reload: true });
         });
+        win.querySelectorAll('.pr-openmode button').forEach(function (b) {
+            b.addEventListener('click', function () { setOpenMode(b.getAttribute('data-mode')); syncOpenMode(); });
+        });
         return win;
     }
     function setPageInert(on) {
@@ -399,11 +411,22 @@
             if (on) els[i].setAttribute('inert', ''); else els[i].removeAttribute('inert');
         }
     }
+    function syncOpenMode() {
+        if (!win) return;
+        var zh = lang === 'zh', curMode = getOpenMode();
+        var label = win.querySelector('.pr-openmode-label');
+        var be = win.querySelector('.pr-openmode button[data-mode="embed"]');
+        var bt = win.querySelector('.pr-openmode button[data-mode="tab"]');
+        if (label) label.textContent = zh ? '打开方式' : 'OPEN AS';
+        if (be) { be.textContent = zh ? '站内' : 'Inline'; be.setAttribute('aria-pressed', curMode === 'embed' ? 'true' : 'false'); be.classList.toggle('is-on', curMode === 'embed'); be.title = zh ? '点击项目在站内窗口直接引入' : 'Open projects inline in this window'; }
+        if (bt) { bt.textContent = zh ? '新标签' : 'New tab'; bt.setAttribute('aria-pressed', curMode === 'tab' ? 'true' : 'false'); bt.classList.toggle('is-on', curMode === 'tab'); bt.title = zh ? '点击项目直接在新标签页打开' : 'Open projects in a new browser tab'; }
+    }
     function openProject(id, opts) {
         opts = opts || {};
         var p = findProject(id);
         if (!p) return false;
         var w = ensureWin(), L = embedLabels();
+        syncOpenMode();
         if (!winOpen) winFocusBack = document.activeElement;
         var changed = id !== winId || !!opts.reload;
         winId = id;

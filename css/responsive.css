@@ -1,0 +1,73 @@
+/* responsive.css —— 全站独立页面（博客 / 作品 / 关于 / 照片 / 字符引擎）的分辨率自适应比例层
+   与首页 adaptive.css 同一思路：容器、字号、栅格连续随视口缩放；只在窄屏/超宽屏做必要换档。 */
+:root {
+  --page-max: clamp(1120px, 84vw, 1680px);
+  --page-pad: clamp(14px, 3vw, 40px);
+}
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html, body { max-width: 100%; overflow-x: clip; }
+img, video, canvas, iframe, svg { max-width: 100%; }
+
+/* 共用主体：博客 / 作品 / 关于都走 .bl-main */
+.bl-main {
+  width: min(var(--page-max), 100%) !important;
+  padding-left: var(--page-pad) !important;
+  padding-right: var(--page-pad) !important;
+}
+@media (min-width: 981px) {
+  .bl-layout { grid-template-columns: minmax(0, 1fr) clamp(240px, 20vw, 336px) !important; gap: clamp(22px, 3vw, 48px) !important; }
+  .bl-layout-post { grid-template-columns: minmax(0, min(860px, 100%)) clamp(220px, 17vw, 300px) !important; justify-content: center; }
+}
+.bl-md { font-size: clamp(15.5px, calc(.28vw + 12.4px), 18.5px); line-height: 1.86; }
+.bl-ahead h1 { font-size: clamp(28px, 3.6vw, 56px); }
+.bl-card { grid-template-columns: clamp(150px, 14vw, 220px) minmax(0, 1fr); }
+.bl-card-body h2 { font-size: clamp(18px, 1.25vw, 23px); }
+.bl-cover span { font-size: clamp(44px, 4vw, 72px); }
+.bl-top { gap: clamp(10px, 1.6vw, 22px); }
+.bl-listhead h1 { font-size: clamp(26px, 3vw, 46px); }
+.bl-foot { padding-left: var(--page-pad); padding-right: var(--page-pad); box-sizing: border-box; }
+
+/* 作品页 */
+.pr-main { width: min(var(--page-max), 100%); }
+.pr-row { gap: clamp(12px, 1.6vw, 22px); }
+
+/* 照片墙 HUD：随屏宽略放大，但不会挤占画面 */
+.hud { font-size: clamp(10px, .45vw + 7px, 13px); padding: clamp(14px, 2.2vw, 26px) clamp(14px, 2.4vw, 30px); }
+
+/* 超宽屏：创作阅读页正文行宽受控、两侧信息密度更高 */
+@media (min-width: 1921px) {
+  :root { --page-max: min(88vw, 1760px); }
+  .bl-layout-post { grid-template-columns: minmax(0, 900px) clamp(240px, 14vw, 320px) !important; }
+  .bl-md { max-width: 900px; }
+  .bl-grid { gap: clamp(16px, 1.4vw, 24px); }
+}
+@media (min-width: 2560px) {
+  :root { --page-max: min(82vw, 1900px); }
+  .bl-layout { grid-template-columns: minmax(0, 1fr) 360px !important; }
+}
+
+/* 高度很矮的横屏：顶栏与上下留白收紧 */
+@media (max-height: 560px) and (orientation: landscape) {
+  .bl-top { height: calc(48px + env(safe-area-inset-top, 0px)); }
+  .bl-main { padding-top: 14px !important; padding-bottom: 28px !important; }
+  .bl-side { top: 60px; }
+}
+
+/* 极窄屏：顶栏与按钮不换行溢出 */
+@media (max-width: 420px) {
+  :root { --page-pad: 12px; }
+  .bl-top { gap: 8px; }
+  .bl-tools { gap: 4px; }
+  .bl-brand { font-size: 13px; letter-spacing: .1em; }
+  .bl-grid { gap: 12px; }
+  .bl-card { grid-template-columns: 104px minmax(0, 1fr); border-radius: 12px; }
+  .bl-card-body { padding: 12px 12px 4px; }
+  .bl-card-body h2 { font-size: 16px; }
+  .bl-card-body p { font-size: 12.5px; -webkit-line-clamp: 2; }
+  .bl-card .bl-chips { padding: 4px 12px 12px; }
+  .bl-chip { font-size: 10px; padding: 2px 8px; }
+}
+/* 很窄但仍可两列的小卡片：大屏卡片封面更有存在感 */
+@media (min-width: 981px) and (max-width: 1280px) {
+  .bl-card { grid-template-columns: 160px minmax(0,1fr); }
+}

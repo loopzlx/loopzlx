@@ -182,6 +182,7 @@ function staticPage(p, html, toc, prev, next, rel, series) {
 <link rel="stylesheet" href="../../css/style.css">
 <link rel="stylesheet" href="../../css/icons.css">
 <link rel="stylesheet" href="../../css/blog.css">
+<link rel="stylesheet" href="../../css/responsive.css">
 </head>
 <body class="bl-static">
 <div class="bl-progress" id="bl-read" aria-hidden="true"></div>
