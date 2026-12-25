@@ -1,7 +1,14 @@
 {
-  "version": "7.93.68",
+  "version": "7.93.69",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.69",
+      "date": "2026-12-25",
+      "note": "回归用例改为按耗时排程并发执行（长的先跑，4 并发），CI 回归阶段从 8 分 31 秒降到 2 分钟左右",
+      "noteEn": "Regression tests now scheduled longest-first with 4-way parallelism; CI regression step drops from 8m31s to ~2min",
+      "internal": true
+    },
     {
       "version": "7.93.68",
       "date": "2026-12-25",

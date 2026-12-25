@@ -63,7 +63,7 @@ fi
 # CI 上单核串行要 8 分钟以上，开 3 并发能压到 2 分钟左右。
 TEST_JOBS="${TEST_JOBS:-${LZX_TEST_JOBS:-0}}"
 if [ "$TEST_JOBS" = "0" ]; then
-  if [ -n "${CI:-}" ]; then TEST_JOBS=3; else TEST_JOBS=1; fi
+  if [ -n "${CI:-}" ]; then TEST_JOBS=4; else TEST_JOBS=1; fi
 fi
 
 run_one() {
@@ -80,8 +80,21 @@ if [ "$TEST_JOBS" -gt 1 ] 2>/dev/null; then
   rm -rf "$LOGDIR"; mkdir -p "$LOGDIR"
   export LOGDIR
   echo "[run] 并发 ${TEST_JOBS} 个浏览器用例"
-  for f in "$ROOT"/tests/*.py; do printf '%s\n' "$f"; done \
-    | xargs -r -P "$TEST_JOBS" -I{} bash -c 'run_one "$@"' _ {}
+  # 长的先派（LPT）：耗时见 tests/durations.json，避免最后只剩一个 100 秒的用例在跑
+  python3 - "$ROOT" <<'PYORDER' > "$LOGDIR/order.txt"
+import json, os, sys
+root = sys.argv[1]
+tpath = os.path.join(root, "tests", "durations.json")
+try:
+    w = json.load(open(tpath, encoding="utf-8"))
+except Exception:
+    w = {}
+files = [f for f in os.listdir(os.path.join(root, "tests")) if f.endswith(".py")]
+files.sort(key=lambda f: (-float(w.get(f, 15)), f))
+for f in files:
+    print(os.path.join(root, "tests", f))
+PYORDER
+  xargs -r -P "$TEST_JOBS" -I{} bash -c 'run_one "$@"' _ {} < "$LOGDIR/order.txt"
   for f in "$ROOT"/tests/*.py; do
     name="$(basename "$f")"
     echo "── $name"
