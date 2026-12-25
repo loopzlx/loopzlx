@@ -1,7 +1,13 @@
 {
-  "version": "7.93.76",
+  "version": "7.93.77",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.77",
+      "date": "2026-12-25",
+      "note": "修加载失败页双语同时显示：给页内 [hidden] 补上 display:none（原来一句提示的中英文会叠着出现）",
+      "noteEn": "Fix the failure screen showing both languages at once: page-local [hidden] now forces display:none"
+    },
     {
       "version": "7.93.76",
       "date": "2026-12-25",
