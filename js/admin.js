@@ -7,6 +7,23 @@
   var API = 'https://api.github.com';
   var $ = function (s) { return document.querySelector(s); };
   var TK = 'lzx.write.token';
+  /* 登录态统一由 LZXOAuth 持久保存（localStorage）；旧版 sessionStorage 仅作兜底 */
+  function savedToken() {
+    if (window.LZXOAuth && LZXOAuth.getToken) return LZXOAuth.getToken();
+    try { return sessionStorage.getItem(TK) || ''; } catch (e) { return ''; }
+  }
+  function rememberToken(v, user) {
+    if (window.LZXOAuth && LZXOAuth.setToken) { LZXOAuth.setToken(v, user); return; }
+    try { if (v) sessionStorage.setItem(TK, v); else sessionStorage.removeItem(TK); } catch (e) {}
+  }
+  function forgetToken() {
+    if (window.LZXOAuth && LZXOAuth.clearToken) { LZXOAuth.clearToken(); return; }
+    try { sessionStorage.removeItem(TK); } catch (e) {}
+  }
+  function cachedLogin() {
+    var u = window.LZXOAuth && LZXOAuth.getUser && LZXOAuth.getUser();
+    return u && u.login ? String(u.login) : '';
+  }
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function today() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
@@ -90,16 +107,19 @@
     var inn = $('#a-in'); if (inn) inn.onclick = login;
     var tf = $('#a-tok-f'); if (tf) tf.onsubmit = function (e) {
       e.preventDefault(); var v = ($('#a-tok').value || '').trim(); if (!v) return;
-      TOKEN = v; try { sessionStorage.setItem(TK, TOKEN); } catch (x) {}
+      TOKEN = v;
       $('#a-tok').value = '';
-      gh('/user').then(function (u) { LOGIN = u && u.login || ''; setStatus(); }).catch(function () { TOKEN = ''; LOGIN = ''; setStatus(); var g = $('#a-gate-err'); if (g) g.textContent = 'Token 无效或已过期。'; });
+      gh('/user').then(function (u) {
+        if (!u || !u.login) throw new Error('401 invalid token');
+        LOGIN = u.login; rememberToken(v, u); setStatus();
+      }).catch(function () { TOKEN = ''; LOGIN = ''; forgetToken(); setStatus(); var g = $('#a-gate-err'); if (g) g.textContent = 'Token 无效或已过期。'; });
     };
     lockForm();
   }
 
   function logout() {
     TOKEN = LOGIN = '';
-    try { sessionStorage.removeItem(TK); } catch (e) {}
+    forgetToken();
     setStatus();
   }
 
@@ -175,8 +195,11 @@
     }
     if (!tk) { alert('登录失败：' + ((window.LZXOAuth && LZXOAuth.reason()) || '没有拿到 token')); return; }
     TOKEN = tk;
-    try { sessionStorage.setItem(TK, TOKEN); } catch (e) {}
-    gh('/user').then(function (u) { LOGIN = u && u.login || ''; setStatus(); }).catch(function () { LOGIN = ''; setStatus(); });
+    rememberToken(TOKEN);
+    /* OAuth 登录流程已顺手拉过 /user，有缓存就直接进后台，后台再校验一次权限 */
+    var cl = cachedLogin();
+    if (cl) { LOGIN = cl; setStatus(); }
+    else gh('/user').then(function (u) { LOGIN = u && u.login || ''; if (u) rememberToken(TOKEN, u); setStatus(); }).catch(function () { LOGIN = ''; setStatus(); });
   }
 
   /* ---------- 表单 ---------- */
@@ -947,9 +970,34 @@
       restoreDraft();
       updateStats();
       hidePreview();
-      try { TOKEN = sessionStorage.getItem(TK) || ''; } catch (e) {}
-      if (TOKEN) gh('/user').then(function (u) { LOGIN = u && u.login || ''; setStatus(); }).catch(function () { TOKEN = ''; setStatus(); });
-      else setStatus();
+      TOKEN = savedToken();
+      LOGIN = TOKEN ? cachedLogin() : '';
+      if (TOKEN && LOGIN) {
+        setStatus();
+        /* 后台静默校验 token 是否仍有效 */
+        gh('/user').then(function (u) {
+          if (!u || !u.login) { TOKEN = LOGIN = ''; forgetToken(); setStatus(); return; }
+          if (u.login !== LOGIN) { LOGIN = u.login; rememberToken(TOKEN, u); setStatus(); }
+          else rememberToken(TOKEN, u);
+        }).catch(function (e) { if (String(e && e.message || '').indexOf('401') === 0) { TOKEN = LOGIN = ''; forgetToken(); setStatus(); } });
+      } else if (TOKEN) {
+        gh('/user').then(function (u) { LOGIN = u && u.login || ''; if (u) rememberToken(TOKEN, u); setStatus(); }).catch(function () { TOKEN = ''; LOGIN = ''; forgetToken(); setStatus(); });
+      } else setStatus();
+      /* 在主页/其它标签页登录或退出后，后台自动跟进，不需要手动刷新 */
+      if (window.LZXOAuth && LZXOAuth.onChange) {
+        LZXOAuth.onChange(function () {
+          var t = savedToken(), cu = t ? cachedLogin() : '';
+          if (t === TOKEN && (!cu || cu === LOGIN)) return;
+          var prev = TOKEN + '|' + LOGIN;
+          TOKEN = t; LOGIN = cu;
+          if (!TOKEN) { setStatus(); return; }
+          if (LOGIN) { if (prev !== TOKEN + '|' + LOGIN) setStatus(); return; }
+          gh('/user').then(function (u) {
+            if (savedToken() !== t) return;
+            LOGIN = u && u.login || ''; if (u) rememberToken(t, u); setStatus();
+          }).catch(function () { if (savedToken() !== t) return; LOGIN = ''; setStatus(); });
+        });
+      }
     }).catch(function () { $('#a-status').textContent = '配置加载失败'; });
   });
 })();

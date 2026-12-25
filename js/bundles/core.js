@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:core v7.93.57 — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:core v7.93.58 — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/achievements.js、js/app/site-nav.js、js/app/oauth.js、js/app/leaderboard.js、js/app/audio-player.js、js/app/main.js、js/app/gallery.js、js/app/cmdk.js */
 /* ==== js/app/achievements.js ==== */
 /* achievements.js —— 跨模块成就系统
@@ -419,14 +419,22 @@
 })();
 ;
 /* ==== js/app/oauth.js ==== */
-/* oauth.js —— GitHub OAuth 弹窗登录（经 OAuth Worker / Vercel Function 换 token），全站共用（评论 / 排行榜 / 留言板 / 照片墙 / 控制台 / 写文章）。
+/* oauth.js —— GitHub 登录中心（OAuth 弹窗 / Token 共用，全站唯一登录态存储）。
    服务端把 token 用 postMessage 发回；新版服务端支持多域名（SITE_ORIGIN 逗号分隔，前端把当前 origin 作为 ?origin= 传过去）。
-   用法：LZXOAuth.usable(cfg.comments.oauth) / LZXOAuth.login(cfg.comments.oauth) → Promise<token | ''>。
-   失败时返回 ''，原因写在 LZXOAuth.lastError / LZXOAuth.reason() 里（'blocked' 弹窗被拦、'closed' 被关掉、'timeout' 超时、'config' 没配、'denied' 服务端拒绝）。
-   Token 只返回给调用方，不在这里存储。 */
+   用法：
+     LZXOAuth.usable(cfg.comments.oauth) / LZXOAuth.login(cfg.comments.oauth) → Promise<token | ''>
+     LZXOAuth.getToken() / getUser() / setToken(tok[, user]) / setUser(user) / clearToken()
+     LZXOAuth.refreshUser() → Promise<user | null>（校验 token 并刷新登录名/头像；401 会自动清除登录态）
+     LZXOAuth.onChange(fn) / offChange(fn)：同一标签页与其它标签页的登录态变化都会通知。
+   持久化：登录一次后写入 localStorage（键 lzx.gh.auth），关闭浏览器/重开标签页仍然有效，直到用户主动退出或 token 失效。
+   旧版分散的 lzx.blog.gh / lzx.write.token 会在首次加载时自动迁移到统一存储。
+   安全：token 只保存在本机浏览器，只在请求 api.github.com 时作为 Authorization 头发送，不进存档码。 */
 (function () {
     'use strict';
-    var LAST = '';
+    var KEY = 'lzx.gh.auth';
+    var LEGACY = [['localStorage', 'lzx.blog.gh'], ['sessionStorage', 'lzx.blog.gh'], ['localStorage', 'lzx.write.token'], ['sessionStorage', 'lzx.write.token']];
+    var API = 'https://api.github.com';
+    var LAST = '', memory = null, loaded = false, listeners = [], inflight = {}, inflightUser = null;
     var TEXT = {
         'config': ['OAuth 没配置', 'OAuth is not configured'],
         'blocked': ['弹窗被浏览器拦了', 'the popup was blocked'],
@@ -442,6 +450,174 @@
         var en = /^en\b/i.test(document.documentElement.lang || '') || (document.documentElement.lang || '').indexOf('en') === 0;
         return en ? t[1] : t[0];
     }
+
+    /* ---------- 持久存储 ---------- */
+    function storeGet() {
+        /* localStorage 可用时以它为准：返回 null 就是真的退出登录了，不能再用 sessionStorage 旧值顶上 */
+        try { return localStorage.getItem(KEY); } catch (e) {
+            try { return sessionStorage.getItem(KEY); } catch (e2) { return null; }
+        }
+    }
+    function storeSet(raw) {
+        /* 只在 localStorage 不可用时退回 sessionStorage（隐私模式等），避免同标签页残留旧登录态 */
+        try { localStorage.setItem(KEY, raw); return true; } catch (e) {}
+        try { sessionStorage.setItem(KEY, raw); } catch (e2) {}
+        return false;
+    }
+    function storeRemove() {
+        try { localStorage.removeItem(KEY); } catch (e) {}
+        try { sessionStorage.removeItem(KEY); } catch (e) {}
+        try { localStorage.removeItem('lzx.blog.gh'); } catch (e) {}
+        try { sessionStorage.removeItem('lzx.blog.gh'); } catch (e) {}
+        try { localStorage.removeItem('lzx.write.token'); } catch (e) {}
+        try { sessionStorage.removeItem('lzx.write.token'); } catch (e) {}
+    }
+    function readLegacyToken() {
+        for (var i = 0; i < LEGACY.length; i++) {
+            try {
+                var s = LEGACY[i][0] === 'localStorage' ? localStorage : sessionStorage;
+                var v = s.getItem(LEGACY[i][1]);
+                if (v) return String(v).trim();
+            } catch (e) {}
+        }
+        return '';
+    }
+    function cleanLegacy() {
+        for (var i = 0; i < LEGACY.length; i++) {
+            try { (LEGACY[i][0] === 'localStorage' ? localStorage : sessionStorage).removeItem(LEGACY[i][1]); } catch (e) {}
+        }
+    }
+    function normUser(u) {
+        if (!u || !u.login) return null;
+        return {
+            login: String(u.login),
+            name: u.name ? String(u.name) : '',
+            avatar_url: String(u.avatar_url || u.avatar || '')
+        };
+    }
+    function normState(o) {
+        if (!o || !o.token) return null;
+        return { token: String(o.token), user: normUser(o.user), at: Number(o.at) || Date.now() };
+    }
+    function parseRaw(raw) {
+        if (!raw) return null;
+        try { return normState(JSON.parse(raw)); } catch (e) { return null; }
+    }
+    /* 读取持久状态；首次加载会把旧版键迁移到新的统一存储 */
+    function loadState() {
+        var raw = storeGet();
+        var st = parseRaw(raw);
+        if (st) { memory = st; cleanLegacy(); return st; }
+        if (raw) { storeRemove(); }
+        var legacy = readLegacyToken();
+        if (legacy) {
+            st = { token: legacy, user: null, at: Date.now() };
+            memory = st;
+            storeSet(JSON.stringify(st));
+            cleanLegacy();
+            return st;
+        }
+        memory = null;
+        return null;
+    }
+    function getState() {
+        if (!loaded) {
+            loaded = true;
+            loadState();
+            if (memory && memory.token && !memory.user) {
+                refreshUser().catch(function () {});
+            }
+        }
+        return memory;
+    }
+    function persist(st) {
+        memory = st;
+        loaded = true;
+        if (st) storeSet(JSON.stringify(st)); else storeRemove();
+    }
+    function snapshot() {
+        var st = getState();
+        return { token: st ? st.token : '', user: st && st.user ? { login: st.user.login, name: st.user.name, avatar_url: st.user.avatar_url } : null };
+    }
+    function fire() {
+        var snap = snapshot();
+        listeners.slice().forEach(function (f) { try { f(snap); } catch (e) {} });
+        try { window.dispatchEvent(new CustomEvent('lzx-auth-change', { detail: snap })); } catch (e) {}
+    }
+
+    /* ---------- 读写 API ---------- */
+    function getToken() { var st = getState(); return st ? st.token : ''; }
+    function getUser() { var st = getState(); return st && st.user ? { login: st.user.login, name: st.user.name, avatar_url: st.user.avatar_url } : null; }
+    function setUser(u) {
+        var st = getState(); var nu = normUser(u);
+        if (!st || !nu) return getUser();
+        if (st.user && st.user.login === nu.login && st.user.avatar_url === nu.avatar_url && st.user.name === nu.name) return getUser();
+        st = { token: st.token, user: nu, at: st.at || Date.now() };
+        persist(st); fire();
+        return getUser();
+    }
+    function setToken(tok, user) {
+        tok = String(tok || '').trim();
+        if (!tok) { clearToken(); return ''; }
+        var cur = getState();
+        var nu = normUser(user);
+        var next;
+        if (cur && cur.token === tok) {
+            next = { token: tok, user: nu || cur.user, at: cur.at || Date.now() };
+        } else {
+            next = { token: tok, user: nu, at: Date.now() };
+        }
+        var same = cur && cur.token === next.token && ((cur.user && cur.user.login) || '') === ((next.user && next.user.login) || '') && ((cur.user && cur.user.avatar_url) || '') === ((next.user && next.user.avatar_url) || '');
+        persist(next);
+        if (!same) fire();
+        return tok;
+    }
+    function clearToken() {
+        var cur = getState();
+        var had = !!(cur && (cur.token || cur.user));
+        persist(null);
+        /* persist(null) 已经清掉了新键与旧键 */
+        if (had) fire();
+    }
+
+    /* ---------- 用户信息（校验 token） ---------- */
+    function refreshUser(tok) {
+        var t = tok ? String(tok) : getToken();
+        if (!t) return Promise.resolve(null);
+        if (inflightUser && inflightUser.token === t) return inflightUser.p;
+        var p = fetch(API + '/user', {
+            headers: { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', Authorization: 'Bearer ' + t },
+            cache: 'no-store', referrerPolicy: 'no-referrer'
+        }).then(function (r) {
+            if (r.status === 401) {
+                if (getToken() === t) clearToken();
+                return null;
+            }
+            if (!r.ok) throw new Error('github ' + r.status);
+            return r.json();
+        }).then(function (u) {
+            if (!u) return null;
+            var cur = getState();
+            if (!cur || cur.token !== t) return null;
+            var nu = normUser(u);
+            if (!nu) return null;
+            var changed = !cur.user || cur.user.login !== nu.login || cur.user.avatar_url !== nu.avatar_url || cur.user.name !== nu.name;
+            if (changed) {
+                persist({ token: t, user: nu, at: cur.at || Date.now() });
+                fire();
+            }
+            return getUser();
+        }).catch(function (e) {
+            /* 网络错误/限流不清 token：离线或接口抖动时仍保留登录态 */
+            throw e;
+        }).finally(function () {
+            if (inflightUser && inflightUser.p === p) inflightUser = null;
+        });
+        inflightUser = { token: t, p: p };
+        return p;
+    }
+
+    /* ---------- OAuth 弹窗 ---------- */
     function login(o) {
         return new Promise(function (resolve) {
             LAST = '';
@@ -452,14 +628,24 @@
             try { w = window.open(url, 'lzx-gh-login', 'width=560,height=700'); } catch (e) { w = null; }
             if (!w) { LAST = 'blocked'; resolve(''); return; }
             var done = false, poll = 0, to = 0;
-            function end(tok, why) {
+            function finish(tok, why) {
                 if (done) return;
                 done = true; clearInterval(poll); clearTimeout(to);
                 window.removeEventListener('message', onMsg);
                 try { if (w && !w.closed) w.close(); } catch (e) {}
-                if (!tok && why && !LAST) LAST = why;
-                resolve(tok || '');
+                if (!tok) {
+                    if (why && !LAST) LAST = why;
+                    resolve('');
+                    return;
+                }
+                /* 一拿到 token 就持久化，随后刷新用户信息；即使 /user 临时失败也保留登录态 */
+                setToken(tok);
+                refreshUser(tok).catch(function () {}).then(function () {
+                    if (!getToken()) { LAST = 'denied'; resolve(''); return; }
+                    resolve(tok);
+                });
             }
+            function end(tok, why) { finish(tok, why); }
             function onMsg(ev) {
                 if (ev.origin !== origin || !ev.data || ev.data.type !== 'lzx-blog-oauth') return;
                 if (ev.data.error) { LAST = 'denied'; end(''); return; }
@@ -471,12 +657,47 @@
             to = setTimeout(function () { end('', 'timeout'); }, 180000);
         });
     }
+
+    /* ---------- 订阅 ---------- */
+    function onChange(f) {
+        if (typeof f !== 'function') return function () {};
+        listeners.push(f);
+        return function () { var i = listeners.indexOf(f); if (i >= 0) listeners.splice(i, 1); };
+    }
+    function offChange(f) { var i = listeners.indexOf(f); if (i >= 0) listeners.splice(i, 1); }
+
+    /* 其它标签页登录/退出：storage 事件同步；同标签页由各模块的写操作直接通知 */
+    window.addEventListener('storage', function (ev) {
+        if (!ev) return;
+        if (ev.key !== KEY && ev.key !== 'lzx.blog.gh' && ev.key !== 'lzx.write.token') return;
+        loaded = true;
+        var before = memory ? memory.token + '|' + ((memory.user && memory.user.login) || '') : '';
+        loadState();
+        var after = memory ? memory.token + '|' + ((memory.user && memory.user.login) || '') : '';
+        if (before !== after) fire();
+        if (memory && memory.token && !memory.user) refreshUser().catch(function () {});
+    });
+
     window.LZXOAuth = {
         usable: usable,
         login: login,
         reason: reason,
-        get lastError() { return LAST; }
+        get lastError() { return LAST; },
+        getToken: getToken,
+        getUser: getUser,
+        setToken: setToken,
+        setUser: setUser,
+        clearToken: clearToken,
+        refreshUser: refreshUser,
+        onChange: onChange,
+        offChange: offChange,
+        snapshot: snapshot,
+        fire: fire,
+        tokenKey: KEY
     };
+
+    /* 首次加载：迁移旧键；如果只有 token 没有用户缓存，后台补一次 /user */
+    try { getState(); } catch (e) {}
 })();
 ;
 /* ==== js/app/leaderboard.js ==== */
@@ -523,8 +744,19 @@
         cfgP = fetch(base + 'blog/data/config.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (c) { CFG = c; return c; });
         return cfgP;
     }
-    function tok() { try { return sessionStorage.getItem(TK) || localStorage.getItem(TK) || ''; } catch (e) { return ''; } }
-    function setTok(v, remember) { try { sessionStorage.removeItem(TK); localStorage.removeItem(TK); if (v) (remember ? localStorage : sessionStorage).setItem(TK, v); } catch (e) {} }
+    /* 登录态统一交给 LZXOAuth：全站共用一份持久 token，关闭标签页/浏览器后仍保留 */
+    function tok() {
+        if (window.LZXOAuth && LZXOAuth.getToken) return LZXOAuth.getToken();
+        try { return sessionStorage.getItem(TK) || localStorage.getItem(TK) || ''; } catch (e) { return ''; }
+    }
+    function setTok(v, remember) {
+        if (window.LZXOAuth && LZXOAuth.setToken) { if (v) LZXOAuth.setToken(v); else LZXOAuth.clearToken(); return; }
+        try { sessionStorage.removeItem(TK); localStorage.removeItem(TK); if (v) (remember ? localStorage : sessionStorage).setItem(TK, v); } catch (e) {}
+    }
+    function cachedMe() {
+        var u = window.LZXOAuth && LZXOAuth.getUser && LZXOAuth.getUser();
+        return u && u.login ? { login: u.login, avatar: u.avatar_url || '' } : null;
+    }
     function err(kind, status) { var e = new Error(kind); e.kind = kind; e.status = status; return e; }
     async function gh(path, o) {
         o = o || {};
@@ -555,7 +787,13 @@
     async function me() {
         if (ME) return ME;
         if (!tok()) return null;
-        try { var u = await gh('/user'); ME = { login: u.login, avatar: u.avatar_url }; } catch (e) { ME = null; }
+        var c = cachedMe();
+        if (c) { ME = c; return ME; }
+        try {
+            var u = await gh('/user');
+            ME = { login: u.login, avatar: u.avatar_url };
+            if (window.LZXOAuth && LZXOAuth.setUser) LZXOAuth.setUser(u);
+        } catch (e) { ME = null; }
         return ME;
     }
     function oauthOk(c) { var o = c && c.comments && c.comments.oauth; return !!(o && o.proxy && o.clientId); }
@@ -577,7 +815,7 @@
                     setTimeout(function () { end(''); }, 180000);
                 });
             }
-            if (tk) { setTok(tk, false); ME = null; var m1 = await me(); fire(); return m1; }
+            if (tk) { if (!tok()) setTok(tk, false); ME = cachedMe(); var m1 = await me(); fire(); return m1; }
             if (!window.confirm(T('GitHub 登录没有完成' + (window.LZXOAuth && LZXOAuth.reason() ? '（' + LZXOAuth.reason() + '）' : '') + '。改用 Token 登录？', 'GitHub sign-in did not complete' + (window.LZXOAuth && LZXOAuth.reason() ? ' (' + LZXOAuth.reason() + ')' : '') + '. Use a token instead?'))) return null;
         }
         var t = window.prompt(T('当前域名未配置 GitHub OAuth。请粘贴一个对评论仓库有「Issues 读写」权限的 Token（只存在本机浏览器）：', 'OAuth is not configured for this origin. Paste a token with Issues read/write on the comments repo (stays in this browser):'));
@@ -585,10 +823,24 @@
         setTok(t.trim(), false); ME = null;
         var m = await me(); if (!m) setTok(''); fire(); return m;
     }
-    function logout() { setTok(''); ME = null; fire(); }
+    function logout() {
+        if (window.LZXOAuth && LZXOAuth.clearToken) LZXOAuth.clearToken();
+        else setTok('');
+        ME = null;
+        fire();
+    }
     var listeners = [];
     function fire() { listeners.forEach(function (f) { try { f(); } catch (e) {} }); }
     function onChange(f) { listeners.push(f); }
+    /* 任意地方登录/退出（含其它标签页）时，排行榜自动刷新账号状态 */
+    if (window.LZXOAuth && LZXOAuth.onChange) {
+        LZXOAuth.onChange(function () {
+            if (!tok()) { if (ME) { ME = null; fire(); } return; }
+            var c = cachedMe();
+            if (c) { if (!ME || ME.login !== c.login || ME.avatar !== c.avatar) { ME = c; fire(); } }
+            else { ME = null; fire(); }
+        });
+    }
 
     /* ---------- 榜单 Issue / 评论 ---------- */
     async function issueFor(board, create) {
@@ -2325,6 +2577,11 @@ window.CyberAudioPlayer = (function () {
         sponsor_wechat: ['微信赞助', 'WeChat Pay'],
         sponsor_scan: ['微信扫码赞助，感谢支持。', 'Scan with WeChat to support. Thank you.'],
         sponsor_github: ['GitHub Sponsors', 'GitHub Sponsors'],
+        gh_signin: ['GitHub 登录', 'GitHub sign in'],
+        gh_profile: ['GitHub 主页', 'GitHub profile'],
+        gh_signout: ['退出登录', 'Sign out'],
+        gh_logging_in: ['登录中…', 'Signing in…'],
+        gh_login_failed: ['登录未完成', 'Sign-in incomplete'],
         straight_in_no_scroll: ['免翻 · 直接进', 'straight in · no scroll'],
         osu_celeste: ['osu! · 蔚蓝', 'osu! · Celeste'],
         '77_techs_frames': ['77 项技巧 · 帧数', '77 techs · frames'],
@@ -2538,6 +2795,88 @@ window.CyberAudioPlayer = (function () {
         document.addEventListener('keydown', e => {
             if (e.key === 'Escape' && !sponsorModal.hidden) { e.preventDefault(); e.stopPropagation(); closeSponsor(); }
         }, true);
+    })();
+
+    /* ---- 主页 GitHub 账号入口：登录一次持久保存，全站评论区 / 留言板 / 排行榜 / 控制台 / 后台共用同一登录态 ---- */
+    (function () {
+        const btn = document.getElementById('hero-gh');
+        const pop = document.getElementById('hero-gh-pop');
+        const av = document.getElementById('hero-gh-av');
+        const ico = document.getElementById('hero-gh-ico');
+        const label = document.getElementById('hero-gh-label');
+        const out = document.getElementById('hero-gh-out');
+        if (!btn || !label) return;
+        let authCfgP = null;
+        function loadAuthCfg() {
+            if (authCfgP) return authCfgP;
+            const base = /\/(html|js)\//.test(location.pathname) ? '../../' : '';
+            authCfgP = fetch(base + 'blog/data/config.json', { cache: 'no-cache' }).then(r => r.json()).then(c => (c && c.comments && c.comments.oauth) || null).catch(() => null);
+            return authCfgP;
+        }
+        function closePop() { if (!pop) return; pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
+        function openPop() { if (!pop) return; pop.hidden = false; btn.setAttribute('aria-expanded', 'true'); }
+        function signedIn() { return !!(window.LZXOAuth && LZXOAuth.getToken && LZXOAuth.getToken()); }
+        function renderAccount() {
+            const u = signedIn() && LZXOAuth.getUser ? LZXOAuth.getUser() : null;
+            if (signedIn() && u && u.login) {
+                btn.dataset.state = 'in';
+                label.removeAttribute('data-i18n');
+                label.textContent = '@' + u.login;
+                if (u.avatar_url) {
+                    av.src = u.avatar_url + (u.avatar_url.indexOf('?') >= 0 ? '&' : '?') + 's=64';
+                    av.hidden = false; ico.hidden = true;
+                } else { av.hidden = true; ico.hidden = false; }
+                btn.title = TL('已登录 GitHub · 点击查看账号菜单', 'Signed in to GitHub · open account menu');
+                btn.disabled = false;
+            } else {
+                btn.dataset.state = signedIn() ? 'wait' : 'out';
+                label.setAttribute('data-i18n', 'gh_signin');
+                label.textContent = uiText('gh_signin') || 'GitHub 登录';
+                av.hidden = true; ico.hidden = false;
+                btn.title = signedIn() ? TL('GitHub 已登录', 'Signed in to GitHub') : TL('登录 GitHub 账号，全站通用', 'Sign in to GitHub across the site');
+                btn.disabled = false;
+                if (!signedIn()) closePop();
+            }
+        }
+        btn.addEventListener('click', async () => {
+            if (signedIn()) { if (pop) { pop.hidden ? openPop() : closePop(); } return; }
+            if (!window.LZXOAuth) return;
+            label.removeAttribute('data-i18n');
+            label.textContent = uiText('gh_logging_in') || '登录中…';
+            btn.disabled = true;
+            const o = await loadAuthCfg();
+            if (!o) {
+                btn.disabled = false;
+                label.textContent = uiText('gh_login_failed') || '登录未完成';
+                setTimeout(() => { if (!signedIn()) renderAccount(); }, 1800);
+                return;
+            }
+            const tk = await LZXOAuth.login(o);
+            btn.disabled = false;
+            if (!tk) {
+                label.removeAttribute('data-i18n');
+                label.textContent = uiText('gh_login_failed') || '登录未完成';
+                setTimeout(() => { if (!signedIn()) renderAccount(); }, 1800);
+                return;
+            }
+            if (!LZXOAuth.getUser()) LZXOAuth.refreshUser().then(renderAccount).catch(renderAccount);
+            else renderAccount();
+        });
+        if (out) out.addEventListener('click', () => { closePop(); if (window.LZXOAuth) LZXOAuth.clearToken(); });
+        if (av) av.addEventListener('error', () => { av.hidden = true; if (ico) ico.hidden = false; });
+        document.addEventListener('click', e => {
+            if (!pop || pop.hidden) return;
+            const t = e.target && e.target.closest ? e.target : null;
+            if (t && (t.closest('#hero-gh') || t.closest('#hero-gh-pop'))) return;
+            closePop();
+        });
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape' && pop && !pop.hidden) { closePop(); btn.focus({ preventScroll: true }); }
+        });
+        if (window.LZXOAuth && LZXOAuth.onChange) LZXOAuth.onChange(() => renderAccount());
+        window.addEventListener('lzx-language-change', () => renderAccount());
+        renderAccount();
+        if (signedIn() && LZXOAuth.getUser && !LZXOAuth.getUser()) LZXOAuth.refreshUser().then(renderAccount).catch(renderAccount);
     })();
 
     /* 精选作品卡片的动作表：模块没加载 / 失败时静默跳过，不抛错 */

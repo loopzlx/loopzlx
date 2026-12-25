@@ -1,6 +1,12 @@
 {
-  "version": "7.93.57",
+  "version": "7.93.58",
   "items": [
+    {
+      "version": "7.93.58",
+      "date": "2026-12-25",
+      "note": "主页赞助二维码改为无中心图标的纯二维码（扫码内容不变）；新增主页 GitHub 登录入口，登录一次后持久保存在本机，评论区、留言板、排行榜、控制台、后台与写文章页全站自动识别并跨标签同步",
+      "noteEn": "Home sponsor QR is now a clean QR with no centre logo (same payment payload); new GitHub sign-in on the home page persists in the browser and is shared live across comments, guestbook, leaderboard, console, admin and the write page"
+    },
     {
       "version": "7.93.57",
       "date": "2026-12-25",
@@ -12,12 +18,6 @@
       "date": "2026-12-25",
       "note": "Glyph Tesseract 公式完整显示；Tools 新增按键监测（全键盘高亮 + 触屏毫秒计时）；控制台新增预加载设置；Admin 增加评论管理、Markdown 工具栏、本地草稿、搜索与置顶",
       "noteEn": "Glyph Tesseract labels fully visible; new Key Monitor tool (full keyboard highlight + touch-hold ms); Console preload settings; Admin gains comment management, Markdown toolbar, local drafts, search and pinning"
-    },
-    {
-      "version": "7.93.55",
-      "date": "2026-12-25",
-      "note": "全站手机端适配：命令行支持大小写不敏感补全与 /he 回车执行；修复 320 极窄屏被网格背景和 PHOTOGRAPHS 标题撑宽；放大播放条/歌单/照片墙/工具条/成就提示触控热区；优化 Tools、GameHub 扫雷与 2048、osu 主菜单横竖屏模式卡、Celeste 顶栏、Glyph 全屏、控制台分区、Changelog、Wiki 长链接、博客文章与 About QR/联系按钮",
-      "noteEn": "Full mobile pass: case-insensitive console completion and /he + Enter execution; fixed 320px viewport widening from the grid backdrop and PHOTOGRAPHS heading; larger touch targets for player, playlist, photo HUD, tools, and achievement toast; refined Tools, GameHub minesweeper/2048, osu menu portraits/landscape mode cards, Celeste top bar, Glyph fullscreen, Console tabs, Changelog, Wiki long links, blog articles, and About QR/contact buttons"
     }
   ]
 }

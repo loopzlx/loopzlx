@@ -1,7 +1,7 @@
 /* Blog 评论：GitHub Issues 当数据库（每篇文章一个 Issue，评论 = Issue 评论）。
    读：匿名调用 REST API（60 次/小时，带 5 分钟会话缓存，用 vnd.github.html+json 直接拿 GitHub 渲染好的安全 HTML，再过一遍 DOMPurify）。
    写：以访客自己的 GitHub 身份——Token 登录（fine-grained PAT）或可选的 OAuth Worker；没登录就给「在 GitHub 上评论」链接。
-   Token 只放 sessionStorage（勾选「记住」才放 localStorage），只发往 api.github.com，**不会进入存档码**。 */
+   登录态统一由 LZXOAuth 持久保存在 localStorage（登录一次后长期有效，全站共用），只发往 api.github.com，**不会进入存档码**。 */
 (function () {
     'use strict';
     var API = 'https://api.github.com';
@@ -11,12 +11,24 @@
     var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
     var safeHtml = function (h) { return window.DOMPurify ? DOMPurify.sanitize(h, { ADD_ATTR: ['target'] }) : esc(h); };
 
-    /* ---------- 存储 ---------- */
-    function getToken() { try { return sessionStorage.getItem(TK) || localStorage.getItem(TK) || ''; } catch (e) { return ''; } }
-    function setToken(tok, remember) {
-        try { sessionStorage.removeItem(TK); localStorage.removeItem(TK); (remember ? localStorage : sessionStorage).setItem(TK, tok); } catch (e) {}
+    /* ---------- 存储：全站统一走 LZXOAuth（旧键仅作极旧缓存兜底） ---------- */
+    function getToken() {
+        if (window.LZXOAuth && LZXOAuth.getToken) return LZXOAuth.getToken();
+        try { return sessionStorage.getItem(TK) || localStorage.getItem(TK) || ''; } catch (e) { return ''; }
     }
-    function clearToken() { try { sessionStorage.removeItem(TK); localStorage.removeItem(TK); } catch (e) {} }
+    function setToken(tok) {
+        if (window.LZXOAuth && LZXOAuth.setToken) { if (tok) LZXOAuth.setToken(tok); else LZXOAuth.clearToken(); return; }
+        try { sessionStorage.removeItem(TK); localStorage.removeItem(TK); if (tok) localStorage.setItem(TK, tok); } catch (e) {}
+    }
+    function clearToken() {
+        if (window.LZXOAuth && LZXOAuth.clearToken) { LZXOAuth.clearToken(); return; }
+        try { sessionStorage.removeItem(TK); localStorage.removeItem(TK); } catch (e) {}
+    }
+    function setUser(u) { if (window.LZXOAuth && LZXOAuth.setUser) LZXOAuth.setUser(u); }
+    function userFromStore() {
+        var u = window.LZXOAuth && LZXOAuth.getUser && LZXOAuth.getUser();
+        return u && u.login ? { login: u.login, avatar_url: u.avatar_url || '' } : null;
+    }
 
     /* ---------- API ---------- */
     function ApiError(kind, status, extra) { var e = new Error(kind); e.kind = kind; e.status = status; e.extra = extra; return e; }
@@ -118,6 +130,38 @@
             var r = msgEl.querySelector('[data-retry]'); if (r) r.onclick = retry;
         };
 
+        /* —— 登录态同步：任意位置登录/退出、其它标签页切换后自动更新本组件 —— */
+        var meSeq = 0;
+        function syncMe(force) {
+            var tk = getToken();
+            if (!tk) {
+                meSeq++;
+                if (S.me) { S.me = null; renderAuth(); renderEditor(); renderList(true); }
+                return;
+            }
+            var cu = userFromStore();
+            if (cu && !force) {
+                if (!S.me || S.me.login !== cu.login || S.me.avatar_url !== cu.avatar_url) {
+                    S.me = cu; renderAuth(); renderEditor(); renderList(); checkReplies(S.me);
+                }
+                return;
+            }
+            var my = ++meSeq;
+            var p = (window.LZXOAuth && LZXOAuth.refreshUser) ? LZXOAuth.refreshUser() : gh('/user').then(function (r) { return r.data; });
+            p.then(function (u) {
+                if (my !== meSeq) return;
+                if (!u || !u.login) { S.me = null; renderAuth(); renderEditor(); renderList(true); return; }
+                S.me = { login: u.login, avatar_url: u.avatar_url || '' };
+                setUser(u);
+                renderAuth(); renderEditor(); renderList(); checkReplies(S.me);
+            }).catch(function (e) {
+                if (my !== meSeq) return;
+                if (e && e.kind === 'net') { if (S.me) { renderAuth(); renderEditor(); } return; }
+                if (!getToken()) { S.me = null; renderAuth(); renderEditor(); renderList(true); }
+                else if (force && S.me) say(errText(e), 'bad');
+            });
+        }
+
         /* —— 登录栏 —— */
         function renderAuth() {
             var a = $('bl-cm-auth'), oauth = C.oauth || {}, oauthOk = !!(oauth.proxy && oauth.clientId);
@@ -132,19 +176,25 @@
                 '<a class="bl-btn" target="_blank" rel="noopener noreferrer" href="' + esc(issueUrl()) + '"><i class="fab fa-github"></i> ' + esc(t('c.login.gh')) + '</a></div>' +
                 '<form class="bl-cm-tok" id="bl-cm-tok" hidden autocomplete="off"><p>' + esc(t('c.token.help')) + ' <a class="bl-link" target="_blank" rel="noopener noreferrer" href="https://github.com/settings/personal-access-tokens/new">' + esc(t('c.token.create')) + '</a></p>' +
                 '<input type="password" id="bl-cm-tokin" placeholder="' + esc(t('c.token.ph')) + '" autocomplete="off" spellcheck="false">' +
-                '<label class="bl-chk"><input type="checkbox" id="bl-cm-rem"> ' + esc(t('c.token.remember')) + '</label>' +
+                '<p class="bl-chk bl-chk-note">' + esc(t('c.token.remember')) + '</p>' +
                 '<button class="bl-btn bl-btn-pri" type="submit">' + esc(t('c.token.ok')) + '</button></form>';
             var b = $('bl-cm-tokbtn'), f = $('bl-cm-tok');
             b.onclick = function () { f.hidden = !f.hidden; if (!f.hidden) $('bl-cm-tokin').focus(); };
             f.onsubmit = async function (ev) {
                 ev.preventDefault();
                 var tok = $('bl-cm-tokin').value.trim(); if (!tok) return;
-                setToken(tok, $('bl-cm-rem').checked);
-                try { S.me = (await gh('/user')).data; renderAuth(); renderEditor(); renderList(true); say('', ''); checkReplies(S.me); }
-                catch (e) { clearToken(); say(e.kind === 'auth' ? t('c.token.bad') : errText(e), 'bad'); }
+                setToken(tok);
+                try {
+                    var u = (window.LZXOAuth && LZXOAuth.refreshUser) ? await LZXOAuth.refreshUser() : (await gh('/user')).data;
+                    if (!u || !u.login) throw ApiError('auth', 401);
+                    S.me = { login: u.login, avatar_url: u.avatar_url || '' };
+                    setUser(u);
+                    syncMe(false);
+                    renderAuth(); renderEditor(); renderList(true); say('', ''); checkReplies(S.me);
+                } catch (e) { clearToken(); S.me = null; renderAuth(); renderEditor(); renderList(true); say(e.kind === 'auth' || (e && e.status === 401) ? t('c.token.bad') : errText(e), 'bad'); }
             };
             var o = $('bl-cm-oauth');
-            if (o) o.onclick = function () { oauthPopup(oauth, function (tok) { setToken(tok, false); gh('/user').then(function (r) { S.me = r.data; renderAuth(); renderEditor(); renderList(true); checkReplies(S.me); }).catch(function (e) { clearToken(); say(errText(e), 'bad'); }); }); };
+            if (o) o.onclick = function () { oauthPopup(oauth, function (tok) { if (getToken() !== tok) setToken(tok); syncMe(false); say('', ''); }); };
         }
         function oauthPopup(oauth, done) {
             if (window.LZXOAuth && LZXOAuth.usable(oauth)) {
@@ -342,10 +392,15 @@
         });
 
         /* —— 启动 —— */
+        S.me = userFromStore();
         renderAuth(); renderEditor();
-        if (getToken()) gh('/user').then(function (r) { S.me = r.data; renderAuth(); renderEditor(); renderList(); checkReplies(S.me); }).catch(function (e) { if (e.kind !== 'net') { renderAuth(); } });
+        var unsubAuth = (window.LZXOAuth && LZXOAuth.onChange) ? LZXOAuth.onChange(function () { syncMe(false); }) : null;
+        if (getToken()) {
+            if (S.me) checkReplies(S.me);
+            syncMe(false);
+        }
         reload();
-        return { reload: reload, destroy: function () { S.seq++; } };
+        return { reload: reload, destroy: function () { S.seq++; if (unsubAuth) { unsubAuth(); unsubAuth = null; } } };
     }
 
     /* ---------- 登录后回复提醒：检查别人评论里 @我 的记录，右下角提示 2 秒后渐隐 ---------- */
@@ -415,12 +470,29 @@
         } catch (e) { /* 静默失败：不打扰阅读 */ }
     }
 
-    /* 博客任意页面（含首页/文章）：只要本地有登录 token 就检查一次 @我 的回复，和评论区挂载互不重复 */
+    /* 博客任意页面（含首页/文章）：只要本地有登录态就检查一次 @我 的回复，和评论区挂载互不重复；
+       登录/退出（含在其它标签页或主页登录）时自动跟上，无需刷新页面 */
+    var replyWatchBound = false;
     async function bootReplies(cfg) {
         if (!replyCfg && cfg) replyCfg = cfg.comments || cfg;
-        if (getToken()) {
-            try { var r = await gh('/user'); await checkReplies(r.data); } catch (e) {}
+        async function bootCheck() {
+            if (!getToken()) return;
+            var u = userFromStore();
+            if (u && u.login) {
+                try { await checkReplies(u); } catch (e) {}
+                if (window.LZXOAuth && LZXOAuth.refreshUser) LZXOAuth.refreshUser().catch(function () {});
+                return;
+            }
+            try {
+                var r = (window.LZXOAuth && LZXOAuth.refreshUser) ? await LZXOAuth.refreshUser() : (await gh('/user')).data;
+                if (r && r.login) { setUser(r); await checkReplies(r); }
+            } catch (e) {}
         }
+        if (window.LZXOAuth && LZXOAuth.onChange && !replyWatchBound) {
+            replyWatchBound = true;
+            LZXOAuth.onChange(function () { if (getToken()) bootCheck(); });
+        }
+        await bootCheck();
     }
     window.BlogComments = { mount: mount, _gh: gh, checkReplies: checkReplies, bootReplies: bootReplies };
 })();

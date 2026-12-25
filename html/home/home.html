@@ -92,10 +92,21 @@
                 <a href="https://space.bilibili.com/3546616348806078" target="_blank" rel="noopener noreferrer" class="social-link text-xl sm:text-2xl" title="Bilibili" aria-label="Bilibili"><i class="fa-brands fa-bilibili"></i></a>
                 <a href="https://bsky.app/profile/loopelx.bsky.social" target="_blank" rel="noopener noreferrer" class="social-link text-xl sm:text-2xl" title="Bluesky" aria-label="Bluesky"><i class="fab fa-bluesky"></i></a>
             </div>
-            <button type="button" class="hero-sponsor reveal" id="hero-sponsor" aria-haspopup="dialog" aria-controls="sponsor-modal">
-                <i class="fas fa-heart"></i><span data-i18n="sponsor_this">Sponsor this</span>
-                <em>QR</em>
-            </button>
+            <div class="hero-cta reveal">
+                <button type="button" class="hero-gh" id="hero-gh" data-state="out" aria-haspopup="menu" aria-expanded="false" aria-controls="hero-gh-pop">
+                    <img id="hero-gh-av" alt="" hidden referrerpolicy="no-referrer">
+                    <i class="fab fa-github" id="hero-gh-ico"></i>
+                    <span id="hero-gh-label" data-i18n="gh_signin">GitHub 登录</span>
+                </button>
+                <button type="button" class="hero-sponsor" id="hero-sponsor" aria-haspopup="dialog" aria-controls="sponsor-modal">
+                    <i class="fas fa-heart"></i><span data-i18n="sponsor_this">Sponsor this</span>
+                    <em>QR</em>
+                </button>
+                <div class="hero-gh-pop" id="hero-gh-pop" role="menu" hidden>
+                    <a id="hero-gh-profile" role="menuitem" href="https://github.com/loopzlx" target="_blank" rel="noopener noreferrer"><i class="fab fa-github"></i><span data-i18n="gh_profile">GitHub 主页</span></a>
+                    <button type="button" id="hero-gh-out" role="menuitem"><i class="fas fa-arrow-right-from-bracket"></i><span data-i18n="gh_signout">退出登录</span></button>
+                </div>
+            </div>
 
         </div>
 
@@ -390,7 +401,7 @@
         <div class="log-head">
             <span class="log-dots" aria-hidden="true"><i></i><i></i><i></i></span>
             <span class="log-title" data-i18n="console">CONSOLE</span>
-            <span id="kernel-ver" class="log-ver">KERNEL_V7.93.57_OS</span>
+            <span id="kernel-ver" class="log-ver">KERNEL_V7.93.58_OS</span>
             <span class="log-head-mid" data-i18n="system_output">SYSTEM OUTPUT</span>
             <span id="log-mode">STABLE</span>
             <button type="button" id="log-clear" class="log-clear" data-i18n="clear">CLEAR</button>

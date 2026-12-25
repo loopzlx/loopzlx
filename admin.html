@@ -166,7 +166,7 @@
       <p>这是一个私人后台。用 GitHub 登录，且账号必须是 <code>@loopzlx</code> 本人，验证通过后才会显示功能。</p>
       <button type="button" class="btn btn-primary" id="a-in"><i class="fab fa-github"></i> 用 GitHub 登录</button>
       <details class="ad-gate-alt"><summary>OAuth 服务不可用？用 Token 登录</summary>
-        <p>fine-grained Token，仅选站点仓库，权限 <code>Contents: Read and write</code>。只保存在本标签页（sessionStorage），只发给 api.github.com。</p>
+        <p>fine-grained Token，仅选站点仓库，权限 <code>Contents: Read and write</code>。登录后会一直保存在这台设备上（可在后台退出），只发给 api.github.com。</p>
         <form id="a-tok-f" autocomplete="off"><input type="password" id="a-tok" placeholder="github_pat_…" spellcheck="false" autocomplete="off"> <button type="submit" class="btn">登录</button></form>
       </details>
       <div class="ad-gate-err" id="a-gate-err"></div>

@@ -630,15 +630,25 @@
         add('reaction', n('lz_reaction_best')); add('seq', n('lz_seq_best'));
         return out;
     }
+    var accBody = null, accWatch = false;
     function renderAccount(body) {
+        accBody = body;
+        /* 任意位置登录/退出（含其它标签页）时，控制台账号区自动刷新 */
+        if (!accWatch && window.LZXOAuth && LZXOAuth.onChange) {
+            accWatch = true;
+            LZXOAuth.onChange(function () {
+                if (!accBody || !document.body.contains(accBody) || !accBody.querySelector('#co-acc')) return;
+                renderAccount(accBody);
+            });
+        }
         body.innerHTML = '<div class="lzx-tool-pane lzx-co"><div class="lzx-co-t">' + L('GITHUB 账号', 'GITHUB ACCOUNT') + '</div><div id="co-acc" class="lzx-co-note">' + L('读取中…', 'Loading…') + '</div><div id="co-sync"></div></div>';
         if (!window.LZXLB) { body.querySelector('#co-acc').textContent = L('排行榜模块未加载', 'Leaderboard module not loaded'); return; }
         LZXLB.me().then(function (m) {
             var acc = body.querySelector('#co-acc'); if (!acc) return;
-            if (!m) { acc.innerHTML = L('未登录。登录后才会记录排行榜成绩（GameHub / osu! 内置与经典曲目）。', 'Not signed in. Scores are only recorded after signing in (GameHub / osu! built-in and classic tracks).') + '<div class="lzx-co-btns"><button type="button" id="co-in"><i class="fab fa-github"></i> ' + L('GitHub 登录', 'Sign in with GitHub') + '</button></div>'; acc.querySelector('#co-in').onclick = function () { LZXLB.login().then(function () { renderAccount(body); }); }; return; }
+            if (!m) { acc.innerHTML = L('未登录。登录后才会记录排行榜成绩（GameHub / osu! 内置与经典曲目）。', 'Not signed in. Scores are only recorded after signing in (GameHub / osu! built-in and classic tracks).') + '<div class="lzx-co-btns"><button type="button" id="co-in"><i class="fab fa-github"></i> ' + L('GitHub 登录', 'Sign in with GitHub') + '</button></div>'; acc.querySelector('#co-in').onclick = function () { this.disabled = true; LZXLB.login().then(function (m2) { if (!m2) renderAccount(body); }); }; return; }
             acc.innerHTML = '<div class="lzx-co-me"><img alt="" src="' + esc2(m.avatar) + '&s=64" width="32" height="32" referrerpolicy="no-referrer"><b>@' + esc2(m.login) + '</b></div>' +
                 '<div class="lzx-co-btns"><button type="button" id="co-out">' + L('退出登录', 'Sign out') + '</button><button type="button" id="co-sync-go">' + L('把本机最佳同步到排行榜', 'Push local bests to leaderboard') + '</button></div><div class="lzx-co-note" id="co-sync-st"></div>';
-            acc.querySelector('#co-out').onclick = function () { LZXLB.logout(); renderAccount(body); };
+            acc.querySelector('#co-out').onclick = function () { LZXLB.logout(); };
             acc.querySelector('#co-sync-go').onclick = async function () {
                 var st = acc.querySelector('#co-sync-st'), list = localBests(), done = 0, up = 0;
                 if (!list.length) { st.textContent = L('本机还没有可同步的成绩。', 'No local scores to sync yet.'); return; }

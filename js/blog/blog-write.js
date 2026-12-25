@@ -7,6 +7,11 @@
   var API = 'https://api.github.com';
   var $ = function (s) { return document.querySelector(s); };
   var TK = 'lzx.write.token';
+  /* 与全站共用 LZXOAuth 持久登录态（旧 sessionStorage 仅作兜底） */
+  function savedToken() { if (window.LZXOAuth && LZXOAuth.getToken) return LZXOAuth.getToken(); try { return sessionStorage.getItem(TK) || ''; } catch (e) { return ''; } }
+  function rememberToken(v, user) { if (window.LZXOAuth && LZXOAuth.setToken) { LZXOAuth.setToken(v, user); return; } try { if (v) sessionStorage.setItem(TK, v); else sessionStorage.removeItem(TK); } catch (e) {} }
+  function forgetToken() { if (window.LZXOAuth && LZXOAuth.clearToken) { LZXOAuth.clearToken(); return; } try { sessionStorage.removeItem(TK); } catch (e) {} }
+  function cachedLogin() { var u = window.LZXOAuth && LZXOAuth.getUser && LZXOAuth.getUser(); return u && u.login ? String(u.login) : ''; }
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function today() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
@@ -65,7 +70,7 @@
       box.innerHTML = '未登录。<button type="button" class="bl-btn" id="w-in"><i class="fab fa-github"></i> 用 GitHub 登录</button>';
       lockForm();
     }
-    var out = $('#w-out'); if (out) out.onclick = function (e) { e.preventDefault(); TOKEN = LOGIN = ''; try { sessionStorage.removeItem(TK); } catch (x) {} setStatus(); };
+    var out = $('#w-out'); if (out) out.onclick = function (e) { e.preventDefault(); TOKEN = LOGIN = ''; forgetToken(); setStatus(); };
     var inn = $('#w-in'); if (inn) inn.onclick = login;
   }
   function lockForm() { var f = $('#w-form'); if (f) { f.setAttribute('disabled', ''); f.classList.add('is-lock'); } }
@@ -89,8 +94,10 @@
     }
     if (!tk) { alert('登录失败：' + ((window.LZXOAuth && LZXOAuth.reason()) || '没有拿到 token')); return; }
     TOKEN = tk;
-    try { sessionStorage.setItem(TK, TOKEN); } catch (e) {}
-    gh('/user').then(function (u) { LOGIN = u && u.login || ''; setStatus(); }).catch(function () { LOGIN = ''; setStatus(); });
+    rememberToken(TOKEN);
+    var cl = cachedLogin();
+    if (cl) { LOGIN = cl; setStatus(); }
+    else gh('/user').then(function (u) { LOGIN = u && u.login || ''; if (u) rememberToken(TOKEN, u); setStatus(); }).catch(function () { LOGIN = ''; setStatus(); });
   }
 
   /* ---------- 表单 ---------- */
@@ -321,9 +328,16 @@
         if (on) { box.innerHTML = window.marked ? marked.parse($('#w-body').value) : '<pre>' + esc($('#w-body').value) + '</pre>'; }
         box.toggleAttribute('hidden', !on);
       };
-      try { TOKEN = sessionStorage.getItem(TK) || ''; } catch (e) {}
-      if (TOKEN) gh('/user').then(function (u) { LOGIN = u && u.login || ''; setStatus(); }).catch(function () { TOKEN = ''; setStatus(); });
+      TOKEN = savedToken();
+      LOGIN = TOKEN ? cachedLogin() : '';
+      if (TOKEN && LOGIN) {
+        setStatus();
+        gh('/user').then(function (u) { if (!u || !u.login) { TOKEN = LOGIN = ''; forgetToken(); setStatus(); return; } LOGIN = u.login; rememberToken(TOKEN, u); }).catch(function () {});
+      } else if (TOKEN) gh('/user').then(function (u) { LOGIN = u && u.login || ''; if (u) rememberToken(TOKEN, u); setStatus(); }).catch(function () { TOKEN = ''; forgetToken(); setStatus(); });
       else setStatus();
+      if (window.LZXOAuth && LZXOAuth.onChange) {
+        LZXOAuth.onChange(function () { var t = savedToken(), cu = t ? cachedLogin() : ''; if (t === TOKEN && cu === LOGIN) return; TOKEN = t; LOGIN = cu; if (t && !cu) gh('/user').then(function (u) { LOGIN = u && u.login || ''; setStatus(); }).catch(function () {}); else setStatus(); });
+      }
     }).catch(function () { $('#w-status').textContent = '配置加载失败'; });
   });
 })();

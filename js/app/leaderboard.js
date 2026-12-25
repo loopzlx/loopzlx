@@ -41,8 +41,19 @@
         cfgP = fetch(base + 'blog/data/config.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (c) { CFG = c; return c; });
         return cfgP;
     }
-    function tok() { try { return sessionStorage.getItem(TK) || localStorage.getItem(TK) || ''; } catch (e) { return ''; } }
-    function setTok(v, remember) { try { sessionStorage.removeItem(TK); localStorage.removeItem(TK); if (v) (remember ? localStorage : sessionStorage).setItem(TK, v); } catch (e) {} }
+    /* 登录态统一交给 LZXOAuth：全站共用一份持久 token，关闭标签页/浏览器后仍保留 */
+    function tok() {
+        if (window.LZXOAuth && LZXOAuth.getToken) return LZXOAuth.getToken();
+        try { return sessionStorage.getItem(TK) || localStorage.getItem(TK) || ''; } catch (e) { return ''; }
+    }
+    function setTok(v, remember) {
+        if (window.LZXOAuth && LZXOAuth.setToken) { if (v) LZXOAuth.setToken(v); else LZXOAuth.clearToken(); return; }
+        try { sessionStorage.removeItem(TK); localStorage.removeItem(TK); if (v) (remember ? localStorage : sessionStorage).setItem(TK, v); } catch (e) {}
+    }
+    function cachedMe() {
+        var u = window.LZXOAuth && LZXOAuth.getUser && LZXOAuth.getUser();
+        return u && u.login ? { login: u.login, avatar: u.avatar_url || '' } : null;
+    }
     function err(kind, status) { var e = new Error(kind); e.kind = kind; e.status = status; return e; }
     async function gh(path, o) {
         o = o || {};
@@ -73,7 +84,13 @@
     async function me() {
         if (ME) return ME;
         if (!tok()) return null;
-        try { var u = await gh('/user'); ME = { login: u.login, avatar: u.avatar_url }; } catch (e) { ME = null; }
+        var c = cachedMe();
+        if (c) { ME = c; return ME; }
+        try {
+            var u = await gh('/user');
+            ME = { login: u.login, avatar: u.avatar_url };
+            if (window.LZXOAuth && LZXOAuth.setUser) LZXOAuth.setUser(u);
+        } catch (e) { ME = null; }
         return ME;
     }
     function oauthOk(c) { var o = c && c.comments && c.comments.oauth; return !!(o && o.proxy && o.clientId); }
@@ -95,7 +112,7 @@
                     setTimeout(function () { end(''); }, 180000);
                 });
             }
-            if (tk) { setTok(tk, false); ME = null; var m1 = await me(); fire(); return m1; }
+            if (tk) { if (!tok()) setTok(tk, false); ME = cachedMe(); var m1 = await me(); fire(); return m1; }
             if (!window.confirm(T('GitHub 登录没有完成' + (window.LZXOAuth && LZXOAuth.reason() ? '（' + LZXOAuth.reason() + '）' : '') + '。改用 Token 登录？', 'GitHub sign-in did not complete' + (window.LZXOAuth && LZXOAuth.reason() ? ' (' + LZXOAuth.reason() + ')' : '') + '. Use a token instead?'))) return null;
         }
         var t = window.prompt(T('当前域名未配置 GitHub OAuth。请粘贴一个对评论仓库有「Issues 读写」权限的 Token（只存在本机浏览器）：', 'OAuth is not configured for this origin. Paste a token with Issues read/write on the comments repo (stays in this browser):'));
@@ -103,10 +120,24 @@
         setTok(t.trim(), false); ME = null;
         var m = await me(); if (!m) setTok(''); fire(); return m;
     }
-    function logout() { setTok(''); ME = null; fire(); }
+    function logout() {
+        if (window.LZXOAuth && LZXOAuth.clearToken) LZXOAuth.clearToken();
+        else setTok('');
+        ME = null;
+        fire();
+    }
     var listeners = [];
     function fire() { listeners.forEach(function (f) { try { f(); } catch (e) {} }); }
     function onChange(f) { listeners.push(f); }
+    /* 任意地方登录/退出（含其它标签页）时，排行榜自动刷新账号状态 */
+    if (window.LZXOAuth && LZXOAuth.onChange) {
+        LZXOAuth.onChange(function () {
+            if (!tok()) { if (ME) { ME = null; fire(); } return; }
+            var c = cachedMe();
+            if (c) { if (!ME || ME.login !== c.login || ME.avatar !== c.avatar) { ME = c; fire(); } }
+            else { ME = null; fire(); }
+        });
+    }
 
     /* ---------- 榜单 Issue / 评论 ---------- */
     async function issueFor(board, create) {

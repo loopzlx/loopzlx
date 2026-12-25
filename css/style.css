@@ -4250,3 +4250,64 @@ html.theme-brutal .sponsor-gh:hover { background: #111; color: #ffd60a; }
     .sponsor-qr { width: min(210px, 62vw, 40dvh); }
     .sponsor-note { font-size: 11px; }
 }
+
+/* ===== v7.93.58 主页 GitHub 账号入口（与赞助按钮并排；登录一次全站通用） ===== */
+#home .hero-cta { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
+#home .hero-gh {
+    display: inline-flex; align-items: center; gap: 7px; max-width: min(190px, 46vw);
+    margin-top: 14px; padding: 7px 13px; border-radius: 999px;
+    border: 1px solid var(--glass-border);
+    background: color-mix(in srgb, var(--text-main) 5%, transparent);
+    color: var(--text-main); font-family: ui-monospace, monospace;
+    font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase;
+    appearance: none; -webkit-appearance: none; cursor: pointer; line-height: 1.2;
+    transition: border-color .18s, background .18s, color .18s;
+}
+#home .hero-gh[data-state="in"] {
+    border-color: color-mix(in srgb, var(--primary) 50%, transparent);
+    background: color-mix(in srgb, var(--primary) 10%, transparent);
+    letter-spacing: 0.04em; text-transform: none;
+    padding: 4px 13px 4px 8px;
+}
+#home .hero-gh i { font-size: 11px; color: var(--primary-ink, var(--primary)); flex: none; }
+#home .hero-gh img { width: 16px; height: 16px; border-radius: 50%; object-fit: cover; flex: none; }
+#home .hero-gh span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+#home .hero-gh:hover { border-color: var(--primary); color: var(--primary-ink, var(--primary)); }
+#home .hero-gh:focus-visible, #home .hero-sponsor:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+#home .hero-gh:disabled { opacity: .65; cursor: wait; }
+.hero-gh-pop {
+    position: absolute; left: 50%; top: calc(100% + 2px); transform: translateX(-50%); z-index: 45;
+    min-width: 172px; padding: 6px; display: flex; flex-direction: column; gap: 2px;
+    background: var(--bg-base); color: var(--text-main);
+    border: 1px solid var(--glass-border); border-radius: 10px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, .38); text-align: left;
+    animation: sponsorIn .14s ease-out;
+}
+.hero-gh-pop[hidden] { display: none; }
+.hero-gh-pop a, .hero-gh-pop button {
+    display: flex; align-items: center; gap: 8px; width: 100%;
+    padding: 8px 10px; border: 0; border-radius: 6px; background: none;
+    color: var(--text-main); text-align: left; text-decoration: none; cursor: pointer;
+    font-family: ui-monospace, monospace; font-size: 11px; letter-spacing: .02em; line-height: 1.3;
+}
+.hero-gh-pop i { width: 14px; font-size: 11px; text-align: center; opacity: .75; }
+.hero-gh-pop a:hover, .hero-gh-pop button:hover { background: color-mix(in srgb, var(--text-main) 7%, transparent); }
+.hero-gh-pop button { color: var(--secondary); }
+.hero-gh-pop a:focus-visible, .hero-gh-pop button:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+html.theme-paper #home .hero-gh { background: #fff !important; color: #0a0a0a !important; border: 1px solid #0a0a0a !important; border-radius: 0; }
+html.theme-paper #home .hero-gh:hover { background: #0a0a0a !important; color: #fff !important; }
+html.theme-paper #home .hero-gh:hover i { color: #fff; }
+html.theme-paper .hero-gh-pop { background: #fff; color: #0a0a0a; border: 2px solid #0a0a0a; border-radius: 0; box-shadow: 4px 4px 0 #0a0a0a; }
+html.theme-paper .hero-gh-pop a, html.theme-paper .hero-gh-pop button { color: #0a0a0a; border-radius: 0; }
+html.theme-paper .hero-gh-pop a:hover, html.theme-paper .hero-gh-pop button:hover { background: #0a0a0a; color: #fff; }
+html.theme-brutal #home .hero-gh { background: #fffdf7 !important; color: #111 !important; border: 2px solid #111 !important; border-radius: 0; }
+html.theme-brutal #home .hero-gh:hover { background: #111 !important; color: #ffd60a !important; }
+html.theme-brutal #home .hero-gh:hover i { color: #ffd60a; }
+html.theme-brutal .hero-gh-pop { background: #f5f3ee; color: #111; border: 2px solid #111; border-radius: 0; box-shadow: 4px 4px 0 #111; }
+html.theme-brutal .hero-gh-pop a, html.theme-brutal .hero-gh-pop button { color: #111; border-radius: 0; }
+html.theme-brutal .hero-gh-pop a:hover, html.theme-brutal .hero-gh-pop button:hover { background: #111; color: #ffd60a; }
+@media (max-width: 767px) {
+    #home .hero-cta { gap: 6px; }
+    #home .hero-cta .hero-gh { margin-top: 8px; padding: 6px 12px; }
+    #home .hero-cta .hero-gh[data-state="in"] { padding: 3px 12px 3px 7px; }
+}
