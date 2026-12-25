@@ -22,14 +22,12 @@ input[type=range]{width:170px;accent-color:var(--accent)}
    颜色全部走 tool-page.css 的 --bg/--line/--accent，不自己定义主题色 */
 @font-face {
   font-family: 'ZCOOL Addict Italic 01';
-  src: url('../../assets/fonts/zcool-addict-italic-01.woff2') format('woff2'),
-       url('../../assets/fonts/zcool-addict-italic-01.ttf') format('truetype');
+  src: url('../../assets/fonts/zcool-addict-italic-01.woff2') format('woff2');
   font-weight: 400; font-style: normal; font-display: swap;
 }
 @font-face {
   font-family: 'ZCOOL Addict Italic 02';
-  src: url('../../assets/fonts/zcool-addict-italic-02.woff2') format('woff2'),
-       url('../../assets/fonts/zcool-addict-italic-02.ttf') format('truetype');
+  src: url('../../assets/fonts/zcool-addict-italic-02.woff2') format('woff2');
   font-weight: 400; font-style: normal; font-display: swap;
 }
 

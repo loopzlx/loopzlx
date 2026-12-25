@@ -1,5 +1,5 @@
 {
- "generated": "7.93.78",
+ "generated": "7.93.79",
  "modules": {
   "osu": {
    "files": [
@@ -7,6 +7,8 @@
     "html/osu/osu.html",
     "img/osu/mode-catch.jpg",
     "img/osu/mode-mania.jpg",
+    "img/osu/mode-std.jpg",
+    "img/osu/mode-taiko.jpg",
     "js/mobile-landscape.js",
     "js/osu/osu-audio.js",
     "js/osu/osu-beatmap.js",
@@ -25,12 +27,10 @@
     "js/osu/osu-skin.js",
     "js/osu/osu-storyboard.js",
     "js/osu/osu-touch.js",
-    "js/vendor/jszip.min.js",
-    "img/osu/mode-std.jpg",
-    "img/osu/mode-taiko.jpg",
-    "js/osu/osu-ui.js"
+    "js/osu/osu-ui.js",
+    "js/vendor/jszip.min.js"
    ],
-   "bytes": 1313617
+   "bytes": 1225638
   },
   "gamehub": {
    "files": [
@@ -103,11 +103,11 @@
     "js/tools/tool-i18n.js",
     "js/tools/tool-shared.js",
     "js/tools/type.js",
-    "js/vendor/jszip.min.js",
     "js/tools/unicode.js",
+    "js/vendor/jszip.min.js",
     "js/vendor/lame.min.js"
    ],
-   "bytes": 836878
+   "bytes": 836718
   },
   "glyph": {
    "files": [
@@ -123,9 +123,14 @@
     "img/photos/p19-960.webp",
     "img/photos/p19.webp",
     "img/photos/p20-480.webp",
+    "img/photos/p20-960.webp",
+    "img/photos/p20.webp",
     "img/photos/p21-480.webp",
+    "img/photos/p21-960.webp",
+    "img/photos/p21.webp",
     "img/photos/p22-480.webp",
     "img/photos/p22-960.webp",
+    "img/photos/p22.webp",
     "img/photos/p23-480.webp",
     "img/photos/p23.webp",
     "img/photos/p24-480.webp",
@@ -133,22 +138,17 @@
     "img/photos/p24.webp",
     "img/photos/p25-480.webp",
     "img/photos/p25-960.webp",
+    "img/photos/p25.webp",
     "img/photos/p26-480.webp",
     "img/photos/p26-960.webp",
+    "img/photos/p26.webp",
     "img/photos/p27-480.webp",
     "img/photos/p27-960.webp",
     "img/photos/p27.webp",
     "img/photos/p28-480.webp",
     "img/photos/p28-960.webp",
     "img/photos/p28.webp",
-    "js/photos.js",
-    "img/photos/p20-960.webp",
-    "img/photos/p20.webp",
-    "img/photos/p21-960.webp",
-    "img/photos/p21.webp",
-    "img/photos/p22.webp",
-    "img/photos/p25.webp",
-    "img/photos/p26.webp"
+    "js/photos.js"
    ],
    "bytes": 2167497
   },
@@ -168,12 +168,11 @@
     "js/blog/blog-i18n.js",
     "js/blog/blog-theme-init.js",
     "js/blog/blog-track.js",
-    "js/blog/blog-write.js",
+    "js/vendor/highlight.min.js",
     "js/vendor/marked.min.js",
-    "js/vendor/purify.min.js",
-    "js/vendor/highlight.min.js"
+    "js/vendor/purify.min.js"
    ],
-   "bytes": 387563
+   "bytes": 368817
   },
   "wiki": {
    "files": [

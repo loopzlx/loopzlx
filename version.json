@@ -1,7 +1,14 @@
 {
-  "version": "7.93.78",
+  "version": "7.93.79",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.79",
+      "date": "2026-12-25",
+      "note": "体积瘦身：预缓存从 281 文件 / 5.67MB 降到 200 文件 / 3.54MB。分享图、照片墙原图、上传附件改为按需缓存，非核心字体延迟加载，删掉 2 个零引用脚本与 2 个旧 ttf 兜底字体，28 张分享图与 10 张配图重新压缩，仓库体积 10.7MB → 9.8MB",
+      "noteEn": "Slim the bundle: precache down from 281 files / 5.67MB to 200 files / 3.54MB. Social images, photo-wall originals and uploads are now cached on demand, non-core fonts go lazy, two unreferenced scripts and two legacy TTF fallbacks removed, 28 social images and 10 photos recompressed; repo 10.7MB -> 9.8MB",
+      "internal": true
+    },
     {
       "version": "7.93.78",
       "date": "2026-12-25",

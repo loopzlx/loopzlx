@@ -170,7 +170,13 @@ const skipFile = new Set(['404.html', 'sw.js', 'version.json', 'robots.txt', 'si
 const BUNDLED = /^\.\/js\/(app\/(achievements|effects|site-nav|oauth|savecode|audio-player|main|cmdk)|loaders\/(osu|gamehub|celeste|tools|blog))\.js$/;
 const LAZY_MIN = 100 * 1024;
 const KEEP_BIG = [/^\.\/css\//, /^\.\/data\//];
-const core = ['./'], lazy = [];
+/* 不进预缓存：分享图（只给爬虫看）、用户上传的原件（按需加载）、构建脚本用的清单 */
+/* 照片墙：整墙 22 张（约 1MB）只在打开照片墙时才需要，改成运行时按需缓存 */
+const SKIP_REL = /^\.\/(assets\/og\/|assets\/uploads\/|img\/photos\/|data\/projects-pages\.json$)/;
+/* 字体：核心界面字体进预缓存；Type & CSS 工具专用的那几套只在打开工具时按需缓存 */
+const FONT_REL = /^\.\/assets\/fonts\//;
+const CORE_FONT = /(inter-var|orbitron-var|space-grotesk-var|share-tech-mono|jetbrains-mono-\d+)\.woff2$/;
+const core = ['./'], lazy = [], allRel = [];
 (function walk(dir) {
   for (const f of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
     if (dir === ROOT && skipDir.has(f.name)) continue;
@@ -179,8 +185,10 @@ const core = ['./'], lazy = [];
     if (f.isDirectory()) walk(p);
     else if (!skipFile.has(f.name) && !f.name.endsWith('.md')) {
       const rel = './' + path.relative(ROOT, p).split(path.sep).join('/');
-      if (BUNDLED.test(rel)) continue;
-      const big = fs.statSync(p).size > LAZY_MIN && !KEEP_BIG.some((rx) => rx.test(rel));
+      allRel.push(rel);   // 完整清单：console 的「预加载」用它，和是否预缓存无关
+      if (BUNDLED.test(rel) || SKIP_REL.test(rel)) continue;
+      const big = (fs.statSync(p).size > LAZY_MIN && !KEEP_BIG.some((rx) => rx.test(rel)))
+        || (FONT_REL.test(rel) && !CORE_FONT.test(rel));
       (big ? lazy : core).push(rel);
     }
   }
@@ -232,7 +240,7 @@ const PRELOAD_GROUPS = {
   about: [/^\.\/html\/about\//, /^\.\/css\/about\.css$/, /^\.\/js\/about\//],
 };
 const preload = { generated: VERSION, modules: {} };
-const allPreloadFiles = core.concat(lazy);
+const allPreloadFiles = allRel;
 for (const [id, rxs] of Object.entries(PRELOAD_GROUPS)) {
   const seen = new Set(), files = [];
   let bytes = 0;
