@@ -1,7 +1,13 @@
 {
-  "version": "7.93.66",
+  "version": "7.93.67",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.67",
+      "date": "2026-12-25",
+      "note": "中国 IP 音频下载优先 gh-proxy：IP 判定失败退回时区判断，结果仅存 sessionStorage，图片维持 gh-proxy 优先",
+      "noteEn": "China IPs now try gh-proxy first for audio downloads; geo lookup falls back to timezone and caches per session; photos stay gh-proxy first"
+    },
     {
       "version": "7.93.66",
       "date": "2026-12-25",

@@ -1,6 +1,12 @@
 {
-  "version": "7.93.66",
+  "version": "7.93.67",
   "items": [
+    {
+      "version": "7.93.67",
+      "date": "2026-12-25",
+      "note": "中国 IP 音频下载优先 gh-proxy：IP 判定失败退回时区判断，结果仅存 sessionStorage，图片维持 gh-proxy 优先",
+      "noteEn": "China IPs now try gh-proxy first for audio downloads; geo lookup falls back to timezone and caches per session; photos stay gh-proxy first"
+    },
     {
       "version": "7.93.66",
       "date": "2026-12-25",
@@ -12,12 +18,6 @@
       "date": "2026-12-25",
       "note": "全站维护加固：音乐外链四级回退（Pages → raw → jsDelivr → gh-proxy）、首页最近更新过滤内部维护条目、无障碍巡检扩展到全部页面/六主题/390·320 手机并修复剩余对比度、回归测试套件全量修复并通过",
       "noteEn": "Site maintenance hardening: four-stage music source fallback (Pages → raw → jsDelivr → gh-proxy), home Latest Updates skips internal maintenance entries, the a11y audit now covers every page across six themes plus 390/320 mobile with remaining contrast fixes, and the regression suite is repaired and fully passing"
-    },
-    {
-      "version": "7.93.63",
-      "date": "2026-12-25",
-      "note": "删除 GitHub 排行榜：移除 GameHub 的 RANK 卡片与榜单页、osu 曲目详情 RANK、成绩自动上报与控制台同步；控制台保留 GitHub 登录，评论区、留言板与后台继续共用登录态；已删除评论仓库的 3 条排行榜 Issues 和 leaderboard 标签",
-      "noteEn": "Remove the GitHub leaderboard: dropped the GameHub RANK card and board view, the RANK panel in osu! beatmap details, score auto-reporting and console sync; GitHub sign-in stays in the console and remains shared by comments, guestbook and admin; deleted the 3 leaderboard issues and the leaderboard label from the comments repo"
     }
   ]
 }

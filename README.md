@@ -14,7 +14,7 @@
 
 - **GitHub 登录**：全站统一走 `js/app/oauth.js`（`LZXOAuth`），登录态持久保存在 `localStorage` 的 `lzx.gh.auth`（旧键 `lzx.blog.gh` / `lzx.write.token` 首次加载自动迁移），跨标签页同步；只有 401 才清 token，网络错误保留。
 - **Token 兜底**：OAuth 服务不可用或限流时，控制台、评论区、留言板和 `admin.html` 都可以改用个人 GitHub Token 登录。Token 只保存在本机浏览器，不进入存档码，也不会上传。
-- **音乐外链**：`loopzlx-music` 音频按顺序回退：GitHub Pages → `raw.githubusercontent.com` → jsDelivr → `gh-proxy.com` → 曲目 `alt` 备用直链。单源失败自动切换镜像；所有源都失败才标记「失效」并尝试下一首。线路问题通常等几秒重试或换镜像即可恢复，不必清理播放器数据。
+- **音乐外链**：`loopzlx-music` 音频按顺序回退：非中国 IP 为 GitHub Pages → `raw.githubusercontent.com` → jsDelivr → `gh-proxy.com` → 曲目 `alt` 备用直链；中国 IP（`api.country.is` 判定，失败退回 `Asia/Shanghai` 等时区判断，结果仅存 `sessionStorage`）改为 `gh-proxy.com` 优先，其余镜像依次兜底。单源失败自动切换镜像；所有源都失败才标记「失效」并尝试下一首。线路问题通常等几秒重试或换镜像即可恢复，不必清理播放器数据。
 - **评论 / 留言**：存储在 `loopzlx/loopzlx-blog-comments` 仓库 Issues；每月 1 日 03:17 UTC 由 `.github/workflows/comments-backup.yml` 自动备份到 `backup` 分支 `comments/YYYY-MM.json`，也可在 Actions 里手动 `workflow_dispatch`。本地手动备份：`node tools/backup-comments.mjs ./comments.json`。
 - **本地预览**：不要直接双击 `index.html`；在仓库根目录运行 `python3 -m http.server 8770`（或 `npm run serve`），打开 `http://localhost:8770/load.html`。
 

@@ -801,8 +801,9 @@ window.CyberAudioPlayer = (function () {
                 });
             }
 
-            /* 音源失效处理：主源（GitHub Pages）→ raw.githubusercontent → jsDelivr → gh-proxy → alt，
-               任一源失败自动切下一个镜像；全部失败才标记「失效」并（在用户想播放时）自动顺延下一首。
+            /* 音源失效处理：非中国 IP 主源（GitHub Pages）→ raw.githubusercontent → jsDelivr → gh-proxy → alt；
+               中国 IP 改为 gh-proxy 优先，其余镜像依次兜底。任一源失败自动切下一个镜像；
+               全部失败才标记「失效」并（在用户想播放时）自动顺延下一首。
                GitHub Pages 偶尔 503，多镜像兜底避免单曲/整张歌单单点失效。attempt 编号用来忽略过期回调。 */
             let shuffleOn = false;
             let repeatMode = 0; // 0 off / 1 all / 2 one
@@ -819,13 +820,76 @@ window.CyberAudioPlayer = (function () {
                 const m = u.match(/\/loopzlx-music\/audio\/([^?#]+)/);
                 return m ? base + m[1] : null;
             };
+
+            /* 中国线路判定：先用「IP 国家」接口（Cloudflare 小接口，无 Cookie、每次会话只查一次，
+               结果记进 sessionStorage 避免翻页重复请求）；接口超时/失败就退回时区判断，非中国 IP 保持原顺序。
+               先按设备时区把中国访客的预加载/首次播放直接放到 gh-proxy，IP 结果回来再纠正，
+               这样不用等接口回来才开始下载。 */
+            const GEO_KEY = 'lzx.cnip';
+            let cnMirrorFirst = false, geoKnown = false;
+            try {
+                const cached = sessionStorage.getItem(GEO_KEY);
+                if (cached === '1' || cached === '0') { cnMirrorFirst = cached === '1'; geoKnown = true; }
+            } catch (e) {}
+            if (!geoKnown) {
+                try {
+                    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+                    if (/^Asia\/(Shanghai|Chongqing|Urumqi|Harbin|Kashgar)$/i.test(tz)) cnMirrorFirst = true;
+                } catch (e) {}
+            }
+            function applyGeoCN(isCN) {
+                isCN = !!isCN;
+                const changed = cnMirrorFirst !== isCN;
+                geoKnown = true;
+                cnMirrorFirst = isCN;
+                try { sessionStorage.setItem(GEO_KEY, isCN ? '1' : '0'); } catch (e) {}
+                if (!changed) return;
+                const t = allTracks[currentTrackIndex];
+                if (!t) return;
+                /* 还没开始播：把预加载的源也换成对应线路；正在播就不打断，下一首生效 */
+                if (!wantPlay && audio.paused && audio.currentTime === 0) {
+                    const chain = sourcesFor(t);
+                    if (chain[0] && audio.getAttribute('src') !== chain[0]) {
+                        srcIdx = 0; attempt++;
+                        audio.src = chain[0];
+                    }
+                }
+            }
+            function detectGeoCN() {
+                if (geoKnown || !window.fetch) return;
+                let done = false;
+                const finish = (v) => {
+                    if (done || !v) return;
+                    done = true;
+                    applyGeoCN(String(v).toUpperCase() === 'CN');
+                };
+                const lookup = (url, pick, ms) => new Promise((resolve) => {
+                    let ctl = null, timer = 0;
+                    try { ctl = window.AbortController ? new AbortController() : null; } catch (e) {}
+                    timer = setTimeout(() => { try { if (ctl) ctl.abort(); } catch (e) {} resolve(null); }, ms);
+                    fetch(url, ctl ? { signal: ctl.signal } : undefined).then((r) => r.ok ? r.json() : null).then((d) => {
+                        clearTimeout(timer);
+                        const v = d ? pick(d) : null;
+                        resolve(v);
+                        if (v) finish(v);
+                    }, () => { clearTimeout(timer); resolve(null); });
+                });
+                lookup('https://api.country.is/', (d) => d && d.country, 1600).then((v) => {
+                    if (!done && !v) lookup('https://get.geojs.io/v1/ip/country.json', (d) => d && d.country, 1600).then((v2) => { if (v2) finish(v2); });
+                });
+            }
             function sourcesFor(track) {
                 const out = [], add = (u) => { if (u && out.indexOf(u) < 0) out.push(u); };
-                add(track && track.src);
-                add(mirrorSrc(track && track.src, MUSIC_RAW));
-                add(mirrorSrc(track && track.src, MUSIC_JSD));
-                add(mirrorSrc(track && track.src, MUSIC_PROXY));
-                add(track && track.alt);
+                const direct = track && track.src;
+                const raw = mirrorSrc(direct, MUSIC_RAW);
+                const jsd = mirrorSrc(direct, MUSIC_JSD);
+                const proxy = mirrorSrc(direct, MUSIC_PROXY);
+                const alt = track && track.alt;
+                if (cnMirrorFirst) {
+                    add(proxy); add(direct); add(raw); add(jsd); add(alt);
+                } else {
+                    add(direct); add(raw); add(jsd); add(proxy); add(alt);
+                }
                 return out;
             }
             const setDead = (i, on) => {
@@ -915,13 +979,14 @@ window.CyberAudioPlayer = (function () {
             function warmNext() {
                 if (!allTracks.length) return;
                 const nx = allTracks[(currentTrackIndex + 1) % allTracks.length];
-                if (!nx || !nx.src || nx.src === audio.src) return;
-                preconnectTo(nx.src);
+                const nxSrc = nx ? sourcesFor(nx)[0] : null;
+                if (!nxSrc || nxSrc === audio.src) return;
+                preconnectTo(nxSrc);
                 const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1500));
                 idle(() => {
                     try {
                         if (!warmAudio) { warmAudio = new Audio(); warmAudio.preload = 'metadata'; warmAudio.muted = true; }
-                        warmAudio.src = nx.src;
+                        warmAudio.src = nxSrc;
                     } catch (e) {}
                 }, { timeout: 3000 });
             }
@@ -952,7 +1017,9 @@ window.CyberAudioPlayer = (function () {
                 if (cont) { cont.classList.remove('no-signal'); cont.classList.toggle('buffering', !!autoPlay); }
                 if (playIcon) playIcon.className = 'fas fa-play';
                 
-                audio.src = sourcesFor(track)[0] || track.src;
+                const chain = sourcesFor(track);
+                if (chain[0]) preconnectTo(chain[0]);
+                audio.src = chain[0] || track.src;
                 warmNext();
                 if (trackNameLabel) trackNameLabel.textContent = track.title; 
                 if (artistEl) artistEl.textContent = track.artist || '';
@@ -1004,6 +1071,7 @@ window.CyberAudioPlayer = (function () {
                 const t = allTracks[currentTrackIndex] || {};
                 try { navigator.mediaSession.metadata = new MediaMetadata({ title: t.title || '', artist: t.artist || 'LOOPZLX', album: 'LOOPZLX' }); } catch (e) {}
             }
+            detectGeoCN();
             loadTrack(Number.isInteger(prefs.idx) && prefs.idx >= 0 && prefs.idx < allTracks.length ? prefs.idx : 0, false);
 
             // 播放暂停
