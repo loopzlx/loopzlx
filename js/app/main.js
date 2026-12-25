@@ -1244,6 +1244,45 @@
             addLog('Broadcast: "' + raw.substring(0, 12) + '..."');
         }
         inputEl.value = '';
+        lzxSuggestCommands();
+    }
+
+    /* v7.96 命令行：输入 / 时在输入栏上方给出命令补全，点一下即可填入；Esc / 失焦收起 */
+    function lzxSuggestCommands() {
+        const di = $('danmaku-input'), box = $('console-suggest');
+        if (!di || !box) return;
+        const v = di.value;
+        if (document.activeElement !== di || !v.startsWith('/') || v.length > 48) {
+            box.hidden = true; box.innerHTML = ''; return;
+        }
+        const hits = [];
+        const sp = v.indexOf(' ');
+        if (sp < 0) {
+            Object.keys(commands).filter(k => k.startsWith(v))
+                .sort((a, b) => (a === v ? -1 : b === v ? 1 : a.length - b.length || a.localeCompare(b)))
+                .slice(0, 7).forEach(k => {
+                    const d = PALETTE_DESC[k];
+                    hits.push({ k: k, ins: k + ' ', d: d ? TL(d[0], d[1]) : '' });
+                });
+        } else {
+            const name = v.slice(0, sp), arg = v.slice(sp + 1).toLowerCase();
+            const SETS = {
+                '/theme': ['cyber', 'ocean', 'sunset', 'sweet', 'paper', 'brutal'],
+                '/open': Object.keys(OPEN_TARGETS),
+                '/goto': ['home'].concat(Object.keys(OPEN_TARGETS)),
+                '/lang': ['zh', 'en']
+            };
+            const opts = SETS[name];
+            if (opts) opts.filter(o => o.startsWith(arg) && o !== arg).slice(0, 7).forEach(o => {
+                hits.push({ k: o, ins: name + ' ' + o + ' ', d: TL('填入 ' + name + ' ' + o, 'Fill ' + name + ' ' + o) });
+            });
+        }
+        if (!hits.length) { box.hidden = true; box.innerHTML = ''; return; }
+        box.innerHTML = hits.map(h =>
+            '<button type="button" class="console-sug" role="option" data-ins="' + h.ins.replace(/"/g, '&quot;') + '">' +
+              '<b>' + h.k + '</b><span>' + h.d + '</span></button>'
+        ).join('') + '<em class="console-sug-tip">' + TL('↑↓ 历史 · Tab 补全 · Enter 执行 · Esc 收起', '↑↓ history · Tab complete · Enter run · Esc close') + '</em>';
+        box.hidden = false;
     }
 
     /* ---- 命令面板（Cmd/Ctrl+K）与快捷键速查（?） ---- */
@@ -1535,6 +1574,10 @@
                 try { hist = JSON.parse(localStorage.getItem('lzx.hist') || '[]') || []; } catch (e) { hist = []; }
                 window.__lzxCmdHist = () => hist;
                 di.addEventListener('keydown', e => {
+                    if (e.key === 'Escape') {
+                        const sg = $('console-suggest');
+                        if (sg && !sg.hidden) { e.preventDefault(); sg.hidden = true; sg.innerHTML = ''; return; }
+                    }
                     if (e.key === 'Enter') { sendDanmaku(); hi = -1; return; }
                     if (e.key === 'ArrowUp') {
                         e.preventDefault();
@@ -1576,7 +1619,28 @@
                         if (hits.length === 1) di.value = name + ' ' + hits[0] + ' ';
                         else if (hits.length > 1) addLog('Match: ' + hits.join(' · '));
                     }
+                    setTimeout(lzxSuggestCommands, 0);
                 });
+                di.addEventListener('input', lzxSuggestCommands);
+                di.addEventListener('focus', lzxSuggestCommands);
+                di.addEventListener('blur', () => setTimeout(() => {
+                    if (document.activeElement !== di) {
+                        const sg = $('console-suggest');
+                        if (sg) { sg.hidden = true; sg.innerHTML = ''; }
+                    }
+                }, 140));
+                const sug = $('console-suggest');
+                if (sug) {
+                    sug.addEventListener('pointerdown', e => {
+                        const b = e.target && e.target.closest && e.target.closest('.console-sug');
+                        if (!b) return;
+                        e.preventDefault();
+                        di.value = b.getAttribute('data-ins') || '';
+                        di.focus();
+                        lzxSuggestCommands();
+                    });
+                }
+                window.addEventListener('lzx-language-change', () => { if (document.activeElement === di) lzxSuggestCommands(); });
             }
             /* 点击打开覆盖层记为一次访问 */
             document.addEventListener('click', e => {

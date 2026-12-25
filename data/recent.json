@@ -12,9 +12,9 @@
     "en": "Blueprint"
   },
   "update": {
-    "version": "7.93.50",
+    "version": "7.93.51",
     "date": "2026-12-25",
-    "note": "音乐条移除最左侧方形封面，歌名空间放宽；内置 16 首带时间轴歌词（同名 .lrc 放音乐仓库自动加载，raw 镜像兜底）",
-    "noteEn": "Music bar drops the leftmost square cover and gives the track title more room; 16 tracks now ship timed LRC lyrics loaded automatically with a raw-mirror fallback"
+    "note": "音乐条修复手机时长/进度并新增中部长歌词与纯音乐显示；去主页页脚渐变，成就墙、主题面板、搜索、命令行、歌单与项目窗口统一扁平化；修复手机搜索关闭，Glyph 手机全屏桌面布局，简化 Wiki/GameHub/Tools 与各处新标签按钮",
+    "noteEn": "Fixed mobile player duration/progress, added centered lyrics with instrumental state, flattened footer gradients plus achievements/theme picker/search/console/playlist/project chrome, fixed mobile search close, full-screen Glyph on phones, simplified Wiki/GameHub/Tools and embed controls."
   }
 }

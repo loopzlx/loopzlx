@@ -408,3 +408,86 @@ aside a.nv-done .nvp b{color:var(--acc)}
 .cont-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html.light .cont-btn{border-color:#c9d3dd;background:#f6f8fa;color:#243447}
 @media (max-width:760px){.cont-btn{margin-bottom:8px}}
+
+/* ===== v7.96 简洁化：去掉大圆角卡片堆叠，改轻分隔线 + 扁平方角 ===== */
+.wrap{max-width:1060px;padding:0 20px 56px}
+header.top{padding:24px 0 18px;border-bottom:1px solid var(--line);margin-bottom:0}
+header.top h1{font-size:clamp(21px,2.6vw,26px);margin:6px 0 5px;font-weight:700}
+header.top p{font-size:13px;line-height:1.65}
+.stats{margin-top:10px;gap:6px}
+.stats span{font-size:11px;border-radius:2px;padding:2px 8px;color:var(--dim)}
+.quick{gap:6px;margin-top:14px}
+.quick a{border-radius:2px;padding:6px 10px;font-size:12px;background:transparent;border:1px solid var(--line)}
+.quick a:hover{background:transparent;border-color:var(--acc);color:var(--txt)}
+.tiles{gap:6px;margin:12px 0 4px}
+.tile{border-radius:2px;background:transparent;border:1px solid var(--line);box-shadow:none;padding:9px 11px}
+.tile:hover{background:transparent;border-color:var(--acc)}
+.tile b{font-size:12.5px;font-weight:650}
+.tile span{font-size:11px;line-height:1.5}
+.legend{gap:12px;font-size:11px;padding:4px 0 2px}
+.legend .dot{border-radius:1px}
+.bar{position:sticky;top:0;z-index:20;margin:0;padding:10px 0;gap:6px;background:var(--bg);backdrop-filter:none;border-bottom:1px solid var(--line)}
+.bar input{flex:1 1 220px;border-radius:2px;background:var(--panel);border:1px solid var(--line);padding:8px 10px;font-size:13px}
+.bar input:focus{outline:none;border-color:var(--acc)}
+.bar button,.bacts button{border-radius:2px;background:transparent;border:1px solid var(--line);padding:7px 9px;font-size:11.5px;color:var(--dim)}
+.bar button:hover{background:transparent;color:var(--txt);border-color:var(--acc)}
+.layout{grid-template-columns:164px minmax(0,1fr);gap:28px;align-items:start}
+aside{top:62px;font-size:12px;max-height:calc(100vh - 80px);padding-right:2px}
+aside a{border-radius:0;padding:4px 8px;font-size:12px;border-left:1px solid transparent;color:var(--dim)}
+aside a:hover{background:transparent;color:var(--txt);border-left-color:var(--acc)}
+aside a.on{background:transparent;color:var(--txt);box-shadow:none;border-left:1px solid var(--acc)}
+aside a i{font-size:10px;color:var(--dim);min-width:15px}
+aside a.on i{color:var(--acc)}
+.ng{margin:12px 0 4px;font-size:10px;letter-spacing:.12em}
+.band{display:flex;gap:10px;align-items:center;margin:28px 0 4px;padding:10px 0;border-radius:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:transparent}
+.band:first-of-type{margin-top:8px}
+.band>b{width:24px;height:24px;flex:0 0 24px;border-radius:2px;border:1px solid var(--line);background:transparent;font-size:11.5px}
+.band .bt{font-size:14px;font-weight:650}
+.band .bs{font-size:11px}
+.sec{background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding:22px 0 6px;margin:0;scroll-margin-top:62px}
+.sec:first-of-type{border-top:0}
+.band + .sec{border-top:0;padding-top:14px}
+.sech{margin-bottom:6px;gap:8px}
+.sech h2{font-size:18px;font-weight:650}
+.sech .num{border-radius:2px;background:var(--acc);color:#0b1119}
+.sech .kick{font-size:10px;letter-spacing:.12em;color:var(--dim)}
+.sech .cnt{font-size:11px;color:var(--dim)}
+.lead{font-size:13px;line-height:1.7;margin:4px 0 12px;max-width:74ch}
+.card{border-radius:2px;background:var(--panel);border:1px solid var(--line);box-shadow:none}
+.card>summary{padding:10px 12px;font-size:13.5px;font-weight:600}
+.card>summary:hover{background:transparent;color:var(--acc)}
+.card[open]>summary{border-bottom:1px solid var(--line)}
+.card>summary::after{opacity:.7}
+table{font-size:13px;margin:8px 0}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left}
+th{background:transparent;color:var(--dim);font-size:11px;font-weight:600;letter-spacing:.03em}
+tr:nth-child(even){background:transparent}
+table tr:hover{background:transparent}
+code{font-size:12px;border-radius:2px}
+.codebox,.fbwrap,.calc,.numout,.tree,.numq{border-radius:2px;box-shadow:none}
+.codebox pre{border-radius:0}
+.callout{border-radius:0;border-left:2px solid var(--acc);background:transparent}
+.badge{border-radius:2px;background:transparent;border:1px solid var(--line);font-size:10px}
+.expbar button,.cbtn,.calc button{border-radius:2px}
+footer{border-top:1px solid var(--line);margin-top:30px;padding-top:16px;font-size:11px;color:var(--dim)}
+@media(max-width:900px){
+  .wrap{padding:0 14px 44px}
+  .layout{display:block}
+  aside{display:none}
+  header.top{padding:16px 0 12px}
+  header.top h1{font-size:21px}
+  .tiles{grid-template-columns:1fr 1fr;gap:5px}
+  .tile{padding:8px 9px}
+  .tile span{font-size:10.5px}
+  .bar{padding:8px 0;gap:5px}
+  .bar input{flex:1 1 100%;font-size:16px;height:38px}
+  .bacts{display:flex;gap:5px;width:100%;overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:1px}
+  .bacts::-webkit-scrollbar{display:none}
+  .bar button,.bacts button{flex:none;padding:6px 9px;font-size:11px}
+  .sec{padding:16px 0 4px}
+  .sech h2{font-size:16.5px}
+  .card>summary{padding:9px 10px;font-size:13px}
+  table{display:block;overflow-x:auto;white-space:normal}
+  .lead{font-size:12.5px}
+  footer{margin-top:20px;padding-top:12px}
+}

@@ -1,6 +1,12 @@
 {
-  "version": "7.93.50",
+  "version": "7.93.51",
   "items": [
+    {
+      "version": "7.93.51",
+      "date": "2026-12-25",
+      "note": "音乐条修复手机时长/进度并新增中部长歌词与纯音乐显示；去主页页脚渐变，成就墙、主题面板、搜索、命令行、歌单与项目窗口统一扁平化；修复手机搜索关闭，Glyph 手机全屏桌面布局，简化 Wiki/GameHub/Tools 与各处新标签按钮",
+      "noteEn": "Fixed mobile player duration/progress, added centered lyrics with instrumental state, flattened footer gradients plus achievements/theme picker/search/console/playlist/project chrome, fixed mobile search close, full-screen Glyph on phones, simplified Wiki/GameHub/Tools and embed controls."
+    },
     {
       "version": "7.93.50",
       "date": "2026-12-25",
@@ -12,12 +18,6 @@
       "date": "2026-12-25",
       "note": "作品窗口新增打开方式切换（站内/新标签）；2048 支持方向键；字符引擎视频转字符手机端适配；全站自适应分辨率；博客登录后回复提醒右下角 2 秒渐隐、首页精选大卡与文章字号调节；音乐条改版去渐变，新增带时间轴的歌词面板与本地 LRC 导入",
       "noteEn": "Project window adds an Inline / New-tab switch; 2048 arrow-key support; mobile-friendly video-to-ASCII in Glyph Engine; fluid site-wide responsive scaling; blog reply toast fading after 2 seconds plus a featured card and post font-size controls; redesigned gradient-free music bar with timed LRC lyrics and local file import"
-    },
-    {
-      "version": "7.93.48",
-      "date": "2026-12-20",
-      "note": "作品页改为站内窗口引入详情：点击项目不跳转页面，窗口内可切换上下篇、切换语言，顶栏提供新标签页打开",
-      "noteEn": "Projects open inline in an in-page window without leaving the list; prev/next and language toggle work inside, with a new-tab button"
     }
   ]
 }

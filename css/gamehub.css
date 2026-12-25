@@ -857,3 +857,15 @@ body.gamehub-open #log-window { opacity: 0; pointer-events: none; }
   .gh-card-desc { white-space: normal; }
   .gh-card-osu .gh-card-txt { display: flex; flex-direction: column; gap: 2px; }
 }
+
+/* v7.96 手机端：所有卡片文字统一左对齐（osu 大卡不再居中） */
+@media (max-width: 640px) {
+  .gh-card, .gh-card-osu { align-items: flex-start; text-align: left; }
+  .gh-card-txt, .gh-card-osu .gh-card-txt {
+    display: flex; flex-direction: column; align-items: flex-start; align-self: stretch;
+    gap: 3px; width: 100%; min-width: 0; text-align: left;
+  }
+  .gh-card-txt > *, .gh-card-name, .gh-card-desc, .gh-card-meta, .gh-card-tag,
+  .gh-card b, .gh-card span, .gh-card p, .gh-card em { text-align: left; }
+  .gh-card-ico { align-self: flex-start; }
+}

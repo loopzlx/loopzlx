@@ -257,3 +257,9 @@ body.tools-open #preloader { display: none !important; }
   .tools-card-name { font-size: 13px; }
   .tools-card-desc { grid-column: 1; white-space: normal; font-size: 11px; }
 }
+
+/* v7.96 手机端：工具卡片文字统一左对齐 */
+@media (max-width: 640px) {
+  .tools-card, .lzx-tool-card, .tools-item { text-align: left; }
+  .tools-card > *, .lzx-tool-card > * { text-align: left; }
+}

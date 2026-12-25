@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:core v7.93.50 — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:core v7.93.51 — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/achievements.js、js/app/site-nav.js、js/app/oauth.js、js/app/leaderboard.js、js/app/audio-player.js、js/app/main.js、js/app/gallery.js、js/app/cmdk.js */
 /* ==== js/app/achievements.js ==== */
 /* achievements.js —— 跨模块成就系统
@@ -841,10 +841,16 @@ window.CyberAudioPlayer = (function () {
     let logFunc = console.log;
     
     function formatTime(seconds) {
-        if (isNaN(seconds) || seconds === Infinity) return '00:00';
+        if (!isFinite(seconds) || seconds < 0) return '00:00';
         const m = Math.floor(seconds / 60);
         const s = Math.floor(seconds % 60);
         return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+    /* "03:22" / "1:02:03" → 秒数；流媒体在手机上常拿不到 audio.duration，用曲目表里的时长兜底 */
+    function parseClock(v) {
+        var m = String(v == null ? '' : v).trim().match(/^(?:(\d{1,2}):)?(\d{1,3}):(\d{2})$/);
+        if (!m) return 0;
+        return (+(m[1] || 0)) * 3600 + (+m[2]) * 60 + (+m[3]);
     }
 
     return {
@@ -883,6 +889,16 @@ window.CyberAudioPlayer = (function () {
 
             allTracks = playlists.reduce((acc, g) => acc.concat(groupTracks(g)), []);
             if (allTracks.length === 0) return;
+
+            /* 手机浏览器/流式 m4a 在播放前常把 duration 报成 NaN 或 Infinity，
+               提前拿元数据并准备「曲目表时长」兜底，进度与时间条就不会一直停在 00:00 */
+            try { audio.preload = 'metadata'; } catch (e) {}
+            function trackDur() {
+                var d = audio.duration;
+                if (isFinite(d) && d > 0) return d;
+                var tr = allTracks[currentTrackIndex] || {};
+                return parseClock(tr.duration) || 0;
+            }
 
             // 渲染歌单（group → 可选 folders → tracks）
             if (trackCount) trackCount.textContent = allTracks.length;
@@ -1109,8 +1125,17 @@ window.CyberAudioPlayer = (function () {
                 lines.sort(function (a, b) { return a.t - b.t; });
                 return lines;
             }
-            var lyrCache = {}, lyrMsg = '';
+            var lyrCache = {}, lyrMsg = '', lyrMode = false, centerEl = null;
             function escLrc(v) { return escP(v); }
+            function isInstrEntry(entry) {
+                if (!entry) return false;
+                if (entry.status === 'none') return true;
+                if (entry.status !== 'ok' || !entry.lines || !entry.lines.length) return false;
+                var texts = entry.lines.map(function (l) { return String(l.text || '').trim(); }).filter(Boolean);
+                if (!texts.length) return true;
+                if (entry.lines.every(function (l) { return !l.text || /^[♪\s·.]+$/.test(l.text); })) return true;
+                return texts.length <= 2 && /^(纯音乐|純音樂|instrumental|music)/i.test(texts.join(' '));
+            }
             function ensureLyrics(track, force) {
                 if (!track || !track.src) return Promise.resolve({ status: 'none', lines: [] });
                 if (!force && lyrCache[track.src]) return Promise.resolve(lyrCache[track.src]);
@@ -1128,11 +1153,16 @@ window.CyberAudioPlayer = (function () {
                     urls.push(url.replace('https://loopzlx.github.io/loopzlx-music/', 'https://raw.githubusercontent.com/loopzlx/loopzlx-music/main/'));
                 }
                 function fetchLyrics(u, i) {
-                    return fetch(u, { cache: 'no-cache' }).then(function (r) {
+                    var ctl = null, timer = 0, opt = { cache: 'no-cache' };
+                    try { if (window.AbortController) { ctl = new AbortController(); opt.signal = ctl.signal; timer = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, 10000); } } catch (e) { ctl = null; }
+                    return fetch(u, opt).then(function (r) {
+                        clearTimeout(timer);
                         if (!r.ok) throw new Error('no lrc');
                         return r.text();
                     }).catch(function (err) {
+                        clearTimeout(timer);
                         if (i + 1 < urls.length) return fetchLyrics(urls[i + 1], i + 1);
+                        if (err && err.name === 'AbortError') { var te = new Error('lyrics timeout'); te.name = 'TimeoutError'; throw te; }
                         throw err;
                     });
                 }
@@ -1141,9 +1171,10 @@ window.CyberAudioPlayer = (function () {
                     if (!l.length) throw new Error('empty lrc');
                     entry.status = 'ok'; entry.lines = l; entry.source = 'auto';
                     return entry;
-                }).catch(function () {
+                }).catch(function (err) {
                     if (saved) { var rest = parseLrc(saved); if (rest.length) { entry.status = 'ok'; entry.lines = rest; entry.source = 'local'; return entry; } }
-                    entry.status = 'none'; entry.lines = []; entry.source = '';
+                    entry.lines = []; entry.source = '';
+                    entry.status = (err && err.name === 'TimeoutError') ? 'error' : 'none';
                     return entry;
                 });
             }
@@ -1160,6 +1191,17 @@ window.CyberAudioPlayer = (function () {
                 var body = '';
                 if (entry.status === 'loading') {
                     body = '<div class="lyr-state"><i></i><span>' + (zh ? '正在寻找歌词…' : 'Looking for lyrics…') + '</span></div>';
+                } else if (entry.status === 'error') {
+                    body = '<div class="lyr-empty is-error"><b>' + (zh ? '歌词加载失败' : 'LYRICS UNAVAILABLE') + '</b>' +
+                        '<span>' + (zh ? '网络有点慢，稍后再试，或手动载入本地 .lrc。' : 'The network is slow. Check again, or load a local .lrc.') + '</span>' +
+                        '<div class="lyr-empty-acts"><button type="button" class="lyr-btn" id="lyr-retry">' + (zh ? '重新检查' : 'Check again') + '</button>' +
+                        '<button type="button" class="lyr-btn" id="lyr-upload">' + (zh ? '载入 .lrc 文件' : 'Load .lrc file') + '</button></div></div>';
+                } else if (isInstrEntry(entry)) {
+                    body = '<div class="lyr-empty is-instr"><b class="lyr-instr-title">' + (zh ? '纯音乐' : 'INSTRUMENTAL') + '</b>' +
+                        '<span>' + (zh ? '这首曲目没有歌词，请欣赏。' : 'No lyrics for this track — just music.') + '</span>' +
+                        '<div class="lyr-empty-acts"><button type="button" class="lyr-btn" id="lyr-upload">' + (zh ? '载入 .lrc 文件' : 'Load .lrc file') + '</button>' +
+                        '<button type="button" class="lyr-btn" id="lyr-retry">' + (zh ? '重新检查' : 'Check again') + '</button></div>' +
+                        '<em>' + (zh ? '如果这首歌其实有词，也可以手动选择文件，仅保存在这台设备' : 'If it does have lyrics, load a local .lrc — stored on this device only') + '</em></div>';
                 } else if (entry.status === 'ok') {
                     var rows = entry.lines.map(function (l, i) {
                         return '<button type="button" class="lyr-line" data-t="' + l.t.toFixed(2) + '" data-i="' + i + '">' +
@@ -1167,11 +1209,11 @@ window.CyberAudioPlayer = (function () {
                     }).join('');
                     body = '<div class="lyr-lines" id="lyr-lines">' + rows + '</div>';
                 } else {
-                    body = '<div class="lyr-empty"><b>' + (zh ? '暂无歌词' : 'No lyrics yet') + '</b>' +
-                        '<span>' + (zh ? '音乐仓库里放了同名 .lrc 会自动读取；也可以载入本地歌词文件，仅保存在这台设备。' : 'A same-name .lrc in the music repo loads automatically, or pick a local .lrc — stored on this device only.') + '</span>' +
+                    body = '<div class="lyr-empty"><b>' + (zh ? '纯音乐' : 'INSTRUMENTAL') + '</b>' +
+                        '<span>' + (zh ? '这首曲目没有歌词，请欣赏。' : 'No lyrics for this track — just music.') + '</span>' +
                         '<div class="lyr-empty-acts"><button type="button" class="lyr-btn" id="lyr-upload">' + (zh ? '载入 .lrc 文件' : 'Load .lrc file') + '</button>' +
                         '<button type="button" class="lyr-btn" id="lyr-retry">' + (zh ? '重新检查' : 'Check again') + '</button></div>' +
-                        '<em>' + (zh ? '纯音乐或暂未收录 · 不支持时也可手动选择文件' : 'Instrumental or not indexed yet · manual file supported') + '</em></div>';
+                        '<em>' + (zh ? '如果这首歌其实有词，也可以手动选择文件，仅保存在这台设备' : 'If it does have lyrics, load a local .lrc — stored on this device only') + '</em></div>';
                 }
                 var badge = entry.source === 'local' ? (zh ? '本地 LRC' : 'LOCAL LRC') : (entry.source === 'auto' ? 'LRC' : '');
                 playlistList.innerHTML = '<div class="lyr-view">' +
@@ -1182,6 +1224,7 @@ window.CyberAudioPlayer = (function () {
                     '</div>' + (lyrMsg ? '<em class="lyr-msg">' + escLrc(lyrMsg) + '</em>' : '');
                 playlistList.scrollTop = 0;
                 if (entry.status === 'ok') syncLyrics(audio.currentTime || 0, true);
+                syncCenterLyrics(audio.currentTime || 0);
             }
             function syncLyrics(t, force) {
                 var wrap = document.getElementById('lyr-lines');
@@ -1207,6 +1250,90 @@ window.CyberAudioPlayer = (function () {
                     }
                 }
             }
+            /* ---- v7.96 中部歌词层：关闭歌单/歌词面板后，歌词直接浮在屏幕中央 ---- */
+            function ensureCenterEl() {
+                if (centerEl) return centerEl;
+                centerEl = document.getElementById('lzx-lyr-center');
+                if (centerEl) return centerEl;
+                centerEl = document.createElement('div');
+                centerEl.id = 'lzx-lyr-center';
+                centerEl.className = 'lzx-lyr-center';
+                centerEl.setAttribute('aria-hidden', 'true');
+                centerEl.innerHTML = '<div class="lzx-lc-box">' +
+                    '<div class="lzx-lc-kicker"><i class="lzx-lc-mark" aria-hidden="true"></i><span id="lzx-lc-state">LYRICS</span><em id="lzx-lc-title"></em></div>' +
+                    '<div class="lzx-lc-prev" id="lzx-lc-prev" aria-hidden="true"></div>' +
+                    '<div class="lzx-lc-main" id="lzx-lc-main"></div>' +
+                    '<div class="lzx-lc-next" id="lzx-lc-next" aria-hidden="true"></div>' +
+                    '</div>';
+                document.body.appendChild(centerEl);
+                return centerEl;
+            }
+            function syncCenterLyrics(t) {
+                var el = ensureCenterEl();
+                if (!el) return;
+                var open = !!(playlistPanel && playlistPanel.classList.contains('show'));
+                var show = !!lyrMode && !open;
+                el.classList.toggle('show', show);
+                el.setAttribute('aria-hidden', show ? 'false' : 'true');
+                if (lyricsBtn) {
+                    var on = !!lyrMode || (open && plTab === 'lyrics');
+                    lyricsBtn.classList.toggle('on', on);
+                    lyricsBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+                }
+                if (!show) { centerEl._src = ''; return; }
+                t = (typeof t === 'number' && isFinite(t)) ? t : ((audio && audio.currentTime) || 0);
+                var track = allTracks[currentTrackIndex] || {};
+                var zh = LZH();
+                var entry = lyrCache[track.src];
+                if (!entry) {
+                    ensureLyrics(track).then(function () { if (lyrMode) syncCenterLyrics(audio.currentTime || 0); });
+                    entry = lyrCache[track.src] || { status: 'loading', lines: [], source: '' };
+                }
+                var st = el.querySelector('#lzx-lc-state'), title = el.querySelector('#lzx-lc-title');
+                var prev = el.querySelector('#lzx-lc-prev'), main = el.querySelector('#lzx-lc-main'), next = el.querySelector('#lzx-lc-next');
+                if (!st || !main) return;
+                if (title) title.textContent = (track.title || '') + (track.artist ? ' · ' + track.artist : '');
+                var kind = entry.status === 'loading' ? 'loading' : (entry.status === 'error' ? 'error' : (isInstrEntry(entry) ? 'instr' : 'ok'));
+                el.setAttribute('data-state', kind);
+                st.textContent = zh ? '歌词' : 'LYRICS';
+                if (kind === 'loading') {
+                    if (prev) prev.textContent = '';
+                    if (next) next.textContent = '';
+                    main.className = 'lzx-lc-main is-state';
+                    main.textContent = zh ? '正在寻找歌词…' : 'Looking for lyrics…';
+                    centerEl._src = track.src + '|loading'; return;
+                }
+                if (kind === 'error') {
+                    if (prev) prev.textContent = '';
+                    if (next) next.textContent = '';
+                    main.className = 'lzx-lc-main is-state';
+                    main.textContent = zh ? '歌词暂时不可用' : 'Lyrics unavailable';
+                    centerEl._src = track.src + '|error|' + (zh ? 'zh' : 'en'); return;
+                }
+                if (kind === 'instr') {
+                    if (prev) prev.textContent = '';
+                    if (next) next.textContent = '';
+                    main.className = 'lzx-lc-main is-instr';
+                    main.innerHTML = '<b>' + (zh ? '纯音乐' : 'INSTRUMENTAL') + '</b><span>' + (zh ? '请欣赏' : 'No lyrics — just music') + '</span>';
+                    centerEl._src = track.src + '|instr|' + (zh ? 'zh' : 'en'); return;
+                }
+                var lines = entry.lines || [], idx = -1;
+                for (var i = 0; i < lines.length; i++) { if (lines[i].t <= t + 0.18) idx = i; else break; }
+                var sig = track.src + '|' + idx + '|' + (zh ? 'zh' : 'en');
+                if (centerEl._src === sig) return;
+                centerEl._src = sig;
+                var cur = idx >= 0 ? lines[idx] : null;
+                var nxt = lines[Math.max(0, idx + 1)];
+                prev.textContent = idx > 0 ? (lines[idx - 1].text || '♪') : '';
+                main.className = 'lzx-lc-main is-line';
+                main.textContent = cur ? (cur.text || '♪') : (lines[0] ? (lines[0].text || '♪') : '');
+                next.textContent = idx >= 0 ? (nxt ? (nxt.text || '♪') : '') : (lines[1] ? (lines[1].text || '♪') : '');
+            }
+            function refreshCenterLyrics(forceFetch) {
+                var track = allTracks[currentTrackIndex];
+                if (forceFetch && track) ensureLyrics(track, true).then(function () { syncCenterLyrics(audio.currentTime || 0); });
+                syncCenterLyrics(audio.currentTime || 0);
+            }
             if (lrcFile) lrcFile.addEventListener('change', function () {
                 var f = lrcFile.files && lrcFile.files[0];
                 if (!f) return;
@@ -1222,7 +1349,9 @@ window.CyberAudioPlayer = (function () {
                         lyrMsg = '';
                         try { localStorage.setItem('lzx.lrc.' + tr.src, txt); } catch (e) {}
                         lyrCache[tr.src] = { status: 'ok', lines: lines, source: 'local' };
+                        lyrMode = true;
                         renderLyrics();
+                        syncCenterLyrics(audio.currentTime || 0);
                     }
                     lrcFile.value = '';
                 };
@@ -1230,7 +1359,7 @@ window.CyberAudioPlayer = (function () {
             });
 
             if (tabEls.length) {
-                tabEls.forEach(function (b) { b.addEventListener('click', function () { plTab = b.dataset.tab; paintTabs(); }); });
+                tabEls.forEach(function (b) { b.addEventListener('click', function () { plTab = b.dataset.tab; lyrMode = plTab === 'lyrics'; paintTabs(); syncCenterLyrics(audio.currentTime || 0); }); });
             }
             if (favBtn) {
                 favBtn.addEventListener('click', function (e) {
@@ -1256,7 +1385,7 @@ window.CyberAudioPlayer = (function () {
                     if (e.target.closest('#lyr-upload')) { if (lrcFile) { lrcFile.value = ''; lrcFile.click(); } return; }
                     if (e.target.closest('#lyr-retry') || e.target.closest('#lyr-reload')) {
                         var trl = allTracks[currentTrackIndex];
-                        if (trl) { lyrMsg = ''; ensureLyrics(trl, true).then(function () { if (plTab === 'lyrics') renderLyrics(); }); renderLyrics(); }
+                        if (trl) { lyrMsg = ''; ensureLyrics(trl, true).then(function () { if (plTab === 'lyrics') renderLyrics(); syncCenterLyrics(audio.currentTime || 0); }); renderLyrics(); }
                         return;
                     }
                     var un = e.target.closest('.pl-unfav');
@@ -1274,13 +1403,19 @@ window.CyberAudioPlayer = (function () {
             if (lyricsBtn) lyricsBtn.addEventListener('click', function (e) {
                 e.stopPropagation();
                 var open = playlistPanel && playlistPanel.classList.contains('show');
-                if (plTab === 'lyrics' && open) { playlistPanel.classList.remove('show'); return; }
-                plTab = 'lyrics';
-                if (!open) togglePlaylist(); else paintTabs();
+                if (open) {
+                    if (plTab === 'lyrics') { playlistPanel.classList.remove('show'); lyrMode = true; syncCenterLyrics(audio.currentTime || 0); }
+                    else { plTab = 'lyrics'; lyrMode = true; paintTabs(); syncCenterLyrics(audio.currentTime || 0); }
+                    return;
+                }
+                if (lyrMode) { lyrMode = false; syncCenterLyrics(); return; }
+                lyrMode = true;
+                refreshCenterLyrics(true);
             });
             window.addEventListener('lzx-language-change', function () {
                 if (lyricsBtn) lyricsBtn.title = LZH() ? '歌词' : 'Lyrics';
                 if (plTab === 'lyrics' && playlistPanel && playlistPanel.classList.contains('show')) renderLyrics();
+                syncCenterLyrics(audio.currentTime || 0);
             });
 
             // 折叠交互：一级 group 手风琴，二级 folder 同组内手风琴
@@ -1532,6 +1667,9 @@ window.CyberAudioPlayer = (function () {
                 if (discCover) discCover.className = 'disc-anim art-' + (groupIndexAt(index) % 5);
                 lyrMsg = '';
                 if (plTab === 'lyrics') { renderLyrics(); if (playlistList) playlistList.scrollTop = 0; }
+                centerEl && (centerEl._src = '');
+                if (lyrMode) { ensureLyrics(track).then(function () { if (lyrMode) syncCenterLyrics(0); }); }
+                syncCenterLyrics(0);
                 
                 if(progressFill) progressFill.style.width = '0%';
                 if(railFill) railFill.style.width = '0%';
@@ -1886,9 +2024,11 @@ window.CyberAudioPlayer = (function () {
                     e.preventDefault();
                     playBtn.click();
                 } else if (k === 'ArrowLeft' || k === 'ArrowRight') {
-                    if (!isFinite(audio.duration)) return;
+                    var kd = trackDur();
+                    if (!(kd > 0)) return;
                     e.preventDefault();
-                    audio.currentTime = Math.max(0, Math.min(audio.duration, audio.currentTime + (k === 'ArrowRight' ? 5 : -5)));
+                    audio.currentTime = Math.max(0, Math.min(kd, audio.currentTime + (k === 'ArrowRight' ? 5 : -5)));
+                    syncTimeUI();
                 } else if (k === 'ArrowUp' || k === 'ArrowDown') {
                     e.preventDefault();
                     var nv = Math.max(0, Math.min(1, audio.volume + (k === 'ArrowUp' ? 0.05 : -0.05)));
@@ -1940,25 +2080,43 @@ window.CyberAudioPlayer = (function () {
             });
             api.tracks = () => allTracks.map((t) => t.title);
 
-            // 进度条逻辑
-            audio.addEventListener('loadedmetadata', () => {
-                if (totalTimeEl) totalTimeEl.textContent = formatTime(audio.duration);
-                if (progressCont && isFinite(audio.duration)) progressCont.setAttribute('aria-valuemax', String(Math.round(audio.duration)));
+            /* 进度 / 时间 / 歌词统一由一个入口刷新。
+               手机端 duration 可能晚到或是 Infinity，timeupdate 也可能被节流；
+               所以既监听一串媒体事件，又在播放时用 250ms 的轻量定时器兜底。 */
+            let uiTicker = 0;
+            function syncTimeUI() {
+                const d = trackDur();
+                const cur = Math.max(0, audio.currentTime || 0);
+                if (!(progressBg && progressBg.classList.contains('dragging'))) {
+                    const pct = d > 0 ? Math.min(100, Math.max(0, (cur / d) * 100)) : 0;
+                    if (progressFill) progressFill.style.width = pct + '%';
+                    if (railFill) railFill.style.width = pct + '%';
+                    if (progressHandle) progressHandle.style.left = pct + '%';
+                }
+                const tr = allTracks[currentTrackIndex] || {};
+                if (currentTimeEl) currentTimeEl.textContent = formatTime(cur);
+                if (totalTimeEl) totalTimeEl.textContent = d > 0 ? formatTime(d) : (tr.duration || '--:--');
+                if (progressCont) {
+                    progressCont.setAttribute('aria-valuemax', String(Math.round(d || 0)));
+                    progressCont.setAttribute('aria-valuenow', String(Math.round(cur)));
+                    progressCont.setAttribute('aria-valuetext', formatTime(cur) + ' / ' + (d > 0 ? formatTime(d) : '--:--'));
+                }
+                if (plTab === 'lyrics' && playlistPanel && playlistPanel.classList.contains('show')) syncLyrics(cur);
+                if (lyrMode && !(playlistPanel && playlistPanel.classList.contains('show'))) syncCenterLyrics(cur);
+            }
+            function startUiTicker() {
+                if (uiTicker) return;
+                uiTicker = setInterval(function () {
+                    syncTimeUI();
+                    if (audio.paused) { clearInterval(uiTicker); uiTicker = 0; }
+                }, 250);
+            }
+            ['loadedmetadata', 'durationchange', 'loadeddata', 'canplay', 'progress', 'seeked', 'pause', 'ended', 'volumechange']
+                .forEach(function (ev) { audio.addEventListener(ev, syncTimeUI); });
+            ['play', 'playing'].forEach(function (ev) {
+                audio.addEventListener(ev, function () { startUiTicker(); syncTimeUI(); });
             });
-
-            audio.addEventListener('timeupdate', () => {
-                if (progressBg && progressBg.classList.contains('dragging')) return; 
-                
-                const d = audio.duration;
-                if (!isFinite(d) || d <= 0) { if (currentTimeEl) currentTimeEl.textContent = formatTime(audio.currentTime); return; }
-                const percent = (audio.currentTime / d) * 100;
-                if (progressCont) { progressCont.setAttribute('aria-valuenow', String(Math.round(audio.currentTime))); progressCont.setAttribute('aria-valuetext', formatTime(audio.currentTime) + ' / ' + formatTime(d)); }
-                if (progressFill) progressFill.style.width = `${percent}%`;
-                if (railFill) railFill.style.width = `${percent}%`;
-                if (progressHandle) progressHandle.style.left = `${percent}%`;
-                if (currentTimeEl) currentTimeEl.textContent = formatTime(audio.currentTime);
-                if (plTab === 'lyrics' && playlistPanel && playlistPanel.classList.contains('show')) syncLyrics(audio.currentTime);
-            });
+            audio.addEventListener('timeupdate', syncTimeUI);
 
             let isDragging = false;
 
@@ -1976,7 +2134,8 @@ window.CyberAudioPlayer = (function () {
                     if (progressFill) progressFill.style.width = (pct * 100) + '%';
                     if (railFill) railFill.style.width = (pct * 100) + '%';
                     if (progressHandle) progressHandle.style.left = (pct * 100) + '%';
-                    if (currentTimeEl && isFinite(audio.duration)) currentTimeEl.textContent = formatTime(pct * audio.duration);
+                    const dd = trackDur();
+                    if (currentTimeEl && dd > 0) currentTimeEl.textContent = formatTime(pct * dd);
                 };
                 progressCont.addEventListener('pointerdown', (e) => {
                     if (e.button !== undefined && e.button !== 0) return;
@@ -1989,18 +2148,22 @@ window.CyberAudioPlayer = (function () {
                     if (!isDragging) return;
                     isDragging = false; progressBg.classList.remove('dragging');
                     if (e.type === 'pointercancel') return;
-                    if (isFinite(audio.duration) && audio.duration > 0) audio.currentTime = pctOf(e) * audio.duration;
+                    const dd = trackDur();
+                    if (dd > 0) { try { audio.currentTime = pctOf(e) * dd; } catch (err) {} }
+                    syncTimeUI();
                 };
                 progressCont.addEventListener('pointerup', end);
                 progressCont.addEventListener('pointercancel', end);
                 progressCont.addEventListener('keydown', (e) => {
-                    if (!isFinite(audio.duration)) return;
+                    const dd = trackDur();
+                    if (!(dd > 0)) return;
                     const k = e.key; let t = null;
                     if (k === 'ArrowRight' || k === 'ArrowUp') t = audio.currentTime + 5;
                     else if (k === 'ArrowLeft' || k === 'ArrowDown') t = audio.currentTime - 5;
-                    else if (k === 'Home') t = 0; else if (k === 'End') t = audio.duration - 0.5;
+                    else if (k === 'Home') t = 0; else if (k === 'End') t = dd - 0.5;
                     if (t === null) return;
-                    e.preventDefault(); audio.currentTime = Math.max(0, Math.min(audio.duration, t));
+                    e.preventDefault(); audio.currentTime = Math.max(0, Math.min(dd, t));
+                    syncTimeUI();
                 });
             }
 
@@ -2021,20 +2184,22 @@ window.CyberAudioPlayer = (function () {
                         if (playlistList && !(box && box.value.trim())) playlistList.scrollTop = 0;
                     }
                 }
+                syncCenterLyrics(audio.currentTime || 0);
             }
             if (playlistBtn) playlistBtn.addEventListener('click', (e) => { e.stopPropagation(); togglePlaylist(); });
             if (trackNameLabel) trackNameLabel.addEventListener('click', togglePlaylist);
-            if (closePlaylistBtn) closePlaylistBtn.addEventListener('click', () => { if (playlistPanel) playlistPanel.classList.remove('show'); });
+            if (closePlaylistBtn) closePlaylistBtn.addEventListener('click', () => { if (playlistPanel) playlistPanel.classList.remove('show'); syncCenterLyrics(audio.currentTime || 0); });
 
             document.addEventListener('keydown', (e) => {
                 if (e.key !== 'Escape') return;
-                if (playlistPanel && playlistPanel.classList.contains('show')) playlistPanel.classList.remove('show');
+                if (playlistPanel && playlistPanel.classList.contains('show')) { playlistPanel.classList.remove('show'); syncCenterLyrics(audio.currentTime || 0); }
                 if (volPop) volPop.classList.remove('show');
             });
             document.addEventListener('click', (e) => {
                 const wrapper = document.getElementById('audio-wrapper');
                 if (playlistPanel && playlistPanel.classList.contains('show') && wrapper && !wrapper.contains(e.target)) {
                     playlistPanel.classList.remove('show');
+                    syncCenterLyrics(audio.currentTime || 0);
                 }
             });
         }
@@ -3288,6 +3453,45 @@ window.CyberAudioPlayer = (function () {
             addLog('Broadcast: "' + raw.substring(0, 12) + '..."');
         }
         inputEl.value = '';
+        lzxSuggestCommands();
+    }
+
+    /* v7.96 命令行：输入 / 时在输入栏上方给出命令补全，点一下即可填入；Esc / 失焦收起 */
+    function lzxSuggestCommands() {
+        const di = $('danmaku-input'), box = $('console-suggest');
+        if (!di || !box) return;
+        const v = di.value;
+        if (document.activeElement !== di || !v.startsWith('/') || v.length > 48) {
+            box.hidden = true; box.innerHTML = ''; return;
+        }
+        const hits = [];
+        const sp = v.indexOf(' ');
+        if (sp < 0) {
+            Object.keys(commands).filter(k => k.startsWith(v))
+                .sort((a, b) => (a === v ? -1 : b === v ? 1 : a.length - b.length || a.localeCompare(b)))
+                .slice(0, 7).forEach(k => {
+                    const d = PALETTE_DESC[k];
+                    hits.push({ k: k, ins: k + ' ', d: d ? TL(d[0], d[1]) : '' });
+                });
+        } else {
+            const name = v.slice(0, sp), arg = v.slice(sp + 1).toLowerCase();
+            const SETS = {
+                '/theme': ['cyber', 'ocean', 'sunset', 'sweet', 'paper', 'brutal'],
+                '/open': Object.keys(OPEN_TARGETS),
+                '/goto': ['home'].concat(Object.keys(OPEN_TARGETS)),
+                '/lang': ['zh', 'en']
+            };
+            const opts = SETS[name];
+            if (opts) opts.filter(o => o.startsWith(arg) && o !== arg).slice(0, 7).forEach(o => {
+                hits.push({ k: o, ins: name + ' ' + o + ' ', d: TL('填入 ' + name + ' ' + o, 'Fill ' + name + ' ' + o) });
+            });
+        }
+        if (!hits.length) { box.hidden = true; box.innerHTML = ''; return; }
+        box.innerHTML = hits.map(h =>
+            '<button type="button" class="console-sug" role="option" data-ins="' + h.ins.replace(/"/g, '&quot;') + '">' +
+              '<b>' + h.k + '</b><span>' + h.d + '</span></button>'
+        ).join('') + '<em class="console-sug-tip">' + TL('↑↓ 历史 · Tab 补全 · Enter 执行 · Esc 收起', '↑↓ history · Tab complete · Enter run · Esc close') + '</em>';
+        box.hidden = false;
     }
 
     /* ---- 命令面板（Cmd/Ctrl+K）与快捷键速查（?） ---- */
@@ -3579,6 +3783,10 @@ window.CyberAudioPlayer = (function () {
                 try { hist = JSON.parse(localStorage.getItem('lzx.hist') || '[]') || []; } catch (e) { hist = []; }
                 window.__lzxCmdHist = () => hist;
                 di.addEventListener('keydown', e => {
+                    if (e.key === 'Escape') {
+                        const sg = $('console-suggest');
+                        if (sg && !sg.hidden) { e.preventDefault(); sg.hidden = true; sg.innerHTML = ''; return; }
+                    }
                     if (e.key === 'Enter') { sendDanmaku(); hi = -1; return; }
                     if (e.key === 'ArrowUp') {
                         e.preventDefault();
@@ -3620,7 +3828,28 @@ window.CyberAudioPlayer = (function () {
                         if (hits.length === 1) di.value = name + ' ' + hits[0] + ' ';
                         else if (hits.length > 1) addLog('Match: ' + hits.join(' · '));
                     }
+                    setTimeout(lzxSuggestCommands, 0);
                 });
+                di.addEventListener('input', lzxSuggestCommands);
+                di.addEventListener('focus', lzxSuggestCommands);
+                di.addEventListener('blur', () => setTimeout(() => {
+                    if (document.activeElement !== di) {
+                        const sg = $('console-suggest');
+                        if (sg) { sg.hidden = true; sg.innerHTML = ''; }
+                    }
+                }, 140));
+                const sug = $('console-suggest');
+                if (sug) {
+                    sug.addEventListener('pointerdown', e => {
+                        const b = e.target && e.target.closest && e.target.closest('.console-sug');
+                        if (!b) return;
+                        e.preventDefault();
+                        di.value = b.getAttribute('data-ins') || '';
+                        di.focus();
+                        lzxSuggestCommands();
+                    });
+                }
+                window.addEventListener('lzx-language-change', () => { if (document.activeElement === di) lzxSuggestCommands(); });
             }
             /* 点击打开覆盖层记为一次访问 */
             document.addEventListener('click', e => {
@@ -4380,7 +4609,8 @@ window.CyberAudioPlayer = (function () {
             '<div class="lzx-cmdk-panel">' +
             '<div class="lzx-cmdk-top"><i class="fas fa-magnifying-glass" aria-hidden="true"></i>' +
             '<input class="lzx-cmdk-in" type="text" autocomplete="off" spellcheck="false" aria-label="Search or command">' +
-            '<kbd>ESC</kbd></div>' +
+            '<kbd>ESC</kbd>' +
+            '<button type="button" class="lzx-cmdk-x" aria-label="Close search"><i class="fas fa-xmark" aria-hidden="true"></i></button></div>' +
             '<div class="lzx-cmdk-list" role="listbox"></div>' +
             '<div class="lzx-cmdk-tip"></div></div>';
         document.body.appendChild(box);
@@ -4389,6 +4619,20 @@ window.CyberAudioPlayer = (function () {
         tip = box.querySelector('.lzx-cmdk-tip');
 
         box.addEventListener('mousedown', function (e) { if (e.target === box) close(); });
+        /* 触屏下末端是 click 而不是 mousedown：空白处轻点同样可以关闭 */
+        box.addEventListener('click', function (e) { if (e.target === box) close(); });
+        var xBtn = box.querySelector('.lzx-cmdk-x');
+        if (xBtn) xBtn.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); close(); });
+        /* 手机全屏时：在面板顶栏向下滑一下也能关，避免找不到退出方式 */
+        var topBar = box.querySelector('.lzx-cmdk-top'), touchY = -1;
+        if (topBar) {
+            topBar.addEventListener('touchstart', function (e) { touchY = e.touches && e.touches[0] ? e.touches[0].clientY : -1; }, { passive: true });
+            topBar.addEventListener('touchend', function (e) {
+                var y = e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientY : touchY;
+                if (touchY >= 0 && y - touchY > 48) close();
+                touchY = -1;
+            }, { passive: true });
+        }
         /* 输入合并到下一帧：连续快打时不会每个字都排一次版 */
         var queued = 0;
         input.addEventListener('input', function () {

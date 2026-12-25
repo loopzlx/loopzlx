@@ -366,3 +366,6 @@ html.theme-brutal .bl-toast { border-radius: 0; border: 3px solid #111; box-shad
 html.theme-brutal .bl-toast-av { border-radius: 0; }
 @media print { .bl-toast { display: none !important; } }
 @media (prefers-reduced-motion: reduce) { .bl-toast, .bl-feature { transition: none; } }
+
+/* v7.96 被主页内嵌时给右下角的「新标签页 / 关闭」浮钮留出空间 */
+body.is-embedded .bl-main { padding-bottom: 86px; }

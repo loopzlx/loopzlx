@@ -393,7 +393,8 @@
             '<div class="lzx-cmdk-panel">' +
             '<div class="lzx-cmdk-top"><i class="fas fa-magnifying-glass" aria-hidden="true"></i>' +
             '<input class="lzx-cmdk-in" type="text" autocomplete="off" spellcheck="false" aria-label="Search or command">' +
-            '<kbd>ESC</kbd></div>' +
+            '<kbd>ESC</kbd>' +
+            '<button type="button" class="lzx-cmdk-x" aria-label="Close search"><i class="fas fa-xmark" aria-hidden="true"></i></button></div>' +
             '<div class="lzx-cmdk-list" role="listbox"></div>' +
             '<div class="lzx-cmdk-tip"></div></div>';
         document.body.appendChild(box);
@@ -402,6 +403,20 @@
         tip = box.querySelector('.lzx-cmdk-tip');
 
         box.addEventListener('mousedown', function (e) { if (e.target === box) close(); });
+        /* 触屏下末端是 click 而不是 mousedown：空白处轻点同样可以关闭 */
+        box.addEventListener('click', function (e) { if (e.target === box) close(); });
+        var xBtn = box.querySelector('.lzx-cmdk-x');
+        if (xBtn) xBtn.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); close(); });
+        /* 手机全屏时：在面板顶栏向下滑一下也能关，避免找不到退出方式 */
+        var topBar = box.querySelector('.lzx-cmdk-top'), touchY = -1;
+        if (topBar) {
+            topBar.addEventListener('touchstart', function (e) { touchY = e.touches && e.touches[0] ? e.touches[0].clientY : -1; }, { passive: true });
+            topBar.addEventListener('touchend', function (e) {
+                var y = e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientY : touchY;
+                if (touchY >= 0 && y - touchY > 48) close();
+                touchY = -1;
+            }, { passive: true });
+        }
         /* 输入合并到下一帧：连续快打时不会每个字都排一次版 */
         var queued = 0;
         input.addEventListener('input', function () {

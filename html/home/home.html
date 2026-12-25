@@ -366,15 +366,17 @@
         <div class="log-head">
             <span class="log-dots" aria-hidden="true"><i></i><i></i><i></i></span>
             <span class="log-title" data-i18n="console">CONSOLE</span>
-            <span id="kernel-ver" class="log-ver">KERNEL_V7.93.50_OS</span>
+            <span id="kernel-ver" class="log-ver">KERNEL_V7.93.51_OS</span>
             <span class="log-head-mid" data-i18n="system_output">SYSTEM OUTPUT</span>
             <span id="log-mode">STABLE</span>
             <button type="button" id="log-clear" class="log-clear" data-i18n="clear">CLEAR</button>
         </div>
         <div id="log-content"></div>
+        <div id="console-suggest" class="console-suggest" role="listbox" aria-label="Command suggestions" hidden></div>
         <div class="console-row">
             <span class="terminal-prompt" aria-hidden="true">❯</span>
-            <input type="text" id="danmaku-input" maxlength="30" aria-label="Command input"
+            <input type="text" id="danmaku-input" maxlength="160" aria-label="Command input"
+                   enterkeyhint="send"
                    data-i18n-ph="type_help_for_command_list"
                    placeholder="Type /help for command list..."
                    class="console-input" autocomplete="off" autocapitalize="off" spellcheck="false">
