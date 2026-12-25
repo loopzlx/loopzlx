@@ -1,7 +1,13 @@
 {
-  "version": "7.93.73",
+  "version": "7.93.74",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.74",
+      "date": "2026-12-25",
+      "note": "仓库由 loopzlx/loopzlx 改名为 loopzlx/loopzlx.github.io，站点从 /loopzlx/ 搬到根域 https://loopzlx.github.io/；旧 /loopzlx/ 开头的链接会经 404 自动跳到新地址；Service Worker 不再接管 loopzlx-music 等同源项目页；站内仓库链接、巡检与发版脚本、repos 快照同步改名",
+      "noteEn": "Repo renamed to loopzlx/loopzlx.github.io, so the site now lives at the domain root https://loopzlx.github.io/; legacy /loopzlx/ URLs bounce through 404.html to the new paths; the service worker no longer intercepts sibling project sites such as loopzlx-music; repo links, uptime and release scripts, and the repos snapshot follow the new name"
+    },
     {
       "version": "7.93.73",
       "date": "2026-12-25",

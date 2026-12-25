@@ -4,7 +4,7 @@
  *   lzx-assets    图片、字体、图标      —— 跨版本保留
  *   lzx-media     音频、WASM、大体积资源 —— 跨版本保留，按条数封顶，先进先出
  */
-var CACHE = 'lzx-v7.93.73';
+var CACHE = 'lzx-v7.93.74';
 var CORE = [
   "./",
   "./admin.html",
@@ -344,6 +344,9 @@ self.addEventListener('fetch', function (e) {
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
   if (url.origin !== location.origin) return; // 外链（音频/CDN）交给浏览器
+  /* 本站现在是根域用户页（loopzlx.github.io），loopzlx-music 等项目页也在这个 origin 下，
+     它们有自己的缓存与离线策略，本站 SW 不接管，避免跨站缓存串味 */
+  if (/^\/(loopzlx-music|loopzlx-blog-comments|loopzlx-oauth|mc-seed-map|celeste-save-editor)\//.test(url.pathname)) return;
 
   /* ?v= 只是破缓存用：离线匹配时忽略查询串，否则带版本号的请求永远命不中预缓存 */
   var MATCH = { ignoreSearch: true };

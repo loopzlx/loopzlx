@@ -1,6 +1,12 @@
 {
-  "version": "7.93.73",
+  "version": "7.93.74",
   "items": [
+    {
+      "version": "7.93.74",
+      "date": "2026-12-25",
+      "note": "仓库由 loopzlx/loopzlx 改名为 loopzlx/loopzlx.github.io，站点从 /loopzlx/ 搬到根域 https://loopzlx.github.io/；旧 /loopzlx/ 开头的链接会经 404 自动跳到新地址；Service Worker 不再接管 loopzlx-music 等同源项目页；站内仓库链接、巡检与发版脚本、repos 快照同步改名",
+      "noteEn": "Repo renamed to loopzlx/loopzlx.github.io, so the site now lives at the domain root https://loopzlx.github.io/; legacy /loopzlx/ URLs bounce through 404.html to the new paths; the service worker no longer intercepts sibling project sites such as loopzlx-music; repo links, uptime and release scripts, and the repos snapshot follow the new name"
+    },
     {
       "version": "7.93.72",
       "date": "2026-12-25",
@@ -12,12 +18,6 @@
       "date": "2026-12-25",
       "note": "访问量移到页脚右下角，改成静态数字（7678 本站访问 · 73 独立访客），不再加载第三方统计脚本，首屏少一个外部请求",
       "noteEn": "Visit counter moved to the footer's bottom-right corner with static numbers (7,678 views · 73 visitors); the third-party analytics script is gone"
-    },
-    {
-      "version": "7.93.68",
-      "date": "2026-12-25",
-      "note": "主页版式回到上一版：时钟/状态条回到首屏顶部、Quick Launch 恢复四宫格（含 Celeste Wiki）、最近更新回到右栏、首屏重新满屏；Quick Launch 与最近更新去掉紫色渐变底色，改纯平底；测试与无障碍审计改为并发执行，CI 从 11 分 44 秒降到约 4 分钟",
-      "noteEn": "Home layout back to the previous version: clock/status strip at the top of the hero, 4-card Quick Launch (Celeste Wiki included), updates card back in the right column, hero fills the first screen again; removed the purple gradient under Quick Launch and Latest Updates; tests and a11y audit now run in parallel, cutting CI from 11m44s to about 4m"
     }
   ]
 }

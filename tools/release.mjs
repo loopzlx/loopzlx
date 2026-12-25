@@ -75,7 +75,7 @@ try {
 if (has('--push')) {
     const token = process.env.GITHUB_TOKEN;
     if (!token) { console.error('缺少 GITHUB_TOKEN，跳过推送'); process.exit(1); }
-    sh('git', ['push', `https://loopzlx:${token}@github.com/loopzlx/loopzlx.git`, 'main']);
+    sh('git', ['push', `https://loopzlx:${token}@github.com/loopzlx/loopzlx.github.io.git`, 'main']);
     console.log('已推送到 GitHub，约 30–90 秒后线上生效');
 } else {
     console.log(`\n下一步：git push（或加 --push 让脚本推，需要 GITHUB_TOKEN 环境变量）`);

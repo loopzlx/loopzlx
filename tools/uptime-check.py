@@ -15,7 +15,7 @@
 """
 import asyncio, json, os, sys, time, urllib.request, urllib.error
 
-PAGES = os.environ.get("PAGES_BASE", "https://loopzlx.github.io/loopzlx/").rstrip("/") + "/"
+PAGES = os.environ.get("PAGES_BASE", "https://loopzlx.github.io/").rstrip("/") + "/"
 VERCEL = os.environ.get("VERCEL_BASE", "https://loopzlx.vercel.app/").rstrip("/") + "/"
 REQUIRED = [
     "version.json", "load.html", "html/home/home.html", "js/bundles/core.js", "js/bundles/deferred.js",

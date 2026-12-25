@@ -27,7 +27,7 @@
             cmd: '/warp osu',
             primary: { label: { en: 'Play in browser', zh: '站内开玩' }, href: '../../load.html?osu' },
             links: [
-                { label: { en: 'Source on GitHub', zh: 'GitHub 源码' }, href: 'https://github.com/loopzlx/loopzlx', ext: true }
+                { label: { en: 'Source on GitHub', zh: 'GitHub 源码' }, href: 'https://github.com/loopzlx/loopzlx.github.io', ext: true }
             ],
             overview: {
                 en: [
@@ -85,7 +85,7 @@
             cmd: '/warp gamehub',
             primary: { label: { en: 'Open GameHub', zh: '打开游戏中心' }, href: '../../load.html?gamehub' },
             links: [
-                { label: { en: 'Source on GitHub', zh: 'GitHub 源码' }, href: 'https://github.com/loopzlx/loopzlx', ext: true }
+                { label: { en: 'Source on GitHub', zh: 'GitHub 源码' }, href: 'https://github.com/loopzlx/loopzlx.github.io', ext: true }
             ],
             overview: {
                 en: [
@@ -144,7 +144,7 @@
             primary: { label: { en: 'Play in browser', zh: '站内开玩' }, href: '../../load.html?celeste' },
             links: [
                 { label: { en: 'Celeste Wiki · 77 techs', zh: '蔚蓝技巧百科 · 77 项' }, href: '../wiki/wiki.html' },
-                { label: { en: 'Source on GitHub', zh: 'GitHub 源码' }, href: 'https://github.com/loopzlx/loopzlx', ext: true }
+                { label: { en: 'Source on GitHub', zh: 'GitHub 源码' }, href: 'https://github.com/loopzlx/loopzlx.github.io', ext: true }
             ],
             overview: {
                 en: [

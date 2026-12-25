@@ -7,7 +7,7 @@
 
 | 入口 | 地址 | 说明 |
 | --- | --- | --- |
-| 主站 · GitHub Pages | https://loopzlx.github.io/loopzlx/load.html | 默认入口；偶发 503 / 加载慢时见下方降级 |
+| 主站 · GitHub Pages | https://loopzlx.github.io/load.html | 默认入口；偶发 503 / 加载慢时见下方降级 |
 | 镜像 · Vercel | https://loopzlx.vercel.app/ | GitHub Pages 不可访问或网络受限时使用，与主站同一份源码 |
 
 ## 外部依赖与降级

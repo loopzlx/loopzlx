@@ -1,6 +1,6 @@
 /* 作者发布页：GitHub OAuth 登录 → 校验 login === CFG.author → 提交 content/blog/<slug>.md
  * 安全模型：页面只做 UX 校验，真正的权限由 GitHub 仓库写权限保证；
- * 访客登录拿到的 token 没有 loopzlx/loopzlx 的写权限，PUT 会被 GitHub 直接拒绝。 */
+ * 访客登录拿到的 token 没有 loopzlx/loopzlx.github.io 的写权限，PUT 会被 GitHub 直接拒绝。 */
 (function () {
   'use strict';
   var CFG = null, TOKEN = '', LOGIN = '';

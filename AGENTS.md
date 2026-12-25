@@ -78,7 +78,7 @@
 - `version.json` 的 changelog 是**新条目在前**，每条必须有 `note` 和 `noteEn` 两个字段，缺一个首页 LATEST UPDATES 会出现空白行。
 - 构建日志里的 `precache N files / KB | lazy N files / KB` 要看一眼：超过 100KB 的大件（wiki.html、lame、osu 模式图）故意走 lazy，别把它们加进预缓存，否则首屏白等。
 - 推送用的是带 PAT 的远端地址（`git push https://loopzlx:<PAT>@github.com/...`）。这个 token 是明文写在会话历史里的，**一旦泄露就要立刻去 GitHub 吊销重发**。
-- GitHub Pages 构建约 40–85 秒，用 `curl -s https://loopzlx.github.io/loopzlx/version.json` 或 `api.github.com/repos/loopzlx/loopzlx/pages/builds/latest`（`status=built`）核验。**Vercel 侧在本机永远 `curl` 不通（返回 `000`）**，不要据此判断发布失败。
+- GitHub Pages 构建约 40–85 秒，用 `curl -s https://loopzlx.github.io/version.json` 或 `api.github.com/repos/loopzlx/loopzlx.github.io/pages/builds/latest`（`status=built`）核验。**Vercel 侧在本机永远 `curl` 不通（返回 `000`）**，不要据此判断发布失败。
 
 **自适应层（§14）**
 - `css/style.css` 里 `#home h1` 有带 `!important` 的旧断点（约 957 / 1149 / 1662 行），1023→1024 会从 82px 直接掉到 64px。改字号必须在 `css/adaptive.css` 里用同等级 `!important` 覆盖，否则被旧规则压掉。
@@ -162,7 +162,7 @@ npm run build
 
 - 版本号只认 `version.json`；`CHANGELOG.txt` 是给人看的长流水，也要同步补一条。
 - 每次发版至少跑：`tests/89-home-i18n.py`（主页双语）、`tests/88-tools-i18n.py`（工具页）、`tests/87-tools-gamehub.py`（覆盖层）、`tests/55-play.py`（celeste + osu 冒烟），改了 wiki 再跑 `tests/77-wiki.py`。
-- 发布后回读 `curl -s https://loopzlx.github.io/loopzlx/version.json | head -2` 确认线上版本号真的变了，不要只看 push 成功。
+- 发布后回读 `curl -s https://loopzlx.github.io/version.json | head -2` 确认线上版本号真的变了，不要只看 push 成功。
 
 ## 14. 自适应层（`js/app/adaptive.js` + `css/adaptive.css`）
 
