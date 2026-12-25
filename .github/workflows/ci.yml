@@ -21,7 +21,7 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Install Python Playwright (for regression + a11y)
-        run: python3 -m pip install playwright && python3 -m playwright install --with-deps chromium
+        run: python3 -m pip install playwright pillow && python3 -m playwright install --with-deps chromium
       - name: Build + consistency / budgets / links / i18n
         run: npm run build
       - name: Accessibility audit
