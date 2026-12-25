@@ -1,6 +1,12 @@
 {
-  "version": "7.93.75",
+  "version": "7.93.76",
   "items": [
+    {
+      "version": "7.93.76",
+      "date": "2026-12-25",
+      "note": "加载失败页改成和 404 同一套极简版式：大号 !、一句说明、灰色技术细节（home.html · HTTP 503 之类）、重试 / 镜像站、一条细线和一句提示；去掉了原来的 KERNEL PANIC 霓虹 + 扫描线 + glitch。另外 9 秒还没就绪会提示「仍在加载」，15 秒还没就绪自动落到失败页并可一键重试",
+      "noteEn": "Load-failure screen now matches the 404 page: a large !, one line of plain text, a dim technical detail, Retry / Mirror, an hr and a short hint — the neon KERNEL PANIC glitch screen is gone. If the app is not ready at 9s it shows a still-loading hint; at 15s it drops to the failure screen with a one-tap retry"
+    },
     {
       "version": "7.93.75",
       "date": "2026-12-25",
@@ -12,12 +18,6 @@
       "date": "2026-12-25",
       "note": "仓库由 loopzlx/loopzlx 改名为 loopzlx/loopzlx.github.io，站点从 /loopzlx/ 搬到根域 https://loopzlx.github.io/；旧 /loopzlx/ 开头的链接会经 404 自动跳到新地址；Service Worker 不再接管 loopzlx-music 等同源项目页；站内仓库链接、巡检与发版脚本、repos 快照同步改名",
       "noteEn": "Repo renamed to loopzlx/loopzlx.github.io, so the site now lives at the domain root https://loopzlx.github.io/; legacy /loopzlx/ URLs bounce through 404.html to the new paths; the service worker no longer intercepts sibling project sites such as loopzlx-music; repo links, uptime and release scripts, and the repos snapshot follow the new name"
-    },
-    {
-      "version": "7.93.72",
-      "date": "2026-12-25",
-      "note": "访问量改成会自己涨的本地计数：从 7678 浏览 / 73 访客起步，每开一次首页 +1 浏览，隔天算一次新访客，久不来按时间补涨（单次封顶），数据存在浏览器里不清零",
-      "noteEn": "Visit counter now keeps growing on its own: starts at 7,678 views / 73 visitors, +1 view per home visit, a new visitor per new day, and time-based catch-up when you've been away"
     }
   ]
 }
