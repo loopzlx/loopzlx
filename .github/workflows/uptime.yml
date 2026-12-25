@@ -1,0 +1,67 @@
+name: uptime
+
+on:
+  schedule:
+    - cron: '7 */6 * * *'   # 每 6 小时（UTC 00:07 / 06:07 / 12:07 / 18:07）
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: uptime
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Playwright Chromium
+        run: python3 -m pip install playwright && python3 -m playwright install --with-deps chromium
+
+      - name: Run uptime check
+        id: check
+        env:
+          UPTIME_REPORT: ${{ runner.temp }}/uptime-report.md
+        run: |
+          set +e
+          python3 tools/uptime-check.py
+          code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          if [ -f "$UPTIME_REPORT" ]; then
+            cat "$UPTIME_REPORT" >> "$GITHUB_STEP_SUMMARY" || true
+          else
+            echo "巡检脚本未生成报告，退出码 $code" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit 0
+
+      - name: Open or update alert issue
+        if: steps.check.outputs.code != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh label create uptime-alert --color B60205 --description "线上定时巡检失败" >/dev/null 2>&1 || true
+          REPORT="${RUNNER_TEMP:-/tmp}/uptime-report.md"
+          { echo "巡检失败，请查看运行日志：${RUN_URL}"; echo; cat "$REPORT" 2>/dev/null || echo "（无报告文件）"; } > "${RUNNER_TEMP:-/tmp}/issue-body.md"
+          NUM=$(gh issue list --label uptime-alert --state open --json number --jq '.[0].number // empty' 2>/dev/null || true)
+          if [ -n "$NUM" ]; then
+            gh issue comment "$NUM" --body-file "${RUNNER_TEMP:-/tmp}/issue-body.md"
+          else
+            gh issue create --title "[uptime] 线上巡检失败" --label uptime-alert --body-file "${RUNNER_TEMP:-/tmp}/issue-body.md"
+          fi
+
+      - name: Close recovered alert issue
+        if: steps.check.outputs.code == '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          NUM=$(gh issue list --label uptime-alert --state open --json number --jq '.[0].number // empty' 2>/dev/null || true)
+          if [ -n "$NUM" ]; then
+            gh issue close "$NUM" --comment "已恢复：最近一次线上巡检通过（${RUN_URL}）。"
+          fi
