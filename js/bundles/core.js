@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:core v7.93.56 — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:core v7.93.57 — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/achievements.js、js/app/site-nav.js、js/app/oauth.js、js/app/leaderboard.js、js/app/audio-player.js、js/app/main.js、js/app/gallery.js、js/app/cmdk.js */
 /* ==== js/app/achievements.js ==== */
 /* achievements.js —— 跨模块成就系统
@@ -2322,6 +2322,9 @@ window.CyberAudioPlayer = (function () {
         contact: ['联系', 'Contact'],
         neural_link_stable: ['神经连接：稳定', 'Neural Link: Stable'],
         sponsor_this: ['赞助支持', 'Sponsor this'],
+        sponsor_wechat: ['微信赞助', 'WeChat Pay'],
+        sponsor_scan: ['微信扫码赞助，感谢支持。', 'Scan with WeChat to support. Thank you.'],
+        sponsor_github: ['GitHub Sponsors', 'GitHub Sponsors'],
         straight_in_no_scroll: ['免翻 · 直接进', 'straight in · no scroll'],
         osu_celeste: ['osu! · 蔚蓝', 'osu! · Celeste'],
         '77_techs_frames': ['77 项技巧 · 帧数', '77 techs · frames'],
@@ -2499,6 +2502,43 @@ window.CyberAudioPlayer = (function () {
     });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && wikiWin && wikiWin.classList.contains('open')) closeWiki(); });
     window.addEventListener('message', e => { if (e.origin === location.origin && e.data === 'lzx-wiki-close') closeWiki(); });
+
+    /* ---- 赞助二维码弹层（只展示纯二维码，点击首页赞助入口打开） ---- */
+    const sponsorModal = document.getElementById('sponsor-modal');
+    function openSponsor() {
+        if (!sponsorModal) return;
+        sponsorModal.hidden = false;
+        document.body.classList.add('sponsor-open');
+        const x = document.getElementById('sponsor-close');
+        if (x) x.focus({ preventScroll: true });
+    }
+    function closeSponsor() {
+        if (!sponsorModal || sponsorModal.hidden) return;
+        sponsorModal.hidden = true;
+        document.body.classList.remove('sponsor-open');
+        const t = document.getElementById('hero-sponsor');
+        if (t) t.focus({ preventScroll: true });
+    }
+    window.LZXSponsor = { open: openSponsor, close: closeSponsor };
+    (function () {
+        if (!sponsorModal) return;
+        const trigger = document.getElementById('hero-sponsor');
+        const closeBtn = document.getElementById('sponsor-close');
+        if (trigger) trigger.addEventListener('click', openSponsor);
+        if (closeBtn) closeBtn.addEventListener('click', closeSponsor);
+        sponsorModal.addEventListener('click', e => { if (e.target === sponsorModal) closeSponsor(); });
+        sponsorModal.addEventListener('keydown', e => {
+            if (e.key !== 'Tab') return;
+            const items = [closeBtn].concat(Array.prototype.slice.call(sponsorModal.querySelectorAll('.sponsor-gh'))).filter(Boolean);
+            if (!items.length) return;
+            const first = items[0], last = items[items.length - 1];
+            if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+            else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        });
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape' && !sponsorModal.hidden) { e.preventDefault(); e.stopPropagation(); closeSponsor(); }
+        }, true);
+    })();
 
     /* 精选作品卡片的动作表：模块没加载 / 失败时静默跳过，不抛错 */
     const PROJECT_ACTIONS = {

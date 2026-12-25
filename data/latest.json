@@ -1,6 +1,12 @@
 {
-  "version": "7.93.56",
+  "version": "7.93.57",
   "items": [
+    {
+      "version": "7.93.57",
+      "date": "2026-12-25",
+      "note": "主页赞助支持入口改为点击弹出微信赞助二维码（仅裁剪后的纯 QR，不含付款海报原图），支持六主题、双语、键盘与手机横竖屏",
+      "noteEn": "Home sponsor button now opens a WeChat QR modal (cropped QR only, no poster art) with six-theme, bilingual, keyboard and mobile landscape/portrait support"
+    },
     {
       "version": "7.93.56",
       "date": "2026-12-25",
@@ -12,12 +18,6 @@
       "date": "2026-12-25",
       "note": "全站手机端适配：命令行支持大小写不敏感补全与 /he 回车执行；修复 320 极窄屏被网格背景和 PHOTOGRAPHS 标题撑宽；放大播放条/歌单/照片墙/工具条/成就提示触控热区；优化 Tools、GameHub 扫雷与 2048、osu 主菜单横竖屏模式卡、Celeste 顶栏、Glyph 全屏、控制台分区、Changelog、Wiki 长链接、博客文章与 About QR/联系按钮",
       "noteEn": "Full mobile pass: case-insensitive console completion and /he + Enter execution; fixed 320px viewport widening from the grid backdrop and PHOTOGRAPHS heading; larger touch targets for player, playlist, photo HUD, tools, and achievement toast; refined Tools, GameHub minesweeper/2048, osu menu portraits/landscape mode cards, Celeste top bar, Glyph fullscreen, Console tabs, Changelog, Wiki long links, blog articles, and About QR/contact buttons"
-    },
-    {
-      "version": "7.93.54",
-      "date": "2026-12-25",
-      "note": "歌词切到下一句时增加交叉渐变：旧句向上淡出、新句从下方淡入，支持减少动效设置",
-      "noteEn": "Lyric line changes now cross-fade: the old line fades upward while the new line fades in from below, with reduced-motion support."
     }
   ]
 }

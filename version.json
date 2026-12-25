@@ -1,7 +1,13 @@
 {
-  "version": "7.93.56",
+  "version": "7.93.57",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.57",
+      "date": "2026-12-25",
+      "note": "主页赞助支持入口改为点击弹出微信赞助二维码（仅裁剪后的纯 QR，不含付款海报原图），支持六主题、双语、键盘与手机横竖屏",
+      "noteEn": "Home sponsor button now opens a WeChat QR modal (cropped QR only, no poster art) with six-theme, bilingual, keyboard and mobile landscape/portrait support"
+    },
     {
       "version": "7.93.56",
       "date": "2026-12-25",

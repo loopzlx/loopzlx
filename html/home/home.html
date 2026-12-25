@@ -92,10 +92,10 @@
                 <a href="https://space.bilibili.com/3546616348806078" target="_blank" rel="noopener noreferrer" class="social-link text-xl sm:text-2xl" title="Bilibili" aria-label="Bilibili"><i class="fa-brands fa-bilibili"></i></a>
                 <a href="https://bsky.app/profile/loopelx.bsky.social" target="_blank" rel="noopener noreferrer" class="social-link text-xl sm:text-2xl" title="Bluesky" aria-label="Bluesky"><i class="fab fa-bluesky"></i></a>
             </div>
-            <a href="https://github.com/sponsors/loopzlx" target="_blank" rel="noopener" class="hero-sponsor reveal">
+            <button type="button" class="hero-sponsor reveal" id="hero-sponsor" aria-haspopup="dialog" aria-controls="sponsor-modal">
                 <i class="fas fa-heart"></i><span data-i18n="sponsor_this">Sponsor this</span>
-                <em>↗</em>
-            </a>
+                <em>QR</em>
+            </button>
 
         </div>
 
@@ -363,6 +363,24 @@
 
 </div>
 
+<!-- 赞助二维码弹层：只展示裁好的纯二维码，点击首页赞助入口打开 -->
+<div class="sponsor-modal" id="sponsor-modal" role="dialog" aria-modal="true" aria-labelledby="sponsor-title" hidden>
+    <div class="sponsor-card" role="document">
+        <button type="button" class="sponsor-x" id="sponsor-close" aria-label="关闭 / Close">✕</button>
+        <div class="sponsor-head">
+            <span class="sponsor-kicker">SUPPORT // WECHAT PAY</span>
+            <h2 id="sponsor-title" data-i18n="sponsor_wechat">微信赞助</h2>
+        </div>
+        <div class="sponsor-qr">
+            <img src="assets/wechat-qr.png" width="489" height="489" alt="微信赞助二维码 / WeChat Pay QR code" loading="lazy" decoding="async">
+        </div>
+        <p class="sponsor-note" data-i18n="sponsor_scan">微信扫码赞助，感谢支持。</p>
+        <a class="sponsor-gh" href="https://github.com/sponsors/loopzlx" target="_blank" rel="noopener">
+            <i class="fab fa-github"></i><span data-i18n="sponsor_github">GitHub Sponsors</span><em>↗</em>
+        </a>
+    </div>
+</div>
+
 <!-- Contact -->
 <section id="transmission" class="py-20 md:py-32 px-5 sm:px-6 max-w-7xl mx-auto reveal">
     <h2 class="text-4xl sm:text-5xl font-black text-white mb-2 uppercase italic" data-i18n="i_o_interface">I/O Interface</h2>
@@ -372,7 +390,7 @@
         <div class="log-head">
             <span class="log-dots" aria-hidden="true"><i></i><i></i><i></i></span>
             <span class="log-title" data-i18n="console">CONSOLE</span>
-            <span id="kernel-ver" class="log-ver">KERNEL_V7.93.56_OS</span>
+            <span id="kernel-ver" class="log-ver">KERNEL_V7.93.57_OS</span>
             <span class="log-head-mid" data-i18n="system_output">SYSTEM OUTPUT</span>
             <span id="log-mode">STABLE</span>
             <button type="button" id="log-clear" class="log-clear" data-i18n="clear">CLEAR</button>

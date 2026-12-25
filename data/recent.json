@@ -12,9 +12,9 @@
     "en": "Blueprint"
   },
   "update": {
-    "version": "7.93.56",
+    "version": "7.93.57",
     "date": "2026-12-25",
-    "note": "Glyph Tesseract 公式完整显示；Tools 新增按键监测（全键盘高亮 + 触屏毫秒计时）；控制台新增预加载设置；Admin 增加评论管理、Markdown 工具栏、本地草稿、搜索与置顶",
-    "noteEn": "Glyph Tesseract labels fully visible; new Key Monitor tool (full keyboard highlight + touch-hold ms); Console preload settings; Admin gains comment management, Markdown toolbar, local drafts, search and pinning"
+    "note": "主页赞助支持入口改为点击弹出微信赞助二维码（仅裁剪后的纯 QR，不含付款海报原图），支持六主题、双语、键盘与手机横竖屏",
+    "noteEn": "Home sponsor button now opens a WeChat QR modal (cropped QR only, no poster art) with six-theme, bilingual, keyboard and mobile landscape/portrait support"
   }
 }
