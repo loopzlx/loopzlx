@@ -4250,3 +4250,6 @@ html.theme-brutal .sponsor-gh:hover { background: #111; color: #ffd60a; }
     .sponsor-qr { width: min(210px, 62vw, 40dvh); }
     .sponsor-note { font-size: 11px; }
 }
+
+/* 旧缓存兜底：若浏览器仍缓存着带主页登录按钮的旧版 home.html 片段，直接隐藏残留按钮（不影响赞助入口） */
+#hero-gh, #hero-gh-pop { display: none !important; }

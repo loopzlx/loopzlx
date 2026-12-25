@@ -1,6 +1,12 @@
 {
-  "version": "7.93.59",
+  "version": "7.93.60",
   "items": [
+    {
+      "version": "7.93.60",
+      "date": "2026-12-25",
+      "note": "修复主页 GitHub 登录按钮残留：首页片段改为带版本号并禁用强缓存，Service Worker 的代码请求强制向服务器校验，另加旧缓存兜底隐藏；后续发版不再出现旧首页片段缓存",
+      "noteEn": "Fix the lingering home GitHub sign-in button: the home fragment is now fetched with a version query and no-cache, the Service Worker revalidates code requests, and stale cached fragments defensively hide the removed button"
+    },
     {
       "version": "7.93.59",
       "date": "2026-12-25",
@@ -12,12 +18,6 @@
       "date": "2026-12-25",
       "note": "主页赞助二维码改为无中心图标的纯二维码（扫码内容不变）；新增主页 GitHub 登录入口，登录一次后持久保存在本机，评论区、留言板、排行榜、控制台、后台与写文章页全站自动识别并跨标签同步",
       "noteEn": "Home sponsor QR is now a clean QR with no centre logo (same payment payload); new GitHub sign-in on the home page persists in the browser and is shared live across comments, guestbook, leaderboard, console, admin and the write page"
-    },
-    {
-      "version": "7.93.57",
-      "date": "2026-12-25",
-      "note": "主页赞助支持入口改为点击弹出微信赞助二维码（仅裁剪后的纯 QR，不含付款海报原图），支持六主题、双语、键盘与手机横竖屏",
-      "noteEn": "Home sponsor button now opens a WeChat QR modal (cropped QR only, no poster art) with six-theme, bilingual, keyboard and mobile landscape/portrait support"
     }
   ]
 }
