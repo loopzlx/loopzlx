@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:core v7.93.58 — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:core v7.93.59 — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/achievements.js、js/app/site-nav.js、js/app/oauth.js、js/app/leaderboard.js、js/app/audio-player.js、js/app/main.js、js/app/gallery.js、js/app/cmdk.js */
 /* ==== js/app/achievements.js ==== */
 /* achievements.js —— 跨模块成就系统
@@ -2577,11 +2577,6 @@ window.CyberAudioPlayer = (function () {
         sponsor_wechat: ['微信赞助', 'WeChat Pay'],
         sponsor_scan: ['微信扫码赞助，感谢支持。', 'Scan with WeChat to support. Thank you.'],
         sponsor_github: ['GitHub Sponsors', 'GitHub Sponsors'],
-        gh_signin: ['GitHub 登录', 'GitHub sign in'],
-        gh_profile: ['GitHub 主页', 'GitHub profile'],
-        gh_signout: ['退出登录', 'Sign out'],
-        gh_logging_in: ['登录中…', 'Signing in…'],
-        gh_login_failed: ['登录未完成', 'Sign-in incomplete'],
         straight_in_no_scroll: ['免翻 · 直接进', 'straight in · no scroll'],
         osu_celeste: ['osu! · 蔚蓝', 'osu! · Celeste'],
         '77_techs_frames': ['77 项技巧 · 帧数', '77 techs · frames'],
@@ -2795,88 +2790,6 @@ window.CyberAudioPlayer = (function () {
         document.addEventListener('keydown', e => {
             if (e.key === 'Escape' && !sponsorModal.hidden) { e.preventDefault(); e.stopPropagation(); closeSponsor(); }
         }, true);
-    })();
-
-    /* ---- 主页 GitHub 账号入口：登录一次持久保存，全站评论区 / 留言板 / 排行榜 / 控制台 / 后台共用同一登录态 ---- */
-    (function () {
-        const btn = document.getElementById('hero-gh');
-        const pop = document.getElementById('hero-gh-pop');
-        const av = document.getElementById('hero-gh-av');
-        const ico = document.getElementById('hero-gh-ico');
-        const label = document.getElementById('hero-gh-label');
-        const out = document.getElementById('hero-gh-out');
-        if (!btn || !label) return;
-        let authCfgP = null;
-        function loadAuthCfg() {
-            if (authCfgP) return authCfgP;
-            const base = /\/(html|js)\//.test(location.pathname) ? '../../' : '';
-            authCfgP = fetch(base + 'blog/data/config.json', { cache: 'no-cache' }).then(r => r.json()).then(c => (c && c.comments && c.comments.oauth) || null).catch(() => null);
-            return authCfgP;
-        }
-        function closePop() { if (!pop) return; pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
-        function openPop() { if (!pop) return; pop.hidden = false; btn.setAttribute('aria-expanded', 'true'); }
-        function signedIn() { return !!(window.LZXOAuth && LZXOAuth.getToken && LZXOAuth.getToken()); }
-        function renderAccount() {
-            const u = signedIn() && LZXOAuth.getUser ? LZXOAuth.getUser() : null;
-            if (signedIn() && u && u.login) {
-                btn.dataset.state = 'in';
-                label.removeAttribute('data-i18n');
-                label.textContent = '@' + u.login;
-                if (u.avatar_url) {
-                    av.src = u.avatar_url + (u.avatar_url.indexOf('?') >= 0 ? '&' : '?') + 's=64';
-                    av.hidden = false; ico.hidden = true;
-                } else { av.hidden = true; ico.hidden = false; }
-                btn.title = TL('已登录 GitHub · 点击查看账号菜单', 'Signed in to GitHub · open account menu');
-                btn.disabled = false;
-            } else {
-                btn.dataset.state = signedIn() ? 'wait' : 'out';
-                label.setAttribute('data-i18n', 'gh_signin');
-                label.textContent = uiText('gh_signin') || 'GitHub 登录';
-                av.hidden = true; ico.hidden = false;
-                btn.title = signedIn() ? TL('GitHub 已登录', 'Signed in to GitHub') : TL('登录 GitHub 账号，全站通用', 'Sign in to GitHub across the site');
-                btn.disabled = false;
-                if (!signedIn()) closePop();
-            }
-        }
-        btn.addEventListener('click', async () => {
-            if (signedIn()) { if (pop) { pop.hidden ? openPop() : closePop(); } return; }
-            if (!window.LZXOAuth) return;
-            label.removeAttribute('data-i18n');
-            label.textContent = uiText('gh_logging_in') || '登录中…';
-            btn.disabled = true;
-            const o = await loadAuthCfg();
-            if (!o) {
-                btn.disabled = false;
-                label.textContent = uiText('gh_login_failed') || '登录未完成';
-                setTimeout(() => { if (!signedIn()) renderAccount(); }, 1800);
-                return;
-            }
-            const tk = await LZXOAuth.login(o);
-            btn.disabled = false;
-            if (!tk) {
-                label.removeAttribute('data-i18n');
-                label.textContent = uiText('gh_login_failed') || '登录未完成';
-                setTimeout(() => { if (!signedIn()) renderAccount(); }, 1800);
-                return;
-            }
-            if (!LZXOAuth.getUser()) LZXOAuth.refreshUser().then(renderAccount).catch(renderAccount);
-            else renderAccount();
-        });
-        if (out) out.addEventListener('click', () => { closePop(); if (window.LZXOAuth) LZXOAuth.clearToken(); });
-        if (av) av.addEventListener('error', () => { av.hidden = true; if (ico) ico.hidden = false; });
-        document.addEventListener('click', e => {
-            if (!pop || pop.hidden) return;
-            const t = e.target && e.target.closest ? e.target : null;
-            if (t && (t.closest('#hero-gh') || t.closest('#hero-gh-pop'))) return;
-            closePop();
-        });
-        document.addEventListener('keydown', e => {
-            if (e.key === 'Escape' && pop && !pop.hidden) { closePop(); btn.focus({ preventScroll: true }); }
-        });
-        if (window.LZXOAuth && LZXOAuth.onChange) LZXOAuth.onChange(() => renderAccount());
-        window.addEventListener('lzx-language-change', () => renderAccount());
-        renderAccount();
-        if (signedIn() && LZXOAuth.getUser && !LZXOAuth.getUser()) LZXOAuth.refreshUser().then(renderAccount).catch(renderAccount);
     })();
 
     /* 精选作品卡片的动作表：模块没加载 / 失败时静默跳过，不抛错 */

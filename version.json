@@ -1,7 +1,13 @@
 {
-  "version": "7.93.58",
+  "version": "7.93.59",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.59",
+      "date": "2026-12-25",
+      "note": "移除主页 GitHub 登录按钮，恢复原主页布局；GitHub 登录继续放在控制台账号区，登录一次后评论区、留言板、排行榜、控制台与后台仍全站共享并跨标签同步",
+      "noteEn": "Removed the home-page GitHub sign-in button to restore the original home layout; GitHub sign-in stays in the console account section and still persists site-wide across comments, guestbook, leaderboard, console and admin with live cross-tab sync"
+    },
     {
       "version": "7.93.58",
       "date": "2026-12-25",
