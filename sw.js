@@ -4,7 +4,7 @@
  *   lzx-assets    图片、字体、图标      —— 跨版本保留
  *   lzx-media     音频、WASM、大体积资源 —— 跨版本保留，按条数封顶，先进先出
  */
-var CACHE = 'lzx-v7.93.62';
+var CACHE = 'lzx-v7.93.63';
 var CORE = [
   "./",
   "./admin.html",
@@ -226,7 +226,6 @@ var CORE = [
   "./js/gamehub/gamehub-core.js",
   "./js/gamehub/gamehub-i18n.js",
   "./js/gamehub/gamehub-lab-lang.js",
-  "./js/gamehub/gamehub-lb.js",
   "./js/loaders/frames.js",
   "./js/mobile-landscape.js",
   "./js/osu/osu-audio.js",

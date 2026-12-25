@@ -167,7 +167,7 @@ const skipFile = new Set(['404.html', 'sw.js', 'version.json', 'robots.txt', 'si
 /* 预缓存只放"首屏与小体积"文件：大件（wiki 正文、音频编解码器、osu 模式大图、分享图）
    留给运行时缓存，第一次用到才下载，SW 安装时不再一次拉 4MB。 */
 /* 这些已经是 js/bundles/*.js 的内容，运行时不单独请求，不用进预缓存 */
-const BUNDLED = /^\.\/js\/(app\/(achievements|effects|site-nav|oauth|leaderboard|savecode|audio-player|main|cmdk)|loaders\/(osu|gamehub|celeste|tools|blog))\.js$/;
+const BUNDLED = /^\.\/js\/(app\/(achievements|effects|site-nav|oauth|savecode|audio-player|main|cmdk)|loaders\/(osu|gamehub|celeste|tools|blog))\.js$/;
 const LAZY_MIN = 100 * 1024;
 const KEEP_BIG = [/^\.\/css\//, /^\.\/data\//];
 const core = ['./'], lazy = [];

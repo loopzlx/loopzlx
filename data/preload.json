@@ -1,5 +1,5 @@
 {
- "generated": "7.93.62",
+ "generated": "7.93.63",
  "modules": {
   "osu": {
    "files": [
@@ -30,7 +30,7 @@
     "img/osu/mode-taiko.jpg",
     "js/osu/osu-ui.js"
    ],
-   "bytes": 1315390
+   "bytes": 1313507
   },
   "gamehub": {
    "files": [
@@ -46,10 +46,9 @@
     "js/gamehub/game-wasm.js",
     "js/gamehub/gamehub-core.js",
     "js/gamehub/gamehub-i18n.js",
-    "js/gamehub/gamehub-lab-lang.js",
-    "js/gamehub/gamehub-lb.js"
+    "js/gamehub/gamehub-lab-lang.js"
    ],
-   "bytes": 216274
+   "bytes": 212366
   },
   "celeste": {
    "files": [

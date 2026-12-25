@@ -380,17 +380,6 @@ var OSU = window.Osu = window.Osu || {};
     var starNode = box.querySelector('[data-d=stars]');
     if (starNode) starNode.style.color = diffColor(OSU.starRating(c));
 
-    /* 在线排行榜（内置演示谱 / 经典曲目） */
-    var lbHost = box.querySelector('#osu-lb-host');
-    if (!lbHost) { lbHost = document.createElement('div'); lbHost.id = 'osu-lb-host'; lbHost.className = 'osu-lb-host'; box.querySelector('.osu-detail-main').appendChild(lbHost); }
-    var lbId2 = lbBoard(selected, c);
-    if (!lbId2 || !window.LZXLB) { lbHost.innerHTML = ''; lbHost.removeAttribute('data-b'); }
-    else if (lbHost.getAttribute('data-b') !== lbId2) {
-      lbHost.setAttribute('data-b', lbId2);
-      lbHost.innerHTML = '<button type="button" class="osu-btn osu-lb-open">🏆 RANK</button><div class="osu-lb-pan"></div>';
-      lbHost.querySelector('.osu-lb-open').onclick = function () { var pn = lbHost.querySelector('.osu-lb-pan'); if (pn.firstChild) { pn.innerHTML = ''; return; } LZXLB.panel(pn, lbId2, { n: 10 }); };
-    }
-
     /* 难度列表：一张谱面集里的所有难度都能选 */
     var diffs = box.querySelector('#osu-diffs');
     if (!diffs) {
@@ -1001,7 +990,7 @@ var OSU = window.Osu = window.Osu || {};
   };
 
   /* ---------------- 结算 / 暂停 / 加载 ---------------- */
-  /* ---- 本地成绩：PB 与排行榜（都存 localStorage，无后端） ---- */
+  /* ---- 本地成绩：PB 与本地榜（都存 localStorage，无后端） ---- */
   var PB_BASE = 'osu.best.v2', BOARD_BASE = 'osu.board.v1', HISTORY_BASE = 'osu.history.v1';
   var PROF_KEY = 'osu.profile';
 
@@ -1041,15 +1030,6 @@ var OSU = window.Osu = window.Osu || {};
   function writeJson(key, val) {
     try { window.localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
   }
-  /* 排行榜 id：只有内置演示谱与经典曲目参与（导入的私人谱面不上榜） */
-  function lbBoard(item, chart) {
-    if (!item || !chart) return '';
-    var sl = function (s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 36); };
-    if (item.demo) return 'osu:demo-' + (item.mode || chart.mode || 'std');
-    if (item.zipName && /^classic~/.test(item.zipName)) return 'osu:' + item.zipName.replace(/^classic~/, '').replace(/\.osz$/, '').slice(0, 44) + '~' + sl(chart.version);
-    return '';
-  }
-  UI.lbBoard = lbBoard;
   function chartKey() {
     var c = S.chart || {};
     return [S.mode || 'std', c.title || '', c.version || ''].join('|');
@@ -1230,8 +1210,6 @@ var OSU = window.Osu = window.Osu || {};
       writeJson(PB_KEY_(), pbs);
     }
 
-    var lbId = (!isReplayRun && !failed && !S.practiceMode) ? lbBoard(selected, S.chart) : '';
-    if (lbId && window.LZXLB) LZXLB.report(lbId, S.score, { acc: Math.round(acc * 100) / 100, rank: rank, combo: S.maxCombo, mods: modIds().join('') || 'NM' });
     var board = readJson(BOARD_KEY_(), []);
     if (!isReplayRun && !failed && !S.practiceMode) {
       board.push({

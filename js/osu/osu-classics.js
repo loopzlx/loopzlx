@@ -1,7 +1,7 @@
 /* osu-classics.js —— 经典曲目文件夹：按难度分 5 个文件夹（易→难），在线下载（镜像站），下载完成前保留内置演示谱。
    - 目录 data/osu-classics.json 只写艺术家/标题；运行时用镜像站搜索解析谱面集再下载，不写死 ID。
    - 已下载的曲目以 zipName = classic~<tier>~<slug>.osz 保存，选曲列表据此归入「经典 · 难度」文件夹。
-   - 经典曲目 + 内置演示谱参与在线排行榜（GitHub OAuth 登录后记录，见 js/app/leaderboard.js）。 */
+   - 经典曲目 + 内置演示谱可直接游玩（成绩只存本地）。 */
 (function () {
   'use strict';
   var OSU = window.OSU; if (!OSU || !OSU.ui) return;

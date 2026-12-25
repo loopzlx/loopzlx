@@ -328,12 +328,10 @@
                 var snap = collect(false), added = writes.filter(function (key) { return current[key] == null; });
                 localStorage.setItem(BACKUP_KEY, JSON.stringify({ at: Date.now(), data: snap, added: added }));
             } catch (e) {}
-            window.__lzxImporting = true;   /* 导入存档不触发排行榜上报 */
             writes.forEach(function (key) {
                 var r = mergeValue(key, current[key], data[key]);
                 try { localStorage.setItem(key, r.value); } catch (e) {}
             });
-            window.__lzxImporting = false;
             /* 设置类 / 偏好类从存档同步；PB 与计数仍按合并规则 */
             Object.keys(data).forEach(function(key){ if (/settings|keybind|skin|lang|theme|motion|lowpower|profile|favorites|recent|lastview|rememberview/i.test(key) && data[key] != null) { try{localStorage.setItem(key,data[key]);}catch(e){} } });
         }
@@ -620,17 +618,27 @@
         };
     }
 
-    /* 本机最佳 → 排行榜（登录后手动同步，补报登录前打出的成绩） */
-    function localBests() {
-        var out = [], n = function (k) { var v = parseFloat(lsg(k, '')); return isFinite(v) ? v : null; };
-        var add = function (b, v, x) { if (v != null && v > 0) out.push({ b: b, v: v, x: x }); };
-        add('2048', n('gh_2048_best')); add('snake', n('gh_snake_best'));
-        [3, 4, 5].forEach(function (z) { try { var o = JSON.parse(lsg('lz_pz_' + z, 'null')); if (o && o.moves) add('puzzle-' + z, o.moves, { sec: o.sec }); } catch (e) {} add('schulte-' + z, n('lz_sc_' + z)); });
-        [4, 5].forEach(function (z) { add('mem-' + z, n('lz_mem_' + z)); });
-        add('reaction', n('lz_reaction_best')); add('seq', n('lz_seq_best'));
-        return out;
+    /* GitHub 账号：复用全站统一登录中心（评论 / 留言板 / 后台共用）；排行榜已移除 */
+    var accBody = null, accWatch = false, ghCfgP = null;
+    function ghOAuthConfig() {
+        if (ghCfgP) return ghCfgP;
+        var base = /\/(html|js)\//.test(location.pathname) ? '../../' : '';
+        ghCfgP = fetch(base + 'blog/data/config.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (c) { return (c.comments && c.comments.oauth) || {}; }).catch(function () { return {}; });
+        return ghCfgP;
     }
-    var accBody = null, accWatch = false;
+    async function ghAccountLogin() {
+        var O = window.LZXOAuth; if (!O) return null;
+        var o = await ghOAuthConfig();
+        if (O.usable(o)) {
+            var tk = await O.login(o);
+            if (tk) { try { return await O.refreshUser(tk); } catch (e) { return O.getUser(); } }
+            if (!window.confirm(L('GitHub 登录没有完成' + (O.reason() ? '（' + O.reason() + '）' : '') + '。改用 Token 登录？', 'GitHub sign-in did not complete' + (O.reason() ? ' (' + O.reason() + ')' : '') + '. Use a token instead?'))) return null;
+        }
+        var t = window.prompt(L('当前域名未配置 GitHub OAuth。请粘贴 GitHub Token（只存在本机浏览器，用于评论、留言板和后台）：', 'OAuth is not configured for this origin. Paste a GitHub token (stays in this browser; used for comments, guestbook and admin):'));
+        if (!t) return null;
+        O.setToken(t.trim());
+        try { return await O.refreshUser(t.trim()); } catch (e) { return O.getUser(); }
+    }
     function renderAccount(body) {
         accBody = body;
         /* 任意位置登录/退出（含其它标签页）时，控制台账号区自动刷新 */
@@ -641,21 +649,29 @@
                 renderAccount(accBody);
             });
         }
-        body.innerHTML = '<div class="lzx-tool-pane lzx-co"><div class="lzx-co-t">' + L('GITHUB 账号', 'GITHUB ACCOUNT') + '</div><div id="co-acc" class="lzx-co-note">' + L('读取中…', 'Loading…') + '</div><div id="co-sync"></div></div>';
-        if (!window.LZXLB) { body.querySelector('#co-acc').textContent = L('排行榜模块未加载', 'Leaderboard module not loaded'); return; }
-        LZXLB.me().then(function (m) {
-            var acc = body.querySelector('#co-acc'); if (!acc) return;
-            if (!m) { acc.innerHTML = L('未登录。登录后才会记录排行榜成绩（GameHub / osu! 内置与经典曲目）。', 'Not signed in. Scores are only recorded after signing in (GameHub / osu! built-in and classic tracks).') + '<div class="lzx-co-btns"><button type="button" id="co-in"><i class="fab fa-github"></i> ' + L('GitHub 登录', 'Sign in with GitHub') + '</button></div>'; acc.querySelector('#co-in').onclick = function () { this.disabled = true; LZXLB.login().then(function (m2) { if (!m2) renderAccount(body); }); }; return; }
-            acc.innerHTML = '<div class="lzx-co-me"><img alt="" src="' + esc2(m.avatar) + '&s=64" width="32" height="32" referrerpolicy="no-referrer"><b>@' + esc2(m.login) + '</b></div>' +
-                '<div class="lzx-co-btns"><button type="button" id="co-out">' + L('退出登录', 'Sign out') + '</button><button type="button" id="co-sync-go">' + L('把本机最佳同步到排行榜', 'Push local bests to leaderboard') + '</button></div><div class="lzx-co-note" id="co-sync-st"></div>';
-            acc.querySelector('#co-out').onclick = function () { LZXLB.logout(); };
-            acc.querySelector('#co-sync-go').onclick = async function () {
-                var st = acc.querySelector('#co-sync-st'), list = localBests(), done = 0, up = 0;
-                if (!list.length) { st.textContent = L('本机还没有可同步的成绩。', 'No local scores to sync yet.'); return; }
-                for (var i = 0; i < list.length; i++) { st.textContent = L('同步中 ', 'Syncing ') + (i + 1) + '/' + list.length + '…'; try { var r = await LZXLB.submit(list[i].b, list[i].v, list[i].x); done++; if (r && r.updated) up++; } catch (e) { } }
-                st.textContent = L('完成：处理 ' + done + ' 个榜单，更新 ' + up + ' 个。', 'Done: ' + done + ' boards processed, ' + up + ' updated.');
-            };
-        });
+        body.innerHTML = '<div class="lzx-tool-pane lzx-co"><div class="lzx-co-t">' + L('GITHUB 账号', 'GITHUB ACCOUNT') + '</div><div id="co-acc" class="lzx-co-note">' + L('读取中…', 'Loading…') + '</div></div>';
+        var acc = body.querySelector('#co-acc');
+        if (!window.LZXOAuth) { acc.textContent = L('登录模块未加载', 'Sign-in module not loaded'); return; }
+        function paint(u) {
+            if (!acc) return;
+            if (!u) {
+                if (LZXOAuth.getToken()) {
+                    acc.innerHTML = L('已登录 GitHub（用户信息暂时读取失败，稍后会自动重试）。', 'Signed in with GitHub (profile temporarily unavailable; retrying automatically).') + '<div class="lzx-co-btns"><button type="button" id="co-out">' + L('退出登录', 'Sign out') + '</button></div>';
+                    acc.querySelector('#co-out').onclick = function () { LZXOAuth.clearToken(); };
+                    return;
+                }
+                acc.innerHTML = L('未登录。登录后评论、留言板、后台等页面会自动使用同一个 GitHub 账号。', 'Not signed in. Once you sign in, comments, the guestbook and admin use the same GitHub account automatically.') + '<div class="lzx-co-btns"><button type="button" id="co-in"><i class="fab fa-github"></i> ' + L('GitHub 登录', 'Sign in with GitHub') + '</button></div>';
+                acc.querySelector('#co-in').onclick = function () { this.disabled = true; ghAccountLogin().then(function (u2) { paint(u2); }); };
+                return;
+            }
+            acc.innerHTML = '<div class="lzx-co-me"><img alt="" src="' + esc2(u.avatar_url || '') + '&s=64" width="32" height="32" referrerpolicy="no-referrer"><b>@' + esc2(u.login) + '</b></div>' +
+                '<div class="lzx-co-btns"><button type="button" id="co-out">' + L('退出登录', 'Sign out') + '</button></div>';
+            acc.querySelector('#co-out').onclick = function () { LZXOAuth.clearToken(); };
+        }
+        var u0 = LZXOAuth.getUser();
+        if (u0) { paint(u0); return; }
+        paint(null);
+        if (LZXOAuth.getToken()) LZXOAuth.refreshUser().then(function (u2) { if (u2) paint(u2); }).catch(function () {});
     }
 
     /* ---------- 控制台：预加载 ---------- */

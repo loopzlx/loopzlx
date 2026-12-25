@@ -1792,7 +1792,7 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
   .orp-time { min-width: 0; }
 }
 
-/* 经典曲目文件夹 / 面板 / 在线排行榜 */
+/* 经典曲目文件夹 / 面板 */
 .osu-folder { position: sticky; top: 0; z-index: 2; padding: 6px 10px; font: 700 11px/1.2 'Share Tech Mono', monospace; letter-spacing: 0.12em; color: var(--text-muted); background: var(--bg-base); border-bottom: 1px solid var(--glass-border); }
 .osu-song-card .song-badge { white-space: nowrap; }
 .osu-classics { position: absolute; inset: 0; z-index: 80; display: none; align-items: center; justify-content: center; padding: 68px 14px 14px; background: rgba(0,0,0,.72); }
@@ -1810,8 +1810,6 @@ body.osu-open #log-window { opacity: 0; pointer-events: none; }
 .cl-t small { display: block; color: var(--text-muted); font-size: 11px; }
 .cl-st { text-align: center; color: var(--primary); }
 .cl-all { margin: 8px 12px 12px; }
-.osu-lb-host { margin-top: 10px; }
-.osu-lb-pan:not(:empty) { margin-top: 8px; }
 #osu-classics-btn.is-busy { opacity: .6; }
 html.theme-paper .osu-classics .cl-box, html.theme-paper .cl-tier { border-radius: 0; border-color: #0a0a0a; }
 
@@ -1928,7 +1926,7 @@ html.theme-paper .osu-classics .cl-box, html.theme-paper .cl-tier { border-radiu
   .osu-detail .detail-grid > div:nth-child(6) { display: none; }   /* 标题里已经写了模式 */
   .osu-detail .detail-grid span { font-size: 7.5px; letter-spacing: 0.12em; }
   .osu-detail .detail-grid b { font-size: 11px; }
-  .osu-detail .osu-preview-control, .osu-detail #osu-lb-host { display: none; }
+  .osu-detail .osu-preview-control { display: none; }
   .osu-detail .osu-diffs { margin-top: 4px; }
   .osu-detail .osu-diff { padding: 3px 6px; font-size: 10px; }
 

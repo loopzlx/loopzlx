@@ -25,7 +25,7 @@
           <span class="gh-card-ico">◉</span>
           <span class="gh-card-txt">
             <span class="gh-card-name">osu!</span>
-            <span class="gh-card-desc" data-i18n="card.osu.desc">四模式音游内核 · 导入 .osz · 回放 / 判定 / 榜单</span>
+            <span class="gh-card-desc" data-i18n="card.osu.desc">四模式音游内核 · 导入 .osz · 回放 / 判定 / 皮肤</span>
           </span>
         </button>
         <button type="button" class="gh-card" data-game="g2048">
@@ -52,11 +52,6 @@
           <span class="gh-card-ico">◎</span>
           <span class="gh-card-name">REFLEX</span>
           <span class="gh-card-desc" data-i18n="card.reflex.desc">反应力 · 手速 · 序列记忆</span>
-        </button>
-        <button type="button" class="gh-card" data-game="rank">
-          <span class="gh-card-ico">🏆</span>
-          <span class="gh-card-name">RANK</span>
-          <span class="gh-card-desc" data-i18n="card.rank.desc">排行榜 · GitHub 登录记录成绩</span>
         </button>
         <button type="button" class="gh-card gh-card-wasm" data-game="wasm">
           <span class="gh-card-ico">⬢</span>
@@ -234,12 +229,6 @@ console.log('[LZX] toy unlocked');})();</pre>
       <p class="gh-hint" data-i18n="wasm.hint">音游 / 塔防这类大一点的 WASM 包首次加载要十几秒（wasm 编译 + 资源落盘）；手机建议点「全屏」。</p>
     </section>
 
-    <!-- 排行榜：GitHub Issues + OAuth（js/app/leaderboard.js） -->
-    <section class="gh-view gl-view" id="gh-rank"><div class="gl" id="gl-rank">
-      <div class="lzx-rank-head"><label for="gh-rank-sel" data-i18n="rank.pick">选择榜单</label><select id="gh-rank-sel"></select></div>
-      <div id="gh-rank-host"></div>
-      <p class="lzx-lb-mut" data-i18n="rank.note">只有登录 GitHub 才会记录成绩；每人每榜仅保留最佳一条。成绩由浏览器上报，仅供好友间娱乐。</p>
-    </div></section>
 
     <!-- 脑力：数字华容道 / 舒尔特方格 / 记忆翻牌 -->
     <section class="gh-view gl-view" id="gh-brain"><div class="gl" id="gl-brain">

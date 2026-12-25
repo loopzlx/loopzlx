@@ -55,7 +55,6 @@
         var ov = $('gh-snake-over'), tx = $('gh-snake-over-text');
         if (tx) tx.textContent = t('snake.win') + score;
         if (ov) ov.classList.add('is-on');
-        GH.lb && GH.lb.report('snake', score);
     }
 
     function reset() {
@@ -246,7 +245,6 @@
         if (tx) tx.textContent = t('over.prefix') + score;
         if (ov) ov.classList.add('is-on');
         GH.log && GH.log('snake · over · ' + score);
-        GH.lb && GH.lb.report('snake', score);
     }
 
     function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }

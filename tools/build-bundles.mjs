@@ -15,7 +15,6 @@ const BUNDLES = {
     'js/app/achievements.js',
     'js/app/site-nav.js',
     'js/app/oauth.js',
-    'js/app/leaderboard.js',
     'js/app/audio-player.js',
     'js/app/main.js',
     'js/app/gallery.js',

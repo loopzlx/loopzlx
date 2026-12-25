@@ -1787,26 +1787,6 @@ html.theme-paper #home .hero-sponsor:hover { background: #0a0a0a !important; col
 html.theme-paper #home .hero-sponsor i { color: var(--primary-ink, var(--primary)); }
 html.theme-paper #live-clock { color: #0a0a0a !important; opacity: 1; }
 
-/* 排行榜面板（js/app/leaderboard.js 生成；GameHub / osu / 控制台共用） */
-.lzx-lb { border: 1px solid var(--glass-border); background: var(--glass-bg); border-radius: 12px; padding: 12px 14px; }
-.lzx-lb-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
-.lzx-lb-sp { flex: 1; }
-.lzx-lb-me { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-muted); }
-.lzx-lb-me img, .lzx-lb li img { border-radius: 50%; }
-.lzx-lb button { cursor: pointer; background: transparent; color: var(--text-main); border: 1px solid var(--glass-border); border-radius: 8px; padding: 5px 10px; font: inherit; font-size: 12px; }
-.lzx-lb button:hover { border-color: var(--primary); color: var(--primary-ink, var(--primary)); }
-.lzx-lb ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
-.lzx-lb li { display: grid; grid-template-columns: 26px 22px 1fr auto; align-items: center; gap: 8px; padding: 5px 6px; border-bottom: 1px dashed var(--glass-border); font-size: 13px; }
-.lzx-lb li:nth-child(-n+3) b { color: var(--primary-ink, var(--primary)); }
-.lzx-lb li.is-me { background: color-mix(in srgb, var(--primary) 12%, transparent); }
-.lzx-lb li a { color: var(--text-main); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.lzx-lb li em { font-style: normal; font-weight: 700; font-variant-numeric: tabular-nums; }
-.lzx-lb-mut { color: var(--text-muted); font-size: 12px; margin: 6px 0; }
-.lzx-rank-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
-.lzx-rank-head select { background: var(--glass-bg); color: var(--text-main); border: 1px solid var(--glass-border); border-radius: 8px; padding: 6px 10px; font: inherit; }
-html.theme-paper .lzx-lb, html.theme-paper .lzx-lb button, html.theme-paper .lzx-lb img { border-radius: 0; border-color: #0a0a0a; }
-html.theme-paper .lzx-lb-me img, html.theme-paper .lzx-lb li img { border-radius: 0; }
-
 /* 控制台（原 About / Diag 面板） */
 .lzx-co-title { font-family: 'Share Tech Mono', monospace; letter-spacing: 0.16em; font-size: 12px; color: var(--primary-ink, var(--primary)); margin-right: 12px; }
 .lzx-co { display: flex; flex-direction: column; gap: 10px; }

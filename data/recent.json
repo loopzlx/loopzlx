@@ -12,9 +12,9 @@
     "en": "Blueprint"
   },
   "update": {
-    "version": "7.93.62",
+    "version": "7.93.63",
     "date": "2026-12-25",
-    "note": "修正 QuickLaunch 卡片描述：GameHub 补充街机合集、Celeste Wiki 补充源码、Tools 改为 12 个纯本地工具（去掉误写的亚像素与存档编辑）",
-    "noteEn": "Correct QuickLaunch card descriptions: GameHub now notes its arcade collection, Celeste Wiki notes source excerpts, and Tools reads 12 on-device tools instead of the mistaken subpixel / save editor"
+    "note": "删除 GitHub 排行榜：移除 GameHub 的 RANK 卡片与榜单页、osu 曲目详情 RANK、成绩自动上报与控制台同步；控制台保留 GitHub 登录，评论区、留言板与后台继续共用登录态；已删除评论仓库的 3 条排行榜 Issues 和 leaderboard 标签",
+    "noteEn": "Remove the GitHub leaderboard: dropped the GameHub RANK card and board view, the RANK panel in osu! beatmap details, score auto-reporting and console sync; GitHub sign-in stays in the console and remains shared by comments, guestbook and admin; deleted the 3 leaderboard issues and the leaderboard label from the comments repo"
   }
 }

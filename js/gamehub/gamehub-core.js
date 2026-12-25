@@ -9,7 +9,7 @@
     function $(id) { return document.getElementById(id); }
     GH.$ = $;
 
-    GH.views = { hub: 'gh-hub', toy: 'gh-toy', wasm: 'gh-wasm', g2048: 'gh-g2048', mines: 'gh-mines', snake: 'gh-snake', brain: 'gh-brain', reflex: 'gh-reflex', rank: 'gh-rank' };
+    GH.views = { hub: 'gh-hub', toy: 'gh-toy', wasm: 'gh-wasm', g2048: 'gh-g2048', mines: 'gh-mines', snake: 'gh-snake', brain: 'gh-brain', reflex: 'gh-reflex' };
 
     /* ---------------- 主题色：跟随主页主题变量 ---------------- */
     var colorCache = null, colorKey = '';
