@@ -21,6 +21,7 @@ async def main():
             pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
             await pg.goto(B + "/load.html"); await pg.wait_for_timeout(2000)
             await pg.evaluate("()=>document.querySelector('[data-gamehub-open]').click()"); await pg.wait_for_timeout(2000)
+            await pg.wait_for_function("()=>!!window.GH", timeout=20000)   # 懒加载脚本可能晚到，别直接 evaluate
             for v in ("brain", "reflex"):
                 await pg.evaluate("v=>GH.show(v)", v); await pg.wait_for_timeout(300)
                 ok(await pg.evaluate("v=>document.getElementById('gh-'+v).classList.contains('is-on')", v), f"GameHub {v} 可显示 @{vw}")

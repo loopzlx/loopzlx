@@ -49,6 +49,7 @@ async def main():
         pg.on("pageerror", lambda e: errs.append(str(e)))
         reqs = []; pg.on("request", lambda r: reqs.append(r.url))
         await pg.goto(f"http://localhost:{PORT}/load.html"); await pg.wait_for_timeout(3000)
+        await pg.wait_for_function("()=>!!window.OsuWarp", timeout=20000)   # 并发时加载器可能晚到，先等它挂上
         await pg.evaluate("window.OsuWarp.open()")
         await pg.wait_for_function("()=>window.OSU && OSU.ui && OSU.bm", timeout=25000)
         await pg.evaluate("()=>{window.__dec=0; const o=OSU.audio.decode; OSU.audio.decode=function(b){window.__dec++;return o.apply(this,arguments)}}")

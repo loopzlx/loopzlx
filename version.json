@@ -1,7 +1,13 @@
 {
-  "version": "7.93.85",
+  "version": "7.93.86",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.86",
+      "date": "2026-12-26",
+      "note": "主页仓库卡片改为 star 优先排序（有 star 的仓库排前面，同 star 按最近推送）",
+      "noteEn": "Repo cards on the home page now sort by stars first, then by recent push"
+    },
     {
       "version": "7.93.85",
       "date": "2026-12-26",

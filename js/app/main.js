@@ -556,7 +556,10 @@
         /* data/repos.json 由 tools/build-repos.mjs 生成，字段是短名（stars/forks/desc/lang/url/pushed/home）；
            若哪天又改成 GitHub 原生长名（stargazers_count…），这里两边都兼容，不再出现 ★0 / 空描述 */
         const pick = (x, short, long, dft) => (x[short] != null && x[short] !== '' ? x[short] : (x[long] != null ? x[long] : dft));
-        const v = (Array.isArray(all) ? all : []).filter(x => !x.fork && !x.archived).slice(0, 3).map(x => ({ name: x.name, desc: pick(x, 'desc', 'description', ''), lang: pick(x, 'lang', 'language', ''), stars: pick(x, 'stars', 'stargazers_count', 0), forks: pick(x, 'forks', 'forks_count', 0), url: pick(x, 'url', 'html_url', ''), pushed: pick(x, 'pushed', 'pushed_at', ''), home: pick(x, 'home', 'homepage', '') }));
+        /* 排序：star 多的先露（让 loopzlx-music 这类有 star 的进前三），同 star 再按最近推送 */
+        const num = (x) => Number(pick(x, 'stars', 'stargazers_count', 0)) || 0;
+        const rank = (arr) => arr.slice().sort((a, b) => num(b) - num(a) || String(pick(b, 'pushed', 'pushed_at', '')).localeCompare(String(pick(a, 'pushed', 'pushed_at', ''))));
+        const v = rank((Array.isArray(all) ? all : []).filter(x => !x.fork && !x.archived)).slice(0, 3).map(x => ({ name: x.name, desc: pick(x, 'desc', 'description', ''), lang: pick(x, 'lang', 'language', ''), stars: pick(x, 'stars', 'stargazers_count', 0), forks: pick(x, 'forks', 'forks_count', 0), url: pick(x, 'url', 'html_url', ''), pushed: pick(x, 'pushed', 'pushed_at', ''), home: pick(x, 'home', 'homepage', '') }));
         try { sessionStorage.setItem(K, JSON.stringify({ t: Date.now(), v })); } catch (e) {}
         return v;
     }

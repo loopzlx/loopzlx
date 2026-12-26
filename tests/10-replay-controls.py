@@ -38,7 +38,12 @@ async def main():
         await pg.evaluate("()=>OSU.replay.seek(0)"); await pg.wait_for_timeout(300)
         ok["seek 0 -> judged 0"] = await pg.evaluate("()=>OSU.S.judged===0&&OSU.S.score===0&&OSU.S.combo===0")
         # 中间：只重演 t 之前的判定
-        await pg.evaluate("()=>OSU.replay.seek(2.5)"); await pg.wait_for_timeout(200)
+        await pg.evaluate("()=>OSU.replay.seek(2.5)")
+        # 并发跑时重演判定是逐帧补的，给 1.5s 收敛再判（固定 200ms 会读到补到一半的状态）
+        try:
+            await pg.wait_for_function("()=>OSU.S.judged===2", timeout=1500)
+        except Exception:
+            pass
         ok["seek 2.5 -> judged 2"] = await pg.evaluate("()=>OSU.S.judged===2")
         # 键盘 ← → 快进快退 5s
         t0 = await pg.evaluate("()=>OSU.S.replay.t"); await pg.keyboard.press("ArrowRight"); await pg.wait_for_timeout(200)

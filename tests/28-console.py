@@ -26,7 +26,12 @@ async def main():
         await pg.click('[data-tab=account]'); await pg.wait_for_selector("#co-in", timeout=8000); ok(True, "账号：未登录显示 GitHub 登录")
         await pg.click('[data-tab=data]'); await pg.wait_for_selector("#co-sw"); ok(True, "数据：存储用量与维护")
         await pg.click('[data-tab=diag]'); await pg.wait_for_timeout(500); ok(await pg.locator(".lzx-tool-body").inner_text() != "", "自检保留")
-        await pg.click('[data-tab=save]'); ok(await pg.locator("#lzx-do-export").count() == 1, "存档码保留")
+        await pg.click('[data-tab=save]')
+        try:
+            await pg.wait_for_selector("#lzx-do-export", timeout=5000)   # 面板渲染是异步的，等一会儿再数
+        except Exception:
+            pass
+        ok(await pg.locator("#lzx-do-export").count() == 1, "存档码保留")
         ok(await pg.evaluate("!!document.getElementById('theme-toggle')"), "顶栏调色盘快捷键保留")
         ok(not errs, "无 JS 报错 " + str(errs))
         await b.close()
