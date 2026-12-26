@@ -2,6 +2,9 @@
 (function () {
     try {
         var ALLOW = ['theme-cyber','theme-sweet-pink','theme-sunset','theme-ocean','theme-paper','theme-brutal'];
+        /* 分享链接 ?lang=zh|en 优先落到语言偏好 */
+        var q = new URLSearchParams(location.search).get('lang');
+        if (q === 'zh' || q === 'en') localStorage.setItem('lzx.lang', q);
         var raw = localStorage.getItem('theme');
         var t = raw === 'auto' ? (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'theme-paper' : 'theme-cyber') : raw;
         if (ALLOW.indexOf(t) < 0) t = 'theme-cyber';

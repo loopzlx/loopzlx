@@ -12,9 +12,9 @@
     "en": "Blueprint"
   },
   "update": {
-    "version": "8.0.0",
+    "version": "8.1.0",
     "date": "2026-12-26",
-    "note": "主壳 CSP 去 unsafe-inline、版本号改 semver 并归档日志、CI 复用构建产物、Pages 改 Actions 部署、wiki 源码外置懒加载、博客降 CLS、评论只读提示",
-    "noteEn": "Tighten main-shell CSP, semver with archived changelog, reuse CI build artifacts, deploy Pages via Actions, slim wiki, lower blog CLS, read-only comment hint"
+    "note": "全站 RSS 发现与页脚入口、?lang 分享链接、wiki 英文 hreflang、Vercel 安全与缓存头、uptime 缓存、博客 onerror 修复、PWA 安装提示",
+    "noteEn": "Site-wide RSS discovery and footer link, ?lang share links, wiki English hreflang, Vercel security and cache headers, uptime cache, blog onerror fix, PWA install prompt"
   }
 }

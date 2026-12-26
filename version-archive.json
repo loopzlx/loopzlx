@@ -1,6 +1,12 @@
 {
   "changelog": [
     {
+      "version": "7.93.72",
+      "date": "2026-12-25",
+      "note": "访问量改成会自己涨的本地计数：从 7678 浏览 / 73 访客起步，每开一次首页 +1 浏览，隔天算一次新访客，久不来按时间补涨（单次封顶），数据存在浏览器里不清零",
+      "noteEn": "Visit counter now keeps growing on its own: starts at 7,678 views / 73 visitors, +1 view per home visit, a new visitor per new day, and time-based catch-up when you've been away"
+    },
+    {
       "version": "7.93.71",
       "date": "2026-12-25",
       "note": "访问量移到页脚右下角，改成静态数字（7678 本站访问 · 73 独立访客），不再加载第三方统计脚本，首屏少一个外部请求",

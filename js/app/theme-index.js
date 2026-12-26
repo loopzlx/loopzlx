@@ -1,4 +1,9 @@
 /* index.html 启动页主题变量（原内联脚本，外置以配合 CSP script-src 'self'） */
+try {
+    /* 分享链接 ?lang=zh|en：入口页先落到偏好，跳到 load.html 后生效 */
+    var _l = new URLSearchParams(location.search).get('lang');
+    if (_l === 'zh' || _l === 'en') localStorage.setItem('lzx.lang', _l);
+} catch (e) {}
 /* 启动页先套用已保存的主题色：避免“先闪一版默认紫/绿，再跳到自己的主题” */
 (function () {
     /* [背景, 主色, 强调色, 正文色, 次要色] */
