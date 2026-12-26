@@ -62,9 +62,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4]
     env:
-      SHARD_INDEX: ${{ matrix.shard }}
+      SHARD_TOTAL: 4
       SHARD_TOTAL: 3
       TEST_JOBS: 3
     steps:
@@ -76,5 +76,5 @@ jobs:
       - uses: actions/cache@v4
         with: { path: ~/.cache/ms-playwright, key: "pw-v1-${{ runner.os }}" }
       - run: python3 -m pip install playwright pillow && python3 -m playwright install --with-deps chromium
-      - name: Regression suite (shard ${{ matrix.shard }}/3)
+      - name: Regression suite (shard ${{ matrix.shard }}/4)
         run: npm test
