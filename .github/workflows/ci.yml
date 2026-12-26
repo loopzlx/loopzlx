@@ -64,8 +64,8 @@ jobs:
       matrix:
         shard: [1, 2, 3, 4]
     env:
+      SHARD_INDEX: ${{ matrix.shard }}
       SHARD_TOTAL: 4
-      SHARD_TOTAL: 3
       TEST_JOBS: 3
     steps:
       - uses: actions/checkout@v4
