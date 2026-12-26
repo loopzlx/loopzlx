@@ -12,9 +12,9 @@
     "en": "Blueprint"
   },
   "update": {
-    "version": "8.1.1",
+    "version": "8.2.0",
     "date": "2026-12-26",
-    "note": "修复外置 boot-load.js 的 ?v= 未随版本同步；访问量在切回标签页或 bfcache 恢复时刷新",
-    "noteEn": "Fix version query in externalized boot-load.js; refresh visit counter on tab return or bfcache restore"
+    "note": "博客阅读量改用 abacus 按文章计数（修复 /api/views 404），站点访问量 gh 与 Vercel 分开统计",
+    "noteEn": "Blog views use abacus per slug (fix /api/views 404); site visits counted separately for GitHub Pages and Vercel"
   }
 }
