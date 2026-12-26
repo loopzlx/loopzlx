@@ -71,6 +71,18 @@ async def main():
             if not good: fails += 1
         if errs: print("FAIL switch js %s" % errs); fails += 1
         await ctx.close()
+
+        # 分享链接 ?lang=zh 直接落到中文；全站 RSS 自动发现
+        ctx2 = await b.new_context(viewport={"width": 1440, "height": 900})
+        pg2 = await ctx2.new_page()
+        await pg2.add_init_script("try{localStorage.clear()}catch(e){}")
+        await pg2.goto(BASE + "/load.html?lang=zh", wait_until="load")
+        await pg2.wait_for_timeout(2200)
+        ok = (await pg2.evaluate("()=>document.documentElement.lang") == "zh-CN"
+              and await pg2.evaluate("()=>!!document.querySelector('link[rel=\"alternate\"][type=\"application/rss+xml\"][href=\"blog/feed.xml\"]')"))
+        print("ok lang param + rss" if ok else "FAIL lang param/rss")
+        if not ok: fails += 1
+        await ctx2.close()
         await b.close()
 
         print("ALL OK" if fails == 0 else "FAILED %d" % fails)

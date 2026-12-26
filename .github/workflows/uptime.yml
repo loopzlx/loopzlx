@@ -20,6 +20,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - uses: actions/cache@v6
+        with: { path: ~/.cache/pip, key: "pip-v1-${{ runner.os }}" }
+      - uses: actions/cache@v6
+        with: { path: ~/.cache/ms-playwright, key: "pw-v1-${{ runner.os }}" }
+
       - name: Install Playwright Chromium
         run: python3 -m pip install playwright && python3 -m playwright install --with-deps chromium
 

@@ -1,7 +1,13 @@
 {
-  "version": "8.0.0",
+  "version": "8.1.0",
   "siteUrl": "https://loopzlx.github.io/",
   "changelog": [
+    {
+      "version": "8.1.0",
+      "date": "2026-12-26",
+      "note": "全站 RSS 发现与页脚入口、?lang 分享链接、wiki 英文 hreflang、Vercel 安全与缓存头、uptime 缓存、博客 onerror 修复、PWA 安装提示",
+      "noteEn": "Site-wide RSS discovery and footer link, ?lang share links, wiki English hreflang, Vercel security and cache headers, uptime cache, blog onerror fix, PWA install prompt"
+    },
     {
       "version": "8.0.0",
       "date": "2026-12-26",
@@ -155,12 +161,6 @@
       "note": "触屏多指用例改成等状态收敛再断言（并发跑时的偶发误报）",
       "noteEn": "Touch multi-finger test now waits for state convergence before asserting (fixes flaky parallel runs)",
       "internal": true
-    },
-    {
-      "version": "7.93.72",
-      "date": "2026-12-25",
-      "note": "访问量改成会自己涨的本地计数：从 7678 浏览 / 73 访客起步，每开一次首页 +1 浏览，隔天算一次新访客，久不来按时间补涨（单次封顶），数据存在浏览器里不清零",
-      "noteEn": "Visit counter now keeps growing on its own: starts at 7,678 views / 73 visitors, +1 view per home visit, a new visitor per new day, and time-based catch-up when you've been away"
     }
   ],
   "date": "2026-12-12"

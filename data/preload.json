@@ -1,5 +1,5 @@
 {
- "generated": "8.0.0",
+ "generated": "8.1.0",
  "modules": {
   "osu": {
    "files": [
@@ -170,7 +170,7 @@
     "js/vendor/marked.min.js",
     "js/vendor/purify.min.js"
    ],
-   "bytes": 415870
+   "bytes": 416462
   },
   "wiki": {
    "files": [
@@ -179,7 +179,7 @@
     "html/wiki/playersrc.txt",
     "html/wiki/wiki.html"
    ],
-   "bytes": 619344
+   "bytes": 619443
   },
   "about": {
    "files": [

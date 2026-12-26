@@ -549,6 +549,35 @@
                 document.body.appendChild(b);
             }
             navigator.serviceWorker.addEventListener('controllerchange', promptUpdate);
+            /* 安装到桌面：Chromium 触发 beforeinstallprompt 时给一个可关闭的小按钮 */
+            var deferredInstall = null;
+            function showInstall() {
+                if (!deferredInstall || document.getElementById('lzx-install')) return;
+                try { if (localStorage.getItem('lzx.pwa.install.dismissed') === '1') return; } catch (e) {}
+                var zh = !/^en/i.test(document.documentElement.lang || '');
+                var wrap = document.createElement('div');
+                wrap.id = 'lzx-install';
+                wrap.style.cssText = 'position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;display:flex;align-items:center;gap:6px;padding:6px 8px 6px 10px;border-radius:999px;border:1px solid var(--glass-border,#333);background:var(--log-bg,#0b0710);color:var(--text-main,#fff);font:600 11px/1 system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.3)';
+                var btn = document.createElement('button');
+                btn.type = 'button'; btn.id = 'lzx-install-btn';
+                btn.textContent = zh ? '安装到桌面' : 'Install app';
+                btn.style.cssText = 'background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:2px';
+                btn.onclick = function () {
+                    if (!deferredInstall) return;
+                    deferredInstall.prompt();
+                    if (deferredInstall.userChoice) deferredInstall.userChoice.then(function () { deferredInstall = null; wrap.remove(); });
+                };
+                var close = document.createElement('button');
+                close.type = 'button'; close.id = 'lzx-install-close';
+                close.setAttribute('aria-label', zh ? '不再提示安装' : 'Dismiss install prompt');
+                close.textContent = '×';
+                close.style.cssText = 'background:none;border:0;color:inherit;opacity:.6;font:inherit;cursor:pointer;padding:2px 4px';
+                close.onclick = function () { try { localStorage.setItem('lzx.pwa.install.dismissed', '1'); } catch (e) {} wrap.remove(); };
+                wrap.appendChild(btn); wrap.appendChild(close); document.body.appendChild(wrap);
+            }
+            window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferredInstall = e; showInstall(); });
+            window.addEventListener('appinstalled', function () { var w = document.getElementById('lzx-install'); if (w) w.remove(); deferredInstall = null; try { localStorage.setItem('lzx.pwa.install.dismissed', '1'); } catch (e) {} });
+            window.addEventListener('lzx-language-change', function () { var w = document.getElementById('lzx-install'); if (w) { w.remove(); showInstall(); } });
             navigator.serviceWorker.register('./sw.js').then(function (r) {
                 reg = r;
                 if (r.waiting && navigator.serviceWorker.controller) promptUpdate();
