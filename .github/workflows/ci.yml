@@ -18,7 +18,7 @@ concurrency:
 #
 # 每个 job 的固定开销都做成缓存命中即跳过：
 #   node_modules 按 package-lock 哈希缓存，命中就不跑 npm ci；
-#   pip 走 setup-python 的 pip 缓存，playwright 浏览器走 ~/.cache/ms-playwright。
+#   pip 走 ~/.cache/pip 的 actions/cache，playwright 浏览器走 ~/.cache/ms-playwright。
 jobs:
   static:
     runs-on: ubuntu-latest
@@ -44,7 +44,9 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 20, cache: npm }
       - uses: actions/setup-python@v5
-        with: { python-version: "3.12", cache: pip }
+        with: { python-version: "3.12" }
+      - uses: actions/cache@v4
+        with: { path: ~/.cache/pip, key: "pip-v1-${{ runner.os }}" }
       - uses: actions/cache@v4
         with:
           path: node_modules
@@ -67,7 +69,9 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 20, cache: npm }
       - uses: actions/setup-python@v5
-        with: { python-version: "3.12", cache: pip }
+        with: { python-version: "3.12" }
+      - uses: actions/cache@v4
+        with: { path: ~/.cache/pip, key: "pip-v1-${{ runner.os }}" }
       - uses: actions/cache@v4
         with:
           path: node_modules
@@ -98,7 +102,9 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 20, cache: npm }
       - uses: actions/setup-python@v5
-        with: { python-version: "3.12", cache: pip }
+        with: { python-version: "3.12" }
+      - uses: actions/cache@v4
+        with: { path: ~/.cache/pip, key: "pip-v1-${{ runner.os }}" }
       - uses: actions/cache@v4
         with:
           path: node_modules
