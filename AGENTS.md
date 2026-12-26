@@ -2,6 +2,7 @@
 
 > 本站 = 纯静态站（无后端、无打包器运行时）。改之前先读完这一页，能少踩 90% 的坑。
 > 版本号与更新记录只认 `version.json`（`changelog` 数组由 `tools/release.mjs` 写入）；`CHANGELOG.txt` 已删除。
+> **发版硬性约定**：任何用户可见改动完成后，必须跑 `npm run release -- --patch --note "中文说明" --noteEn "English note"`——同时升级版本号并写中英文更新日志；纯内部维护加 `--internal`。
 
 ## 1. 目录地图
 

@@ -1,6 +1,12 @@
 {
-  "version": "7.93.94",
+  "version": "7.93.95",
   "items": [
+    {
+      "version": "7.93.95",
+      "date": "2026-12-26",
+      "note": "主壳页补齐 CSP、Actions 升级到 v7 与 Node 22、新增 MIT LICENSE、统一主站文档",
+      "noteEn": "Add CSP to main shell pages, upgrade Actions to v7 and Node 22, add MIT LICENSE, unify primary-site docs"
+    },
     {
       "version": "7.93.94",
       "date": "2026-12-26",
@@ -12,12 +18,6 @@
       "date": "2026-12-26",
       "note": "新增四篇博客：博客首屏按需加载、CI 提速到 78 秒、预缓存瘦身、真实访问计数",
       "noteEn": "Four new posts: lazy blog boot, 78s CI, precache diet, real visit counter"
-    },
-    {
-      "version": "7.93.89",
-      "date": "2026-12-26",
-      "note": "博客首屏按需加载（LCP 1.79s→0.23s）、预缓存瘦身到 77 文件 / 1.06MB、canonical 统一到 loopzlx.github.io、控制台加「仅本会话保存登录」、统计可接真实端点",
-      "noteEn": "Blog first paint loads lazily (LCP 1.79s→0.23s), precache trimmed to 77 files / 1.06MB, canonical moved to loopzlx.github.io, session-only sign-in option, real stats endpoint support"
     }
   ]
 }

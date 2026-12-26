@@ -12,9 +12,9 @@
     "en": "Blueprint"
   },
   "update": {
-    "version": "7.93.94",
+    "version": "7.93.95",
     "date": "2026-12-26",
-    "note": "新增四篇博客：⌘K 拼音搜索与打分、osu 判定单测、SW 三档缓存与更新提示、工具页双语字典",
-    "noteEn": "Four new posts: cmdk pinyin search, osu judgement tests, SW caches, tool i18n dict"
+    "note": "主壳页补齐 CSP、Actions 升级到 v7 与 Node 22、新增 MIT LICENSE、统一主站文档",
+    "noteEn": "Add CSP to main shell pages, upgrade Actions to v7 and Node 22, add MIT LICENSE, unify primary-site docs"
   }
 }
