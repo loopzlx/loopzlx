@@ -14,7 +14,7 @@ concurrency:
 #   static     构建 + 一致性 / 体积预算 / 内链 / 双语
 #   a11y       无障碍审计
 #   perf       性能门禁
-#   regression 浏览器回归，按 durations.json 均衡切 4 片并行
+#   regression 浏览器回归，按 durations.json 均衡切 6 片并行
 #
 # 每个 job 的固定开销都做成缓存命中即跳过：
 #   node_modules 按 package-lock 哈希缓存，命中就不跑 npm ci；
@@ -92,10 +92,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6]
     env:
       SHARD_INDEX: ${{ matrix.shard }}
-      SHARD_TOTAL: 4
+      SHARD_TOTAL: 6
       TEST_JOBS: 3
     steps:
       - uses: actions/checkout@v4
@@ -116,5 +116,5 @@ jobs:
       - run: python3 -m pip install --disable-pip-version-check playwright pillow
       - run: python3 -m playwright install chromium
       - run: npm run build
-      - name: Regression suite (shard ${{ matrix.shard }}/4)
+      - name: Regression suite (shard ${{ matrix.shard }}/6)
         run: npm test
