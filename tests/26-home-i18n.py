@@ -75,7 +75,6 @@ async def main():
         # 分享链接 ?lang=zh 直接落到中文；全站 RSS 自动发现
         ctx2 = await b.new_context(viewport={"width": 1440, "height": 900})
         pg2 = await ctx2.new_page()
-        await pg2.add_init_script("try{localStorage.clear()}catch(e){}")
         await pg2.goto(BASE + "/load.html?lang=zh", wait_until="load")
         await pg2.wait_for_timeout(2200)
         lang_val = await pg2.evaluate("()=>document.documentElement.lang")

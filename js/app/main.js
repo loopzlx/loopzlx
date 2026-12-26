@@ -1629,9 +1629,12 @@
                 window.CyberAudioPlayer.init(addLog);
             }
 
-            /* 语言记忆：上次选的中文，刷新后仍然是中文 */
+            /* 语言记忆：上次选的中文，刷新后仍然是中文；分享链接 ?lang=zh|en 优先 */
             var savedLang = 'en';
-            try { savedLang = (localStorage.getItem('lzx.lang') === 'zh') ? 'zh' : 'en'; } catch (e) { savedLang = 'en'; }
+            try {
+                var qlang = new URLSearchParams(location.search).get('lang');
+                savedLang = (qlang === 'zh' || qlang === 'en') ? qlang : ((localStorage.getItem('lzx.lang') === 'zh') ? 'zh' : 'en');
+            } catch (e) { savedLang = 'en'; }
             document.documentElement.lang = (savedLang === 'zh') ? 'zh-CN' : 'en';
             if (savedLang === 'zh') {
                 document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.lang === 'zh'));
