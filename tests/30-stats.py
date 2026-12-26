@@ -133,7 +133,7 @@ async def main():
         await pg3.wait_for_timeout(2500)
         check("不请求不蒜子等第三方统计脚本", not any("busuanzi" in u for u in reqs), [u for u in reqs if "busuanzi" in u][:2])
         hits = [u.rsplit("/", 1)[-1] for u in reqs if "abacus.jasoncameron.dev" in u]
-        check("首访只打 pv + uv 两次计数（无多余请求）", sorted(hits) == ["pv", "uv"], hits)
+        check("首访只打 pageviews + visitors 两次计数（无多余请求）", sorted(hits) == ["pageviews", "visitors"], hits)
         await ctx3.close()
 
         await ctx.close()

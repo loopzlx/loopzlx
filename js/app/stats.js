@@ -62,6 +62,8 @@
     var API = document.querySelector('meta[name="lzx-stats-api"]');
     API = (API && API.content) || window.LZX_STATS_API || '';
     var COUNTER = 'https://abacus.jasoncameron.dev/hit/loopzlx-site/';
+    /* 计数器 key 至少 3 个字符，所以用 pageviews / visitors 而不是 pv / uv */
+    var KEYS = { pv: 'pageviews', uv: 'visitors' };
     var real = { pv: null, uv: null };
 
     function paintReal() {
@@ -71,13 +73,13 @@
         try { document.documentElement.setAttribute('data-lzx-stats', pv + '/' + uv); } catch (e) {}
         if (real.pv !== null) { st.pv = pv; st.uv = uv; save(st); }
     }
-    function bump(key) {
+    function bump(prop) {
         try {
-            fetch(COUNTER + key, { cache: 'no-store', mode: 'cors', keepalive: true })
+            fetch(COUNTER + KEYS[prop], { cache: 'no-store', mode: 'cors', keepalive: true })
                 .then(function (r) { return r.ok ? r.json() : null; })
                 .then(function (j) {
                     if (!j || typeof j.value !== 'number') return;
-                    real[key] = j.value;
+                    real[prop] = j.value;
                     paintReal();
                 })
                 .catch(function () {});

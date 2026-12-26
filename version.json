@@ -1,7 +1,14 @@
 {
-  "version": "7.93.90",
+  "version": "7.93.91",
   "siteUrl": "https://loopzlx.github.io/",
   "changelog": [
+    {
+      "version": "7.93.91",
+      "date": "2026-12-26",
+      "note": "访问量改用合法计数器键名（pageviews/visitors），真实计数生效",
+      "noteEn": "Use valid counter keys (pageviews/visitors) so real counting works",
+      "internal": true
+    },
     {
       "version": "7.93.90",
       "date": "2026-12-26",
