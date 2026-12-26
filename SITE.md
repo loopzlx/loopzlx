@@ -6,9 +6,9 @@
 
 纯静态 · 无后端 · 数据存 `localStorage` · PWA 可离线
 
-[![站点](https://img.shields.io/badge/%E4%B8%BB%E7%AB%99-loopzlx.vercel.app-00d4ff?style=flat-square)](https://loopzlx.vercel.app)
-[![镜像](https://img.shields.io/badge/%E9%95%9C%E5%83%8F-GitHub%20Pages-8a2be2?style=flat-square)](https://loopzlx.github.io/)
-[![版本](https://img.shields.io/badge/dynamic/json?style=flat-square&color=2ea043&label=version&url=https%3A%2F%2Floopzlx.vercel.app%2Fversion.json&query=%24.version)](version.json)
+[![主站](https://img.shields.io/badge/%E4%B8%BB%E7%AB%99-GitHub%20Pages-00d4ff?style=flat-square)](https://loopzlx.github.io/)
+[![镜像](https://img.shields.io/badge/%E9%95%9C%E5%83%8F-loopzlx.vercel.app-8a2be2?style=flat-square)](https://loopzlx.vercel.app)
+[![版本](https://img.shields.io/badge/dynamic/json?style=flat-square&color=2ea043&label=version&url=https%3A%2F%2Floopzlx.github.io%2Fversion.json&query=%24.version)](version.json)
 [![PWA](https://img.shields.io/badge/PWA-offline%20ready-ff69b4?style=flat-square)](#离线与低功耗)
 
 </div>
