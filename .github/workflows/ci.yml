@@ -37,7 +37,7 @@ jobs:
       - run: npm run build
       - uses: actions/cache@v4
         with: { path: ~/.cache/ms-playwright, key: "pw-v1-${{ runner.os }}" }
-      - run: python3 -m pip install playwright pillow && python3 -m playwright install --with-deps chromium
+      - run: python3 -m pip install playwright pillow && python3 -m playwright install chromium
       - name: Accessibility audit
         run: npm run check:a11y
 
@@ -52,7 +52,7 @@ jobs:
       - run: npm run build
       - uses: actions/cache@v4
         with: { path: ~/.cache/ms-playwright, key: "pw-v1-${{ runner.os }}" }
-      - run: python3 -m pip install playwright pillow && python3 -m playwright install --with-deps chromium
+      - run: python3 -m pip install playwright pillow && python3 -m playwright install chromium
       - name: Performance audit (LCP / CLS)
         run: npm run check:perf
 
@@ -75,6 +75,6 @@ jobs:
       - run: npm run build
       - uses: actions/cache@v4
         with: { path: ~/.cache/ms-playwright, key: "pw-v1-${{ runner.os }}" }
-      - run: python3 -m pip install playwright pillow && python3 -m playwright install --with-deps chromium
+      - run: python3 -m pip install playwright pillow && python3 -m playwright install chromium
       - name: Regression suite (shard ${{ matrix.shard }}/4)
         run: npm test
