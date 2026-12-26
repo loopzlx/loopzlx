@@ -9,10 +9,15 @@ permissions:
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
+
+# 三个 job 并行，不再在一个 job 里串行跑完。
+# 原先：build → a11y 44s → perf 17s → 回归 140s（其中 theme-matrix 独占 110s），整体约 4 分钟。
+# 现在：static 负责构建与静态体检；browser 跑无障碍与性能；regression 跑浏览器回归；
+#      三者的 Playwright 浏览器与 pip 包都走缓存，theme-matrix 内部也改成并行 + 等真实就绪信号。
 jobs:
-  test:
+  static:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -20,13 +25,71 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
-      - name: Install Python Playwright (for regression + a11y)
-        run: python3 -m pip install playwright pillow && python3 -m playwright install --with-deps chromium
       - name: Build + consistency / budgets / links / i18n
         run: npm run build
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-chromium-v1-${{ runner.os }}
+      - name: Cache pip wheels
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: pip-v1-${{ runner.os }}-playwright
+      - name: Install Python Playwright
+        run: |
+          python3 -m pip install playwright pillow
+          if ls -d ~/.cache/ms-playwright/chromium-* >/dev/null 2>&1; then
+            echo "browser cache hit"
+          else
+            python3 -m playwright install --with-deps chromium
+          fi
       - name: Accessibility audit
         run: npm run check:a11y
       - name: Performance audit (LCP / CLS)
         run: npm run check:perf
+
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-chromium-v1-${{ runner.os }}
+      - name: Cache pip wheels
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: pip-v1-${{ runner.os }}-playwright
+      - name: Install Python Playwright
+        run: |
+          python3 -m pip install playwright pillow
+          if ls -d ~/.cache/ms-playwright/chromium-* >/dev/null 2>&1; then
+            echo "browser cache hit"
+          else
+            python3 -m playwright install --with-deps chromium
+          fi
       - name: Regression suite
         run: npm test
