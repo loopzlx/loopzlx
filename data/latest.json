@@ -1,6 +1,12 @@
 {
-  "version": "8.1.1",
+  "version": "8.2.0",
   "items": [
+    {
+      "version": "8.2.0",
+      "date": "2026-12-26",
+      "note": "博客阅读量改用 abacus 按文章计数（修复 /api/views 404），站点访问量 gh 与 Vercel 分开统计",
+      "noteEn": "Blog views use abacus per slug (fix /api/views 404); site visits counted separately for GitHub Pages and Vercel"
+    },
     {
       "version": "8.1.1",
       "date": "2026-12-26",
@@ -12,12 +18,6 @@
       "date": "2026-12-26",
       "note": "全站 RSS 发现与页脚入口、?lang 分享链接、wiki 英文 hreflang、Vercel 安全与缓存头、uptime 缓存、博客 onerror 修复、PWA 安装提示",
       "noteEn": "Site-wide RSS discovery and footer link, ?lang share links, wiki English hreflang, Vercel security and cache headers, uptime cache, blog onerror fix, PWA install prompt"
-    },
-    {
-      "version": "8.0.0",
-      "date": "2026-12-26",
-      "note": "主壳 CSP 去 unsafe-inline、版本号改 semver 并归档日志、CI 复用构建产物、Pages 改 Actions 部署、wiki 源码外置懒加载、博客降 CLS、评论只读提示",
-      "noteEn": "Tighten main-shell CSP, semver with archived changelog, reuse CI build artifacts, deploy Pages via Actions, slim wiki, lower blog CLS, read-only comment hint"
     }
   ]
 }

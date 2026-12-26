@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:deferred v8.1.1 — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:deferred v8.2.0 — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/stats.js、js/app/ui/effects.js、js/app/preload.js、js/app/savecode.js */
 /* ==== js/app/stats.js ==== */
 /* 访问量：真实累计（免注册公共计数器）+ 本地模拟兜底，不写 cookie、不加载第三方统计脚本。
@@ -65,8 +65,11 @@
     var API = document.querySelector('meta[name="lzx-stats-api"]');
     API = (API && API.content) || window.LZX_STATS_API || '';
     var COUNTER = 'https://abacus.jasoncameron.dev/hit/loopzlx-site/';
-    /* 计数器 key 至少 3 个字符，所以用 pageviews / visitors 而不是 pv / uv */
-    var KEYS = { pv: 'pageviews', uv: 'visitors' };
+    /* 计数器 key 至少 3 个字符，所以用 pageviews / visitors 而不是 pv / uv。
+       GitHub Pages 与 Vercel 镜像分开统计：gh 继续用原 key 保留历史，Vercel 用自己的 key。 */
+    var KEYS = /(^|\.)vercel\.app$/i.test(location.hostname)
+        ? { pv: 'vercel-pageviews', uv: 'vercel-visitors' }
+        : { pv: 'pageviews', uv: 'visitors' };
     var real = { pv: null, uv: null };
 
     function paintReal() {

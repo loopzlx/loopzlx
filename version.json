@@ -1,7 +1,13 @@
 {
-  "version": "8.1.1",
+  "version": "8.2.0",
   "siteUrl": "https://loopzlx.github.io/",
   "changelog": [
+    {
+      "version": "8.2.0",
+      "date": "2026-12-26",
+      "note": "博客阅读量改用 abacus 按文章计数（修复 /api/views 404），站点访问量 gh 与 Vercel 分开统计",
+      "noteEn": "Blog views use abacus per slug (fix /api/views 404); site visits counted separately for GitHub Pages and Vercel"
+    },
     {
       "version": "8.1.1",
       "date": "2026-12-26",
@@ -154,12 +160,6 @@
       "date": "2026-12-25",
       "note": "手机端歌单面板适配：关闭键改成真按钮 + 字号钉死，系统字体放大不再把 ✕ 撑成一大块；面板改贴边 12px 圆角、高度随屏高；滚动条收细调暗；触屏点完播放条不再粘住紫色描边；320/360 窄屏隐藏切歌键，把宽度让给歌名",
       "noteEn": "Mobile playlist panel pass: the close control is a real button with a locked icon size, so system font boosting can no longer blow up the ✕; panel hugs the edges with a 12px radius and a screen-height-based size; slimmer, dimmer scrollbar; tapping the player bar no longer leaves a sticky purple outline on touch; on 320/360px screens the skip buttons step aside so the track title has room"
-    },
-    {
-      "version": "7.93.74",
-      "date": "2026-12-25",
-      "note": "仓库由 loopzlx/loopzlx 改名为 loopzlx/loopzlx.github.io，站点从 /loopzlx/ 搬到根域 https://loopzlx.github.io/；旧 /loopzlx/ 开头的链接会经 404 自动跳到新地址；Service Worker 不再接管 loopzlx-music 等同源项目页；站内仓库链接、巡检与发版脚本、repos 快照同步改名",
-      "noteEn": "Repo renamed to loopzlx/loopzlx.github.io, so the site now lives at the domain root https://loopzlx.github.io/; legacy /loopzlx/ URLs bounce through 404.html to the new paths; the service worker no longer intercepts sibling project sites such as loopzlx-music; repo links, uptime and release scripts, and the repos snapshot follow the new name"
     }
   ],
   "date": "2026-12-12"

@@ -28,25 +28,31 @@
         return I.lang === 'en' ? Math.round(diff / (365 * day)) + ' y ago' : Math.round(diff / (365 * day)) + ' 年前';
     }
     var VIEWS = {};
+    /* 阅读量：abacus 公共计数器（按文章 slug 分 key），不依赖自家 Vercel 接口；失败就不显示，不影响正文 */
+    var VIEW_BASE = 'https://abacus.jasoncameron.dev';
+    function viewNs() { return (CFG && CFG.views && CFG.views.namespace) || 'loopzlx-blog'; }
     function fillViews() {
         var els = [].slice.call(document.querySelectorAll('[data-views]'));
-        if (!els.length || !CFG.views || !CFG.views.proxy) return;
+        if (!els.length) return;
         var slugs = [], seen = {};
-        els.forEach(function (el) { var s = el.getAttribute('data-views'); if (!seen[s]) { seen[s] = 1; slugs.push(s); } });
-        fetch(CFG.views.proxy + '?slugs=' + encodeURIComponent(slugs.join(',')), { cache: 'no-store' })
-            .then(function (r) { if (!r.ok) throw 0; return r.json(); })
-            .then(function (data) {
-                Object.keys(data).forEach(function (k) { VIEWS[k] = data[k]; });
-                els.forEach(function (el) {
-                    var n = VIEWS[el.getAttribute('data-views')];
-                    if (typeof n === 'number' && n > 0) el.textContent = '· ' + (I.lang === 'en' ? n + ' views' : n + ' 次阅读');
-                });
-            }).catch(function () {});
+        els.forEach(function (el) { var s = el.getAttribute('data-views'); if (s && !seen[s]) { seen[s] = 1; slugs.push(s); } });
+        slugs.forEach(function (slug) {
+            fetch(VIEW_BASE + '/get/' + viewNs() + '/' + encodeURIComponent(slug), { cache: 'no-store' })
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .then(function (j) {
+                    if (!j || typeof j.value !== 'number' || j.value <= 0) return;
+                    VIEWS[slug] = j.value;
+                    els.forEach(function (el) {
+                        if (el.getAttribute('data-views') !== slug) return;
+                        el.textContent = '· ' + (I.lang === 'en' ? j.value + ' views' : j.value + ' 次阅读');
+                    });
+                }).catch(function () {});
+        });
     }
     function hitView(slug) {
-        if (!CFG.views || !CFG.views.proxy) return;
+        if (!slug || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return;   /* 本地预览不污染真实计数 */
         try { if (sessionStorage.getItem('lzx.blog.seen.' + slug)) return; sessionStorage.setItem('lzx.blog.seen.' + slug, '1'); } catch (e) {}
-        fetch(CFG.views.proxy, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ slug: slug }) }).catch(function () {});
+        fetch(VIEW_BASE + '/hit/' + viewNs() + '/' + encodeURIComponent(slug), { cache: 'no-store', keepalive: true }).catch(function () {});
     }
     function getFav() { try { return JSON.parse(localStorage.getItem(FAV) || '[]'); } catch (e) { return []; } }
     function jget(k) { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } }

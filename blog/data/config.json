@@ -19,7 +19,8 @@
   "author": "loopzlx",
   "repo": "loopzlx/loopzlx.github.io",
   "views": {
-    "proxy": "https://loopzlx-oauth.vercel.app/api/views",
+    "provider": "abacus",
+    "namespace": "loopzlx-blog",
     "origin": "https://loopzlx.github.io"
   },
   "site": "https://loopzlx.github.io/"
