@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>把节奏游戏做成可回归的：17 个 node 单测和它们守住的窗口 · LOOPZLX Blog</title>
+<meta name="description" content="判定窗口、Hyperdash 阈值、面条尾的早断与晚放、音频时钟掉了之后的墙钟兜底——这些全部不靠手感验证，靠 assert。">
+<link rel="canonical" href="https://loopzlx.github.io/blog/p/osu-judgement-as-unit-tests.html">
+<link rel="alternate" type="application/rss+xml" title="LOOPZLX Blog" href="../feed.xml">
+<link rel="icon" href="../../assets/avatar.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LOOPZLX">
+<meta property="og:title" content="把节奏游戏做成可回归的：17 个 node 单测和它们守住的窗口">
+<meta property="og:description" content="判定窗口、Hyperdash 阈值、面条尾的早断与晚放、音频时钟掉了之后的墙钟兜底——这些全部不靠手感验证，靠 assert。">
+<meta property="og:url" content="https://loopzlx.github.io/blog/p/osu-judgement-as-unit-tests.html">
+<meta property="og:image" content="https://loopzlx.github.io/blog/og/osu-judgement-as-unit-tests.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="article:published_time" content="2026-12-26">
+<meta property="article:modified_time" content="2026-12-26">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="把节奏游戏做成可回归的：17 个 node 单测和它们守住的窗口">
+<meta name="twitter:description" content="判定窗口、Hyperdash 阈值、面条尾的早断与晚放、音频时钟掉了之后的墙钟兜底——这些全部不靠手感验证，靠 assert。">
+<meta name="twitter:image" content="https://loopzlx.github.io/blog/og/osu-judgement-as-unit-tests.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"把节奏游戏做成可回归的：17 个 node 单测和它们守住的窗口","description":"判定窗口、Hyperdash 阈值、面条尾的早断与晚放、音频时钟掉了之后的墙钟兜底——这些全部不靠手感验证，靠 assert。","datePublished":"2026-12-26","dateModified":"2026-12-26","inLanguage":"zh-CN","image":"https://loopzlx.github.io/blog/og/osu-judgement-as-unit-tests.png","url":"https://loopzlx.github.io/blog/p/osu-judgement-as-unit-tests.html","mainEntityOfPage":"https://loopzlx.github.io/blog/p/osu-judgement-as-unit-tests.html","author":{"@type":"Person","name":"LOOPZLX","url":"https://loopzlx.github.io/"},"keywords":"osu!, 测试, 游戏逻辑","articleSection":"开发","relatedLink":["https://loopzlx.github.io/blog/p/precache-diet-199-to-77.html","https://loopzlx.github.io/blog/p/cmdk-pinyin-and-scoring.html"]}</script>
+<script src="../../js/blog/blog-theme-init.js"></script>
+<link rel="stylesheet" href="../../css/fonts.css">
+<link rel="stylesheet" href="../../css/style.css">
+<link rel="stylesheet" href="../../css/icons.css">
+<link rel="stylesheet" href="../../css/blog.css">
+<link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body class="bl-static">
+<div class="bl-progress" id="bl-read" aria-hidden="true"></div>
+<header class="bl-top">
+  <a class="bl-brand" href="../">LOOPZLX<b>/</b>BLOG</a>
+  <nav class="bl-nav" aria-label="Blog"><a href="../">文章</a><a href="../feed.xml">RSS</a></nav>
+  <div class="bl-tools">
+    <a class="bl-btn" href="../#/post/osu-judgement-as-unit-tests"><i class="fas fa-book" aria-hidden="true"></i> 阅读器</a>
+    <a class="bl-btn" href="../../load.html">← 主页</a>
+  </div>
+</header>
+<main class="bl-main">
+  <div class="bl-layout bl-layout-post">
+    <article class="bl-article">
+      <a class="bl-link" href="../">← 全部文章</a>
+      <header class="bl-ahead">
+        <div class="bl-chips"><span class="bl-chip bl-chip-cat">开发</span><span class="bl-chip">#osu!</span><span class="bl-chip">#测试</span><span class="bl-chip">#游戏逻辑</span></div>
+        <h1>把节奏游戏做成可回归的：17 个 node 单测和它们守住的窗口</h1>
+        <div class="bl-meta"><time datetime="2026-12-26">2026-12-26</time><span>· 3 分钟</span><span>· zh-CN</span></div>
+      </header>
+      <div class="bl-md"><h2 id="为什么这个项目敢写单元测试">为什么这个项目敢写单元测试</h2>
+<p>浏览器里跑的游戏，最容易的验证方式就是&quot;我玩一把，感觉对&quot;。问题是<strong>感觉对不了几轮</strong>：改一次判定，四模式里总有一个悄悄坏掉；改一次时钟，长曲末尾开始偏。</p>
+<p>但 osu! 复刻有一个天然优势：<strong>判定是纯函数</strong>。给定时间、坐标、输入，结果唯一确定，没有随机、没有网络、没有渲染。这类逻辑完全可以像工具函数一样测——于是 <code>tests/unit/</code> 下现在有 17 个 osu 用例、3 个 Celeste 用例，全部是 node 直接跑，不开浏览器：</p>
+<div class="bl-code"><div class="bl-code-bar"><span>text</span><button type="button" class="bl-copy">COPY</button></div><pre><code>node tests/unit/osu-accuracy-modes.js     ✓
+node tests/unit/osu-clock-fallback.js     ✓
+</code></pre></div>
+<p><code>tests/run.sh</code> 在起服务器之前先跑这一批，任何一个挂都直接让流水线红。它们总共不到两秒。</p>
+<h2 id="模式不同-权重就不同-一个容易被抄错的地方">模式不同，权重就不同：一个容易被抄错的地方</h2>
+<p>准确率看起来是&quot;命中率&quot;，其实四个模式各有一套权重：</p>
+<ul>
+<li><strong>std</strong>：<code>(300×300 + 100×100 + 50×50) / (300 × 总数)</code></li>
+<li><strong>taiko</strong>：全部按 300 制（GREAT=300，OK=100，MEH=50）</li>
+<li><strong>catch</strong>：fruit 300、其他映射到低权重</li>
+<li><strong>mania</strong>：320 制（PERFECT=320，GREAT=300，GOOD=200，OK=100，MEH=50）</li>
+</ul>
+<p>这四个公式写在同一个 <code>acc()</code> 里，靠 <code>S.mode</code> 分支。分支最容易出的错是&quot;把 taiko 当 std 算&quot;——界面不会报错，只是数字偏了一点，玩的人不一定看得出来。</p>
+<p>所以测试直接钉死数值：</p>
+<div class="bl-code"><div class="bl-code-bar"><span>js</span><button type="button" class="bl-copy">COPY</button></div><pre><code>check(&#39;taiko&#39;, { GREAT: 1, OK: 1, MEH: 1, MISS: 1 }, 4, 37.5, &#39;Taiko 300/100/50/miss&#39;);
+check(&#39;std&#39;,   { GREAT: 3, OK: 1, MEH: 1, MISS: 1 }, 6, 58.333333333333336, &#39;standard weights&#39;);
+check(&#39;mania&#39;, { PERFECT: 1, GREAT: 1, GOOD: 1, OK: 1, MEH: 1, MISS: 1 }, 6, 50.520833333333336, &#39;mania 320 scale&#39;);
+</code></pre></div>
+<p>用 <code>assert.ok(Math.abs(actual - expected) &lt; 1e-9)</code> 而不是 <code>===</code>：浮点求和顺序不同会差最后一位，1e-9 足够严、又不会因为重排而假红。</p>
+<p>段位（rank）同理，是&quot;模拟规则&quot;而不是官方算法，那就更该锁住：</p>
+<div class="bl-code"><div class="bl-code-bar"><span>js</span><button type="button" class="bl-copy">COPY</button></div><pre><code>assert.equal(rank(&#39;std&#39;, 100, { GREAT: 99, MISS: 1 }, 100), &#39;S&#39;);    // 满 ACC 但有一个 miss，不能给 SS
+assert.equal(rank(&#39;catch&#39;, 100, { GREAT: 99, BREAK: 1 }, 100), &#39;S&#39;); // break 也算断连
+assert.equal(rank(&#39;mania&#39;, 100, { PERFECT: 100 }, 100, true), &#39;F&#39;);  // 游戏失败永远是 F
+</code></pre></div>
+<h2 id="hyperdash-阈值在帧中间被跨过怎么办">Hyperdash：阈值在帧中间被跨过怎么办</h2>
+<p>catch 模式的接盘速度只有两个值：<code>BASE_SPEED = 1.55</code>、<code>HYPERDASH_SPEED = 2.65</code>，触发条件是&quot;朝目标方向按键，且水平距离超过 <code>HYPERDASH_DISTANCE = 0.34</code>&quot;。</p>
+<p>一帧 16ms 里，接盘可能先按 1.55 走一段、跨过 0.34 之后再按 2.65 走剩下的。直接按整帧套一个速度，会让位置偏——高 BPM 图上就是&quot;明明接住了判 miss&quot;。</p>
+<p>实现里把这一帧拆成两段：</p>
+<div class="bl-code"><div class="bl-code-bar"><span>js</span><button type="button" class="bl-copy">COPY</button></div><pre><code>const dashTime = aligned &amp;&amp; distance &gt; HYPERDASH_DISTANCE
+  ? Math.min(dt, (distance - HYPERDASH_DISTANCE) / HYPERDASH_SPEED) : 0;
+const baseTime = dt - dashTime;
+S.plateX += dir * (HYPERDASH_SPEED * dashTime + BASE_SPEED * baseTime);
+</code></pre></div>
+<p>测试验证的是这个行为本身，不是某个具体坐标：</p>
+<div class="bl-code"><div class="bl-code-bar"><span>js</span><button type="button" class="bl-copy">COPY</button></div><pre><code>OSU.S.notes = [{ time: .35, x: .9, type: &#39;fruit&#39;, judged: false }];
+M.press(1); M.tick(.1);
+assert(M.isHyperdash(), &#39;moving toward far fruit should trigger dash&#39;);
+assert(OSU.S.plateX &gt; .5 + 1.55 * .1, &#39;dash speed should exceed base speed&#39;);  // 只要求&quot;比基础速度走得远&quot;
+</code></pre></div>
+<p>断言写成&quot;大于基础速度走的距离&quot;而不是&quot;等于 0.265&quot;，是因为阈值切分点在帧内、精确值依赖 <code>distance</code> 的取整，钉死数值会让每次微调常量都假红。<strong>测行为，不测常量副本</strong>——常量本身已经有名字了。</p>
+<p>同一份用例还覆盖了三个反例：松手后立刻不算冲刺、按反方向不算冲刺、近距离目标不冲刺。这四个断言合起来，才叫&quot;Hyperdash 是对的&quot;。</p>
+<h2 id="面条尾-早断罚-晚放不罚">面条尾：早断罚、晚放不罚</h2>
+<p>mania 的长条（hold）有三段判定：头部、按住、尾部。尾部最难：</p>
+<ul>
+<li>在尾判窗口<strong>之前</strong>松开 → 断连，判 miss；</li>
+<li>在尾部 PERFECT 窗口内松开 → PERFECT，并记录偏移；</li>
+<li>在更宽的窗口内松开 → 按普通判定给 GOOD 之类；</li>
+<li><strong>超过尾判时间还没松</strong> → 永远不罚，按 PERFECT 收尾并把偏移夹到 0。</li>
+</ul>
+<p>最后一条是真实 osu! 的行为，也是最容易被写成 bug 的地方（&quot;你没松手所以算 miss&quot;听起来很合理，但会让长按流玩家全崩）。</p>
+<p>测试把四种情况逐一走一遍：</p>
+<div class="bl-code"><div class="bl-code-bar"><span>js</span><button type="button" class="bl-copy">COPY</button></div><pre><code>M.press(0, 1); M.release(0, 1.65);
+assert(events.some(e =&gt; e[0] === &#39;miss&#39; &amp;&amp; e[1] === true), &#39;release before tail timing window must break&#39;);
+assert(!events.some(e =&gt; e[0] === &#39;hit&#39; &amp;&amp; e[1] === &#39;PERFECT&#39;), &#39;early release must not award perfect tail&#39;);
+
+M.press(3, 1); M.release(3, 2.11);   // 尾判时间 2.0，晚了 110ms
+assert(events.some(e =&gt; e[0] === &#39;hit&#39; &amp;&amp; e[1] === &#39;PERFECT&#39;), &#39;late release past tail is never penalized&#39;);
+assert(events.some(e =&gt; e[0] === &#39;offset&#39; &amp;&amp; Math.abs(e[1]) &lt; 0.1), &#39;late tail offset clamps to zero&#39;);
+</code></pre></div>
+<p>这里用 <code>events</code> 数组当&quot;事件总线&quot;：被测模块调 <code>addHit</code> / <code>addMiss</code> / <code>recordHit</code> 就往数组里塞一条。好处是断言能看&quot;发生了什么&quot;，而不是&quot;最终状态是什么&quot;——判定错误经常表现为&quot;结果对了但过程错了&quot;（比如先 miss 再补一个 hit 把判定改回来）。</p>
+<h2 id="时钟-音频时钟是会死的">时钟：音频时钟是会死的</h2>
+<p>这是整个项目最难的一块。歌曲时间有两个来源：</p>
+<ol>
+<li><strong>audio clock</strong>：<code>audio.currentTime</code>，唯一权威；</li>
+<li><strong>wall clock 兜底</strong>：当音频还没就绪、被浏览器挂起、或者 webview 拿不到 <code>currentTime</code> 时，用 <code>performance.now()</code> 推算。</li>
+</ol>
+<p>兜底时钟有两个致命细节，都被单测钉住了：</p>
+<p><strong>一、同一帧里读多次不能累加。</strong></p>
+<div class="bl-code"><div class="bl-code-bar"><span>js</span><button type="button" class="bl-copy">COPY</button></div><pre><code>perf += 100;
+const first = G.songTime();     // 2.1
+const second = G.songTime();    // 还是 2.1
+assert.strictEqual(first, second, &#39;multiple reads in same frame must not accumulate elapsed time&#39;);
+</code></pre></div>
+<p>如果 <code>songTime()</code> 每次调用都 <code>songTime += now - last</code> 并更新 <code>last</code>，那么渲染循环里调三次，时间就走三倍——表现为歌曲&quot;越跑越快&quot;，而且只在掉帧时明显。修法是<strong>锚点式</strong>：记录 <code>wallClockAnchor</code> 与 <code>wallSongAnchor</code>，每次都用 <code>anchor + (now - wallClockAnchor)</code> 重算，不累加。</p>
+<p><strong>二、暂停恢复要重新锚定，而且不能把倒计时算进去。</strong></p>
+<div class="bl-code"><div class="bl-code-bar"><span>js</span><button type="button" class="bl-copy">COPY</button></div><pre><code>OSU.S.wallClockAnchor = perf; OSU.S.wallSongAnchor = 2.6;
+perf += 3000;                 // 暂停 3 秒（含 3-2-1 倒计时）
+OSU.S.wallClockAnchor = perf; OSU.S.wallSongAnchor = OSU.S.songTime;
+perf += 50;
+assert(Math.abs(G.songTime() - 2.65) &lt; 1e-9, &#39;resume re-anchor excludes pause countdown&#39;);
+</code></pre></div>
+<p>如果不重新锚定，恢复后歌曲时间会瞬间跳 3 秒，谱面直接错位。这条断言的价值在于它<strong>写出了一条隐含契约</strong>：恢复时必须重置锚点。没有它，这个 bug 只会在&quot;暂停一次再继续&quot;时出现，靠手感很难定位。</p>
+<h2 id="这套测试的边界">这套测试的边界</h2>
+<p>诚实地说，它不验证手感：AR/OD 换算是否与官方一致、滑条跟随是否顺手、掉帧时判定是否宽容，这些靠单测测不出来，只能靠回放对比和真机试玩。</p>
+<p>它验证的是另一类东西——<strong>&quot;这条规则在被修改时不会悄悄变&quot;</strong>。17 个文件、每个几十行、总耗时 1.5 秒，换来的是：改 <code>acc()</code> 的分支、调 Hyperdash 常量、动尾判窗口、碰时钟锚点，这四类改动一定会在 CI 里留下痕迹。</p>
+<p>对个人项目来说，这是性价比最高的测试形态：不追覆盖率，只钉&quot;我最可能改坏、且改坏后不容易发现&quot;的那几个点。</p>
+</div>
+      <section class="bl-series"><h2>系列 · 建站实录<small>14 篇 · 按时间顺序</small></h2><ol><li><a href="hello-loopzlx.html"><b>01</b><span>你好，LOOPZLX Blog</span></a></li><li><a href="swiss-theme-notes.html"><b>02</b><span>Swiss theme notes</span></a></li><li><a href="static-site-deploy-notes.html"><b>03</b><span>纯静态站上线实录：从 zip 到两套域名</span></a></li><li><a href="github-issues-comments.html"><b>04</b><span>评论系统：用 GitHub Issues 当数据库</span></a></li><li><a href="theme-fouc.html"><b>05</b><span>主题切换的首屏闪烁，是怎么被我治好的</span></a></li><li><a href="infinite-photo-wall.html"><b>06</b><span>照片墙：一面拖不到头的墙</span></a></li><li><a href="blog-lcp-byte-diet.html"><b>07</b><span>博客首屏：把 276KB 的串行脚本拆成按需加载</span></a></li><li><a href="ci-four-minutes-to-ninety.html"><b>08</b><span>CI 从 4 分钟压到 78 秒：一个个人站的流水线改造</span></a></li><li><a href="precache-diet-199-to-77.html"><b>09</b><span>预缓存瘦身：199 个文件到 77 个</span></a></li><li><a href="visit-counter-without-cookies.html"><b>10</b><span>页脚那两个数字，是怎么变真的</span></a></li><li><a href="cmdk-pinyin-and-scoring.html"><b>11</b><span>⌘K 面板：让「wlbs」也能搜到「维基百科·冲刺」</span></a></li><li class="is-cur"><a href="osu-judgement-as-unit-tests.html"><b>12</b><span>把节奏游戏做成可回归的：17 个 node 单测和它们守住的窗口</span></a></li><li><a href="sw-three-caches-and-update-prompt.html"><b>13</b><span>Service Worker 的三个缓存和一个「有新版本」按钮</span></a></li><li><a href="tool-i18n-dict-not-keys.html"><b>14</b><span>双语不是翻译：一张 511 条的对照表和它的体检脚本</span></a></li></ol></section>
+      <section class="bl-rel"><h2>相关文章</h2><div class="bl-pn"><a href="github-issues-comments.html"><small>开发 · 2026-12-04</small><span>评论系统：用 GitHub Issues 当数据库</span></a></div></section>
+      <p class="bl-static-note">这是文章的静态全文页；<a href="../#/post/osu-judgement-as-unit-tests">在阅读器里打开</a>可以看目录跳转、评论和阅读进度。</p>
+      <nav class="bl-pn" aria-label="上一篇 / 下一篇"><a href="precache-diet-199-to-77.html"><small>← 上一篇</small><span>预缓存瘦身：199 个文件到 77 个</span></a><a class="is-next" href="cmdk-pinyin-and-scoring.html"><small>下一篇 →</small><span>⌘K 面板：让「wlbs」也能搜到「维基百科·冲刺」</span></a></nav>
+    </article>
+    <aside class="bl-side bl-toc-wrap"><details class="bl-toc" open><summary>目录</summary><ul><li class="l2"><a href="#为什么这个项目敢写单元测试">为什么这个项目敢写单元测试</a></li><li class="l2"><a href="#模式不同-权重就不同-一个容易被抄错的地方">模式不同，权重就不同：一个容易被抄错的地方</a></li><li class="l2"><a href="#hyperdash-阈值在帧中间被跨过怎么办">Hyperdash：阈值在帧中间被跨过怎么办</a></li><li class="l2"><a href="#面条尾-早断罚-晚放不罚">面条尾：早断罚、晚放不罚</a></li><li class="l2"><a href="#时钟-音频时钟是会死的">时钟：音频时钟是会死的</a></li><li class="l2"><a href="#这套测试的边界">这套测试的边界</a></li></ul></details></aside>
+  </div>
+</main>
+<footer class="bl-foot"><span>© LOOPZLX</span><span>静态站 · 评论由 GitHub Issues 提供</span><a href="#">回到顶部 ↑</a></footer>
+<script src="../../js/app/ui/achievements.js"></script>
+<script src="../../js/blog/blog-track.js"></script>
+<script>
+/* 手机上目录本来就只占版面，先收起，点了再展开 */
+if (window.innerWidth < 900) { var dt = document.querySelector('.bl-toc'); if (dt) dt.open = false; }
+
+/* 阅读进度条 + 目录当前章节高亮（都只读滚动位置，不监听滚动事件里的布局） */
+(function () {
+  var bar = document.getElementById('bl-read');
+  var heads = [].slice.call(document.querySelectorAll('.bl-md h2[id], .bl-md h3[id]'));
+  var links = {};
+  document.querySelectorAll('.bl-toc a[href^="#"]').forEach(function (a) { links[a.getAttribute('href').slice(1)] = a; });
+  function paint() {
+    var doc = document.documentElement;
+    var max = doc.scrollHeight - window.innerHeight;
+    var y = window.scrollY || doc.scrollTop || 0;
+    if (bar) bar.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, y / max) : 0) + ')';
+    var cur = null;
+    for (var i = 0; i < heads.length; i++) if (heads[i].getBoundingClientRect().top < 120) cur = heads[i].id;
+    for (var k in links) links[k].classList.toggle('is-on', k === cur);
+  }
+  var raf = 0;
+  window.addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; paint(); }); }, { passive: true });
+  window.addEventListener('resize', paint);
+  paint();
+})();
+/* ← → 切上下篇，和目录/阅读进度互不干扰 */
+document.addEventListener('keydown', function (e) {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  var t = e.target;
+  if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/i.test(t.tagName))) return;
+  var sel = e.key === 'ArrowLeft' ? 'nav.bl-pn a:not(.is-next)' : e.key === 'ArrowRight' ? 'nav.bl-pn a.is-next' : '';
+  if (!sel) return;
+  var a = document.querySelector(sel);
+  if (a && a.getAttribute('href')) { e.preventDefault(); location.href = a.getAttribute('href'); }
+});
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('.bl-copy'); if (!b) return;
+  var code = b.closest('.bl-code').querySelector('code'); if (!code) return;
+  navigator.clipboard.writeText(code.textContent).then(function () {
+    b.textContent = 'COPIED'; setTimeout(function () { b.textContent = 'COPY'; }, 1200);
+  });
+});
+</script>
+</body>
+</html>

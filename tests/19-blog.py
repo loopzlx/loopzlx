@@ -54,12 +54,16 @@ async def main():
         await pg.goto(BASE); await pg.wait_for_selector(".bl-card")
         ok(await pg.locator(".bl-card").count() == want_cards, f"列表首页 {want_cards} 张卡片（共 {len(posts)} 篇 / 每页 {per}）")
         ok(await pg.evaluate("()=>{const f=document.querySelector('.bl-feature h2');return !!f && /你好/.test(f.textContent) && document.querySelectorAll('.bl-pin').length>=1}"), "置顶排在最前")
+        def expect(pred):
+            return min(sum(1 for p in posts if pred(p)), per)   # 筛选态没有置顶大图卡，卡片数 = min(命中数, 每页)
+        n_dev = expect(lambda p: p.get("category") == "开发")
+        n_theme = expect(lambda p: "Theme" in (p.get("tags") or []))
         await pg.fill("#bl-q", "typographic"); await pg.press("#bl-q", "Enter"); await pg.wait_for_timeout(300)
         ok(await pg.locator(".bl-card").count() == 1, "搜索 typographic → 1 篇")
         await pg.goto(BASE + "#/cat/" + "开发"); await pg.wait_for_timeout(300)
-        ok(await pg.locator(".bl-card").count() == 1, "分类筛选")
+        ok(await pg.locator(".bl-card").count() == n_dev, f"分类筛选（开发 {n_dev} 篇）")
         await pg.goto(BASE + "#/tag/Theme"); await pg.wait_for_timeout(300)
-        ok(await pg.locator(".bl-card").count() == 1, "标签筛选")
+        ok(await pg.locator(".bl-card").count() == n_theme, f"标签筛选（Theme {n_theme} 篇）")
         await pg.goto(BASE + "#/search/zzzz-none"); await pg.wait_for_timeout(300)
         ok(await pg.locator(".bl-state").count() == 1, "无结果空状态")
 
@@ -122,7 +126,12 @@ async def main():
         # —— 错误态
         # 限流但本会话刚成功加载过：走 sessionStorage 缓存兜底，评论仍显示
         await pg.click("#bl-cm-out"); state["mode"] = "rate"
-        await pg.goto(BASE + "#/post/hello-loopzlx"); await pg.goto(BASE + "#/post/github-issues-comments"); await pg.wait_for_timeout(800)
+        await pg.goto(BASE + "#/post/hello-loopzlx"); await pg.goto(BASE + "#/post/github-issues-comments")
+        # 兜底渲染依赖上一次成功加载写入的会话缓存，慢机器上 800ms 不一定够：轮询到条件成立再断言
+        try:
+            await pg.wait_for_function("()=>document.querySelectorAll('.bl-c').length>=2 && Object.keys(sessionStorage).some(k=>k.indexOf('lzx.gh.cache:')===0)", timeout=5000)
+        except Exception:
+            pass
         ok(await pg.locator(".bl-c").count() >= 2 and await pg.evaluate("()=>Object.keys(sessionStorage).some(k=>k.indexOf('lzx.gh.cache:')===0)"), "限流时用上次缓存兜底")
         # 没有缓存可兜时（清掉持久缓存并整页刷新，内存缓存也归零），才显示频率限制提示
         await pg.evaluate("()=>sessionStorage.clear()")

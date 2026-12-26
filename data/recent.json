@@ -12,9 +12,9 @@
     "en": "Blueprint"
   },
   "update": {
-    "version": "7.93.92",
+    "version": "7.93.94",
     "date": "2026-12-26",
-    "note": "新增四篇博客：博客首屏按需加载、CI 提速到 78 秒、预缓存瘦身、真实访问计数",
-    "noteEn": "Four new posts: lazy blog boot, 78s CI, precache diet, real visit counter"
+    "note": "新增四篇博客：⌘K 拼音搜索与打分、osu 判定单测、SW 三档缓存与更新提示、工具页双语字典",
+    "noteEn": "Four new posts: cmdk pinyin search, osu judgement tests, SW caches, tool i18n dict"
   }
 }

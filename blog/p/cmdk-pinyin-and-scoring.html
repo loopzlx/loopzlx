@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>⌘K 面板：让「wlbs」也能搜到「维基百科·冲刺」 · LOOPZLX Blog</title>
+<meta name="description" content="63 条索引、七级打分、拼音首字母与全拼两条通路，以及为什么每敲一个键重建 innerHTML 会让手机卡一百多毫秒。">
+<link rel="canonical" href="https://loopzlx.github.io/blog/p/cmdk-pinyin-and-scoring.html">
+<link rel="alternate" type="application/rss+xml" title="LOOPZLX Blog" href="../feed.xml">
+<link rel="icon" href="../../assets/avatar.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LOOPZLX">
+<meta property="og:title" content="⌘K 面板：让「wlbs」也能搜到「维基百科·冲刺」">
+<meta property="og:description" content="63 条索引、七级打分、拼音首字母与全拼两条通路，以及为什么每敲一个键重建 innerHTML 会让手机卡一百多毫秒。">
+<meta property="og:url" content="https://loopzlx.github.io/blog/p/cmdk-pinyin-and-scoring.html">
+<meta property="og:image" content="https://loopzlx.github.io/blog/og/cmdk-pinyin-and-scoring.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="article:published_time" content="2026-12-26">
+<meta property="article:modified_time" content="2026-12-26">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="⌘K 面板：让「wlbs」也能搜到「维基百科·冲刺」">
+<meta name="twitter:description" content="63 条索引、七级打分、拼音首字母与全拼两条通路，以及为什么每敲一个键重建 innerHTML 会让手机卡一百多毫秒。">
+<meta name="twitter:image" content="https://loopzlx.github.io/blog/og/cmdk-pinyin-and-scoring.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"⌘K 面板：让「wlbs」也能搜到「维基百科·冲刺」","description":"63 条索引、七级打分、拼音首字母与全拼两条通路，以及为什么每敲一个键重建 innerHTML 会让手机卡一百多毫秒。","datePublished":"2026-12-26","dateModified":"2026-12-26","inLanguage":"zh-CN","image":"https://loopzlx.github.io/blog/og/cmdk-pinyin-and-scoring.png","url":"https://loopzlx.github.io/blog/p/cmdk-pinyin-and-scoring.html","mainEntityOfPage":"https://loopzlx.github.io/blog/p/cmdk-pinyin-and-scoring.html","author":{"@type":"Person","name":"LOOPZLX","url":"https://loopzlx.github.io/"},"keywords":"搜索, 拼音, 交互","articleSection":"前端","relatedLink":["https://loopzlx.github.io/blog/p/osu-judgement-as-unit-tests.html","https://loopzlx.github.io/blog/p/ci-four-minutes-to-ninety.html"]}</script>
+<script src="../../js/blog/blog-theme-init.js"></script>
+<link rel="stylesheet" href="../../css/fonts.css">
+<link rel="stylesheet" href="../../css/style.css">
+<link rel="stylesheet" href="../../css/icons.css">
+<link rel="stylesheet" href="../../css/blog.css">
+<link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body class="bl-static">
+<div class="bl-progress" id="bl-read" aria-hidden="true"></div>
+<header class="bl-top">
+  <a class="bl-brand" href="../">LOOPZLX<b>/</b>BLOG</a>
+  <nav class="bl-nav" aria-label="Blog"><a href="../">文章</a><a href="../feed.xml">RSS</a></nav>
+  <div class="bl-tools">
+    <a class="bl-btn" href="../#/post/cmdk-pinyin-and-scoring"><i class="fas fa-book" aria-hidden="true"></i> 阅读器</a>
+    <a class="bl-btn" href="../../load.html">← 主页</a>
+  </div>
+</header>
+<main class="bl-main">
+  <div class="bl-layout bl-layout-post">
+    <article class="bl-article">
+      <a class="bl-link" href="../">← 全部文章</a>
+      <header class="bl-ahead">
+        <div class="bl-chips"><span class="bl-chip bl-chip-cat">前端</span><span class="bl-chip">#搜索</span><span class="bl-chip">#拼音</span><span class="bl-chip">#交互</span></div>
+        <h1>⌘K 面板：让「wlbs」也能搜到「维基百科·冲刺」</h1>
+        <div class="bl-meta"><time datetime="2026-12-26">2026-12-26</time><span>· 3 分钟</span><span>· zh-CN</span></div>
+      </header>
+      <div class="bl-md"><h2 id="一个搜索框要解决的三种输入">一个搜索框要解决的三种输入</h2>
+<p>这个站的 ⌘K（手机上从菜单进）要同时吃下三类输入：</p>
+<ul>
+<li><strong>英文</strong>：<code>dash</code>、<code>ascii</code>、<code>jwt</code></li>
+<li><strong>中文</strong>：<code>冲刺</code>、<code>字符</code>、<code>许可证</code></li>
+<li><strong>中文但不是中文</strong>：<code>wlbs</code>（为了输&quot;维基百科&quot;只按四个键）、<code>cikeyinqing</code></li>
+</ul>
+<p>第三种最容易被忽略。用户用中文输入法打&quot;冲刺&quot;要两次选词，但如果他记得目标的名字，直接敲首字母是两个键的事。所以索引必须在构建时就把拼音算好，不能等前端。</p>
+<h2 id="索引长什么样">索引长什么样</h2>
+<p><code>data/cmdk.json</code> 一条记录：</p>
+<div class="bl-code"><div class="bl-code-bar"><span>json</span><button type="button" class="bl-copy">COPY</button></div><pre><code>{
+  &quot;t&quot;: &quot;Toolkit&quot;, &quot;tz&quot;: &quot;开发者工具箱&quot;,
+  &quot;d&quot;: &quot;JWT、JSON、YAML、Base64、URL&quot;, &quot;de&quot;: &quot;JWT, JSON, YAML, Base64, URL&quot;,
+  &quot;k&quot;: &quot;tool&quot;, &quot;a&quot;: { &quot;type&quot;: &quot;tool&quot;, &quot;v&quot;: &quot;suite&quot; },
+  &quot;py&quot;: &quot;kfzgjxtoolkit&quot;, &quot;pyf&quot;: &quot;kaifazhegongjuxiangtoolkit&quot;
+}
+</code></pre></div>
+<ul>
+<li><code>t</code> / <code>tz</code>：英文名、中文名，渲染时按当前语言取；</li>
+<li><code>d</code> / <code>de</code>：两套说明，中文界面显示中文，英文界面显示英文；</li>
+<li><code>k</code>：分组（wiki / tool / post / project / page / game），决定列表左侧那个小标签和图标；</li>
+<li><code>a</code>：动作，<code>{type:&quot;tool&quot;}</code> 在站内覆盖层打开工具，<code>{type:&quot;url&quot;}</code> 跳页面；</li>
+<li><code>py</code> / <code>pyf</code>：首字母串、全拼串。</li>
+</ul>
+<p>当前 63 条：26 个 Celeste Wiki 章节、11 个工具、10 篇文章、8 个作品、7 个页面、1 个游戏。</p>
+<p>构建脚本里两行就能算完：</p>
+<div class="bl-code"><div class="bl-code-bar"><span>js</span><button type="button" class="bl-copy">COPY</button></div><pre><code>const pyStr = (str, pattern) =&gt; pinyin(str, { pattern, toneType: &#39;none&#39;, type: &#39;array&#39; })
+  .join(&#39;&#39;).toLowerCase().replace(/[^a-z]/g, &#39;&#39;);
+it.py  = pyStr(src, &#39;first&#39;);     // wlbk
+it.pyf = pyStr(src, &#39;pinyin&#39;);    // weilanbaike
+</code></pre></div>
+<p>三个细节，缺一个就会漏搜：</p>
+<ol>
+<li><strong>同时收中文名和英文名</strong>（<code>[it.tz, it.t].join(&#39; &#39;)</code>）。否则搜 <code>ascii</code> 搜不到&quot;图片转字符画&quot;，搜 <code>zhuan</code> 也搜不到 ASCII 工具。</li>
+<li><strong>去掉开头的编号</strong>。Wiki 章节标题是 <code>1.1 数字表</code>、<code>3.1 冲刺技巧</code>，拼音库会把 <code>1.1</code> 吃掉成空串或者把后续字挤错位，所以先 <code>replace(/^\s*[\d.]+\s*/, &#39;&#39;)</code>。</li>
+<li><strong>只留 a–z</strong>。<code>toneType: &#39;none&#39;</code> 去掉了声调，但仍会有 <code>ü → v</code>、空格、标点混进来，统一 <code>replace(/[^a-z]/g, &#39;&#39;)</code>，这样 <code>lü</code>（绿）落成 <code>lv</code>，用户按 <code>lv</code> 也能中。</li>
+</ol>
+<h2 id="打分不是模糊匹配-是排优先级">打分不是模糊匹配，是排优先级</h2>
+<p>真正决定&quot;手感&quot;的不是能不能搜到，而是<strong>搜到之后谁排第一</strong>。这里是固定阶梯，不是编辑距离：</p>
+<table>
+<thead>
+<tr>
+<th>命中方式</th>
+<th>分</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>标题完全等于查询</td>
+<td>100</td>
+</tr>
+<tr>
+<td>标题以查询开头（中/英文任一）</td>
+<td>80</td>
+</tr>
+<tr>
+<td>拼音首字母或全拼开头</td>
+<td>70</td>
+</tr>
+<tr>
+<td>标题中部包含</td>
+<td>60</td>
+</tr>
+<tr>
+<td>拼音中部包含</td>
+<td>40</td>
+</tr>
+<tr>
+<td>正文 hay 包含</td>
+<td>30</td>
+</tr>
+<tr>
+<td>多词全部命中正文</td>
+<td>20</td>
+</tr>
+</tbody></table>
+<div class="bl-code"><div class="bl-code-bar"><span>js</span><button type="button" class="bl-copy">COPY</button></div><pre><code>if (t === q || z === q) s = 100;
+else if (t.indexOf(q) === 0 || z.indexOf(q) === 0) s = 80;
+else if (it.py.indexOf(q) === 0 || it.pyf.indexOf(q) === 0) s = 70;
+else if (t.indexOf(q) &gt;= 0 || z.indexOf(q) &gt;= 0) s = 60;
+else if (it.py.indexOf(q) &gt; 0) s = 40;
+else if (it.hay.indexOf(q) &gt;= 0) s = 30;
+else { /* 多词 AND */ s = 20; }
+</code></pre></div>
+<p>为什么不排 70 在 60 前面：输 <code>chong</code> 时，<code>冲刺技巧</code>（首字母 <code>ccjq</code>，不匹配）走的是拼音中部，而 <code>冲刺</code>开头的条目走 80/70 通路。真正需要 70 &gt; 60 的场景是：<strong>用户按拼音前缀找，而不是按标题子串找</strong>——<code>kaifa</code> 应该先给&quot;开发者工具箱&quot;（pyf 开头），而不是某篇正文里出现&quot;开发&quot;的文章。</p>
+<p>文章额外带一段 <code>hay</code>：标题 + 描述 + 分类 + 标签 + 正文前 2400 字的拼接，构建时就 lowercase 好，运行时只做 <code>indexOf</code>。这是&quot;能搜到正文&quot;的全部实现，没有分词、没有索引库——63 条记录 × 一次 <code>indexOf</code>，比引入任何搜索库都快。</p>
+<h2 id="命令也参与同一轮排序">命令也参与同一轮排序</h2>
+<p>输入 <code>/</code> 开头是命令模式（<code>/theme ocean</code>、<code>/lang zh</code>、<code>/wiki dash</code>、<code>/cache clear</code>），但即使不带斜杠，搜 <code>theme</code>、<code>play</code>、<code>open</code> 也会把命令捞出来——和条目一起打分、一起排序：</p>
+<div class="bl-code"><div class="bl-code-bar"><span>js</span><button type="button" class="bl-copy">COPY</button></div><pre><code>hits = kh.concat(ih)
+  .sort((a, b) =&gt; b.s - a.s)
+  .slice(0, 9)
+  .map(x =&gt; x.cmd ? { cmd: x.cmd, arg: &#39;&#39; } : { it: x.it });
+</code></pre></div>
+<p>命令的 <code>scoreCmd</code> 单独一套规则（命令名精确 / 前缀 / 别名），但最终混进同一个列表、同一个 <code>active</code> 游标。用户不需要知道&quot;这是搜索还是命令&quot;，他只需要 ↑↓ 和回车。</p>
+<p>结果上限 9 条。这是刻意的：超过 9 条，键盘导航就开始比滚动更累，列表也失去&quot;我大概知道只有这几个&quot;的可信感。</p>
+<h2 id="真正让手机卡的不是搜索-是重绘">真正让手机卡的不是搜索，是重绘</h2>
+<p>第一版实现很直白：每次输入 → 过滤 → <code>list.innerHTML = hits.map(row).join(&#39;&#39;)</code>。</p>
+<p>桌面无感，手机上一百多毫秒的延迟，边打字边跳。原因不是搜索慢（63 条打分是微秒级），而是<strong>每次重建 innerHTML 都强制一轮全文档样式重算 + 重排</strong>，而这个面板是 <code>position: fixed</code> 覆盖在整页之上，重排范围牵连底下所有内容。</p>
+<p>改成行节点建一次、之后只改文字：</p>
+<div class="bl-code"><div class="bl-code-bar"><span>js</span><button type="button" class="bl-copy">COPY</button></div><pre><code>function ensureRows(n) {
+  while (rows.length &lt; n) { /* 建 button + &lt;i&gt; + &lt;b&gt; + &lt;em&gt;，先 hidden */ }
+}
+function paintRow(i, label, title, sub, on) {
+  const r = rows[i];
+  r.children[0].textContent = label;
+  r.children[1].textContent = title;
+  r.children[2].textContent = sub;
+  r.classList.toggle(&#39;on&#39;, !!on);
+  r.hidden = false;
+}
+</code></pre></div>
+<p>多出来的行 <code>hidden = true</code> 而不是删掉。节点的数量稳定在 9 个以内，布局树不再重建，只做文字替换与一次 class 切换。</p>
+<p>同一个思路还出现在站里另外两处：成就墙的筛选（只切 <code>hidden</code>，不重绘，所以输入框不丢焦点）、博客列表的搜索。<strong>&quot;不要重建 DOM&quot;这条规则，在任何一个&quot;边打字边出结果&quot;的界面里都适用</strong>，它不是优化技巧，是正确性问题——卡到掉帧的搜索框，用户会以为它卡死了。</p>
+<h2 id="顺手修的两个小问题">顺手修的两个小问题</h2>
+<p><strong>首次安装的 SW 不该弹更新提示。</strong> 面板本身没问题，但它是和 SW 一起改的：<code>promptUpdate()</code> 里第一行是 <code>if (!navigator.serviceWorker.controller) return;</code>——只有&quot;旧版正在控制页面&quot;时才提示，否则第一次访问就弹&quot;有新版本&quot;会让人莫名其妙。</p>
+<p><strong>最近访问要跟着语言走。</strong> <code>remember()</code> 存的是整个条目对象（含 <code>t</code> 和 <code>tz</code>），渲染时再按当前语言取名字。如果只存显示文本，用户切一次语言，&quot;最近&quot;里就会混着中英文两个版本的同一条目。</p>
+</div>
+      <section class="bl-series"><h2>系列 · 建站实录<small>14 篇 · 按时间顺序</small></h2><ol><li><a href="hello-loopzlx.html"><b>01</b><span>你好，LOOPZLX Blog</span></a></li><li><a href="swiss-theme-notes.html"><b>02</b><span>Swiss theme notes</span></a></li><li><a href="static-site-deploy-notes.html"><b>03</b><span>纯静态站上线实录：从 zip 到两套域名</span></a></li><li><a href="github-issues-comments.html"><b>04</b><span>评论系统：用 GitHub Issues 当数据库</span></a></li><li><a href="theme-fouc.html"><b>05</b><span>主题切换的首屏闪烁，是怎么被我治好的</span></a></li><li><a href="infinite-photo-wall.html"><b>06</b><span>照片墙：一面拖不到头的墙</span></a></li><li><a href="blog-lcp-byte-diet.html"><b>07</b><span>博客首屏：把 276KB 的串行脚本拆成按需加载</span></a></li><li><a href="ci-four-minutes-to-ninety.html"><b>08</b><span>CI 从 4 分钟压到 78 秒：一个个人站的流水线改造</span></a></li><li><a href="precache-diet-199-to-77.html"><b>09</b><span>预缓存瘦身：199 个文件到 77 个</span></a></li><li><a href="visit-counter-without-cookies.html"><b>10</b><span>页脚那两个数字，是怎么变真的</span></a></li><li class="is-cur"><a href="cmdk-pinyin-and-scoring.html"><b>11</b><span>⌘K 面板：让「wlbs」也能搜到「维基百科·冲刺」</span></a></li><li><a href="osu-judgement-as-unit-tests.html"><b>12</b><span>把节奏游戏做成可回归的：17 个 node 单测和它们守住的窗口</span></a></li><li><a href="sw-three-caches-and-update-prompt.html"><b>13</b><span>Service Worker 的三个缓存和一个「有新版本」按钮</span></a></li><li><a href="tool-i18n-dict-not-keys.html"><b>14</b><span>双语不是翻译：一张 511 条的对照表和它的体检脚本</span></a></li></ol></section>
+      <section class="bl-rel"><h2>相关文章</h2><div class="bl-pn"><a href="infinite-photo-wall.html"><small>技术 · 2026-12-20</small><span>照片墙：一面拖不到头的墙</span></a><a href="sw-three-caches-and-update-prompt.html"><small>前端 · 2026-12-26</small><span>Service Worker 的三个缓存和一个「有新版本」按钮</span></a><a href="tool-i18n-dict-not-keys.html"><small>前端 · 2026-12-26</small><span>双语不是翻译：一张 511 条的对照表和它的体检脚本</span></a></div></section>
+      <p class="bl-static-note">这是文章的静态全文页；<a href="../#/post/cmdk-pinyin-and-scoring">在阅读器里打开</a>可以看目录跳转、评论和阅读进度。</p>
+      <nav class="bl-pn" aria-label="上一篇 / 下一篇"><a href="osu-judgement-as-unit-tests.html"><small>← 上一篇</small><span>把节奏游戏做成可回归的：17 个 node 单测和它们守住的窗口</span></a><a class="is-next" href="ci-four-minutes-to-ninety.html"><small>下一篇 →</small><span>CI 从 4 分钟压到 78 秒：一个个人站的流水线改造</span></a></nav>
+    </article>
+    <aside class="bl-side bl-toc-wrap"><details class="bl-toc" open><summary>目录</summary><ul><li class="l2"><a href="#一个搜索框要解决的三种输入">一个搜索框要解决的三种输入</a></li><li class="l2"><a href="#索引长什么样">索引长什么样</a></li><li class="l2"><a href="#打分不是模糊匹配-是排优先级">打分不是模糊匹配，是排优先级</a></li><li class="l2"><a href="#命令也参与同一轮排序">命令也参与同一轮排序</a></li><li class="l2"><a href="#真正让手机卡的不是搜索-是重绘">真正让手机卡的不是搜索，是重绘</a></li><li class="l2"><a href="#顺手修的两个小问题">顺手修的两个小问题</a></li></ul></details></aside>
+  </div>
+</main>
+<footer class="bl-foot"><span>© LOOPZLX</span><span>静态站 · 评论由 GitHub Issues 提供</span><a href="#">回到顶部 ↑</a></footer>
+<script src="../../js/app/ui/achievements.js"></script>
+<script src="../../js/blog/blog-track.js"></script>
+<script>
+/* 手机上目录本来就只占版面，先收起，点了再展开 */
+if (window.innerWidth < 900) { var dt = document.querySelector('.bl-toc'); if (dt) dt.open = false; }
+
+/* 阅读进度条 + 目录当前章节高亮（都只读滚动位置，不监听滚动事件里的布局） */
+(function () {
+  var bar = document.getElementById('bl-read');
+  var heads = [].slice.call(document.querySelectorAll('.bl-md h2[id], .bl-md h3[id]'));
+  var links = {};
+  document.querySelectorAll('.bl-toc a[href^="#"]').forEach(function (a) { links[a.getAttribute('href').slice(1)] = a; });
+  function paint() {
+    var doc = document.documentElement;
+    var max = doc.scrollHeight - window.innerHeight;
+    var y = window.scrollY || doc.scrollTop || 0;
+    if (bar) bar.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, y / max) : 0) + ')';
+    var cur = null;
+    for (var i = 0; i < heads.length; i++) if (heads[i].getBoundingClientRect().top < 120) cur = heads[i].id;
+    for (var k in links) links[k].classList.toggle('is-on', k === cur);
+  }
+  var raf = 0;
+  window.addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; paint(); }); }, { passive: true });
+  window.addEventListener('resize', paint);
+  paint();
+})();
+/* ← → 切上下篇，和目录/阅读进度互不干扰 */
+document.addEventListener('keydown', function (e) {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  var t = e.target;
+  if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/i.test(t.tagName))) return;
+  var sel = e.key === 'ArrowLeft' ? 'nav.bl-pn a:not(.is-next)' : e.key === 'ArrowRight' ? 'nav.bl-pn a.is-next' : '';
+  if (!sel) return;
+  var a = document.querySelector(sel);
+  if (a && a.getAttribute('href')) { e.preventDefault(); location.href = a.getAttribute('href'); }
+});
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('.bl-copy'); if (!b) return;
+  var code = b.closest('.bl-code').querySelector('code'); if (!code) return;
+  navigator.clipboard.writeText(code.textContent).then(function () {
+    b.textContent = 'COPIED'; setTimeout(function () { b.textContent = 'COPY'; }, 1200);
+  });
+});
+</script>
+</body>
+</html>

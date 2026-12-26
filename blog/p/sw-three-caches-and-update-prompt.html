@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Service Worker 的三个缓存和一个「有新版本」按钮 · LOOPZLX Blog</title>
+<meta name="description" content="代码缓存随版本换、图片和音频跨版本保留；更新不自动刷新而是给一个按钮；离线时整页导航落到一个能用的离线页。">
+<link rel="canonical" href="https://loopzlx.github.io/blog/p/sw-three-caches-and-update-prompt.html">
+<link rel="alternate" type="application/rss+xml" title="LOOPZLX Blog" href="../feed.xml">
+<link rel="icon" href="../../assets/avatar.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LOOPZLX">
+<meta property="og:title" content="Service Worker 的三个缓存和一个「有新版本」按钮">
+<meta property="og:description" content="代码缓存随版本换、图片和音频跨版本保留；更新不自动刷新而是给一个按钮；离线时整页导航落到一个能用的离线页。">
+<meta property="og:url" content="https://loopzlx.github.io/blog/p/sw-three-caches-and-update-prompt.html">
+<meta property="og:image" content="https://loopzlx.github.io/blog/og/sw-three-caches-and-update-prompt.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="article:published_time" content="2026-12-26">
+<meta property="article:modified_time" content="2026-12-26">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Service Worker 的三个缓存和一个「有新版本」按钮">
+<meta name="twitter:description" content="代码缓存随版本换、图片和音频跨版本保留；更新不自动刷新而是给一个按钮；离线时整页导航落到一个能用的离线页。">
+<meta name="twitter:image" content="https://loopzlx.github.io/blog/og/sw-three-caches-and-update-prompt.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Service Worker 的三个缓存和一个「有新版本」按钮","description":"代码缓存随版本换、图片和音频跨版本保留；更新不自动刷新而是给一个按钮；离线时整页导航落到一个能用的离线页。","datePublished":"2026-12-26","dateModified":"2026-12-26","inLanguage":"zh-CN","image":"https://loopzlx.github.io/blog/og/sw-three-caches-and-update-prompt.png","url":"https://loopzlx.github.io/blog/p/sw-three-caches-and-update-prompt.html","mainEntityOfPage":"https://loopzlx.github.io/blog/p/sw-three-caches-and-update-prompt.html","author":{"@type":"Person","name":"LOOPZLX","url":"https://loopzlx.github.io/"},"keywords":"Service Worker, 离线, 缓存","articleSection":"前端","relatedLink":["https://loopzlx.github.io/blog/p/tool-i18n-dict-not-keys.html","https://loopzlx.github.io/blog/p/precache-diet-199-to-77.html"]}</script>
+<script src="../../js/blog/blog-theme-init.js"></script>
+<link rel="stylesheet" href="../../css/fonts.css">
+<link rel="stylesheet" href="../../css/style.css">
+<link rel="stylesheet" href="../../css/icons.css">
+<link rel="stylesheet" href="../../css/blog.css">
+<link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body class="bl-static">
+<div class="bl-progress" id="bl-read" aria-hidden="true"></div>
+<header class="bl-top">
+  <a class="bl-brand" href="../">LOOPZLX<b>/</b>BLOG</a>
+  <nav class="bl-nav" aria-label="Blog"><a href="../">文章</a><a href="../feed.xml">RSS</a></nav>
+  <div class="bl-tools">
+    <a class="bl-btn" href="../#/post/sw-three-caches-and-update-prompt"><i class="fas fa-book" aria-hidden="true"></i> 阅读器</a>
+    <a class="bl-btn" href="../../load.html">← 主页</a>
+  </div>
+</header>
+<main class="bl-main">
+  <div class="bl-layout bl-layout-post">
+    <article class="bl-article">
+      <a class="bl-link" href="../">← 全部文章</a>
+      <header class="bl-ahead">
+        <div class="bl-chips"><span class="bl-chip bl-chip-cat">前端</span><span class="bl-chip">#Service Worker</span><span class="bl-chip">#离线</span><span class="bl-chip">#缓存</span></div>
+        <h1>Service Worker 的三个缓存和一个「有新版本」按钮</h1>
+        <div class="bl-meta"><time datetime="2026-12-26">2026-12-26</time><span>· 3 分钟</span><span>· zh-CN</span></div>
+      </header>
+      <div class="bl-md"><h2 id="一个缓存桶装不下所有东西">一个缓存桶装不下所有东西</h2>
+<p>第一版 SW 只有一个缓存名。结果每次发版（一天能发三五次），<code>activate</code> 里清掉旧缓存，用户的图片和音频全部跟着重下——一次几十 MB，而且是在后台偷偷下。</p>
+<p>现在按&quot;生命周期&quot;分三个桶：</p>
+<div class="bl-code"><div class="bl-code-bar"><span>js</span><button type="button" class="bl-copy">COPY</button></div><pre><code>var CACHE  = &#39;lzx-v7.93.93&#39;;   // HTML / JS / CSS / JSON —— 版本化，发版即换
+var ASSET  = &#39;lzx-assets&#39;;     // 图片、字体、图标 —— 跨版本保留
+var MEDIA  = &#39;lzx-media&#39;;      // 音频、WASM、大件 —— 跨版本保留，按条数封顶
+var WIKI   = &#39;lzx-wiki&#39;;       // 用户主动「离线保存百科」才写，也跨版本
+</code></pre></div>
+<p><code>activate</code> 只清旧版本的代码缓存：</p>
+<div class="bl-code"><div class="bl-code-bar"><span>js</span><button type="button" class="bl-copy">COPY</button></div><pre><code>keys.filter(k =&gt; k !== CACHE &amp;&amp; k.indexOf(&#39;lzx-v&#39;) === 0).map(k =&gt; caches.delete(k));
+</code></pre></div>
+<p>前缀 <code>lzx-v</code> 是关键——它让&quot;版本化缓存&quot;和&quot;长期缓存&quot;在同一套命名下共存，清理规则不会误伤图片和音频。</p>
+<p><code>lzx-media</code> 要封顶，否则听几首歌就几百 MB：</p>
+<div class="bl-code"><div class="bl-code-bar"><span>js</span><button type="button" class="bl-copy">COPY</button></div><pre><code>var MEDIA_MAX = 60;
+function trim(name, max) {
+  return caches.open(name).then(c =&gt;
+    c.keys().then(keys =&gt; keys.length &lt;= max ? undefined
+      : Promise.all(keys.slice(0, keys.length - max).map(k =&gt; c.delete(k)))));
+}
+</code></pre></div>
+<p><code>caches.keys()</code> 的顺序就是插入顺序（规范如此），所以&quot;删最早的&quot;不需要自己维护时间戳——省掉一整个元数据结构。</p>
+<h2 id="预缓存不能用-addall">预缓存不能用 addAll</h2>
+<p><code>install</code> 里要拉 77 个文件。最直觉的写法是：</p>
+<div class="bl-code"><div class="bl-code-bar"><span>js</span><button type="button" class="bl-copy">COPY</button></div><pre><code>return caches.open(CACHE).then(c =&gt; c.addAll(CORE));
+</code></pre></div>
+<p><code>addAll</code> 是<strong>全有或全无</strong>：77 个里有一个 404，整个 Promise reject，SW 安装失败，用户永远没有离线能力——而且他完全不知道发生了什么。</p>
+<p>改成逐个添加并吞掉单个失败：</p>
+<div class="bl-code"><div class="bl-code-bar"><span>js</span><button type="button" class="bl-copy">COPY</button></div><pre><code>return Promise.all(CORE.map(u =&gt; c.add(u).catch(() =&gt; {})));
+</code></pre></div>
+<p>代价是&quot;预缓存静默变少&quot;（少的那几个断网时拿不到），收益是&quot;永远能装上&quot;。对个人站来说这个交换明显划算，而且构建期的一致性检查会保证清单与实际文件对齐，缺文件的概率本来就很低。</p>
+<h2 id="更新-不要自动刷新">更新：不要自动刷新</h2>
+<p>默认的 SW 流程是 <code>install → skipWaiting() → activate → clients.claim()</code>，新版本立刻接管。听着很美好，实际体验是：<strong>用户正在填一个表单、看一篇文章滚到一半，页面突然自己刷新了</strong>。</p>
+<p>现在的做法分两步：</p>
+<p><strong>一、仍是尽快接管，但只在&quot;用户点了按钮&quot;之后。</strong></p>
+<p><code>install</code> 里确实调了 <code>self.skipWaiting()</code>，但浏览器仍会让新 SW 停在 <code>waiting</code>，直到所有旧页面的连接释放——除非发消息让它跳：</p>
+<div class="bl-code"><div class="bl-code-bar"><span>js</span><button type="button" class="bl-copy">COPY</button></div><pre><code>if (d.type === &#39;skip-waiting&#39;) { self.skipWaiting(); }
+</code></pre></div>
+<p><strong>二、页面负责判断&quot;该不该提示&quot;，并给一个按钮。</strong></p>
+<div class="bl-code"><div class="bl-code-bar"><span>js</span><button type="button" class="bl-copy">COPY</button></div><pre><code>function promptUpdate() {
+  if (shown || document.getElementById(&#39;lzx-update&#39;)) return;
+  if (!navigator.serviceWorker.controller) return;   // 首次安装不提示
+  const b = document.createElement(&#39;button&#39;);
+  b.id = &#39;lzx-update&#39;;
+  b.textContent = zh ? &#39;有新版本 · 点击刷新&#39; : &#39;New version · tap to reload&#39;;
+  b.onclick = () =&gt; {
+    if (reg &amp;&amp; reg.waiting) reg.waiting.postMessage({ type: &#39;skip-waiting&#39; });
+    location.reload();
+  };
+  document.body.appendChild(b);
+}
+navigator.serviceWorker.addEventListener(&#39;controllerchange&#39;, promptUpdate);
+navigator.serviceWorker.register(&#39;./sw.js&#39;).then(r =&gt; {
+  reg = r;
+  if (r.waiting &amp;&amp; navigator.serviceWorker.controller) promptUpdate();
+  r.addEventListener(&#39;updatefound&#39;, () =&gt; {
+    const w = r.installing;
+    w.addEventListener(&#39;statechange&#39;, () =&gt; {
+      if (w.state === &#39;installed&#39; &amp;&amp; navigator.serviceWorker.controller) promptUpdate();
+    });
+  });
+});
+</code></pre></div>
+<p>顺带解决一个经典坑：<code>controllerchange</code> 也会在<strong>首次安装</strong>时触发（<code>clients.claim()</code> 之后），如果只监听它就会对着新访客喊&quot;有新版本&quot;。所以判断条件必须是 <code>navigator.serviceWorker.controller</code> 在提示<strong>之前</strong>就已经存在。</p>
+<p>按钮是手写 <code>style</code> 而不是加一条 CSS：它要出现在任何主题、任何页面、任何层级之上，<code>position: fixed; z-index: 99999</code> 加 <code>--primary</code> / <code>--bg-base</code> 变量就够了，塞进主样式表反而要担心被某个页面的重置误伤。</p>
+<h2 id="长驻页面-不刷新也得知道有新版">长驻页面：不刷新也得知道有新版</h2>
+<p>一个标签页开三天的情况真实存在（音乐播放器页面尤其）。所以除了 <code>updatefound</code>，还有三条触发：</p>
+<div class="bl-code"><div class="bl-code-bar"><span>js</span><button type="button" class="bl-copy">COPY</button></div><pre><code>document.addEventListener(&#39;visibilitychange&#39;, () =&gt; { if (document.visibilityState === &#39;visible&#39;) checkUpdate(false); });
+window.addEventListener(&#39;online&#39;, () =&gt; checkUpdate(true));
+setInterval(() =&gt; checkUpdate(false), 30 * 60 * 1000);
+</code></pre></div>
+<p><code>checkUpdate</code> 自身有 5 分钟节流、<code>visibilityState === &#39;hidden&#39;</code> 时直接返回——切标签页不白白发请求，切回来必查一次。<code>online</code> 事件强制查（<code>force = true</code>），因为&quot;刚恢复网络&quot;是最可能拿到新版本的时机。</p>
+<h2 id="离线页-断网时最该回答的三个问题">离线页：断网时最该回答的三个问题</h2>
+<p>整页导航（<code>req.mode === &#39;navigate&#39;</code>）失败时，不能回 <code>load.html</code> 骨架——那是一个给 SPA 注入用的空壳，断网打开会一片空白。所以专门做了 <code>offline.html</code>：</p>
+<div class="bl-code"><div class="bl-code-bar"><span>js</span><button type="button" class="bl-copy">COPY</button></div><pre><code>if (req.mode === &#39;navigate&#39;)
+  return caches.match(&#39;./offline.html&#39;, MATCH).then(o =&gt; o || caches.match(&#39;./load.html&#39;, MATCH));
+</code></pre></div>
+<p>这一页只回答三件事：</p>
+<ol>
+<li><strong>发生了什么</strong>：&quot;网络断了。已经打开过的页面仍可从缓存读取。&quot;</li>
+<li><strong>还能去哪</strong>：主页 / GameHub / Tools / Celeste Wiki / Blog / 照片墙，六个入口，全部指向访问过的缓存副本。</li>
+<li><strong>为什么有些地方点不开</strong>：&quot;没打开过的页面需要联网后才能看。&quot;</li>
+</ol>
+<p>第三句是最重要的。没有它，用户点一个链接跳到空白页，会以为站坏了；有了它，同样的结果叫&quot;符合预期&quot;。</p>
+<p>页脚还有一个 <code>Retry</code> 按钮（<code>location.reload()</code>）和一个语言开关（读 <code>localStorage.lzx.lang</code>，缺省看 <code>navigator.language</code>）。</p>
+<h2 id="一个部署位置的坑">一个部署位置的坑</h2>
+<p>这个站同时挂在两处：Vercel 根域（<code>/</code>）和 GitHub Pages 子路径（<code>/loopzlx.github.io/</code>）。离线页里的链接如果写死 <code>/load.html</code>，在子路径下会跳到根域空白。</p>
+<p>所以离线页自己推断基准：</p>
+<div class="bl-code"><div class="bl-code-bar"><span>js</span><button type="button" class="bl-copy">COPY</button></div><pre><code>var BASE = (function () {
+  if (/\.github\.io$/i.test(location.hostname)) {
+    var seg = location.pathname.split(&#39;/&#39;).filter(Boolean)[0];
+    if (seg &amp;&amp; seg !== &#39;offline.html&#39;) return &#39;/&#39; + seg + &#39;/&#39;;
+    return &#39;/&#39;;
+  }
+  return &#39;/&#39;;
+})();
+</code></pre></div>
+<p>丑陋但必要：<strong>离线页是被缓存的、可能在任何路径下被打开的、没有构建期注入的</strong>——它是全站唯一一个必须自己做路径推断的页面。其余页面都有 <code>&lt;base&gt;</code> 或构建期写入的绝对路径。</p>
+<h2 id="断网小标">断网小标</h2>
+<p>最后一个细节：<code>navigator.onLine</code> 变 false 时，右下角挂一枚 <code>OFFLINE · serving from cache</code> 的胶囊，<code>pointer-events: none</code> 所以不挡点击；恢复在线就移除。语言切换时重建（因为文案要跟着变）。</p>
+<p>它不解决任何技术问题，只解决一件事：<strong>让&quot;我点不动&quot;有一个可见的解释。</strong></p>
+<h2 id="现在的状态">现在的状态</h2>
+<ul>
+<li>预缓存 77 个文件 / 1.06MB（从 199 / 3.54MB 砍下来的，过程写在《预缓存瘦身：199 个文件到 77 个》里）；</li>
+<li>代码缓存随版本换，图片与音频跨版本保留；</li>
+<li>音频缓存封顶 60 条；</li>
+<li>更新提示只在&quot;旧版正在控制页面&quot;时出现；</li>
+<li>断网整页导航有专门的离线页，带六个缓存入口和语言开关。</li>
+</ul>
+</div>
+      <section class="bl-series"><h2>系列 · 建站实录<small>14 篇 · 按时间顺序</small></h2><ol><li><a href="hello-loopzlx.html"><b>01</b><span>你好，LOOPZLX Blog</span></a></li><li><a href="swiss-theme-notes.html"><b>02</b><span>Swiss theme notes</span></a></li><li><a href="static-site-deploy-notes.html"><b>03</b><span>纯静态站上线实录：从 zip 到两套域名</span></a></li><li><a href="github-issues-comments.html"><b>04</b><span>评论系统：用 GitHub Issues 当数据库</span></a></li><li><a href="theme-fouc.html"><b>05</b><span>主题切换的首屏闪烁，是怎么被我治好的</span></a></li><li><a href="infinite-photo-wall.html"><b>06</b><span>照片墙：一面拖不到头的墙</span></a></li><li><a href="blog-lcp-byte-diet.html"><b>07</b><span>博客首屏：把 276KB 的串行脚本拆成按需加载</span></a></li><li><a href="ci-four-minutes-to-ninety.html"><b>08</b><span>CI 从 4 分钟压到 78 秒：一个个人站的流水线改造</span></a></li><li><a href="precache-diet-199-to-77.html"><b>09</b><span>预缓存瘦身：199 个文件到 77 个</span></a></li><li><a href="visit-counter-without-cookies.html"><b>10</b><span>页脚那两个数字，是怎么变真的</span></a></li><li><a href="cmdk-pinyin-and-scoring.html"><b>11</b><span>⌘K 面板：让「wlbs」也能搜到「维基百科·冲刺」</span></a></li><li><a href="osu-judgement-as-unit-tests.html"><b>12</b><span>把节奏游戏做成可回归的：17 个 node 单测和它们守住的窗口</span></a></li><li class="is-cur"><a href="sw-three-caches-and-update-prompt.html"><b>13</b><span>Service Worker 的三个缓存和一个「有新版本」按钮</span></a></li><li><a href="tool-i18n-dict-not-keys.html"><b>14</b><span>双语不是翻译：一张 511 条的对照表和它的体检脚本</span></a></li></ol></section>
+      <section class="bl-rel"><h2>相关文章</h2><div class="bl-pn"><a href="precache-diet-199-to-77.html"><small>性能 · 2026-12-26</small><span>预缓存瘦身：199 个文件到 77 个</span></a><a href="cmdk-pinyin-and-scoring.html"><small>前端 · 2026-12-26</small><span>⌘K 面板：让「wlbs」也能搜到「维基百科·冲刺」</span></a><a href="tool-i18n-dict-not-keys.html"><small>前端 · 2026-12-26</small><span>双语不是翻译：一张 511 条的对照表和它的体检脚本</span></a></div></section>
+      <p class="bl-static-note">这是文章的静态全文页；<a href="../#/post/sw-three-caches-and-update-prompt">在阅读器里打开</a>可以看目录跳转、评论和阅读进度。</p>
+      <nav class="bl-pn" aria-label="上一篇 / 下一篇"><a href="tool-i18n-dict-not-keys.html"><small>← 上一篇</small><span>双语不是翻译：一张 511 条的对照表和它的体检脚本</span></a><a class="is-next" href="precache-diet-199-to-77.html"><small>下一篇 →</small><span>预缓存瘦身：199 个文件到 77 个</span></a></nav>
+    </article>
+    <aside class="bl-side bl-toc-wrap"><details class="bl-toc" open><summary>目录</summary><ul><li class="l2"><a href="#一个缓存桶装不下所有东西">一个缓存桶装不下所有东西</a></li><li class="l2"><a href="#预缓存不能用-addall">预缓存不能用 addAll</a></li><li class="l2"><a href="#更新-不要自动刷新">更新：不要自动刷新</a></li><li class="l2"><a href="#长驻页面-不刷新也得知道有新版">长驻页面：不刷新也得知道有新版</a></li><li class="l2"><a href="#离线页-断网时最该回答的三个问题">离线页：断网时最该回答的三个问题</a></li><li class="l2"><a href="#一个部署位置的坑">一个部署位置的坑</a></li><li class="l2"><a href="#断网小标">断网小标</a></li><li class="l2"><a href="#现在的状态">现在的状态</a></li></ul></details></aside>
+  </div>
+</main>
+<footer class="bl-foot"><span>© LOOPZLX</span><span>静态站 · 评论由 GitHub Issues 提供</span><a href="#">回到顶部 ↑</a></footer>
+<script src="../../js/app/ui/achievements.js"></script>
+<script src="../../js/blog/blog-track.js"></script>
+<script>
+/* 手机上目录本来就只占版面，先收起，点了再展开 */
+if (window.innerWidth < 900) { var dt = document.querySelector('.bl-toc'); if (dt) dt.open = false; }
+
+/* 阅读进度条 + 目录当前章节高亮（都只读滚动位置，不监听滚动事件里的布局） */
+(function () {
+  var bar = document.getElementById('bl-read');
+  var heads = [].slice.call(document.querySelectorAll('.bl-md h2[id], .bl-md h3[id]'));
+  var links = {};
+  document.querySelectorAll('.bl-toc a[href^="#"]').forEach(function (a) { links[a.getAttribute('href').slice(1)] = a; });
+  function paint() {
+    var doc = document.documentElement;
+    var max = doc.scrollHeight - window.innerHeight;
+    var y = window.scrollY || doc.scrollTop || 0;
+    if (bar) bar.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, y / max) : 0) + ')';
+    var cur = null;
+    for (var i = 0; i < heads.length; i++) if (heads[i].getBoundingClientRect().top < 120) cur = heads[i].id;
+    for (var k in links) links[k].classList.toggle('is-on', k === cur);
+  }
+  var raf = 0;
+  window.addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; paint(); }); }, { passive: true });
+  window.addEventListener('resize', paint);
+  paint();
+})();
+/* ← → 切上下篇，和目录/阅读进度互不干扰 */
+document.addEventListener('keydown', function (e) {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  var t = e.target;
+  if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/i.test(t.tagName))) return;
+  var sel = e.key === 'ArrowLeft' ? 'nav.bl-pn a:not(.is-next)' : e.key === 'ArrowRight' ? 'nav.bl-pn a.is-next' : '';
+  if (!sel) return;
+  var a = document.querySelector(sel);
+  if (a && a.getAttribute('href')) { e.preventDefault(); location.href = a.getAttribute('href'); }
+});
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('.bl-copy'); if (!b) return;
+  var code = b.closest('.bl-code').querySelector('code'); if (!code) return;
+  navigator.clipboard.writeText(code.textContent).then(function () {
+    b.textContent = 'COPIED'; setTimeout(function () { b.textContent = 'COPY'; }, 1200);
+  });
+});
+</script>
+</body>
+</html>
