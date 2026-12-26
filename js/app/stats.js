@@ -90,6 +90,28 @@
         if (newDay) bump('uv');
     }
 
+    /* 3b) 页面一直开着时数字也要跟上：切回标签页 / 从 bfcache 恢复时只读刷新一次（不重复计数） */
+    function refreshReal() {
+        ['pv', 'uv'].forEach(function (prop) {
+            try {
+                fetch(COUNTER.replace('/hit/', '/get/') + KEYS[prop], { cache: 'no-store', mode: 'cors' })
+                    .then(function (r) { return r.ok ? r.json() : null; })
+                    .then(function (j) {
+                        if (!j || typeof j.value !== 'number') return;
+                        real[prop] = j.value;
+                        paintReal();
+                    })
+                    .catch(function () {});
+            } catch (e) {}
+        });
+    }
+    if (!offline && !API) {
+        document.addEventListener('visibilitychange', function () {
+            if (document.visibilityState === 'visible') refreshReal();
+        });
+        window.addEventListener('pageshow', function (e) { if (e.persisted) refreshReal(); });
+    }
+
     /* 4) 若配置了自建端点（<meta name="lzx-stats-api" content="https://…">），用服务端数字覆盖。
        端点不可用/没配置时保持上面两步的结果，断网、离线、自检都不受影响。 */
     if (API && !offline) {

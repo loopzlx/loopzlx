@@ -1,7 +1,13 @@
 {
-  "version": "8.1.0",
+  "version": "8.1.1",
   "siteUrl": "https://loopzlx.github.io/",
   "changelog": [
+    {
+      "version": "8.1.1",
+      "date": "2026-12-26",
+      "note": "修复外置 boot-load.js 的 ?v= 未随版本同步；访问量在切回标签页或 bfcache 恢复时刷新",
+      "noteEn": "Fix version query in externalized boot-load.js; refresh visit counter on tab return or bfcache restore"
+    },
     {
       "version": "8.1.0",
       "date": "2026-12-26",
@@ -154,13 +160,6 @@
       "date": "2026-12-25",
       "note": "仓库由 loopzlx/loopzlx 改名为 loopzlx/loopzlx.github.io，站点从 /loopzlx/ 搬到根域 https://loopzlx.github.io/；旧 /loopzlx/ 开头的链接会经 404 自动跳到新地址；Service Worker 不再接管 loopzlx-music 等同源项目页；站内仓库链接、巡检与发版脚本、repos 快照同步改名",
       "noteEn": "Repo renamed to loopzlx/loopzlx.github.io, so the site now lives at the domain root https://loopzlx.github.io/; legacy /loopzlx/ URLs bounce through 404.html to the new paths; the service worker no longer intercepts sibling project sites such as loopzlx-music; repo links, uptime and release scripts, and the repos snapshot follow the new name"
-    },
-    {
-      "version": "7.93.73",
-      "date": "2026-12-25",
-      "note": "触屏多指用例改成等状态收敛再断言（并发跑时的偶发误报）",
-      "noteEn": "Touch multi-finger test now waits for state convergence before asserting (fixes flaky parallel runs)",
-      "internal": true
     }
   ],
   "date": "2026-12-12"

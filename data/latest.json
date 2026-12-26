@@ -1,6 +1,12 @@
 {
-  "version": "8.1.0",
+  "version": "8.1.1",
   "items": [
+    {
+      "version": "8.1.1",
+      "date": "2026-12-26",
+      "note": "修复外置 boot-load.js 的 ?v= 未随版本同步；访问量在切回标签页或 bfcache 恢复时刷新",
+      "noteEn": "Fix version query in externalized boot-load.js; refresh visit counter on tab return or bfcache restore"
+    },
     {
       "version": "8.1.0",
       "date": "2026-12-26",
@@ -12,12 +18,6 @@
       "date": "2026-12-26",
       "note": "主壳 CSP 去 unsafe-inline、版本号改 semver 并归档日志、CI 复用构建产物、Pages 改 Actions 部署、wiki 源码外置懒加载、博客降 CLS、评论只读提示",
       "noteEn": "Tighten main-shell CSP, semver with archived changelog, reuse CI build artifacts, deploy Pages via Actions, slim wiki, lower blog CLS, read-only comment hint"
-    },
-    {
-      "version": "7.93.95",
-      "date": "2026-12-26",
-      "note": "主壳页补齐 CSP、Actions 升级到 v7 与 Node 22、新增 MIT LICENSE、统一主站文档",
-      "noteEn": "Add CSP to main shell pages, upgrade Actions to v7 and Node 22, add MIT LICENSE, unify primary-site docs"
     }
   ]
 }

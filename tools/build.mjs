@@ -20,6 +20,7 @@ function patch(file, fn) {
 /* 1) 所有 ?v=x.y.z 统一成 version.json 的版本（load.html / index.html + 各 loader） */
 patch('load.html', (s) => s.replace(/\?v=[0-9.]+/g, '?v=' + VERSION));
 patch('index.html', (s) => s.replace(/\?v=[0-9.]+/g, '?v=' + VERSION));
+patch('js/app/boot-load.js', (s) => s.replace(/\?v=[0-9.]+/g, '?v=' + VERSION));
 patch('js/loaders/osu.js', (s) => s.replace(/\?v=[0-9.]+/g, '?v=' + VERSION));
 patch('js/loaders/gamehub.js', (s) => s.replace(/\?v=[0-9.]+/g, '?v=' + VERSION));
 patch('js/loaders/tools.js', (s) => s.replace(/\?v=[0-9.]+/g, '?v=' + VERSION));
