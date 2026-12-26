@@ -1,5 +1,5 @@
 {
- "generated": "7.93.84",
+ "generated": "7.93.85",
  "modules": {
   "osu": {
    "files": [
@@ -38,14 +38,14 @@
     "html/gamehub/gamehub.html",
     "html/gamehub/wasm/host.html",
     "html/gamehub/wasm/host.js",
-    "js/gamehub/game-2048.js",
-    "js/gamehub/game-minesweeper.js",
-    "js/gamehub/game-snake.js",
-    "js/gamehub/game-wasm.js",
     "js/gamehub/gamehub-core.js",
     "js/gamehub/gamehub-i18n.js",
     "js/gamehub/gamehub-lab-lang.js",
-    "js/gamehub/gamehub-lab.js"
+    "js/gamehub/gamehub-lab.js",
+    "js/gamehub/games/game-2048.js",
+    "js/gamehub/games/game-minesweeper.js",
+    "js/gamehub/games/game-snake.js",
+    "js/gamehub/games/game-wasm.js"
    ],
    "bytes": 212474
   },
@@ -74,9 +74,9 @@
     "css/tools/desk.css",
     "css/tools/keymon.css",
     "css/tools/media.css",
+    "css/tools/page.css",
     "css/tools/songid.css",
     "css/tools/speed.css",
-    "css/tools/tool-page.css",
     "css/tools/type.css",
     "css/tools/unicode.css",
     "html/tools/ascii.html",
@@ -105,7 +105,7 @@
     "js/vendor/jszip.min.js",
     "js/vendor/lame.min.js"
    ],
-   "bytes": 820618
+   "bytes": 820569
   },
   "glyph": {
    "files": [
@@ -185,7 +185,7 @@
     "html/about/about.html",
     "js/about/about.js"
    ],
-   "bytes": 20478
+   "bytes": 20481
   }
  }
 }

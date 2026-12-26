@@ -1,5 +1,5 @@
-/* LOOPZLX bundle:deferred v7.93.84 — 由 tools/build-bundles.mjs 生成，别手改。
-   源码：js/app/stats.js、js/app/effects.js、js/app/preload.js、js/app/savecode.js */
+/* LOOPZLX bundle:deferred v7.93.85 — 由 tools/build-bundles.mjs 生成，别手改。
+   源码：js/app/stats.js、js/app/ui/effects.js、js/app/preload.js、js/app/savecode.js */
 /* ==== js/app/stats.js ==== */
 /* 访问量：本地模拟的「站内计数」，不联网、不写 cookie、不加载第三方统计脚本。
  * - 基准值 7678 浏览 / 73 独立访客，之后随访问继续增长；状态存在 localStorage，刷新、关页都不清零。
@@ -60,7 +60,7 @@
     try { document.documentElement.setAttribute('data-lzx-stats', st.pv + '/' + st.uv); } catch (e) {}
 })();
 ;
-/* ==== js/app/effects.js ==== */
+/* ==== js/app/ui/effects.js ==== */
 /* v5.0 站点级增强：频谱可视化 / 主题选择器 / 成就墙 / 动效开关 / PWA 注册 */
 (function () {
     'use strict';
@@ -1195,11 +1195,11 @@
         'index.html', 'js/celeste/celeste-boot.js', 'js/celeste/celeste-core.js',
         'js/celeste/celeste-editor.js', 'js/celeste/celeste-level.js', 'js/celeste/celeste-player.js',
         'js/celeste/celeste-render.js', 'js/celeste/celeste-settings.js', 'js/celeste/celeste-ui.js',
-        'js/gamehub/game-2048.js', 'js/gamehub/gamehub-core.js', 'js/gamehub/gamehub-i18n.js', 'js/gamehub/game-lab-lang.js',
-        'js/gamehub/game-minesweeper.js', 'js/gamehub/game-snake.js', 'js/app/achievements.js',
-        'js/app/audio-player.js', 'js/loaders/celeste.js', 'js/loaders/gamehub.js',
+        'js/gamehub/games/game-2048.js', 'js/gamehub/gamehub-core.js', 'js/gamehub/gamehub-i18n.js', 'js/gamehub/game-lab-lang.js',
+        'js/gamehub/games/game-minesweeper.js', 'js/gamehub/games/game-snake.js', 'js/app/ui/achievements.js',
+        'js/app/ui/audio-player.js', 'js/loaders/celeste.js', 'js/loaders/gamehub.js',
         'js/app/main.js',
-        'js/loaders/osu.js', 'js/app/savecode.js', 'js/app/effects.js',
+        'js/loaders/osu.js', 'js/app/savecode.js', 'js/app/ui/effects.js',
         'js/osu/osu-audio.js', 'js/osu/osu-beatmap.js', 'js/osu/osu-boot.js',
         'js/osu/osu-core.js', 'js/osu/osu-game.js', 'js/osu/osu-i18n.js',
         'js/osu/osu-mode-catch.js', 'js/osu/osu-mode-mania.js', 'js/osu/osu-mode-standard.js',

@@ -12,18 +12,18 @@ const OUT = path.join(ROOT, 'js/bundles');
 /* 顺序即执行顺序，别随手调：audio-player 要先于 main，celeste 要先于 blog（后者负责触发 boot.chain） */
 const BUNDLES = {
   core: [
-    'js/app/achievements.js',
-    'js/app/site-nav.js',
+    'js/app/ui/achievements.js',
+    'js/app/ui/site-nav.js',
     'js/app/oauth.js',
-    'js/app/audio-player.js',
+    'js/app/ui/audio-player.js',
     'js/app/main.js',
-    'js/app/gallery.js',
-    'js/app/cmdk.js',
+    'js/app/ui/gallery.js',
+    'js/app/ui/cmdk.js',
   ],
   /* 首帧用不到：频谱/主题挑submenu/离线小标（effects）+ 存档码面板与自检（savecode） */
   deferred: [
     'js/app/stats.js',
-    'js/app/effects.js',
+    'js/app/ui/effects.js',
     'js/app/preload.js',
     'js/app/savecode.js',
   ],

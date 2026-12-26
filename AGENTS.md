@@ -183,7 +183,7 @@ npm run build
 
 ## 16. 音乐仓库（`loopzlx-music`，与本站分离）
 
-- 站点仓库只放歌单元数据（`js/app/audio-player.js` 顶部 `playlists`），音频文件在另一个仓库 `https://github.com/loopzlx/loopzlx-music`，通过 `https://loopzlx.github.io/loopzlx-music/audio/<slug>.m4a` 直链引用。
+- 站点仓库只放歌单元数据（`js/app/ui/audio-player.js` 顶部 `playlists`），音频文件在另一个仓库 `https://github.com/loopzlx/loopzlx-music`，通过 `https://loopzlx.github.io/loopzlx-music/audio/<slug>.m4a` 直链引用。
 - 加歌流程：`ffmpeg -i in.mp3 -c:a aac -b:a 192k -movflags +faststart audio/<slug>.m4a` → 把七个左右的条目插到 `FOLDER1` 末尾 → 音乐仓库先 push（Pages 构建约 1 分钟）→ 用 `curl -o /dev/null -w "%{http_code}"` 逐个确认 200 → 再提站点仓库。
 - `curl` 返回 `000` 多半是瞬时网络问题，隔几秒重试；持续 404 才是构建没完成或路径写错。
 - slug 用「标题小写 + 连字符」，去掉 `(Slowed + Reverb)` 里的 `+`；同名冲突先查 `ls audio | grep`。
@@ -192,7 +192,7 @@ npm run build
 
 ## 17. WASM 加载器（GameHub 内，7.39.0）
 
-- 入口：`html/gamehub/gamehub.html` 的卡片 `data-game="wasm"` → 视图 `#gh-wasm`；逻辑在 `js/gamehub/game-wasm.js`（`GH.Wasm`）。视图名要在 `gamehub-core.js` 的 `GH.views` 里登记，脚本要在 `js/loaders/gamehub.js` 的 `SCRIPTS` 里加。
+- 入口：`html/gamehub/gamehub.html` 的卡片 `data-game="wasm"` → 视图 `#gh-wasm`；逻辑在 `js/gamehub/games/game-wasm.js`（`GH.Wasm`）。视图名要在 `gamehub-core.js` 的 `GH.views` 里登记，脚本要在 `js/loaders/gamehub.js` 的 `SCRIPTS` 里加。
 - 两种玩法：
   1. **预设 / 任意 URL**：直接 iframe 对方的游戏页（`PRESETS` 里只是页面地址，不镜像任何资源）。PvZ 用 PvZ-Portable，引擎不含游戏数据，必须用户自备正版 `main.pak` + `properties/`，在那页里导入。
   2. **本地 zip**：`html/gamehub/wasm/host.html` 收父页 `postMessage` 的文件表 → 同目录 `sw.js` 起虚拟文件服务 → 内层 iframe 指向 `./files/<entry>`。
@@ -213,7 +213,7 @@ npm run build
 
 - 可选主题只有 5 个：`theme-cyber`（默认）、`theme-sweet-pink`、`theme-sunset`、`theme-ocean`、`theme-paper`（界面名 SWISS）。`hacker / sneaker / synthwave` 已从所有选择器撤下：`hacker` 与 cyber 同色系、`synthwave` 与 sweet-pink 撞色（色相 330° vs 340°）、`sneaker` 与 paper 都是浅色且只写了 29 条规则。
 - 三者的 CSS 变量块**故意保留**：`css/osu.css`（19 处）、`css/gamehub.css`、`css/tool-shared.css` 的浅色/深色判断都在用 `theme-sneaker` 这个类名，删变量块会连带打断 osu 与 GameHub 的浅色分支。要真想删，先把那些判断改成 `theme-paper` 再动。
-- 选择器分布在 10 个地方，加/删主题要同步改完：`js/app/effects.js` 的 `THEMES`、`js/app/main.js` 的 `themes` 数组与 `/theme` 命令名单、`js/app/savecode.js`、`js/loaders/tools.js` 与 `js/tools/tool-shared.js` 的 `THEMES`、`html/home/home.html` 的 `[data-site-palette]` 按钮、`html/about/about.html` 与 `blog/index.html` 的 `<option>`、`html/tools/{toolkit,lan-share,vpn-node-manager}.html` 的内联数组、`css/tool-shared.css` 的色板小方块、`css/style.css` 的 `.lzx-pk-prev[data-t]` 预览。
+- 选择器分布在 10 个地方，加/删主题要同步改完：`js/app/ui/effects.js` 的 `THEMES`、`js/app/main.js` 的 `themes` 数组与 `/theme` 命令名单、`js/app/savecode.js`、`js/loaders/tools.js` 与 `js/tools/tool-shared.js` 的 `THEMES`、`html/home/home.html` 的 `[data-site-palette]` 按钮、`html/about/about.html` 与 `blog/index.html` 的 `<option>`、`html/tools/{toolkit,lan-share,vpn-node-manager}.html` 的内联数组、`css/tool-shared.css` 的色板小方块、`css/style.css` 的 `.lzx-pk-prev[data-t]` 预览。
 - 启动期必须归一：`load.html` 头部、`index.html` 的 `MAP`、`js/blog/blog-theme-init.js`、`js/app/main.js` 都会先读 `localStorage.theme`，四处都用 5 个白名单过滤，旧存档里的 hacker/sneaker/synthwave 一律回落 cyber。少改一处就会出现「整站是 cyber，但某个页面记得旧主题」。
 - `theme-paper` 是瑞士风：`--glass-border:#0a0a0a` 是黑发丝线（故意的），`h2` 顶部那道横线 2px 也是风格的一部分，别再当 bug 拉粗或去掉。
 - wiki **不跟主题**：`html/wiki` 只用 `?t=dark|light` 与自己的 `html.light` 规则，是独立皮肤。改主题不用管 wiki，改 wiki 也不要指望它跟站内调色板联动。
@@ -232,7 +232,7 @@ npm run release -- --patch --note "中文" --noteEn "English" [--push]
 
 - **内链体检**（`tools/check-links.mjs`）：扫 29 个页面里的 `href`/`src`。三条容易误报的规则已经处理：`?v=` 缓存戳先剥掉；`#/post/xxx` 是博客 SPA 路由不算锚点；`html/` 下的片段页被注入到根页，相对路径按站点根再解析一次。目标页的 `id` / `name` / `data-sec` / `data-tab` 都算合法锚点（后台的 `#write` 就是 hash 路由）。任意一条平台报错就退出码 1，`npm run build` 会停下。
 - **双语体检**（`tools/check-i18n.mjs`）：从 `js/tools/tool-i18n.js` 抽出 9 张字典（408 条），再扫每个工具页正文与 `placeholder/title/aria-label`，找出「页面上有中文但字典里没有」的漏翻。白名单只有语言开关按钮名和示例文本（`中文`/`英文`/`Hello 世界 123`）。新增中文文案后忘记进字典，这里会先炸，不用等英文界面截图才发现。
-- **⌘K 命令面板**（`js/app/cmdk.js` + `tools/build-cmdk.mjs` → `data/cmdk.json`）：索引 26 个 wiki 章节 + 9 个工具 + 文章 + 核心页面。触发方式为 `⌘K` / `Ctrl+K` / `/`（非输入态）/ 导航栏搜索键 / 手机菜单首项。动作分四类：`wiki` 走 `window.LZXWiki.open(secId)`（`openWiki` 现在接受章节 id，拼成 `?embed=1&…#sec-x`，wiki 侧监听 `hashchange` 落位）、`tool` 走 `ToolsWarp.openTool(view)`、`game`/`blog` 点现有的 `[data-gamehub-open]`/`[data-blog-open]`、其余跳链接。索引里 `t/tz` 是英文/中文标题，`d/de` 是各自副标题，`k` 决定分组标签。
+- **⌘K 命令面板**（`js/app/ui/cmdk.js` + `tools/build-cmdk.mjs` → `data/cmdk.json`）：索引 26 个 wiki 章节 + 9 个工具 + 文章 + 核心页面。触发方式为 `⌘K` / `Ctrl+K` / `/`（非输入态）/ 导航栏搜索键 / 手机菜单首项。动作分四类：`wiki` 走 `window.LZXWiki.open(secId)`（`openWiki` 现在接受章节 id，拼成 `?embed=1&…#sec-x`，wiki 侧监听 `hashchange` 落位）、`tool` 走 `ToolsWarp.openTool(view)`、`game`/`blog` 点现有的 `[data-gamehub-open]`/`[data-blog-open]`、其余跳链接。索引里 `t/tz` 是英文/中文标题，`d/de` 是各自副标题，`k` 决定分组标签。
 - **主题矩阵测试**（`tests/31-theme-matrix.py`）：5 个主题 × 主页 / 工具覆盖层 / 博客，按截图平均像素差判定「切了确实变了」；再验 wiki 不跟随站内主题。工具覆盖层必须在 `load.html` 里用 `ToolsWarp.openTool('suite')` 打开，直接开 `html/tools/toolkit.html` 拿不到父页面注入的主题类，会误判成死主题。
 - **一键发版**（`tools/release.mjs`）：升版本 → 写 changelog（首条在前，含 `note`/`noteEn`）→ `npm run build` → `git commit`。构建失败直接停，不提交。`--push` 需要 `GITHUB_TOKEN` 环境变量，脚本不存 token。
 - **Service Worker 分缓存**（`tools/sw.template.js`）：`lzx-v<版本>` 只放 HTML/JS/CSS/JSON（网络优先，activate 清旧版），`lzx-assets` 放图片字体（跨版本保留），`lzx-media` 放音频/WASM（跨版本保留，60 条封顶、先进先出）。改模板后必须 `npm run build` 重新生成 `sw.js`，不要直接改生成物。
@@ -248,7 +248,7 @@ npm run release -- --patch --note "中文" --noteEn "English" [--push]
   ```
   明细写 `/tmp/a11y-report.json`。**发版前至少跑一遍默认主题，改过配色就跑全五个**。
 - **主色当文字色的坑**：`--primary`（cyber 是 `#8a2be2`）在深底上只有 3.5:1。凡是≤12px 的紫字统一换成 `var(--primary-ink)`（`css/style.css` 末尾定义 = 主色 62% 混正文色，深色主题自动提亮、浅色主题自动压深）。图形、光晕、边框**不动**。
-- **主色填充按钮的坑**：黑字压紫底 3.5:1、白字压 sweet/ocean 只有 4.0:1。工具页填充按钮统一用 `--btn-fill`（按主题把主色压深一档，见 `css/tools/tool-page.css`），文字恒白；`html.theme-paper` 的红色另给一套。
+- **主色填充按钮的坑**：黑字压紫底 3.5:1、白字压 sweet/ocean 只有 4.0:1。工具页填充按钮统一用 `--btn-fill`（按主题把主色压深一档，见 `css/tools/page.css`），文字恒白；`html.theme-paper` 的红色另给一套。
 - **日志与状态色**：`#log-mode` 的绿在浅色皮肤下只有 1.7:1，走 `--log-ok`（paper 主题覆盖成 `#15803d`）；`js/app/main.js` 里 SUCCESS 类日志写 `var(--primary-ink)`，别再写 `var(--primary)`。
 - **字体子集**（`tools/build-fonts.py`，`npm run build:fonts`）：把 html/css/js/json 里出现过的字符 + 基础 ASCII/标点白名单交给 `pyftsubset` 裁字形，`assets/fonts` 从 145KB 降到 96KB。拉丁字体本来没有中文字形，中文走系统字体，不受影响。**改了文案要重跑一次；写完记得 `--dry-run` 看体积。**
 - **首屏只拉 3 条更新**：`tools/build.mjs` 生成 `data/latest.json`（`{version, items[3]}`，约 3.6KB），`js/app/main.js` 的 `initHeroLaunch` 读它而不再 `no-store` 拉整份 33KB 的 `version.json`。想看全部更新去 `/html/changelog/changelog.html`。
@@ -270,7 +270,7 @@ npm run release -- --patch --note "中文" --noteEn "English" [--push]
 - **404 页带站内搜索**：`404.html` 里输入框懒加载 `data/cmdk.json`，按标题/别名/描述打分；`a.type` 决定跳转
   （`wiki` → `#<v>`，注意 cmdk 里的锚点已经带 `sec-` 前缀；`tool` → 视图名经 `TOOL` 映射成文件名；`url/post` → `a.v`）。
   视觉仍是原来那套裸 HTML，只多了一条下划线输入框。
-- **歌单搜索**（`js/app/audio-player.js` 的 `initPlaylistSearch`）：不重建列表、不动播放索引，只在 DOM 上打 `.pl-hide`；
+- **歌单搜索**（`js/app/ui/audio-player.js` 的 `initPlaylistSearch`）：不重建列表、不动播放索引，只在 DOM 上打 `.pl-hide`；
   命中时强制展开所属 group / folder，清空时按快照还原三类 `open` 状态（group 标题、folder 标题、`ul.playlist-tracks`）——少还原一样就会出现「清空后整本摊开」。
 - **睡眠定时**（`initSleepTimer`）：15/30/45/60 分钟 + 关闭，按钮 `#sleep-btn`、弹层 `#sleep-pop`，标题实时显示剩余；
   最后 20 秒线性淡出到 0，到点走播放按钮（`wantPlay`）而不是直接 `audio.pause()`，否则图标与自动连播状态会对不上。
@@ -340,8 +340,8 @@ npm run release -- --patch --note "中文" --noteEn "English" [--push]
 - **开局不要显示空数据**：`S.judged === 0` 时给 `.hud-rank` / `.hud-hits` 加 `.is-off`（`visibility:hidden`），避免一进图就 SS + 全 0 判定。
 - **combo 只画一处**：`osu-mode-standard.js` 里跟随光标、`osu-mode-taiko.js` 里画面中央的 combo 都删了，统一交给 HUD 左下角；否则演示谱光标不动时中央会挂一个静止的「64x」。
 - **底部三行别打架**：连击 `bottom:52px`、血条 `bottom:36px`（手机 `width:min(26%,120px)`）、判定行 `bottom:20px` 居中；390 宽时血条再短一点才不会穿过判定文字。
-- **工具页必须有 `.panel{display:none} / .panel.on{display:block}`**：这条在 `desk.css` 里，`tool-page.css` 不带；新工具页自己抄一份，否则两个 tab 会上下堆着同时显示。
-- **工具页基础骨架也要抄**：`header/nav/main/.card/.row/button.act/.hint` 的尺寸都在各工具自己的 css 里（desk.css 最全），只引 `tool-page.css` 会得到一页无内边距的裸内容。
+- **工具页必须有 `.panel{display:none} / .panel.on{display:block}`**：这条在 `desk.css` 里，`page.css` 不带；新工具页自己抄一份，否则两个 tab 会上下堆着同时显示。
+- **工具页基础骨架也要抄**：`header/nav/main/.card/.row/button.act/.hint` 的尺寸都在各工具自己的 css 里（desk.css 最全），只引 `page.css` 会得到一页无内边距的裸内容。
 - **字典里禁止写 HTML 实体**：`data-i18n` 走 `textContent`，写 `TYPE &amp; CSS` 会原样显示成 `&amp;`；中文原文含 `&amp;` 的句子直接换措辞（如「字体与渐变」）。
 - **og 图**：新工具页要补 `assets/og/<name>.png`（1200×630），可以用 playwright 打开页面裁一张；`type.html` 引用了就别忘了生成。
 
@@ -924,8 +924,8 @@ std / catch 的拖尾以前无论有没有皮肤都画站点自己的「渐亮�
 
 ## §77 · 7.91.0 删局内退出键 / 下架四首歌（含仓库音频）/ More 去图标 / 下线瞄准 / 反应力计时校准
 - **局内左上 ✕ 删掉**：`html/osu/osu.html` 里 `#osu-btn-quit` 整条移除，`osu-ui.js` 的绑定加存在性判断；退出仍走暂停面板的 BACK 与顶栏返回。`#osu-play .osu-play-mode` 补 `margin-left:6px`，免得模式名贴到屏幕左边缘（原来那 10px 是靠按钮撑出来的）。
-- **下架四首歌**：`js/app/audio-player.js` 删掉 `BEAUTIFUL MOON FUNK` / `MONTAGEM SEM PARA (Slap House)` / `Sinos De Natal（我叫小白李 remix）` / `Sleepwalker` 四条；`loopzlx-music` 仓库 `git rm` 对应四个 m4a（`beautiful-moon-funk` / `montagem-sem-para` / `sinos-de-natal-remix` / `sleepwalker-young-god`）后推送，目录剩 72 个音频。站点侧只剩 74 条曲目（原先 78），歌单抽屉实测不再出现这四个标题。**歌名统一改短没有做**：只在回复里问了一句，等确认再动，避免把 70 多条标题批量改错。
-- **More 面板去图标**：`js/app/site-nav.js` 的 `desktopItem` / `mobileItem` 都不再插 `<i class="fas ...">`，桌面面板与手机汉堡菜单只留文字（`NAV` 数据里的 `icon` 字段保留，将来要恢复只改这两处）。实测 `#more-panel .more-item` 的 `<i>` 数量全为 0。
+- **下架四首歌**：`js/app/ui/audio-player.js` 删掉 `BEAUTIFUL MOON FUNK` / `MONTAGEM SEM PARA (Slap House)` / `Sinos De Natal（我叫小白李 remix）` / `Sleepwalker` 四条；`loopzlx-music` 仓库 `git rm` 对应四个 m4a（`beautiful-moon-funk` / `montagem-sem-para` / `sinos-de-natal-remix` / `sleepwalker-young-god`）后推送，目录剩 72 个音频。站点侧只剩 74 条曲目（原先 78），歌单抽屉实测不再出现这四个标题。**歌名统一改短没有做**：只在回复里问了一句，等确认再动，避免把 70 多条标题批量改错。
+- **More 面板去图标**：`js/app/ui/site-nav.js` 的 `desktopItem` / `mobileItem` 都不再插 `<i class="fas ...">`，桌面面板与手机汉堡菜单只留文字（`NAV` 数据里的 `icon` 字段保留，将来要恢复只改这两处）。实测 `#more-panel .more-item` 的 `<i>` 数量全为 0。
 - **瞄准练习下线**：`js/gamehub/gamehub-lab.js` 删掉整段 `AIM`（约 90 行，含 `aimSpawn` / `aimFinish` / 靶场事件）；`gamehub.html` 去掉 `data-tab="aim"` 按钮与 `#p-aim` 面板；`gamehub-i18n.js` 卡片描述改「反应力 · 手速 · 序列记忆 / Reaction · click speed · sequence」；`lib/leaderboard` 去掉 `aim-20` 榜项，`savecode` 不再备份 `lz_aim_20`。实测反射区 tab 只剩 react / cps / seq / hist，`#p-aim` 不存在。
 - **反应力"不准、有延迟"是计时起点错了**：`nextRound()` 原来先 `setStage('go', ...)`（内部 `innerHTML=...` 整块重建，触发一次布局 + 首帧绘制）再 `R.t0 = performance.now()`，相当于把浏览器渲染耗时算进了人的反应时间，成绩稳定偏慢。改法三件：`setStage` 不再重建节点，只切 class 与 `textContent`；到点后先上色、`void stage.offsetWidth` 强制同步布局把它排除掉、再在 `requestAnimationFrame` 里取 `t0`（≈绿色真正上屏的那一帧）；`hit()` 里 `Math.max(0, ...)` 兜住"比 t0 还早"的极端情况。实测页面内模拟 180~200ms 反应，读数 193ms（改前同类操作会到 220ms+）。
 - 需要重建 bundles：`site-nav` / `audio-player` / `leaderboard` / `savecode` 都在 `js/bundles/core.js` 里。
@@ -973,7 +973,7 @@ std / catch 的拖尾以前无论有没有皮肤都画站点自己的「渐亮�
 
 ## §81 · 7.91.11 std 长滑条不再中途消失 + 局内不再弹成就卡挡分数
 - **std "音符/滑条中途消失"（真 bug）**：`osu-mode-standard.js` 的绘制窗口写死 `from = bisect(S.notes, t - 0.45)`，只把"头在过去 0.45s 内"的物件算进视野。转盘当初单独打了补丁（`while (...) spinner`），滑条没有 —— 一条 3 秒的滑条滑到第 0.5 秒，头已经落后 0.5s，`from` 直接越过它，**整条连同球、箭头、进度全被抽掉**；`AT` 实测 102.6s 那条 102.1–105.1 的滑条期间画布上一个像素都没有。改法两层：① `from` 回退循环改成按类型判断（`spinner` / `slider` 只要 `t <= endTime` 就继续往前取）；② 滑条分支的守卫从 `if (n.judged || dt < -0.35) continue` 改成"只要还没到 endTime 就继续画"（miss 掉头的滑条原版也会画到尾巴），已在滑的滑条不再走 `bodyAlpha` 淡入（HD 下淡出会把整条压成 0 透明）；头已经过去时不再补画 approach circle。
-- **局内成就卡挡分数**：`js/app/achievements.js` 的 toast 固定叠在右上角，局内正好压住分数/准度。`toast()` 加一道闸：`#osu-play.is-on` 期间每 4s 重试、最多 24 次，退出局内再弹。
+- **局内成就卡挡分数**：`js/app/ui/achievements.js` 的 toast 固定叠在右上角，局内正好压住分数/准度。`toast()` 加一道闸：`#osu-play.is-on` 期间每 4s 重试、最多 24 次，退出局内再弹。
 - **回归测试**：新增 `tests/unit/osu-slider-visibility.js`（stub ctx 数绘制调用）—— 头过去的滑条仍在画、miss 掉头的滑条画到 endTime、过 endTime 后归零、转盘整段可见。旧代码在这条测试上必挂（已 A/B 验证）。
 - **顺手核对（非 bug）**：带视频的谱面实测可用 —— 本地合成 30s mp4 挂 `item.videoUrl` 进局，`S.songTime 2.31` 时 `video.currentTime 2.39`、`readyState 4`，视频帧铺满背景且音符正常叠在上面；不带视频的谱面走 `bgCanvas` 背景图 + 暗度，四模式均正常。
 
@@ -983,7 +983,7 @@ std / catch 的拖尾以前无论有没有皮肤都画站点自己的「渐亮�
 - **顺带**：进局内时 `window.LZXAch.hideAll()` 把已经挂在右上角的成就提示条收掉（`toast()` 的延后闸只挡新弹的，进局前已经在的那张会压住分数）。
 
 ## §83 · 7.91.13 工具新增「格式转换」：ICO / SVG / GIF
-- **页面**：`html/tools/convert.html` + `js/tools/convert.js` + `css/tools/convert.css`，走工具页通用套路（`body.tp` + `tool-page.css` + `tool-shared.js` + `tool-i18n.js`），入口是首页工具面板的 `data-tool="convert"` 卡片和 `#convert-frame` 视图。
+- **页面**：`html/tools/convert.html` + `js/tools/convert.js` + `css/tools/convert.css`，走工具页通用套路（`body.tp` + `page.css` + `tool-shared.js` + `tool-i18n.js`），入口是首页工具面板的 `data-tool="convert"` 卡片和 `#convert-frame` 视图。
 - **图片 → ICO**：canvas 逐尺寸重绘（两步降采样，避免 16px 糊成块；圆角用 `destination-in` 裁；留白/铺满/拉伸/底色可选），PGN 写进手搓 ICO 容器（`0x00010000` 头 + 每层 16 字节目录项，`size>=256` 记 0）。实测 400×300 PNG 出 16/32/48/256 四层 10KB，`PIL.Image` 能开、每层 PNG 头正确。
 - **图片 → SVG** 三档：① 色块矢量化（中位切分量化到 N 色，按行合并同名色块成 `<rect>`，`shape-rendering="crispEdges"`，块大小默认按 `max(w,h)/250` 自动取，避免大图一上来就 1MB+）；② 原图嵌入（canvas → PNG/JPEG/WebP base64 塞 `<image>`）；③ SVG 直通（补 `viewBox`、去掉 XML 声明）。位图输入自动切 ①，`.svg` 输入自动切 ③。
 - **视频 → GIF**：逐帧 `currentTime` 精确取帧（不是录屏），自写 GIF89a：中位切分调色板（每帧自适应 / 全局两种）+ 可选 Bayer 4×4 有序抖动 + LZW。单次上限 30 秒 / 900 帧，可取消，完成后给出体积、帧数、耗时与预览。

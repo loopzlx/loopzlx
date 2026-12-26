@@ -4,7 +4,7 @@
  *   lzx-assets    图片、字体、图标      —— 跨版本保留
  *   lzx-media     音频、WASM、大体积资源 —— 跨版本保留，按条数封顶，先进先出
  */
-var CACHE = 'lzx-v7.93.84';
+var CACHE = 'lzx-v7.93.85';
 var CORE = [
   "./",
   "./admin.html",
@@ -47,9 +47,9 @@ var CORE = [
   "./css/tools/desk.css",
   "./css/tools/keymon.css",
   "./css/tools/media.css",
+  "./css/tools/page.css",
   "./css/tools/songid.css",
   "./css/tools/speed.css",
-  "./css/tools/tool-page.css",
   "./css/tools/type.css",
   "./css/tools/unicode.css",
   "./data/cmdk.json",
@@ -132,11 +132,11 @@ var CORE = [
   "./index.html",
   "./js/about/about.js",
   "./js/app/adaptive.js",
-  "./js/app/gallery.js",
   "./js/app/mobile-landscape.js",
   "./js/app/preload.js",
-  "./js/app/qr.js",
   "./js/app/stats.js",
+  "./js/app/ui/gallery.js",
+  "./js/app/ui/qr.js",
   "./js/blog/blog-app.js",
   "./js/blog/blog-comments.js",
   "./js/blog/blog-i18n.js",
@@ -155,14 +155,14 @@ var CORE = [
   "./js/celeste/celeste-settings.js",
   "./js/celeste/celeste-ui.js",
   "./js/changelog/changelog.js",
-  "./js/gamehub/game-2048.js",
-  "./js/gamehub/game-minesweeper.js",
-  "./js/gamehub/game-snake.js",
-  "./js/gamehub/game-wasm.js",
   "./js/gamehub/gamehub-core.js",
   "./js/gamehub/gamehub-i18n.js",
   "./js/gamehub/gamehub-lab-lang.js",
   "./js/gamehub/gamehub-lab.js",
+  "./js/gamehub/games/game-2048.js",
+  "./js/gamehub/games/game-minesweeper.js",
+  "./js/gamehub/games/game-snake.js",
+  "./js/gamehub/games/game-wasm.js",
   "./js/loaders/frames.js",
   "./js/osu/osu-audio.js",
   "./js/osu/osu-beatmap.js",

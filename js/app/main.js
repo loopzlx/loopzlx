@@ -1375,7 +1375,7 @@
         '/exit': ['复位画面特效', 'Reset screen effects']
     };
 
-    /* v7.44.1：旧的 COMMAND PALETTE 已并入 ⌘K 命令面板（js/app/cmdk.js），
+    /* v7.44.1：旧的 COMMAND PALETTE 已并入 ⌘K 命令面板（js/app/ui/cmdk.js），
        这里只留一个给面板用的终端入口——把命令丢给终端执行。 */
     function initTerminalBridge() {
         window.__lzxRun = function (cmd) {
@@ -1394,7 +1394,7 @@
             const tag = (e.target && e.target.tagName) || '';
             const typing = tag === 'INPUT' || tag === 'TEXTAREA' || (e.target && e.target.isContentEditable);
             if (typing) return;
-            /* "/" 交给 ⌘K 面板（js/app/cmdk.js）打开命令模式 */
+            /* "/" 交给 ⌘K 面板（js/app/ui/cmdk.js）打开命令模式 */
             const anyOverlay = document.body.classList.contains('osu-open') ||
                 document.body.classList.contains('gamehub-open') ||
                 document.body.classList.contains('celeste-open') ||

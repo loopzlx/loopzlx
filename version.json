@@ -1,7 +1,13 @@
 {
-  "version": "7.93.84",
+  "version": "7.93.85",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.85",
+      "date": "2026-12-26",
+      "note": "目录再收口：小游戏脚本进 js/gamehub/games/、UI 模块进 js/app/ui/、工具公共样式改名 tool-page.css → page.css，引用与预缓存全部重算",
+      "noteEn": "Structure cleanup: game scripts under js/gamehub/games/, UI modules under js/app/ui/, css/tools/tool-page.css renamed to page.css"
+    },
     {
       "version": "7.93.84",
       "date": "2026-12-26",

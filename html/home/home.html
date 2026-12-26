@@ -25,7 +25,7 @@
                 <button type="button" class="more-btn" id="more-btn" aria-expanded="false" aria-controls="more-panel" aria-haspopup="true">
                     <span data-i18n="more">More</span><i class="fas fa-chevron-down"></i>
                 </button>
-                <div class="more-panel" id="more-panel"><!-- 菜单项由 js/app/site-nav.js 从单一数据源统一渲染 --></div>
+                <div class="more-panel" id="more-panel"><!-- 菜单项由 js/app/ui/site-nav.js 从单一数据源统一渲染 --></div>
             </div>
             <div class="lang-switch font-mono">
                 <button type="button" class="lang-btn active" id="btn-en" data-lang="en">EN</button>
@@ -49,7 +49,7 @@
 
 
         <a href="#projects" data-nav-secondary data-i18n="projects" class="m-nav-link">Projects</a>
-        <div id="m-nav-list"><!-- 折叠菜单由 js/app/site-nav.js 统一渲染，与桌面 More 同步 --></div>
+        <div id="m-nav-list"><!-- 折叠菜单由 js/app/ui/site-nav.js 统一渲染，与桌面 More 同步 --></div>
         <div class="lang-switch font-mono self-start">
             <button type="button" class="lang-btn active" id="m-btn-en" data-lang="en">EN</button>
             <span class="text-gray-700">/</span>
@@ -191,7 +191,7 @@
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8" id="project-grid"></div>
 </section>
 
-<!-- 影像：几张精选照，点任意一张进图片集（js/app/gallery.js 渲染，图在 img/photos/） -->
+<!-- 影像：几张精选照，点任意一张进图片集（js/app/ui/gallery.js 渲染，图在 img/photos/） -->
 <section id="gallery" class="py-16 md:py-24 px-5 sm:px-6 max-w-7xl mx-auto">
     <div class="gal-head reveal">
         <div>
@@ -390,7 +390,7 @@
         <div class="log-head">
             <span class="log-dots" aria-hidden="true"><i></i><i></i><i></i></span>
             <span class="log-title" data-i18n="console">CONSOLE</span>
-            <span id="kernel-ver" class="log-ver">KERNEL_V7.93.84_OS</span>
+            <span id="kernel-ver" class="log-ver">KERNEL_V7.93.85_OS</span>
             <span class="log-head-mid" data-i18n="system_output">SYSTEM OUTPUT</span>
             <span id="log-mode">STABLE</span>
             <button type="button" id="log-clear" class="log-clear" data-i18n="clear">CLEAR</button>

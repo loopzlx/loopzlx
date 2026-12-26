@@ -1,4 +1,4 @@
-/* js/app/cmdk.js —— ⌘K / Ctrl+K 全局命令面板
+/* js/app/ui/cmdk.js —— ⌘K / Ctrl+K 全局命令面板
  *
  * 两种模式：
  *   搜索：默认，索引 data/cmdk.json（26 个 wiki 章节 + 9 个工具 + 文章 + 页面）

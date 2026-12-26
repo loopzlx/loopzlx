@@ -1,6 +1,6 @@
-/* LOOPZLX bundle:core v7.93.84 — 由 tools/build-bundles.mjs 生成，别手改。
-   源码：js/app/achievements.js、js/app/site-nav.js、js/app/oauth.js、js/app/audio-player.js、js/app/main.js、js/app/gallery.js、js/app/cmdk.js */
-/* ==== js/app/achievements.js ==== */
+/* LOOPZLX bundle:core v7.93.85 — 由 tools/build-bundles.mjs 生成，别手改。
+   源码：js/app/ui/achievements.js、js/app/ui/site-nav.js、js/app/oauth.js、js/app/ui/audio-player.js、js/app/main.js、js/app/ui/gallery.js、js/app/ui/cmdk.js */
+/* ==== js/app/ui/achievements.js ==== */
 /* achievements.js —— 跨模块成就系统
    任何模块只要调 window.LZXAch.unlock('osu-s') 就记一条，右下角弹终端风格提示条。
    记录存在 localStorage 的 lzx.ach.v1，不依赖后端。 */
@@ -209,7 +209,7 @@
   });
 })();
 ;
-/* ==== js/app/site-nav.js ==== */
+/* ==== js/app/ui/site-nav.js ==== */
 /*
  * site-nav.js — 站点导航菜单的单一数据源与渲染
  *
@@ -700,7 +700,7 @@
     try { getState(); } catch (e) {}
 })();
 ;
-/* ==== js/app/audio-player.js ==== */
+/* ==== js/app/ui/audio-player.js ==== */
 window.CyberAudioPlayer = (function () {
     /* 语言助手（模块级）：循环模式按钮标题等文案要用 */
     function LZH() { var s = null; try { s = localStorage.getItem('lzx.lang'); } catch (e) {} return s ? s === 'zh' : document.documentElement.lang === 'zh-CN'; }
@@ -3647,7 +3647,7 @@ window.CyberAudioPlayer = (function () {
         '/exit': ['复位画面特效', 'Reset screen effects']
     };
 
-    /* v7.44.1：旧的 COMMAND PALETTE 已并入 ⌘K 命令面板（js/app/cmdk.js），
+    /* v7.44.1：旧的 COMMAND PALETTE 已并入 ⌘K 命令面板（js/app/ui/cmdk.js），
        这里只留一个给面板用的终端入口——把命令丢给终端执行。 */
     function initTerminalBridge() {
         window.__lzxRun = function (cmd) {
@@ -3666,7 +3666,7 @@ window.CyberAudioPlayer = (function () {
             const tag = (e.target && e.target.tagName) || '';
             const typing = tag === 'INPUT' || tag === 'TEXTAREA' || (e.target && e.target.isContentEditable);
             if (typing) return;
-            /* "/" 交给 ⌘K 面板（js/app/cmdk.js）打开命令模式 */
+            /* "/" 交给 ⌘K 面板（js/app/ui/cmdk.js）打开命令模式 */
             const anyOverlay = document.body.classList.contains('osu-open') ||
                 document.body.classList.contains('gamehub-open') ||
                 document.body.classList.contains('celeste-open') ||
@@ -4276,7 +4276,7 @@ window.CyberAudioPlayer = (function () {
     }
 })();
 ;
-/* ==== js/app/gallery.js ==== */
+/* ==== js/app/ui/gallery.js ==== */
 /* 影像：编辑式精选拼贴（真图，非占位图），点任意一张在当前页打开图片集覆盖层
    - FEATURED 里换成你要放的几张（文件名对应 img/photos/pXX.jpg）
    - 纯静态墙，不做轮播；主题只决定边框 / 阴影，不动图片本身
@@ -4348,8 +4348,8 @@ window.CyberAudioPlayer = (function () {
     })).then(function () { wall.classList.add('is-ready'); });
 })();
 ;
-/* ==== js/app/cmdk.js ==== */
-/* js/app/cmdk.js —— ⌘K / Ctrl+K 全局命令面板
+/* ==== js/app/ui/cmdk.js ==== */
+/* js/app/ui/cmdk.js —— ⌘K / Ctrl+K 全局命令面板
  *
  * 两种模式：
  *   搜索：默认，索引 data/cmdk.json（26 个 wiki 章节 + 9 个工具 + 文章 + 页面）

@@ -86,7 +86,7 @@ PORT=8771 CHROMIUM=/path/to/chrome OUT_DIR=./out bash tests/run.sh
 
 | 用途 | 来源 | 不可用时 |
 |:--|:--|:--|
-| 音乐 | `js/app/audio-player.js` 歌单配置，音频托管在 `loopzlx-music` | 播放器不可用，其余正常 |
+| 音乐 | `js/app/ui/audio-player.js` 歌单配置，音频托管在 `loopzlx-music` | 播放器不可用，其余正常 |
 | 图标 | Font Awesome（cdnjs） | 图标缺失，布局不变形 |
 
 除上述之外站点自给自足，功能降级不影响其他部分。

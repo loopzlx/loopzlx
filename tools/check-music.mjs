@@ -1,9 +1,9 @@
-// 歌单巡检：对 js/app/audio-player.js 里的每个 http(s) 音源发 HEAD（失败再试 Range GET），列出失效项；有失效则退出 1。
+// 歌单巡检：对 js/app/ui/audio-player.js 里的每个 http(s) 音源发 HEAD（失败再试 Range GET），列出失效项；有失效则退出 1。
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const src = fs.readFileSync(path.join(ROOT, 'js/app/audio-player.js'), 'utf8');
+const src = fs.readFileSync(path.join(ROOT, 'js/app/ui/audio-player.js'), 'utf8');
 const urls = [...new Set([...src.matchAll(/src:\s*"(https?:[^"]+)"/g)].map((m) => m[1]))];
 const bad = [];
 let i = 0;

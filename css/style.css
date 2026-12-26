@@ -2342,7 +2342,7 @@ html.theme-paper #transmission .console-run { background: #fff; color: #e10600; 
 }
 
 /* ============================================================
-   ⌘K 全局命令面板（js/app/cmdk.js）
+   ⌘K 全局命令面板（js/app/ui/cmdk.js）
    ============================================================ */
 .lzx-cmdk {
     position: fixed; inset: 0; z-index: 10001; display: none;
@@ -3151,7 +3151,7 @@ html.theme-brutal .tp :is(input:not([type=checkbox]):not([type=radio]),select,te
 html.theme-brutal .tp :is(.seg,.chip,.badge,.card,.kpi,.box,.side,.drop,.res) { border-radius: 0 !important; }
 
 /* ==========================================================================
-   影像 · 精选图墙（js/app/gallery.js）
+   影像 · 精选图墙（js/app/ui/gallery.js）
    一排精选照，点任意一张进图片集；深色细边卡，浅色 / 粗野改成方角粗边硬阴影
    ========================================================================== */
 .gal-head {
