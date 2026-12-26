@@ -12,9 +12,9 @@
     "en": "Blueprint"
   },
   "update": {
-    "version": "8.1.0",
+    "version": "8.1.1",
     "date": "2026-12-26",
-    "note": "全站 RSS 发现与页脚入口、?lang 分享链接、wiki 英文 hreflang、Vercel 安全与缓存头、uptime 缓存、博客 onerror 修复、PWA 安装提示",
-    "noteEn": "Site-wide RSS discovery and footer link, ?lang share links, wiki English hreflang, Vercel security and cache headers, uptime cache, blog onerror fix, PWA install prompt"
+    "note": "修复外置 boot-load.js 的 ?v= 未随版本同步；访问量在切回标签页或 bfcache 恢复时刷新",
+    "noteEn": "Fix version query in externalized boot-load.js; refresh visit counter on tab return or bfcache restore"
   }
 }
