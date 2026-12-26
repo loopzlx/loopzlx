@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>预缓存瘦身：199 个文件到 77 个 · LOOPZLX Blog</title>
+<meta name="description" content="首次访问要下载 3.54MB 才能进离线模式，太贵了。这篇讲哪些文件可以移出预缓存、为什么移出去也不会丢离线能力，以及判据本身。">
+<link rel="canonical" href="https://loopzlx.github.io/blog/p/precache-diet-199-to-77.html">
+<link rel="alternate" type="application/rss+xml" title="LOOPZLX Blog" href="../feed.xml">
+<link rel="icon" href="../../assets/avatar.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LOOPZLX">
+<meta property="og:title" content="预缓存瘦身：199 个文件到 77 个">
+<meta property="og:description" content="首次访问要下载 3.54MB 才能进离线模式，太贵了。这篇讲哪些文件可以移出预缓存、为什么移出去也不会丢离线能力，以及判据本身。">
+<meta property="og:url" content="https://loopzlx.github.io/blog/p/precache-diet-199-to-77.html">
+<meta property="og:image" content="https://loopzlx.github.io/blog/og/precache-diet-199-to-77.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="article:published_time" content="2026-12-26">
+<meta property="article:modified_time" content="2026-12-26">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="预缓存瘦身：199 个文件到 77 个">
+<meta name="twitter:description" content="首次访问要下载 3.54MB 才能进离线模式，太贵了。这篇讲哪些文件可以移出预缓存、为什么移出去也不会丢离线能力，以及判据本身。">
+<meta name="twitter:image" content="https://loopzlx.github.io/blog/og/precache-diet-199-to-77.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"预缓存瘦身：199 个文件到 77 个","description":"首次访问要下载 3.54MB 才能进离线模式，太贵了。这篇讲哪些文件可以移出预缓存、为什么移出去也不会丢离线能力，以及判据本身。","datePublished":"2026-12-26","dateModified":"2026-12-26","inLanguage":"zh-CN","image":"https://loopzlx.github.io/blog/og/precache-diet-199-to-77.png","url":"https://loopzlx.github.io/blog/p/precache-diet-199-to-77.html","mainEntityOfPage":"https://loopzlx.github.io/blog/p/precache-diet-199-to-77.html","author":{"@type":"Person","name":"LOOPZLX","url":"https://loopzlx.github.io/"},"keywords":"Service Worker, 离线, 缓存","articleSection":"性能","relatedLink":["https://loopzlx.github.io/blog/p/visit-counter-without-cookies.html","https://loopzlx.github.io/blog/p/ci-four-minutes-to-ninety.html"]}</script>
+<script src="../../js/blog/blog-theme-init.js"></script>
+<link rel="stylesheet" href="../../css/fonts.css">
+<link rel="stylesheet" href="../../css/style.css">
+<link rel="stylesheet" href="../../css/icons.css">
+<link rel="stylesheet" href="../../css/blog.css">
+<link rel="stylesheet" href="../../css/responsive.css">
+</head>
+<body class="bl-static">
+<div class="bl-progress" id="bl-read" aria-hidden="true"></div>
+<header class="bl-top">
+  <a class="bl-brand" href="../">LOOPZLX<b>/</b>BLOG</a>
+  <nav class="bl-nav" aria-label="Blog"><a href="../">文章</a><a href="../feed.xml">RSS</a></nav>
+  <div class="bl-tools">
+    <a class="bl-btn" href="../#/post/precache-diet-199-to-77"><i class="fas fa-book" aria-hidden="true"></i> 阅读器</a>
+    <a class="bl-btn" href="../../load.html">← 主页</a>
+  </div>
+</header>
+<main class="bl-main">
+  <div class="bl-layout bl-layout-post">
+    <article class="bl-article">
+      <a class="bl-link" href="../">← 全部文章</a>
+      <header class="bl-ahead">
+        <div class="bl-chips"><span class="bl-chip bl-chip-cat">性能</span><span class="bl-chip">#Service Worker</span><span class="bl-chip">#离线</span><span class="bl-chip">#缓存</span></div>
+        <h1>预缓存瘦身：199 个文件到 77 个</h1>
+        <div class="bl-meta"><time datetime="2026-12-26">2026-12-26</time><span>· 3 分钟</span><span>· zh-CN</span></div>
+      </header>
+      <div class="bl-md"><h2 id="3-54mb-的-quot-离线税-quot">3.54MB 的&quot;离线税&quot;</h2>
+<p>这个站装了 Service Worker。装它的理由很明确：断网时不该白屏，本地开发时刷新不受网络抖动影响，音乐和 m4a 也要能缓存。</p>
+<p>但预缓存清单是一路&quot;看见什么收什么&quot;长出来的：站里的 html、js、css、json、字体，只要不是构建产物，全进 <code>core</code>。构建日志写着：</p>
+<div class="bl-code"><div class="bl-code-bar"><span>text</span><button type="button" class="bl-copy">COPY</button></div><pre><code>precache 199 files / ~3546KB | lazy 12 files / ~280KB
+</code></pre></div>
+<p>也就是说，<strong>任何人第一次打开首页，在后台拉完这 3.5MB 之前都不算真正进入离线可用状态</strong>。手机上这是实打实的流量与耗电，而其中绝大部分文件，这一次访问根本用不到：21 个工具页的脚本、7 个游戏页的样式、照片墙的 60 张缩略图原图、每篇文章的分享图……</p>
+<h2 id="先分清三件事">先分清三件事</h2>
+<p>改之前先把&quot;预缓存&quot;这个词拆开，否则很容易互相污染：</p>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>含义</th>
+<th>谁在用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>预缓存清单</td>
+<td><code>install</code> 时一次性拉完的文件列表</td>
+<td>SW 安装</td>
+</tr>
+<tr>
+<td>懒加载清单</td>
+<td>记下来但不预先下载，用到了再缓存</td>
+<td>控制台的「预加载」按钮</td>
+</tr>
+<tr>
+<td>完整清单</td>
+<td>站内所有文件，只用于展示&quot;有多少可缓存&quot;</td>
+<td>控制台的统计</td>
+</tr>
+</tbody></table>
+<p>这个仓库原来只有前两个数组，第三个是后来补的。补它的原因很实际：一旦开始&quot;移出预缓存&quot;，就得有人记住被移出去的文件依然存在——否则控制台那个&quot;可缓存 N 个文件&quot;的数字会莫名其妙变小。</p>
+<div class="bl-code"><div class="bl-code-bar"><span>js</span><button type="button" class="bl-copy">COPY</button></div><pre><code>allRel.push(rel);                                   // 无论缓不缓存，都记进总清单
+if (BUNDLED.test(rel) || SKIP_REL.test(rel)) continue;  // 打包进去的、明确跳过的
+const big = fs.statSync(p).size &gt; LAZY_MIN &amp;&amp; !KEEP_BIG.some((rx) =&gt; rx.test(rel));
+(big ? lazy : core).push(rel);
+</code></pre></div>
+<p>关键顺序：<code>allRel</code> 在跳过判断<strong>之前</strong>收集。这样&quot;跳过&quot;只影响预缓存行为，不影响清单的完整性。</p>
+<h2 id="谁被移出去了">谁被移出去了</h2>
+<p><code>SKIP_REL</code> 现在是一条正则：</p>
+<div class="bl-code"><div class="bl-code-bar"><span>js</span><button type="button" class="bl-copy">COPY</button></div><pre><code>const SKIP_REL = /^\.\/(assets\/og\/|assets\/uploads\/|img\/(photos|osu|projects)\/
+  |js\/(vendor|osu|celeste|gamehub|blog|tools|pages)\/
+  |css\/(osu\.css|tools\/|wiki|gamehub)
+  |html\/(tools|gamehub|wiki)\/|data\/projects-pages\.json$)/;
+</code></pre></div>
+<p>按类别看，移出去的都是同一种东西：<strong>入口不是首页、单个文件又不小</strong>。</p>
+<ul>
+<li><code>assets/og/</code>、<code>blog/og/</code>：分享图，只有爬虫和社交平台要，人看不到。</li>
+<li><code>assets/uploads/</code>、<code>img/photos|osu|projects/</code>：照片墙、游戏图和作品图。照片墙一次显示十几张，但全部有六十多张，全预缓存等于替用户下载他这辈子都不会滚到的照片。</li>
+<li><code>js/vendor|osu|celeste|gamehub|blog|tools|pages/</code>：这些是&quot;进到某个子页才加载&quot;的脚本。博客的 <code>marked</code> 128KB 代码高亮就是典型：首页一个代码块都没有。</li>
+<li><code>css/osu.css</code>、<code>css/tools/</code>、<code>css/wiki</code>、<code>css/gamehub</code>：同上，子页专用样式。</li>
+<li><code>html/tools|gamehub|wiki/</code>：工具页、游戏页、Wiki 的 HTML 骨架。</li>
+<li><code>data/projects-pages.json</code>：八篇作品详情页的正文数据，只在点进作品时才读。</li>
+</ul>
+<p>再叠一条体积规则：超过阈值（<code>LAZY_MIN</code>）且不在 <code>KEEP_BIG</code> 白名单里的，一律不预缓存；字体只预缓存核心那几套（界面用的 Inter / Orbitron / Space Grotesk / Share Tech Mono / JetBrains Mono），Type &amp; CSS 工具专用的字体等打开工具再说。</p>
+<h2 id="为什么砍了还不丢离线">为什么砍了还不丢离线</h2>
+<p>这才是能不能砍的前提。<code>sw.js</code> 的 <code>fetch</code> 分两支：</p>
+<div class="bl-code"><div class="bl-code-bar"><span>js</span><button type="button" class="bl-copy">COPY</button></div><pre><code>var isCode = req.mode === &#39;navigate&#39; || /\.(html|js|css|json|md)$/.test(path);
+</code></pre></div>
+<p><strong>代码类走网络优先</strong>：先发请求，<code>res.ok</code> 就把副本写进缓存，断网时 <code>caches.match</code> 兜底。这意味着&quot;没预缓存过&quot;的 js/css/html，<strong>只要访问过一次就会被缓存</strong>——第二次断网打开照样能用。</p>
+<p><strong>图片/字体/音频/WASM 走缓存优先</strong>：命中就秒开，没命中就请求并写库（图片写 <code>ASSET</code>，音频写 <code>MEDIA</code> 并做容量裁剪）。</p>
+<p>所以真实的离线能力不是&quot;预缓存了什么&quot;，而是&quot;用户实际访问过什么&quot;。预缓存只解决一件事：<strong>在用户还没访问过的时候，替他提前备好最可能用到的部分</strong>。备得太多，就是拿所有人的流量去填一个大多数人不会走的路径。</p>
+<p>结论：核心壳（首页 HTML、打包好的 core/deferred 脚本、主样式、核心字体、离线页骨架）必须预缓存——那是断网时唯一还能显示的东西；子页资源交给&quot;访问即缓存&quot;。</p>
+<h2 id="结果与代价">结果与代价</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>改前</th>
+<th>改后</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>预缓存文件</td>
+<td>199</td>
+<td><strong>77</strong></td>
+</tr>
+<tr>
+<td>预缓存体积</td>
+<td>3.54MB</td>
+<td><strong>1.06MB</strong></td>
+</tr>
+<tr>
+<td>懒加载清单</td>
+<td>12</td>
+<td>100+</td>
+</tr>
+</tbody></table>
+<p>代价很具体：<strong>第一次点进某个工具页/游戏页，在离线状态下会拿不到</strong>（因为从没访问过，也就没缓存过）。在线时无感。真要&quot;整站可离线&quot;，控制台里那个「预加载」按钮还在——它读的是完整清单，用户想下就自己下，这比默认替所有人下要诚实。</p>
+<h2 id="顺带的收获">顺带的收获</h2>
+<p><code>check.mjs</code> 里有一条一致性检查会对比 <code>data/precache-wiki.json</code> 与实时目录：加了一个新模块却忘了重跑 <code>npm run build</code>，CI 会直接报出来。之前觉得这条检查啰嗦，现在它成了安全网——因为预缓存清单变成了&quot;必须构建才能对齐&quot;的产物，而不是&quot;随手加进去就生效&quot;的数组。</p>
+<p>一句总结：<strong>预缓存不是越多越安全，是越准越安全。</strong>&quot;准&quot;的标准是首屏必需 + 断网兜底，不是&quot;站里有什么就收什么&quot;。</p>
+</div>
+      <section class="bl-series"><h2>系列 · 建站实录<small>10 篇 · 按时间顺序</small></h2><ol><li><a href="hello-loopzlx.html"><b>01</b><span>你好，LOOPZLX Blog</span></a></li><li><a href="swiss-theme-notes.html"><b>02</b><span>Swiss theme notes</span></a></li><li><a href="static-site-deploy-notes.html"><b>03</b><span>纯静态站上线实录：从 zip 到两套域名</span></a></li><li><a href="github-issues-comments.html"><b>04</b><span>评论系统：用 GitHub Issues 当数据库</span></a></li><li><a href="theme-fouc.html"><b>05</b><span>主题切换的首屏闪烁，是怎么被我治好的</span></a></li><li><a href="infinite-photo-wall.html"><b>06</b><span>照片墙：一面拖不到头的墙</span></a></li><li><a href="blog-lcp-byte-diet.html"><b>07</b><span>博客首屏：把 276KB 的串行脚本拆成按需加载</span></a></li><li><a href="ci-four-minutes-to-ninety.html"><b>08</b><span>CI 从 4 分钟压到 78 秒：一个个人站的流水线改造</span></a></li><li class="is-cur"><a href="precache-diet-199-to-77.html"><b>09</b><span>预缓存瘦身：199 个文件到 77 个</span></a></li><li><a href="visit-counter-without-cookies.html"><b>10</b><span>页脚那两个数字，是怎么变真的</span></a></li></ol></section>
+      <section class="bl-rel"><h2>相关文章</h2><div class="bl-pn"><a href="blog-lcp-byte-diet.html"><small>性能 · 2026-12-26</small><span>博客首屏：把 276KB 的串行脚本拆成按需加载</span></a></div></section>
+      <p class="bl-static-note">这是文章的静态全文页；<a href="../#/post/precache-diet-199-to-77">在阅读器里打开</a>可以看目录跳转、评论和阅读进度。</p>
+      <nav class="bl-pn" aria-label="上一篇 / 下一篇"><a href="visit-counter-without-cookies.html"><small>← 上一篇</small><span>页脚那两个数字，是怎么变真的</span></a><a class="is-next" href="ci-four-minutes-to-ninety.html"><small>下一篇 →</small><span>CI 从 4 分钟压到 78 秒：一个个人站的流水线改造</span></a></nav>
+    </article>
+    <aside class="bl-side bl-toc-wrap"><details class="bl-toc" open><summary>目录</summary><ul><li class="l2"><a href="#3-54mb-的-quot-离线税-quot">3.54MB 的&amp;quot;离线税&amp;quot;</a></li><li class="l2"><a href="#先分清三件事">先分清三件事</a></li><li class="l2"><a href="#谁被移出去了">谁被移出去了</a></li><li class="l2"><a href="#为什么砍了还不丢离线">为什么砍了还不丢离线</a></li><li class="l2"><a href="#结果与代价">结果与代价</a></li><li class="l2"><a href="#顺带的收获">顺带的收获</a></li></ul></details></aside>
+  </div>
+</main>
+<footer class="bl-foot"><span>© LOOPZLX</span><span>静态站 · 评论由 GitHub Issues 提供</span><a href="#">回到顶部 ↑</a></footer>
+<script src="../../js/app/ui/achievements.js"></script>
+<script src="../../js/blog/blog-track.js"></script>
+<script>
+/* 手机上目录本来就只占版面，先收起，点了再展开 */
+if (window.innerWidth < 900) { var dt = document.querySelector('.bl-toc'); if (dt) dt.open = false; }
+
+/* 阅读进度条 + 目录当前章节高亮（都只读滚动位置，不监听滚动事件里的布局） */
+(function () {
+  var bar = document.getElementById('bl-read');
+  var heads = [].slice.call(document.querySelectorAll('.bl-md h2[id], .bl-md h3[id]'));
+  var links = {};
+  document.querySelectorAll('.bl-toc a[href^="#"]').forEach(function (a) { links[a.getAttribute('href').slice(1)] = a; });
+  function paint() {
+    var doc = document.documentElement;
+    var max = doc.scrollHeight - window.innerHeight;
+    var y = window.scrollY || doc.scrollTop || 0;
+    if (bar) bar.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, y / max) : 0) + ')';
+    var cur = null;
+    for (var i = 0; i < heads.length; i++) if (heads[i].getBoundingClientRect().top < 120) cur = heads[i].id;
+    for (var k in links) links[k].classList.toggle('is-on', k === cur);
+  }
+  var raf = 0;
+  window.addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; paint(); }); }, { passive: true });
+  window.addEventListener('resize', paint);
+  paint();
+})();
+/* ← → 切上下篇，和目录/阅读进度互不干扰 */
+document.addEventListener('keydown', function (e) {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  var t = e.target;
+  if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/i.test(t.tagName))) return;
+  var sel = e.key === 'ArrowLeft' ? 'nav.bl-pn a:not(.is-next)' : e.key === 'ArrowRight' ? 'nav.bl-pn a.is-next' : '';
+  if (!sel) return;
+  var a = document.querySelector(sel);
+  if (a && a.getAttribute('href')) { e.preventDefault(); location.href = a.getAttribute('href'); }
+});
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('.bl-copy'); if (!b) return;
+  var code = b.closest('.bl-code').querySelector('code'); if (!code) return;
+  navigator.clipboard.writeText(code.textContent).then(function () {
+    b.textContent = 'COPIED'; setTimeout(function () { b.textContent = 'COPY'; }, 1200);
+  });
+});
+</script>
+</body>
+</html>

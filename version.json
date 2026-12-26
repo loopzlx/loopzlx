@@ -1,7 +1,13 @@
 {
-  "version": "7.93.91",
+  "version": "7.93.92",
   "siteUrl": "https://loopzlx.github.io/",
   "changelog": [
+    {
+      "version": "7.93.92",
+      "date": "2026-12-26",
+      "note": "新增四篇博客：博客首屏按需加载、CI 提速到 78 秒、预缓存瘦身、真实访问计数",
+      "noteEn": "Four new posts: lazy blog boot, 78s CI, precache diet, real visit counter"
+    },
     {
       "version": "7.93.91",
       "date": "2026-12-26",

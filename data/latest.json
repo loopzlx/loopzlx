@@ -1,6 +1,12 @@
 {
-  "version": "7.93.91",
+  "version": "7.93.92",
   "items": [
+    {
+      "version": "7.93.92",
+      "date": "2026-12-26",
+      "note": "新增四篇博客：博客首屏按需加载、CI 提速到 78 秒、预缓存瘦身、真实访问计数",
+      "noteEn": "Four new posts: lazy blog boot, 78s CI, precache diet, real visit counter"
+    },
     {
       "version": "7.93.89",
       "date": "2026-12-26",
@@ -12,12 +18,6 @@
       "date": "2026-12-26",
       "note": "首页仓库卡支持置顶（PINNED_REPOS），并在首屏后静默换一次 GitHub 实时 star 数（本地缓存 6 小时，失败回落构建快照）",
       "noteEn": "Pinnable repo cards (PINNED_REPOS) plus a silent post-render refresh of live GitHub stars (6h local cache, falls back to the build snapshot)"
-    },
-    {
-      "version": "7.93.86",
-      "date": "2026-12-26",
-      "note": "主页仓库卡片改为 star 优先排序（有 star 的仓库排前面，同 star 按最近推送）",
-      "noteEn": "Repo cards on the home page now sort by stars first, then by recent push"
     }
   ]
 }
