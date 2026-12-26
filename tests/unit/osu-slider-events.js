@@ -1,7 +1,7 @@
 /* Slider event regression tests. Run: node tests/osu-slider-events.js */
 const assert = require('node:assert/strict');
 global.window = { Osu: { S: {}, util: {}, modes: {} } };
-require('../js/osu/osu-mode-standard.js');
+require('../../js/osu/osu-mode-standard.js');
 const M = window.Osu.modes.std;
 const one = M.build({objects:[{type:'slider',time:2,endTime:4,x:0,y:0,endX:100,endY:0,length:100,slides:1,tickDistance:25,path:{length:100,points:[{x:0,y:0},{x:100,y:0}],cumulative:[0,100]}}]})[0];
 assert.equal(one.events.filter(e=>e.type==='tick').length,3,'ticks at 25, 50, 75; endpoint excluded');

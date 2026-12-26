@@ -1,7 +1,14 @@
 {
-  "version": "7.93.80",
+  "version": "7.93.81",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.81",
+      "date": "2026-12-26",
+      "note": "测试整理收尾：tests/unit/ 下 17 个 node 单测的相对路径补上一级（require 与 __dirname），恢复 CI 绿",
+      "noteEn": "Finish test reorg: fix relative paths in the 17 node unit tests under tests/unit/ (require + __dirname), CI green again",
+      "internal": true
+    },
     {
       "version": "7.93.80",
       "date": "2026-12-26",

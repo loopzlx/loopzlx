@@ -1,7 +1,7 @@
 /* Standalone regression test for osu slider path/timing parser. Run: node tests/osu-slider-parser.js */
 const assert = require('node:assert/strict');
 global.window = { Osu: { S: {} } };
-require('../js/osu/osu-beatmap.js');
+require('../../js/osu/osu-beatmap.js');
 const source = `osu file format v14
 [General]
 Mode:0

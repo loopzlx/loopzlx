@@ -1,7 +1,7 @@
 /* tests/celeste-level-1a.js —— 校验「1A 原版」地图：数据完整 + 单向薄板能踩不能挡
    跑法：node tests/celeste-level-1a.js */
 const fs = require('fs'), vm = require('vm');
-const ROOT = require("path").join(__dirname, "..", "js", "celeste") + "/";
+const ROOT = require("path").join(__dirname, '..', '..', 'js', "celeste") + "/";
 const sandbox = { console, Math, Object, Array, JSON, Uint8Array, isNaN, parseInt, parseFloat,
     window: {}, document: { addEventListener() {}, createElement() { return { style: {} }; }, head: { appendChild() {} }, documentElement: {} } };
 sandbox.window.window = sandbox.window;

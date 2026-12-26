@@ -3,7 +3,7 @@
    覆盖：Lift(升降台/LiftBoost)、DreamBlock(梦境冲刺)、SwapBlock(开关块)、WallBooster(电梯墙)、
         Conveyor(传送带)、Wind(风区)、Water(游泳)、StarFly(羽毛)、Holding(搬箱子) */
 const fs = require('fs'), vm = require('vm');
-const ROOT = require('path').join(__dirname, '..', 'js', 'celeste') + '/';
+const ROOT = require('path').join(__dirname, '..', '..', 'js', 'celeste') + '/';
 
 const sandbox = {
   console, Math, Object, Array, JSON, Uint8Array, isNaN, parseInt, parseFloat,

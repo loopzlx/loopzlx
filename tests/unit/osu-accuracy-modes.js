@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 global.window = { Osu: {} };
 global.localStorage = { getItem(){ return null; }, setItem(){} };
-require('../js/osu/osu-core.js');
+require('../../js/osu/osu-core.js');
 const O = window.Osu, S = O.S;
 function check(mode, counts, judged, expected, label) {
   S.mode = mode; S.counts = counts; S.judged = judged;

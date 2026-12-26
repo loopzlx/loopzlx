@@ -1,5 +1,5 @@
 const fs=require('fs'),vm=require('vm');
-const ROOT=require("path").join(__dirname,"..","js","celeste")+"/";
+const ROOT=require("path").join(__dirname, '..', '..', 'js',"celeste")+"/";
 const sandbox={console,Math,Object,Array,JSON,Uint8Array,isNaN,parseInt,parseFloat,window:{},document:{addEventListener(){},createElement(){return{style:{}}},head:{appendChild(){}},documentElement:{}}};
 sandbox.window.window=sandbox.window;
 sandbox.globalThis=sandbox;

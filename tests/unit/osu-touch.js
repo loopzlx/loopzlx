@@ -2,8 +2,8 @@
 const assert = require('node:assert/strict');
 global.window = { Osu: {} };
 global.localStorage = { getItem() { return null; }, setItem() { } };
-require('../js/osu/osu-core.js');
-require('../js/osu/osu-touch.js');
+require('../../js/osu/osu-core.js');
+require('../../js/osu/osu-touch.js');
 
 const O = window.Osu, S = O.S, T = O.touch;
 
@@ -102,7 +102,7 @@ assert.equal(out.length, 2, 'releaseAll 把两指都松开');
 assert.equal(T.map.touches.length, 0, '触点清空');
 
 /* ---------- 5. taiko 判定档位只有 300 / 100 ---------- */
-const taiko = require('../js/osu/osu-mode-taiko.js') || window.Osu.modes && window.Osu.modes.taiko;
+const taiko = require('../../js/osu/osu-mode-taiko.js') || window.Osu.modes && window.Osu.modes.taiko;
 const M = window.Osu.modes && window.Osu.modes.taiko;
 if (M && M.tierUp) {
   assert.equal(M.tierUp('PERFECT'), 'GREAT');
