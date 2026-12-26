@@ -80,6 +80,25 @@
     function setFav(a) { try { localStorage.setItem(FAV, JSON.stringify(a)); } catch (e) {} }
     function hue(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360; return h; }
     function slugify(s) { return String(s).toLowerCase().trim().replace(/[^\w一-鿿]+/g, '-').replace(/^-+|-+$/g, '') || 'section'; }
+    /* ---------- 按需加载：首屏只拉列表需要的，正文渲染器与评论等看文章时才下载 ---------- */
+    var VENDOR = ['../js/vendor/marked.min.js', '../js/vendor/purify.min.js', '../js/vendor/highlight.min.js'];
+    var COMMENTS = ['../js/app/oauth.js', '../js/blog/blog-comments.js'];
+    var _pVendor = null, _pComments = null;
+    function loadSeq(list) {
+        return list.reduce(function (p, src) {
+            return p.then(function () {
+                return new Promise(function (res, rej) {
+                    var s = document.createElement('script');
+                    s.src = src; s.async = false;
+                    s.onload = function () { res(); };
+                    s.onerror = function () { rej(new Error(src)); };
+                    document.head.appendChild(s);
+                });
+            });
+        }, Promise.resolve());
+    }
+    function ensureVendor() { return _pVendor || (_pVendor = loadSeq(VENDOR).catch(function (e) { _pVendor = null; throw e; })); }
+    function ensureComments() { return _pComments || (_pComments = loadSeq(COMMENTS).catch(function (e) { _pComments = null; })); }
     function fetchJSON(u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
     function setTitle(s) { document.title = (s ? s + ' · ' : '') + (CFG ? CFG.title : 'LOOPZLX Blog'); }
     function parseHash() {
@@ -185,6 +204,7 @@
         var p = POSTS[i], prev = POSTS[i + 1], next = POSTS[i - 1];
         main.innerHTML = '<p class="bl-state">' + esc(t('state.loading')) + '</p>';
         var src; try { var r = await fetch('posts/' + encodeURIComponent(slug) + '.md', { cache: 'no-cache' }); if (!r.ok) throw 0; src = await r.text(); } catch (e) { main.innerHTML = '<p class="bl-state">' + esc(t('state.error')) + '</p>'; return; }
+        try { await ensureVendor(); } catch (e) { main.innerHTML = '<p class="bl-state">' + esc(t('state.error')) + '</p>'; return; }
         var html = md(src), faved = getFav().indexOf(slug) >= 0;
         main.innerHTML =
             '<div class="bl-layout bl-layout-post"><article class="bl-article"><a class="bl-link" href="#/">' + esc(t('post.back')) + '</a>' +
@@ -266,7 +286,11 @@
             var f = getFav(), k = f.indexOf(slug); if (k >= 0) f.splice(k, 1); else f.push(slug); setFav(f);
             this.classList.toggle('is-on', k < 0); this.lastChild.textContent = ' ' + t(k < 0 ? 'post.faved' : 'post.fav');
         };
-        if (window.BlogComments && CFG.comments && CFG.comments.repo) comments = BlogComments.mount($('#bl-comments'), p, CFG, {});
+        /* 评论区：脚本还没下就先去拉，拉回来再挂（正文已经能读，不阻塞） */
+        if (CFG.comments && CFG.comments.repo) ensureComments().then(function () {
+            var box = document.getElementById('bl-comments');   /* 脚本回来时可能已经切走了，重新取一次并判空 */
+            if (window.BlogComments && box) comments = BlogComments.mount(box, p, CFG, {});
+        });
     }
 
     /* ---------- 友链 ---------- */

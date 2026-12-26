@@ -1,6 +1,12 @@
 {
-  "version": "7.93.88",
+  "version": "7.93.89",
   "items": [
+    {
+      "version": "7.93.89",
+      "date": "2026-12-26",
+      "note": "博客首屏按需加载（LCP 1.79s→0.23s）、预缓存瘦身到 77 文件 / 1.06MB、canonical 统一到 loopzlx.github.io、控制台加「仅本会话保存登录」、统计可接真实端点",
+      "noteEn": "Blog first paint loads lazily (LCP 1.79s→0.23s), precache trimmed to 77 files / 1.06MB, canonical moved to loopzlx.github.io, session-only sign-in option, real stats endpoint support"
+    },
     {
       "version": "7.93.88",
       "date": "2026-12-26",
@@ -12,12 +18,6 @@
       "date": "2026-12-26",
       "note": "主页仓库卡片改为 star 优先排序（有 star 的仓库排前面，同 star 按最近推送）",
       "noteEn": "Repo cards on the home page now sort by stars first, then by recent push"
-    },
-    {
-      "version": "7.93.85",
-      "date": "2026-12-26",
-      "note": "目录再收口：小游戏脚本进 js/gamehub/games/、UI 模块进 js/app/ui/、工具公共样式改名 tool-page.css → page.css，引用与预缓存全部重算",
-      "noteEn": "Structure cleanup: game scripts under js/gamehub/games/, UI modules under js/app/ui/, css/tools/tool-page.css renamed to page.css"
     }
   ]
 }

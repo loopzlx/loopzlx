@@ -53,6 +53,23 @@
 
     paint(st.pv, st.uv);
     save(st);
+
+    /* 3) 若配置了真实计数端点（<meta name="lzx-stats-api" content="https://…">），用服务端数字覆盖本地模拟。
+       端点不可用/没配置时保持本地模拟，断网、离线、自检都不受影响。 */
+    var meta = document.querySelector('meta[name="lzx-stats-api"]');
+    var API = (meta && meta.content) || window.LZX_STATS_API || '';
+    if (API && !offline) {
+        try {
+            fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ day: dayKey() }), keepalive: true })
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .then(function (j) {
+                    if (!j || !j.pv) return;
+                    paint(j.pv, j.uv);
+                    try { document.documentElement.setAttribute('data-lzx-stats', j.pv + '/' + j.uv); } catch (e) {}
+                })
+                .catch(function () {});
+        } catch (e) {}
+    }
     /* 给样式/自检用的完成标记（也方便别处判断计数已经落定） */
     try { document.documentElement.setAttribute('data-lzx-stats', st.pv + '/' + st.uv); } catch (e) {}
 })();

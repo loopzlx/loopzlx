@@ -2,6 +2,7 @@
 import os, asyncio
 PORT = os.environ.get("PORT", "8192")
 from playwright.async_api import async_playwright
+from helpers import wait_state as _wait_state_shared
 
 
 async def main():
@@ -41,12 +42,8 @@ async def main():
             await pg.wait_for_timeout(900)
 
         async def wait_state(expr, timeout=4000):
-            """触屏状态给一点收敛时间：CI 上多进程并发跑测试时，CDP 触屏事件的落点会晚几十毫秒。"""
-            try:
-                await pg.wait_for_function(expr, timeout=timeout)
-                return True
-            except Exception:
-                return False
+            """触屏状态给一点收敛时间：CI 并发跑时 CDP 触屏事件的落点会晚几十毫秒（实现见 tests/helpers.py）。"""
+            return await _wait_state_shared(pg, expr, timeout)
 
         # ---------- mania：两根手指按不同列 ----------
         await start("mania")

@@ -1817,6 +1817,8 @@ html.theme-paper #live-clock { color: #0a0a0a !important; opacity: 1; }
 .lzx-co-btns button { cursor: pointer; padding: 8px 12px; background: var(--glass-bg); color: var(--text-main); border: 1px solid var(--glass-border); border-radius: 8px; font: inherit; font-size: 12px; }
 .lzx-co-btns button:hover:not(:disabled) { border-color: var(--primary); color: var(--primary-ink, var(--primary)); }
 .lzx-co-btns button:disabled { opacity: .45; cursor: default; }
+.lzx-co-only { display: flex; align-items: flex-start; gap: 8px; margin-top: 14px; font-size: 12px; line-height: 1.5; color: var(--text-muted); cursor: pointer; }
+.lzx-co-only input { margin-top: 2px; accent-color: var(--primary); }
 .lzx-co-me { display: flex; align-items: center; gap: 10px; }
 .lzx-co-me img { border-radius: 50%; }
 html.theme-paper :is(.lzx-co-theme, .lzx-co-seg, .lzx-co-tg, .lzx-co-btns button) { border-radius: 0; border-color: #0a0a0a; }

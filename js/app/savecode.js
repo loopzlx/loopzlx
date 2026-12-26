@@ -652,6 +652,21 @@
         body.innerHTML = '<div class="lzx-tool-pane lzx-co"><div class="lzx-co-t">' + L('GITHUB 账号', 'GITHUB ACCOUNT') + '</div><div id="co-acc" class="lzx-co-note">' + L('读取中…', 'Loading…') + '</div></div>';
         var acc = body.querySelector('#co-acc');
         if (!window.LZXOAuth) { acc.textContent = L('登录模块未加载', 'Sign-in module not loaded'); return; }
+        /* 登录凭据存在浏览器里，勾上就只写 sessionStorage：关掉标签页即失效，公用电脑更安全 */
+        function sessionOnlyRow() {
+            var on = LZXOAuth.onlySession ? LZXOAuth.onlySession() : false;
+            return '<label class="lzx-co-only"><input type="checkbox" id="co-only"' + (on ? ' checked' : '') + '> ' +
+                L('仅本会话保存登录（关掉标签页即失效）', 'Keep sign-in for this session only (lost when the tab closes)') + '</label>';
+        }
+        function bindSessionOnly(root, repaint) {
+            var cb = root.querySelector('#co-only');
+            if (!cb || !LZXOAuth.setOnlySession) return;
+            cb.onchange = function () {
+                LZXOAuth.setOnlySession(this.checked);
+                var u2 = LZXOAuth.getUser();
+                repaint(u2 || null);
+            };
+        }
         function paint(u) {
             if (!acc) return;
             if (!u) {
@@ -660,13 +675,16 @@
                     acc.querySelector('#co-out').onclick = function () { LZXOAuth.clearToken(); };
                     return;
                 }
-                acc.innerHTML = L('未登录。登录后评论、留言板、后台等页面会自动使用同一个 GitHub 账号。', 'Not signed in. Once you sign in, comments, the guestbook and admin use the same GitHub account automatically.') + '<div class="lzx-co-btns"><button type="button" id="co-in"><i class="fab fa-github"></i> ' + L('GitHub 登录', 'Sign in with GitHub') + '</button></div>';
+                acc.innerHTML = L('未登录。登录后评论、留言板、后台等页面会自动使用同一个 GitHub 账号。', 'Not signed in. Once you sign in, comments, the guestbook and admin use the same GitHub account automatically.') + '<div class="lzx-co-btns"><button type="button" id="co-in"><i class="fab fa-github"></i> ' + L('GitHub 登录', 'Sign in with GitHub') + '</button></div>' + sessionOnlyRow();
                 acc.querySelector('#co-in').onclick = function () { this.disabled = true; ghAccountLogin().then(function (u2) { paint(u2); }); };
+                bindSessionOnly(acc, paint);
                 return;
             }
             acc.innerHTML = '<div class="lzx-co-me"><img alt="" src="' + esc2(u.avatar_url || '') + '&s=64" width="32" height="32" referrerpolicy="no-referrer"><b>@' + esc2(u.login) + '</b></div>' +
-                '<div class="lzx-co-btns"><button type="button" id="co-out">' + L('退出登录', 'Sign out') + '</button></div>';
+                '<div class="lzx-co-btns"><button type="button" id="co-out">' + L('退出登录', 'Sign out') + '</button></div>' +
+                sessionOnlyRow();
             acc.querySelector('#co-out').onclick = function () { LZXOAuth.clearToken(); };
+            bindSessionOnly(acc, paint);
         }
         var u0 = LZXOAuth.getUser();
         if (u0) { paint(u0); return; }

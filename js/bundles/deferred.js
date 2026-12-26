@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:deferred v7.93.88 — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:deferred v7.93.89 — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/stats.js、js/app/ui/effects.js、js/app/preload.js、js/app/savecode.js */
 /* ==== js/app/stats.js ==== */
 /* 访问量：本地模拟的「站内计数」，不联网、不写 cookie、不加载第三方统计脚本。
@@ -56,6 +56,23 @@
 
     paint(st.pv, st.uv);
     save(st);
+
+    /* 3) 若配置了真实计数端点（<meta name="lzx-stats-api" content="https://…">），用服务端数字覆盖本地模拟。
+       端点不可用/没配置时保持本地模拟，断网、离线、自检都不受影响。 */
+    var meta = document.querySelector('meta[name="lzx-stats-api"]');
+    var API = (meta && meta.content) || window.LZX_STATS_API || '';
+    if (API && !offline) {
+        try {
+            fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ day: dayKey() }), keepalive: true })
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .then(function (j) {
+                    if (!j || !j.pv) return;
+                    paint(j.pv, j.uv);
+                    try { document.documentElement.setAttribute('data-lzx-stats', j.pv + '/' + j.uv); } catch (e) {}
+                })
+                .catch(function () {});
+        } catch (e) {}
+    }
     /* 给样式/自检用的完成标记（也方便别处判断计数已经落定） */
     try { document.documentElement.setAttribute('data-lzx-stats', st.pv + '/' + st.uv); } catch (e) {}
 })();
@@ -2268,6 +2285,21 @@
         body.innerHTML = '<div class="lzx-tool-pane lzx-co"><div class="lzx-co-t">' + L('GITHUB 账号', 'GITHUB ACCOUNT') + '</div><div id="co-acc" class="lzx-co-note">' + L('读取中…', 'Loading…') + '</div></div>';
         var acc = body.querySelector('#co-acc');
         if (!window.LZXOAuth) { acc.textContent = L('登录模块未加载', 'Sign-in module not loaded'); return; }
+        /* 登录凭据存在浏览器里，勾上就只写 sessionStorage：关掉标签页即失效，公用电脑更安全 */
+        function sessionOnlyRow() {
+            var on = LZXOAuth.onlySession ? LZXOAuth.onlySession() : false;
+            return '<label class="lzx-co-only"><input type="checkbox" id="co-only"' + (on ? ' checked' : '') + '> ' +
+                L('仅本会话保存登录（关掉标签页即失效）', 'Keep sign-in for this session only (lost when the tab closes)') + '</label>';
+        }
+        function bindSessionOnly(root, repaint) {
+            var cb = root.querySelector('#co-only');
+            if (!cb || !LZXOAuth.setOnlySession) return;
+            cb.onchange = function () {
+                LZXOAuth.setOnlySession(this.checked);
+                var u2 = LZXOAuth.getUser();
+                repaint(u2 || null);
+            };
+        }
         function paint(u) {
             if (!acc) return;
             if (!u) {
@@ -2276,13 +2308,16 @@
                     acc.querySelector('#co-out').onclick = function () { LZXOAuth.clearToken(); };
                     return;
                 }
-                acc.innerHTML = L('未登录。登录后评论、留言板、后台等页面会自动使用同一个 GitHub 账号。', 'Not signed in. Once you sign in, comments, the guestbook and admin use the same GitHub account automatically.') + '<div class="lzx-co-btns"><button type="button" id="co-in"><i class="fab fa-github"></i> ' + L('GitHub 登录', 'Sign in with GitHub') + '</button></div>';
+                acc.innerHTML = L('未登录。登录后评论、留言板、后台等页面会自动使用同一个 GitHub 账号。', 'Not signed in. Once you sign in, comments, the guestbook and admin use the same GitHub account automatically.') + '<div class="lzx-co-btns"><button type="button" id="co-in"><i class="fab fa-github"></i> ' + L('GitHub 登录', 'Sign in with GitHub') + '</button></div>' + sessionOnlyRow();
                 acc.querySelector('#co-in').onclick = function () { this.disabled = true; ghAccountLogin().then(function (u2) { paint(u2); }); };
+                bindSessionOnly(acc, paint);
                 return;
             }
             acc.innerHTML = '<div class="lzx-co-me"><img alt="" src="' + esc2(u.avatar_url || '') + '&s=64" width="32" height="32" referrerpolicy="no-referrer"><b>@' + esc2(u.login) + '</b></div>' +
-                '<div class="lzx-co-btns"><button type="button" id="co-out">' + L('退出登录', 'Sign out') + '</button></div>';
+                '<div class="lzx-co-btns"><button type="button" id="co-out">' + L('退出登录', 'Sign out') + '</button></div>' +
+                sessionOnlyRow();
             acc.querySelector('#co-out').onclick = function () { LZXOAuth.clearToken(); };
+            bindSessionOnly(acc, paint);
         }
         var u0 = LZXOAuth.getUser();
         if (u0) { paint(u0); return; }

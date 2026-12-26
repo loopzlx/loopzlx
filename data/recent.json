@@ -12,9 +12,9 @@
     "en": "Blueprint"
   },
   "update": {
-    "version": "7.93.88",
+    "version": "7.93.89",
     "date": "2026-12-26",
-    "note": "首页仓库卡支持置顶（PINNED_REPOS），并在首屏后静默换一次 GitHub 实时 star 数（本地缓存 6 小时，失败回落构建快照）",
-    "noteEn": "Pinnable repo cards (PINNED_REPOS) plus a silent post-render refresh of live GitHub stars (6h local cache, falls back to the build snapshot)"
+    "note": "博客首屏按需加载（LCP 1.79s→0.23s）、预缓存瘦身到 77 文件 / 1.06MB、canonical 统一到 loopzlx.github.io、控制台加「仅本会话保存登录」、统计可接真实端点",
+    "noteEn": "Blog first paint loads lazily (LCP 1.79s→0.23s), precache trimmed to 77 files / 1.06MB, canonical moved to loopzlx.github.io, session-only sign-in option, real stats endpoint support"
   }
 }

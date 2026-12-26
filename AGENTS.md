@@ -990,3 +990,13 @@ std / catch 的拖尾以前无论有没有皮肤都画站点自己的「渐亮�
 - **视频 → GIF**：逐帧 `currentTime` 精确取帧（不是录屏），自写 GIF89a：中位切分调色板（每帧自适应 / 全局两种）+ 可选 Bayer 4×4 有序抖动 + LZW。单次上限 30 秒 / 900 帧，可取消，完成后给出体积、帧数、耗时与预览。
 - **顺手修的线上 bug**：媒体页和这里的 GIF 都漏了应用扩展前缀 —— 循环块只写了 `NETSCAPE2.0` 而没写 `0x21 0xFF 0x0B`，解码器当它是垃圾块，`PIL` 读出来 `loop=None`，**导出的动图只播一遍**。两处都补上前缀，现在 `loop=0`（无限循环）。
 - **验证**：本地 8770 与线上 7.91.13 各跑一遍：ICO 10KB/4 层、SVG 400×300 出 495 段矩形 10KB、embed 7KB、1.2–2s mp4 出 15–24 帧 GIF 且 `loop=0`；1000×1000 色块转换 0.6s；`check-links` / `check-i18n` 全绿（新增 65 条英文字典）。
+
+## 预缓存与首屏策略（v7.93.89 起）
+- `tools/build.mjs` 的 `SKIP_REL` 决定「不进预缓存、交给 SW 运行时缓存」的范围：`assets/og|uploads`、`img/photos|osu|projects`、`js/{vendor,osu,celeste,gamehub,blog,tools,pages}`、`css/{osu.css,tools,wiki,gamehub}`、`html/{tools,gamehub,wiki}`。结果是预缓存 **77 文件 / 1.06MB**（原来 199 / 3.54MB）。
+- SW 对代码类请求是「网络优先 + 回写缓存」，所以移出预缓存不影响已访问页面的离线可用性；`allRel` 是独立收集的，控制台「预加载」分组不受影响。
+- `blog/index.html` 首屏只加载 `blog-theme-init` / `blog-i18n` / `blog-app`；`marked`/`purify`/`highlight` 与 `oauth`、`blog-comments` 由 `blog-app.js` 的 `ensureVendor()` / `ensureComments()` 在打开文章时才按需加载（省 276KB，博客 LCP 桌面 1.79s → 0.23s）。
+
+## 登录凭据与统计（v7.93.89 起）
+- 控制台「账号」面板有「仅本会话保存登录」开关（`lzx.gh.onlySession=1`）：勾上后 token 只写 `sessionStorage`，关标签页即失效。公用电脑/借人演示时打开。
+- 访问量默认仍是本地模拟（`js/app/stats.js` 基准 7678 / 73）。要换成真数：部署 `blog/worker/vercel/api/stats.js`（需 Vercel KV），然后在 `html/home/home.html` 里加 `<meta name="lzx-stats-api" content="https://<你的域名>/api/stats">`，前端会自动用服务端数字覆盖，端点不可用时回落到本地模拟。
+- 测试公用工具在 `tests/helpers.py`（`wait_state` / `settle` / `canvas_rect` / `touch`）：新用例别再用固定 `wait_for_timeout` 等数据就绪。

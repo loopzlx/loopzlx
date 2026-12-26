@@ -9,7 +9,7 @@
     "oauth": {
       "clientId": "Ov23liBhopuAUnpJa6hW",
       "proxy": "https://loopzlx-oauth.vercel.app/api",
-      "origin": "https://loopzlx.vercel.app"
+      "origin": "https://loopzlx.github.io"
     }
   },
   "friends": {
@@ -20,7 +20,7 @@
   "repo": "loopzlx/loopzlx.github.io",
   "views": {
     "proxy": "https://loopzlx-oauth.vercel.app/api/views",
-    "origin": "https://loopzlx.vercel.app"
+    "origin": "https://loopzlx.github.io"
   },
-  "site": "https://loopzlx.vercel.app/"
+  "site": "https://loopzlx.github.io/"
 }

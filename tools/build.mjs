@@ -172,7 +172,8 @@ const LAZY_MIN = 100 * 1024;
 const KEEP_BIG = [/^\.\/css\//, /^\.\/data\//];
 /* 不进预缓存：分享图（只给爬虫看）、用户上传的原件（按需加载）、构建脚本用的清单 */
 /* 照片墙：整墙 22 张（约 1MB）只在打开照片墙时才需要，改成运行时按需缓存 */
-const SKIP_REL = /^\.\/(assets\/og\/|assets\/uploads\/|img\/photos\/|data\/projects-pages\.json$)/;
+/* 预缓存只留「首屏 + 常用外壳」：游戏/工具/百科/博客正文这些打开才用的资源交给 SW 运行时缓存（代码是网络优先 + 回写缓存，断网照样能用） */
+const SKIP_REL = /^\.\/(assets\/og\/|assets\/uploads\/|img\/(photos|osu|projects)\/|js\/(vendor|osu|celeste|gamehub|blog|tools|pages)\/|css\/(osu\.css|tools\/|wiki|gamehub)|html\/(tools|gamehub|wiki)\/|data\/projects-pages\.json$)/;
 /* 字体：核心界面字体进预缓存；Type & CSS 工具专用的那几套只在打开工具时按需缓存 */
 const FONT_REL = /^\.\/assets\/fonts\//;
 const CORE_FONT = /(inter-var|orbitron-var|space-grotesk-var|share-tech-mono|jetbrains-mono-\d+)\.woff2$/;

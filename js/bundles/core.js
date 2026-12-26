@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:core v7.93.88 — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:core v7.93.89 — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/ui/achievements.js、js/app/ui/site-nav.js、js/app/oauth.js、js/app/ui/audio-player.js、js/app/main.js、js/app/ui/gallery.js、js/app/ui/cmdk.js */
 /* ==== js/app/ui/achievements.js ==== */
 /* achievements.js —— 跨模块成就系统
@@ -432,6 +432,7 @@
 (function () {
     'use strict';
     var KEY = 'lzx.gh.auth';
+    var ONLY = 'lzx.gh.onlySession';   /* '1' = 只写在 sessionStorage，关标签页即失效（更安全） */
     var LEGACY = [['localStorage', 'lzx.blog.gh'], ['sessionStorage', 'lzx.blog.gh'], ['localStorage', 'lzx.write.token'], ['sessionStorage', 'lzx.write.token']];
     var API = 'https://api.github.com';
     var LAST = '', memory = null, loaded = false, listeners = [], inflight = {}, inflightUser = null;
@@ -452,13 +453,30 @@
     }
 
     /* ---------- 持久存储 ---------- */
+    function onlySession() { try { return localStorage.getItem(ONLY) === '1'; } catch (e) { return false; } }
+    function setOnlySession(on) {
+        try { localStorage.setItem(ONLY, on ? '1' : '0'); } catch (e) {}
+        var raw = null;
+        try { raw = sessionStorage.getItem(KEY) || localStorage.getItem(KEY); } catch (e) {}
+        if (!raw) return;
+        try {
+            if (on) { sessionStorage.setItem(KEY, raw); localStorage.removeItem(KEY); }
+            else { localStorage.setItem(KEY, raw); sessionStorage.removeItem(KEY); }
+        } catch (e) {}
+        try { fire(); } catch (e) {}
+    }
     function storeGet() {
-        /* localStorage 可用时以它为准：返回 null 就是真的退出登录了，不能再用 sessionStorage 旧值顶上 */
+        /* 选了「仅本会话」就只认 sessionStorage；否则以 localStorage 为准（返回 null 就是真的退出登录） */
+        if (onlySession()) { try { return sessionStorage.getItem(KEY); } catch (e) {} }
         try { return localStorage.getItem(KEY); } catch (e) {
             try { return sessionStorage.getItem(KEY); } catch (e2) { return null; }
         }
     }
     function storeSet(raw) {
+        /* 「仅本会话」模式：只进 sessionStorage，并把 localStorage 里的旧值清掉 */
+        if (onlySession()) {
+            try { sessionStorage.setItem(KEY, raw); localStorage.removeItem(KEY); return true; } catch (e) {}
+        }
         /* 只在 localStorage 不可用时退回 sessionStorage（隐私模式等），避免同标签页残留旧登录态 */
         try { localStorage.setItem(KEY, raw); return true; } catch (e) {}
         try { sessionStorage.setItem(KEY, raw); } catch (e2) {}
@@ -691,6 +709,8 @@
         refreshUser: refreshUser,
         onChange: onChange,
         offChange: offChange,
+        onlySession: onlySession,
+        setOnlySession: setOnlySession,
         snapshot: snapshot,
         fire: fire,
         tokenKey: KEY
