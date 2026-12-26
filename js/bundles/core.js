@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:core v7.93.87 — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:core v7.93.88 — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/ui/achievements.js、js/app/ui/site-nav.js、js/app/oauth.js、js/app/ui/audio-player.js、js/app/main.js、js/app/ui/gallery.js、js/app/ui/cmdk.js */
 /* ==== js/app/ui/achievements.js ==== */
 /* achievements.js —— 跨模块成就系统
@@ -2815,25 +2815,48 @@ window.CyberAudioPlayer = (function () {
 
     /* 精选作品 = GitHub 账号 loopzlx 最近有推送的前 3 个仓库（非 fork、未归档）；5 分钟会话缓存，失败给出入口卡片 */
     const GH_USER = 'loopzlx';
+    /* 置顶仓库：数组里的仓库永远排在最前（按顺序）；清空成 [] 就回到纯 star 排序 */
+    const PINNED_REPOS = ['loopzlx-music'];
     const LANG_COLORS = { JavaScript: '#f1e05a', TypeScript: '#3178c6', HTML: '#e34c26', CSS: '#563d7c', Python: '#3572A5', Go: '#00ADD8', Rust: '#dea584', C: '#555555', 'C++': '#f34b7d', 'C#': '#178600', Java: '#b07219', Lua: '#000080', Shell: '#89e051' };
     function escH(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+    /* 数据源：data/repos.json（构建快照，秒开）→ 之后静默换一次 GitHub 实时数据（本地缓存 6h，失败就维持快照） */
+    const LIVE_KEY = 'lzx.repos.live';
+    const pick = (x, short, long, dft) => (x[short] != null && x[short] !== '' ? x[short] : (x[long] != null ? x[long] : dft));
+    function normRepo(x) {
+        return {
+            name: x.name, desc: pick(x, 'desc', 'description', ''), lang: pick(x, 'lang', 'language', ''),
+            stars: Number(pick(x, 'stars', 'stargazers_count', 0)) || 0, forks: pick(x, 'forks', 'forks_count', 0),
+            url: pick(x, 'url', 'html_url', ''), pushed: pick(x, 'pushed', 'pushed_at', ''), home: pick(x, 'home', 'homepage', ''),
+            fork: !!x.fork, archived: !!x.archived
+        };
+    }
+    /* 排序：PINNED_REPOS 里的置顶 → 其余 star 多的在前 → 同 star 按最近推送 */
+    function buildTop(all) {
+        const clean = (Array.isArray(all) ? all : []).map(normRepo).filter(x => !x.fork && !x.archived && x.name);
+        const pinIdx = (n) => { const i = PINNED_REPOS.indexOf(n); return i < 0 ? PINNED_REPOS.length : i; };
+        return clean.sort((a, b) => (pinIdx(a.name) - pinIdx(b.name)) || (b.stars - a.stars) || String(b.pushed || '').localeCompare(String(a.pushed || ''))).slice(0, 3);
+    }
     async function fetchTopRepos() {
         const K = 'lzx.repos.cache';
         try { const c = JSON.parse(sessionStorage.getItem(K) || 'null'); if (c && Date.now() - c.t < 300000) return c.v; } catch (e) {}
-        /* 数据由 tools/build-repos.mjs 在构建时抓成同源 JSON，首屏不再打 api.github.com（未登录会 403 限流） */
         const r = await fetch('data/repos.json', { cache: 'no-cache' });
         if (!r.ok) throw new Error('http ' + r.status);
         const payload = await r.json();
-        const all = Array.isArray(payload) ? payload : (payload.repos || []);
-        /* data/repos.json 由 tools/build-repos.mjs 生成，字段是短名（stars/forks/desc/lang/url/pushed/home）；
-           若哪天又改成 GitHub 原生长名（stargazers_count…），这里两边都兼容，不再出现 ★0 / 空描述 */
-        const pick = (x, short, long, dft) => (x[short] != null && x[short] !== '' ? x[short] : (x[long] != null ? x[long] : dft));
-        /* 排序：star 多的先露（让 loopzlx-music 这类有 star 的进前三），同 star 再按最近推送 */
-        const num = (x) => Number(pick(x, 'stars', 'stargazers_count', 0)) || 0;
-        const rank = (arr) => arr.slice().sort((a, b) => num(b) - num(a) || String(pick(b, 'pushed', 'pushed_at', '')).localeCompare(String(pick(a, 'pushed', 'pushed_at', ''))));
-        const v = rank((Array.isArray(all) ? all : []).filter(x => !x.fork && !x.archived)).slice(0, 3).map(x => ({ name: x.name, desc: pick(x, 'desc', 'description', ''), lang: pick(x, 'lang', 'language', ''), stars: pick(x, 'stars', 'stargazers_count', 0), forks: pick(x, 'forks', 'forks_count', 0), url: pick(x, 'url', 'html_url', ''), pushed: pick(x, 'pushed', 'pushed_at', ''), home: pick(x, 'home', 'homepage', '') }));
+        const v = buildTop(Array.isArray(payload) ? payload : (payload.repos || []));
         try { sessionStorage.setItem(K, JSON.stringify({ t: Date.now(), v })); } catch (e) {}
         return v;
+    }
+    /* 真实 star 数会变，快照会过期：首屏之后静默拉一次 api.github.com（匿名 60 次/小时按 IP 计，每次访问最多 1 次） */
+    async function fetchLiveRepos() {
+        try { const c = JSON.parse(localStorage.getItem(LIVE_KEY) || 'null'); if (c && Date.now() - c.t < 21600000 && Array.isArray(c.v)) return c.v; } catch (e) {}
+        try {
+            const r = await fetch('https://api.github.com/users/' + GH_USER + '/repos?per_page=100&sort=pushed');
+            if (!r.ok) return null;
+            const arr = await r.json();
+            if (!Array.isArray(arr)) return null;
+            try { localStorage.setItem(LIVE_KEY, JSON.stringify({ t: Date.now(), v: arr })); } catch (e) {}
+            return arr;
+        } catch (e) { return null; }
     }
     function repoCard(x) {
         const col = LANG_COLORS[x.lang] || 'var(--primary)';
@@ -2858,9 +2881,19 @@ window.CyberAudioPlayer = (function () {
         try {
             const list = await fetchTopRepos();
             if (!list.length) throw new Error('empty');
-            grid.innerHTML = list.map(repoCard).join('');
-            hydrateBi(grid);
-            grid.querySelectorAll('.reveal').forEach(el => el.classList.add('active', 'visible', 'is-visible', 'in'));
+            const paint = (arr) => {
+                grid.innerHTML = arr.map(repoCard).join('');
+                hydrateBi(grid);
+                grid.querySelectorAll('.reveal').forEach(el => el.classList.add('active', 'visible', 'is-visible', 'in'));
+            };
+            paint(list);
+            /* 静默升级：快照先上屏，再拿实时 star 数换一次；列表没变化就不碰 DOM（不闪） */
+            fetchLiveRepos().then(live => {
+                if (!live) return;
+                const fresh = buildTop(live);
+                const sig = (arr) => arr.map(x => x.name + ':' + x.stars).join('|');
+                if (fresh.length && sig(fresh) !== sig(list)) paint(fresh);
+            });
         } catch (e) {
             grid.innerHTML = `<a class="project-item repo-card glass-card rounded-2xl overflow-hidden" data-act="repo" href="https://github.com/${GH_USER}?tab=repositories" target="_blank" rel="noopener noreferrer"><div class="p-6 md:p-8"><h3 class="text-lg font-bold text-white mb-2">github.com/${GH_USER}</h3><p class="text-gray-400 text-sm" data-bi-zh="暂时读取不到仓库列表，点此打开 GitHub ↗" data-bi-en="Could not load repositories right now — open GitHub ↗">${currentLang === 'zh' ? '暂时读取不到仓库列表，点此打开 GitHub ↗' : 'Could not load repositories right now — open GitHub ↗'}</p></div></a>`;
             hydrateBi(grid);

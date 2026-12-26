@@ -12,9 +12,9 @@
     "en": "Blueprint"
   },
   "update": {
-    "version": "7.93.86",
+    "version": "7.93.88",
     "date": "2026-12-26",
-    "note": "主页仓库卡片改为 star 优先排序（有 star 的仓库排前面，同 star 按最近推送）",
-    "noteEn": "Repo cards on the home page now sort by stars first, then by recent push"
+    "note": "首页仓库卡支持置顶（PINNED_REPOS），并在首屏后静默换一次 GitHub 实时 star 数（本地缓存 6 小时，失败回落构建快照）",
+    "noteEn": "Pinnable repo cards (PINNED_REPOS) plus a silent post-render refresh of live GitHub stars (6h local cache, falls back to the build snapshot)"
   }
 }

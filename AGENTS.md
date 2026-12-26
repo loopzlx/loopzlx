@@ -183,7 +183,8 @@ npm run build
 
 ## 16. 音乐仓库（`loopzlx-music`，与本站分离）
 
-- 站点仓库只放歌单元数据（`js/app/ui/audio-player.js` 顶部 `playlists`），音频文件在另一个仓库 `https://github.com/loopzlx/loopzlx-music`，通过 `https://loopzlx.github.io/loopzlx-music/audio/<slug>.m4a` 直链引用。
+- **首页「GitHub 仓库」卡片**：数据优先 `data/repos.json`（`npm run build:repos` 用 token 抓的快照，秒开），随后 `js/app/main.js` 的 `fetchLiveRepos()` 静默拉一次 `api.github.com/users/loopzlx/repos` 换实时 star 数（localStorage `lzx.repos.live` 缓存 6 小时，失败就用快照，不改 DOM 不会闪）。排序规则在 `buildTop()`：`PINNED_REPOS` 数组里的仓库永远排最前（按数组顺序），其余 star 多的在前，同 star 按最近推送。想让某个仓库上首页，把名字加进 `PINNED_REPOS` 即可。
+  - 站点仓库只放歌单元数据（`js/app/ui/audio-player.js` 顶部 `playlists`），音频文件在另一个仓库 `https://github.com/loopzlx/loopzlx-music`，通过 `https://loopzlx.github.io/loopzlx-music/audio/<slug>.m4a` 直链引用。
 - 加歌流程：`ffmpeg -i in.mp3 -c:a aac -b:a 192k -movflags +faststart audio/<slug>.m4a` → 把七个左右的条目插到 `FOLDER1` 末尾 → 音乐仓库先 push（Pages 构建约 1 分钟）→ 用 `curl -o /dev/null -w "%{http_code}"` 逐个确认 200 → 再提站点仓库。
 - `curl` 返回 `000` 多半是瞬时网络问题，隔几秒重试；持续 404 才是构建没完成或路径写错。
 - slug 用「标题小写 + 连字符」，去掉 `(Slowed + Reverb)` 里的 `+`；同名冲突先查 `ls audio | grep`。

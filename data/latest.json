@@ -1,6 +1,12 @@
 {
-  "version": "7.93.87",
+  "version": "7.93.88",
   "items": [
+    {
+      "version": "7.93.88",
+      "date": "2026-12-26",
+      "note": "首页仓库卡支持置顶（PINNED_REPOS），并在首屏后静默换一次 GitHub 实时 star 数（本地缓存 6 小时，失败回落构建快照）",
+      "noteEn": "Pinnable repo cards (PINNED_REPOS) plus a silent post-render refresh of live GitHub stars (6h local cache, falls back to the build snapshot)"
+    },
     {
       "version": "7.93.86",
       "date": "2026-12-26",
@@ -12,12 +18,6 @@
       "date": "2026-12-26",
       "note": "目录再收口：小游戏脚本进 js/gamehub/games/、UI 模块进 js/app/ui/、工具公共样式改名 tool-page.css → page.css，引用与预缓存全部重算",
       "noteEn": "Structure cleanup: game scripts under js/gamehub/games/, UI modules under js/app/ui/, css/tools/tool-page.css renamed to page.css"
-    },
-    {
-      "version": "7.93.82",
-      "date": "2026-12-26",
-      "note": "清理仓库冗余：删除历史 CHANGELOG.txt / CONTRIBUTING.txt 与 12 月的临时上传图；版本记录统一改由 version.json 维护",
-      "noteEn": "Repo cleanup: removed legacy CHANGELOG.txt / CONTRIBUTING.txt and a stale December upload; version history now lives in version.json only"
     }
   ]
 }
