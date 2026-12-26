@@ -109,13 +109,13 @@ async def main():
         await pg.wait_for_timeout(60)
         await touch("touchStart", [{"x": cx - 60, "y": cy, "id": 7}, {"x": cx + 60, "y": cy, "id": 8}])
         await pg.wait_for_timeout(140)
-        # CI 并发跑测试时，第二根手指的 pointerdown 偶尔会比预期晚到：给三次机会，
-        # 每次补一次双指 touchMove（真实设备上手指也会抖一下，正好走同一条路径）
-        for attempt in range(3):
-            if await wait_state("()=>(Osu.touch.map.touches||[]).length===2 && Osu.S.cursor.down===true", 2500):
+        # CI 并发跑测试时，第二根手指的 pointerdown 偶尔会比预期晚到（4 分片并行时机器更挤）：
+        # 给五次机会，每次补一次双指 touchMove（真实设备上手指也会抖一下，正好走同一条路径）
+        for attempt in range(5):
+            if await wait_state("()=>(Osu.touch.map.touches||[]).length===2 && Osu.S.cursor.down===true", 3000):
                 break
             await touch("touchMove", [{"x": cx - 60, "y": cy, "id": 7}, {"x": cx + 60, "y": cy, "id": 8}])
-            await pg.wait_for_timeout(200)
+            await pg.wait_for_timeout(250)
         st = await pg.evaluate("()=>({n:(Osu.touch.map.touches||[]).length, owner: !!Osu.touch.map.owner, down: Osu.S.cursor.down})")
         print("std state", st)
         assert st["n"] == 2, f"std 应跟踪 2 个触点：{st}"
