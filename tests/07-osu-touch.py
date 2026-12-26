@@ -79,18 +79,26 @@ async def main():
         cv = await canvas_rect()
         cx = cv["x"] + cv["w"] / 2
         cy = cv["y"] + cv["h"] / 2
-        await touch("touchStart", [{"x": cv["x"] + cv["w"] * 0.12, "y": cy, "id": 5}])
-        await pg.wait_for_timeout(60)
-        await touch("touchStart", [{"x": cv["x"] + cv["w"] * 0.12, "y": cy, "id": 5},
-                                   {"x": cx + 20, "y": cy, "id": 6}])
-        await pg.wait_for_timeout(120)
-        # 并发跑测试时第二根手指的 pointerdown 可能晚到，补一次按下再等（最多三次）
+        # taiko 就绪判定：画板真的铺开、模式真的切到 taiko 之后再发触摸（CI 慢跑时 900ms 不够）
+        await pg.wait_for_function(
+            "()=>{const c=document.getElementById('osu-cv');const b=c.getBoundingClientRect();"
+            "return b.width>100 && window.Osu && window.Osu.S && window.Osu.S.mode==='taiko'}",
+            timeout=15000)
+        await pg.wait_for_timeout(300)
+        ka = {"x": cv["x"] + cv["w"] * 0.12, "y": cy}
+        don = {"x": cx + 20, "y": cy}
+        # 重试前先 touchEnd 清掉上一轮可能残留的触点：新版 Chromium 对「触点未抬起就再 touchStart」不保证生效
         for attempt in range(3):
+            try:
+                await touch("touchEnd", [])   # 无活跃触点时新版 Chromium 会拒绝，忽略即可
+            except Exception:
+                pass
+            await touch("touchStart", [dict(ka, id=5)])
+            await pg.wait_for_timeout(80)
+            await touch("touchStart", [dict(ka, id=5), dict(don, id=6)])
             if await wait_state("()=>Osu.S.held['1']===true && Osu.S.held['2']===true", 2500):
                 break
-            await touch("touchStart", [{"x": cv["x"] + cv["w"] * 0.12, "y": cy, "id": 5},
-                                       {"x": cx + 20, "y": cy, "id": 6}])
-            await pg.wait_for_timeout(250)
+            await pg.wait_for_timeout(200)
         held = await pg.evaluate("()=>Object.assign({}, Osu.S.held)")
         print("taiko held", held)
         assert held.get("1") is True, f"左侧 ka 没按下：{held}"

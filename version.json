@@ -1,7 +1,14 @@
 {
-  "version": "7.93.83",
+  "version": "7.93.84",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.84",
+      "date": "2026-12-26",
+      "note": "加固 osu taiko 触屏用例：等 taiko 真正就绪、重试前先抬手，兼容新版 Chromium 的触控校验",
+      "noteEn": "Hardened the osu taiko touch test: wait for real readiness and release stale touches before retry",
+      "internal": true
+    },
     {
       "version": "7.93.83",
       "date": "2026-12-26",
