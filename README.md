@@ -43,4 +43,6 @@ A11Y_JOBS=6 npm run check:a11y  # 无障碍审计并发度（默认 4）
 - `sw.js` 是生成物，改缓存策略请改 `tools/sw.template.js`，再 `npm run build`。
 - `js/bundles/{core,deferred,loaders}.js` 由 `tools/build-bundles.mjs` 重拼，不要直接手改。
 - 首页「最近更新」只展示用户可感知的更新：`version.json` 中带 `"internal": true` 的纯维护条目（SW、缓存、构建等）只进 `/changelog`，发布时可加 `--internal` 标记。
+- `version.json` 只保留最近 25 条更新记录，更早的由 `release.mjs` 自动归档到 `version-archive.json`（更新日志页合并展示）；版本号从 8.0.0 起按 semver 走（修复 `--patch`、功能 `--minor`、大改版 `--major`）。
+- GitHub Pages 由 `.github/workflows/deploy.yml` 现场构建并部署（Actions 部署），不再由 bot 自动提交生成物到 `main`。
 - 更多菜单、首页加载、页脚内容等改动后请跑一遍 `npm run build && npm test && npm run check:a11y`。

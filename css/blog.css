@@ -5,6 +5,7 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-even
 a { color: inherit; text-decoration: none; }
 :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .bl-muted { color: var(--text-muted); }
+.bl-cm-auth-hint { margin: 6px 0 0; font-size: 12.5px; line-height: 1.6; color: var(--text-muted); }
 .bl-state { text-align: center; color: var(--text-muted); padding: 48px 16px; }
 .bl-link { background: none; border: 0; padding: 0; font: inherit; color: var(--primary-ink, var(--primary)); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .bl-sp { flex: 1; }
@@ -31,6 +32,13 @@ a { color: inherit; text-decoration: none; }
 
 /* 主体布局 */
 .bl-main { flex: 1; width: min(1160px, 100%); margin: 0 auto; padding: clamp(18px, 4vw, 44px) clamp(14px, 3vw, 28px) 56px; box-sizing: border-box; }
+/* 首屏占位：主区至少一屏高，加载完成前后页脚都在首屏外；骨架屏高度贴近真实列表，降低 CLS */
+.bl-main { min-height: calc(100vh - 60px); }
+.bl-skel { display: grid; gap: 16px; }
+.bl-skel-feature { height: clamp(200px, 23vw, 320px); border-radius: 18px; border: 1px solid var(--glass-border); background: var(--glass-bg); }
+.bl-skel-card { height: 172px; border-radius: 16px; border: 1px solid var(--glass-border); background: var(--glass-bg); }
+.bl-skel-state { padding-top: 8px; }
+@media (max-width: 720px) { .bl-skel-card { height: 220px; } }
 .bl-layout { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: clamp(20px, 3vw, 40px); align-items: start; }
 .bl-listhead { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 18px; }
 .bl-listhead h1 { margin: 0; font-size: clamp(26px, 4vw, 40px); letter-spacing: -.01em; }

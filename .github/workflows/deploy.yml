@@ -1,0 +1,53 @@
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+# GitHub Pages 直接由 Actions 构建并部署：
+#   - 不再有 bot 往 main 自动提交生成物（原 blog-build.yml 已移除）
+#   - content/blog/ 等源文件改动推送后，这里现场重建 blog 静态页 / 搜索索引 / sw.js 再发布
+#   - 仓库里提交的生成物仍供本地预览与 Vercel 使用，但部署以本工作流的构建结果为准
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - uses: actions/cache@v6
+        with:
+          path: node_modules
+          key: nm-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Install deps (cache miss only)
+        run: test -d node_modules/.bin || npm ci --prefer-offline --no-audit --no-fund
+      - name: Build site (blog + projects + bundles + checks)
+        run: npm run build
+      - name: Stage Pages artifact
+        run: |
+          mkdir -p _site
+          rsync -a --exclude .git --exclude node_modules --exclude .github --exclude _site ./ _site/
+          touch _site/.nojekyll
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: _site }
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

@@ -107,6 +107,8 @@ async def main():
         ok(await pg.evaluate("()=>window.__xss") is None, "评论里的 <script>/onerror 已被清洗")
         ok(await pg.locator(".bl-badge").count() == 1, "作者徽章")
         ok(await pg.locator("#bl-cm-ta").count() == 0, "未登录没有输入框")
+        ok(await pg.locator("#bl-cm-auth .bl-cm-auth-hint").count() == 1, "未登录显示只读提示")
+        ok(await pg.locator("#bl-cm-auth a.bl-btn-pri[href*='github.com']").count() == 1, "在 GitHub 上评论是主按钮")
         # —— 登录 + 发表 + 删除
         await pg.click("#bl-cm-tokbtn"); await pg.fill("#bl-cm-tokin", "github_pat_test"); await pg.click("#bl-cm-tok button[type=submit]")
         await pg.wait_for_selector("#bl-cm-ta")

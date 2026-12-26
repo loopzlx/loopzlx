@@ -87,7 +87,7 @@ function dlText(name,text){const b=new Blob([text],{type:'text/plain;charset=utf
 function dlCode(btn){const box=btn.closest('.codebox');const ref=box.querySelector('.fileref').textContent.trim();
  const name=ref.split(/\s+/)[0];dlText(name.endsWith('.tas')?name:name+'.txt',box.querySelector('code').innerText);
  const o=btn.textContent;btn.textContent='已下载';setTimeout(()=>btn.textContent=o,1200)}
-function dlPlayer(){const t=document.getElementById('playersrc').textContent;dlText('Player.cs',t.replace(/^\n/,''))}
+let _playerSrc=null;async function dlPlayer(){try{ if(_playerSrc===null){ const r=await fetch('playersrc.txt',{cache:'force-cache'}); if(!r.ok) throw new Error('HTTP '+r.status); _playerSrc=await r.text(); } dlText('Player.cs',_playerSrc.replace(/^\n/,'')); }catch(e){ alert('Player.cs 加载失败：'+(e&&e.message||e)); } }
 ;
 /* ===== script block 2 ===== */
 if(window.innerWidth<=860){var nb=document.querySelector('.navbox');if(nb)nb.removeAttribute('open');}

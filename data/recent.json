@@ -12,9 +12,9 @@
     "en": "Blueprint"
   },
   "update": {
-    "version": "7.93.94",
+    "version": "8.0.0",
     "date": "2026-12-26",
-    "note": "新增四篇博客：⌘K 拼音搜索与打分、osu 判定单测、SW 三档缓存与更新提示、工具页双语字典",
-    "noteEn": "Four new posts: cmdk pinyin search, osu judgement tests, SW caches, tool i18n dict"
+    "note": "主壳 CSP 去 unsafe-inline、版本号改 semver 并归档日志、CI 复用构建产物、Pages 改 Actions 部署、wiki 源码外置懒加载、博客降 CLS、评论只读提示",
+    "noteEn": "Tighten main-shell CSP, semver with archived changelog, reuse CI build artifacts, deploy Pages via Actions, slim wiki, lower blog CLS, read-only comment hint"
   }
 }

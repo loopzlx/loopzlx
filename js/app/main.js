@@ -1611,6 +1611,9 @@
 
     function init() {
         try {
+            /* 头像加载失败时隐藏（原内联 onerror，CSP 收紧后改为事件监听） */
+            var heroAv = document.getElementById('hero-avatar');
+            if (heroAv) heroAv.addEventListener('error', function () { heroAv.style.display = 'none'; });
             if (window.LZXNav) window.LZXNav.render();
             initProjects();
             initFilters();

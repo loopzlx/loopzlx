@@ -49,9 +49,22 @@ const today = new Date().toISOString().slice(0, 10);
 cfg.version = next;
 const entry = { version: next, date: today, note, noteEn };
 if (has('--internal')) entry.internal = true;
-cfg.changelog = [entry, ...(cfg.changelog || [])];
+/* 最近 25 条留在 version.json（首屏 / 首页 / 更新日志都读它），更早的滚进 version-archive.json，
+   避免 version.json 无限膨胀；更新日志页会同时读两份文件。 */
+const KEEP_CHANGELOG = 25;
+const allEntries = [entry, ...(cfg.changelog || [])];
+cfg.changelog = allEntries.slice(0, KEEP_CHANGELOG);
+const moved = allEntries.slice(KEEP_CHANGELOG);
 fs.writeFileSync(VJ, JSON.stringify(cfg, null, 2) + '\n');
 console.log(`version.json → ${next}`);
+if (moved.length) {
+    const AJ = path.join(ROOT, 'version-archive.json');
+    let archive = { changelog: [] };
+    try { archive = JSON.parse(fs.readFileSync(AJ, 'utf8')); } catch { /* 首次归档 */ }
+    archive.changelog = [...moved, ...(archive.changelog || [])];
+    fs.writeFileSync(AJ, JSON.stringify(archive, null, 2) + '\n');
+    console.log(`version-archive.json → 归档 ${moved.length} 条（version.json 保留最新 ${KEEP_CHANGELOG} 条）`);
+}
 
 /* ---------- 3. 构建 + 体检（任一环节失败就停，不提交） ---------- */
 try {

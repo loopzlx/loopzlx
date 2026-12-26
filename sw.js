@@ -4,7 +4,7 @@
  *   lzx-assets    图片、字体、图标      —— 跨版本保留
  *   lzx-media     音频、WASM、大体积资源 —— 跨版本保留，按条数封顶，先进先出
  */
-var CACHE = 'lzx-v7.93.94';
+var CACHE = 'lzx-v8.0.0';
 var CORE = [
   "./",
   "./admin.html",
@@ -71,9 +71,13 @@ var CORE = [
   "./index.html",
   "./js/about/about.js",
   "./js/app/adaptive.js",
+  "./js/app/boot-index.js",
+  "./js/app/boot-load.js",
   "./js/app/mobile-landscape.js",
   "./js/app/preload.js",
   "./js/app/stats.js",
+  "./js/app/theme-index.js",
+  "./js/app/theme-load.js",
   "./js/app/ui/gallery.js",
   "./js/app/ui/qr.js",
   "./js/bundles/loaders.js",
