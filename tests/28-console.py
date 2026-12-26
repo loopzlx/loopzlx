@@ -12,7 +12,7 @@ async def main():
         ctx = await b.new_context(viewport={"width": 1200, "height": 850}, service_workers="block"); pg = await ctx.new_page(); errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
         await ctx.route("https://api.github.com/**", lambda r: r.fulfill(status=401, headers={"access-control-allow-origin": "*"}, body="{}"))
-        await pg.goto(B + "/load.html"); await pg.wait_for_function("!document.getElementById('lzx-boot')", timeout=25000); await pg.wait_for_timeout(1000)
+        await pg.goto(B + "/load.html"); await pg.wait_for_function("()=>!document.getElementById('lzx-boot')", timeout=25000); await pg.wait_for_timeout(1000)
         ok(await pg.evaluate("[...document.querySelectorAll('#more-panel .more-item span')].some(s=>/Console|控制台/.test(s.textContent))"), "更多菜单：Console / 控制台")
         ok(await pg.evaluate("!document.querySelector('#more-panel')?.textContent.includes('Diag')"), "旧名 About / Diag 已移除")
         await pg.evaluate("document.querySelector('[data-lzx-tool=about]').click()"); await pg.wait_for_selector(".lzx-tool-tabs button")

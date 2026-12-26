@@ -19,7 +19,7 @@ async def main():
         await ctx.route("**/js/bundles/core.js*", slow)
         await pg.goto(B + "/load.html"); await asyncio.wait_for(hit.wait(), 15); await pg.wait_for_timeout(300)
         ok(await pg.evaluate("!!document.getElementById('lzx-boot')"), "脚本未载完时加载动画仍在")
-        await pg.wait_for_function("!document.getElementById('lzx-boot')", timeout=20000)
+        await pg.wait_for_function("()=>!document.getElementById('lzx-boot')", timeout=20000)
         ok(await pg.evaluate("document.readyState") == "complete", "加载动画退出时 readyState=complete")
         await pg.wait_for_timeout(800)
         # 瑞士严格：卡片无圆角、无阴影
