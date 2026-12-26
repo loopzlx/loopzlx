@@ -23,13 +23,18 @@ async def main():
         await ctx.route("https://api.github.com/**", gh)
         await pg.goto(f"http://localhost:{PORT}/admin.html"); await pg.wait_for_selector("#a-tok-f", state="attached")
         await pg.evaluate("document.querySelector('.ad-gate-alt').open = true")
-        await pg.fill("#a-tok", "bad"); await pg.click("#a-tok-f button"); await pg.wait_for_timeout(500)
+        async def set_tok(v, submit=True):
+            # 门禁每次失败会重渲染表单，#a-tok 会被替换：先等新节点可交互再填，避免 fill 打到脱离的旧节点
+            await pg.wait_for_selector("#a-tok", state="visible", timeout=10000)
+            await pg.fill("#a-tok", v, timeout=10000)
+            if submit: await pg.click("#a-tok-f button")
+        await set_tok("bad"); await pg.wait_for_timeout(500)
         ok(await pg.locator("#a-gate").is_visible(), "无效 Token 留在门禁")
-        await pg.fill("#a-tok", "tok-other"); await pg.click("#a-tok-f button"); await pg.wait_for_timeout(500)
+        await set_tok("tok-other"); await pg.wait_for_timeout(500)
         ok("不是站长" in await pg.inner_text("#a-gate-err") and await pg.locator("#a-gate").is_visible(), "非站长账号被拒")
         who["login"] = "loopzlx"
         await pg.evaluate("sessionStorage.clear()")
-        await pg.fill("#a-tok", "tok-owner"); await pg.click("#a-tok-f button"); await pg.wait_for_timeout(600)
+        await set_tok("tok-owner"); await pg.wait_for_timeout(600)
         ok(not await pg.locator("#a-gate").is_visible(), "站长 Token 进入后台")
         ok(await pg.evaluate("()=>{const a=JSON.parse(localStorage.getItem('lzx.gh.auth')||'{}');return a.token==='tok-owner' && localStorage.getItem('lzx.write.token')===null && sessionStorage.getItem('lzx.write.token')===null}"), "Token 持久保存在统一登录存储 lzx.gh.auth")
         ok(not errs, "无 JS 报错 " + str(errs))

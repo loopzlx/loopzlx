@@ -1,7 +1,14 @@
 {
-  "version": "7.93.82",
+  "version": "7.93.83",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.83",
+      "date": "2026-12-26",
+      "note": "加固 admin Token 登录用例：门禁重渲染后先等输入框可交互再填充，消除 CI 偶发红",
+      "noteEn": "Hardened the admin token-login test: wait for the re-rendered input before filling",
+      "internal": true
+    },
     {
       "version": "7.93.82",
       "date": "2026-12-26",
