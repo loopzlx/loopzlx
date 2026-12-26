@@ -12,9 +12,9 @@
     "en": "Blueprint"
   },
   "update": {
-    "version": "7.93.95",
+    "version": "8.0.0",
     "date": "2026-12-26",
-    "note": "主壳页补齐 CSP、Actions 升级到 v7 与 Node 22、新增 MIT LICENSE、统一主站文档",
-    "noteEn": "Add CSP to main shell pages, upgrade Actions to v7 and Node 22, add MIT LICENSE, unify primary-site docs"
+    "note": "主壳 CSP 去 unsafe-inline、版本号改 semver 并归档日志、CI 复用构建产物、Pages 改 Actions 部署、wiki 源码外置懒加载、博客降 CLS、评论只读提示",
+    "noteEn": "Tighten main-shell CSP, semver with archived changelog, reuse CI build artifacts, deploy Pages via Actions, slim wiki, lower blog CLS, read-only comment hint"
   }
 }

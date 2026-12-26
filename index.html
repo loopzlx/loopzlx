@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' blob: https:; connect-src 'self' blob: https:; frame-src 'self' https://www.bilibilitoy.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' blob: https:; connect-src 'self' blob: https:; frame-src 'self' https://www.bilibilitoy.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>LOOPZLX // Cyber Portfolio · osu! Kernel · Celeste</title>
 <meta name="description" content="LOOPZLX 的赛博终端风个人主页：osu! 四模式音游内核、GameHub 小游戏、Celeste 覆盖层与关卡编辑器。">
 <meta name="theme-color" content="#a78bfa">
@@ -24,33 +24,8 @@
 <meta name="twitter:title" content="LOOPZLX // Cyber Portfolio">
 <meta name="twitter:description" content="Cyber portfolio: osu! kernel, game hub, Celeste layer.">
 <meta name="twitter:image" content="https://loopzlx.github.io/assets/og.png">
-<script>
-/* 启动页先套用已保存的主题色：避免“先闪一版默认紫/绿，再跳到自己的主题” */
-(function () {
-    /* [背景, 主色, 强调色, 正文色, 次要色] */
-    var MAP = {
-        'theme-cyber': ['#050507', '#a78bfa', '#ff69b4', '#eceef5', 'rgba(236,238,245,.56)'],
-        'theme-sweet-pink': ['#1A1A1D', '#E6397C', '#ff8cb3', '#f2eef0', 'rgba(242,238,240,.56)'],
-        'theme-sunset': ['#1a0b0b', '#ff6b35', '#f7c548', '#f6eae4', 'rgba(246,234,228,.56)'],
-        'theme-ocean': ['#0a192f', '#00b4d8', '#90e0ef', '#e6f2f7', 'rgba(230,242,247,.56)'],
-        'theme-paper': ['#fcfcfc', '#0a0a0a', '#333333', '#0a0a0a', 'rgba(10,10,10,.62)'],
-        'theme-brutal': ['#f5f3ee', '#111111', '#ffd60a', '#111111', 'rgba(17,17,17,.62)']
-    };
-    var t = 'theme-cyber';
-    try { t = localStorage.getItem('theme') || 'theme-cyber'; } catch (e) {}
-    if (t === 'auto') t = window.matchMedia('(prefers-color-scheme: light)').matches ? 'theme-paper' : 'theme-cyber';
-    if (!MAP[t]) t = 'theme-cyber';
-    var c = MAP[t] || MAP['theme-cyber'];
-    var r = document.documentElement.style;
-    r.setProperty('--lz-bg', c[0]);
-    r.setProperty('--lz-fg', c[1]);
-    r.setProperty('--lz-2', c[2]);
-    r.setProperty('--lz-ink', c[3]);
-    r.setProperty('--lz-muted', c[4]);
-    r.setProperty('--lz-grid', c[4]);
-})();
-</script>
-<link rel="stylesheet" href="css/fonts.css?v=7.45.0">
+<script src="js/app/theme-index.js?v=8.0.0"></script>
+<link rel="stylesheet" href="css/fonts.css?v=8.0.0">
 <style>
     /* 启动页 v7.45.0：一个标题卡，不做假进度刷屏。
        上：站点标识 + UTC 时钟；中：字标 + 一条真实走动的进度轨；下：两行小字。
@@ -157,66 +132,6 @@
         <span>loopzlx.github.io</span>
     </div>
 </div>
-<script>
-(function () {
-    var boot = document.getElementById('boot');
-    var fill = document.getElementById('boot-fill');
-    var pct = document.getElementById('boot-pct');
-    var step = document.getElementById('boot-step');
-    var clock = document.getElementById('boot-clock');
-
-    /* UTC 时钟：和主页右上角同一个口径 */
-    function tick() {
-        var d = new Date();
-        var p = function (n) { return (n < 10 ? '0' : '') + n; };
-        clock.textContent = p(d.getUTCHours()) + ':' + p(d.getUTCMinutes()) + ':' + p(d.getUTCSeconds()) + ' UTC';
-    }
-    tick(); setInterval(tick, 1000);
-
-    /* 右侧读数填真值，不做假数据 */
-    var setText = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = v; };
-    setText('sp-vp', window.innerWidth + '×' + window.innerHeight + ' @' + (window.devicePixelRatio || 1) + 'x');
-    var th = 'cyber';
-    try { var _tm = localStorage.getItem('theme') || 'theme-cyber'; th = _tm === 'auto' ? 'auto' : _tm.replace('theme-', '').replace('-pink', ''); } catch (e) {}
-    setText('sp-theme', th);
-    var lg = 'en';
-    try { lg = localStorage.getItem('lzx.lang') || 'en'; } catch (e) {}
-    setText('sp-lang', lg);
-    setText('sp-time', new Date().toLocaleTimeString('en-GB', { hour12: false }));
-    setText('sp-mods', String(document.scripts.length) + ' js / 1 css');
-
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var STEPS = [[0, 'initializing'], [26, 'loading fonts'], [54, 'mounting modules'],
-                 [78, 'preparing interface'], [99, 'ready']];
-    var t0 = performance.now(), DUR = reduce ? 320 : 1150, done = false;
-
-    function go() {
-        var p = Math.min(100, (performance.now() - t0) / DUR * 100);
-        /* 前段跑得快、尾段收住，读起来像真在加载 */
-        var eased = p < 100 ? 100 * (1 - Math.pow(1 - p / 100, 1.7)) : 100;
-        fill.style.width = eased.toFixed(1) + '%';
-        pct.textContent = Math.round(eased) + '%';
-        for (var i = STEPS.length - 1; i >= 0; i--) if (eased >= STEPS[i][0]) { step.textContent = STEPS[i][1]; break; }
-        if (p >= 100) { finish(); return; }
-        requestAnimationFrame(go);
-    }
-
-    function finish() {
-        if (done) return; done = true;
-        boot.classList.add('done');
-        fill.style.width = '100%';
-        pct.textContent = '100%';
-        step.textContent = 'enter';
-        setTimeout(function () {
-            boot.classList.add('out');
-            setTimeout(function () { window.location.replace('load.html'); }, reduce ? 0 : 260);
-        }, reduce ? 0 : 220);
-    }
-
-    requestAnimationFrame(go);
-    /* 兜底：任何情况下 4s 必须走 */
-    setTimeout(finish, 4000);
-})();
-</script>
+<script src="js/app/boot-index.js?v=8.0.0"></script>
 </body>
 </html>

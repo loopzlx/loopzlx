@@ -17,8 +17,9 @@ function patch(file, fn) {
   if (before !== after) { wr(file, after); changed.push(file); }
 }
 
-/* 1) 所有 ?v=x.y.z 统一成 version.json 的版本（load.html + 各 loader） */
+/* 1) 所有 ?v=x.y.z 统一成 version.json 的版本（load.html / index.html + 各 loader） */
 patch('load.html', (s) => s.replace(/\?v=[0-9.]+/g, '?v=' + VERSION));
+patch('index.html', (s) => s.replace(/\?v=[0-9.]+/g, '?v=' + VERSION));
 patch('js/loaders/osu.js', (s) => s.replace(/\?v=[0-9.]+/g, '?v=' + VERSION));
 patch('js/loaders/gamehub.js', (s) => s.replace(/\?v=[0-9.]+/g, '?v=' + VERSION));
 patch('js/loaders/tools.js', (s) => s.replace(/\?v=[0-9.]+/g, '?v=' + VERSION));
@@ -163,7 +164,7 @@ patch('blog/data/config.json', (s) => {
 
 /* 2) 预缓存清单：全站静态文件（不含测试 / 工具 / 文档 / 构建产物） */
 const skipDir = new Set(['content', 'node_modules', 'tests', 'tools', '.git', '.github']);
-const skipFile = new Set(['404.html', 'sw.js', 'version.json', 'robots.txt', 'sitemap.xml', 'package.json', 'package-lock.json', 'README.md', 'FIXES.txt', '.gitignore', 'oauth-worker.js']);
+const skipFile = new Set(['404.html', 'sw.js', 'version.json', 'version-archive.json', 'robots.txt', 'sitemap.xml', 'package.json', 'package-lock.json', 'README.md', 'FIXES.txt', '.gitignore', '.nojekyll', 'oauth-worker.js']);
 /* 预缓存只放"首屏与小体积"文件：大件（wiki 正文、音频编解码器、osu 模式大图、分享图）
    留给运行时缓存，第一次用到才下载，SW 安装时不再一次拉 4MB。 */
 /* 这些已经是 js/bundles/*.js 的内容，运行时不单独请求，不用进预缓存 */

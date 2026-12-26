@@ -172,10 +172,12 @@
                 $('bl-cm-out').onclick = function () { clearToken(); S.me = null; renderAuth(); renderEditor(); renderList(true); };
                 return;
             }
-            a.innerHTML = '<strong>' + esc(t('c.login.title')) + '</strong><div class="bl-cm-auth-btns">' +
-                (oauthOk ? '<button type="button" class="bl-btn bl-btn-pri" id="bl-cm-oauth"><i class="fab fa-github"></i> ' + esc(t('c.login.oauth')) + '</button>' : '') +
-                '<button type="button" class="bl-btn" id="bl-cm-tokbtn">' + esc(t('c.login.token')) + '</button>' +
-                '<a class="bl-btn" target="_blank" rel="noopener noreferrer" href="' + esc(issueUrl()) + '"><i class="fab fa-github"></i> ' + esc(t('c.login.gh')) + '</a></div>' +
+            a.innerHTML = '<strong>' + esc(t('c.login.title')) + '</strong>' +
+                '<p class="bl-cm-auth-hint">' + esc(t('c.login.hint')) + '</p>' +
+                '<div class="bl-cm-auth-btns">' +
+                '<a class="bl-btn bl-btn-pri" target="_blank" rel="noopener noreferrer" href="' + esc(issueUrl()) + '"><i class="fab fa-github"></i> ' + esc(t('c.login.gh')) + '</a>' +
+                (oauthOk ? '<button type="button" class="bl-btn" id="bl-cm-oauth"><i class="fab fa-github"></i> ' + esc(t('c.login.oauth')) + '</button>' : '') +
+                '<button type="button" class="bl-btn" id="bl-cm-tokbtn">' + esc(t('c.login.token')) + '</button></div>' +
                 '<form class="bl-cm-tok" id="bl-cm-tok" hidden autocomplete="off"><p>' + esc(t('c.token.help')) + ' <a class="bl-link" target="_blank" rel="noopener noreferrer" href="https://github.com/settings/personal-access-tokens/new">' + esc(t('c.token.create')) + '</a></p>' +
                 '<input type="password" id="bl-cm-tokin" placeholder="' + esc(t('c.token.ph')) + '" autocomplete="off" spellcheck="false">' +
                 '<p class="bl-chk bl-chk-note">' + esc(t('c.token.remember')) + '</p>' +

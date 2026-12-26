@@ -1,5 +1,5 @@
 {
- "generated": "7.93.95",
+ "generated": "8.0.0",
  "modules": {
   "osu": {
    "files": [
@@ -170,15 +170,16 @@
     "js/vendor/marked.min.js",
     "js/vendor/purify.min.js"
    ],
-   "bytes": 414711
+   "bytes": 415870
   },
   "wiki": {
    "files": [
     "html/wiki/css/celeste.css",
     "html/wiki/js/celeste.js",
+    "html/wiki/playersrc.txt",
     "html/wiki/wiki.html"
    ],
-   "bytes": 619185
+   "bytes": 619555
   },
   "about": {
    "files": [

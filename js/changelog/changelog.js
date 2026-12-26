@@ -89,9 +89,15 @@
     }
 
     function boot() {
-        fetch('../../version.json', { cache: 'no-cache' })
-            .then((r) => r.json())
-            .then((d) => { data = d; paintChrome(); render(); })
+        Promise.all([
+            fetch('../../version.json', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error('version.json ' + r.status); return r.json(); }),
+            /* 归档文件缺失或读失败不影响主列表 */
+            fetch('../../version-archive.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : { changelog: [] })).catch(() => ({ changelog: [] }))
+        ])
+            .then(([d, a]) => {
+                data = { version: d.version, changelog: [...(d.changelog || []), ...((a && a.changelog) || [])] };
+                paintChrome(); render();
+            })
             .catch(() => { $('#cl-list').innerHTML = '<li class="cl-empty">version.json 读取失败</li>'; });
 
         document.querySelectorAll('.cl-chip').forEach((b) => {

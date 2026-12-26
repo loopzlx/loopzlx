@@ -10,15 +10,14 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
-# 并行结构（原先全部串在一个 job：build → a11y 44s → perf 17s → 回归 140s ≈ 4 分钟）：
-#   static     构建 + 一致性 / 体积预算 / 内链 / 双语
-#   a11y       无障碍审计
-#   perf       性能门禁
-#   regression 浏览器回归，按 durations.json 均衡切 6 片并行
+# 并行结构：
+#   static     构建一次，上传构建产物（含源码与测试脚本）
+#   a11y       下载产物后跑无障碍审计（不再各自 npm ci + build）
+#   perf       下载产物后跑性能门禁
+#   regression 下载产物后按 durations.json 均衡切 6 片并行
 #
-# 每个 job 的固定开销都做成缓存命中即跳过：
-#   node_modules 按 package-lock 哈希缓存，命中就不跑 npm ci；
-#   pip 走 ~/.cache/pip 的 actions/cache，playwright 浏览器走 ~/.cache/ms-playwright。
+# 缓存：node_modules 按 package-lock 哈希缓存，命中就不跑 npm ci；
+#       pip 走 ~/.cache/pip 的 actions/cache，playwright 浏览器走 ~/.cache/ms-playwright。
 jobs:
   static:
     runs-on: ubuntu-latest
@@ -35,58 +34,59 @@ jobs:
         run: test -d node_modules/.bin || npm ci --prefer-offline --no-audit --no-fund
       - name: Build + consistency / budgets / links / i18n
         run: npm run build
+      - name: Stage build artifact
+        run: |
+          mkdir -p _site
+          rsync -a --exclude .git --exclude node_modules --exclude .github --exclude _site ./ _site/
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site-build
+          path: _site
+          include-hidden-files: true
+          retention-days: 1
 
   a11y:
+    needs: static
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { name: site-build, path: . }
       - uses: actions/setup-node@v7
-        with: { node-version: 22, cache: npm }
+        with: { node-version: 22 }
       - uses: actions/setup-python@v7
         with: { python-version: "3.12" }
       - uses: actions/cache@v6
         with: { path: ~/.cache/pip, key: "pip-v1-${{ runner.os }}" }
       - uses: actions/cache@v6
-        with:
-          path: node_modules
-          key: nm-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-      - uses: actions/cache@v6
         with: { path: ~/.cache/ms-playwright, key: "pw-v1-${{ runner.os }}" }
-      - name: Install deps (cache miss only)
-        run: test -d node_modules/.bin || npm ci --prefer-offline --no-audit --no-fund
       - run: python3 -m pip install --disable-pip-version-check playwright pillow
       - run: python3 -m playwright install chromium
-      - run: npm run build
       - name: Accessibility audit
         run: npm run check:a11y
 
   perf:
+    needs: static
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { name: site-build, path: . }
       - uses: actions/setup-node@v7
-        with: { node-version: 22, cache: npm }
+        with: { node-version: 22 }
       - uses: actions/setup-python@v7
         with: { python-version: "3.12" }
       - uses: actions/cache@v6
         with: { path: ~/.cache/pip, key: "pip-v1-${{ runner.os }}" }
       - uses: actions/cache@v6
-        with:
-          path: node_modules
-          key: nm-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-      - uses: actions/cache@v6
         with: { path: ~/.cache/ms-playwright, key: "pw-v1-${{ runner.os }}" }
-      - name: Install deps (cache miss only)
-        run: test -d node_modules/.bin || npm ci --prefer-offline --no-audit --no-fund
       - run: python3 -m pip install --disable-pip-version-check playwright pillow
       - run: python3 -m playwright install chromium
-      - run: npm run build
       - name: Performance audit (LCP / CLS)
         run: npm run check:perf
 
   regression:
+    needs: static
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
@@ -98,23 +98,17 @@ jobs:
       SHARD_TOTAL: 6
       TEST_JOBS: 3
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { name: site-build, path: . }
       - uses: actions/setup-node@v7
-        with: { node-version: 22, cache: npm }
+        with: { node-version: 22 }
       - uses: actions/setup-python@v7
         with: { python-version: "3.12" }
       - uses: actions/cache@v6
         with: { path: ~/.cache/pip, key: "pip-v1-${{ runner.os }}" }
       - uses: actions/cache@v6
-        with:
-          path: node_modules
-          key: nm-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-      - uses: actions/cache@v6
         with: { path: ~/.cache/ms-playwright, key: "pw-v1-${{ runner.os }}" }
-      - name: Install deps (cache miss only)
-        run: test -d node_modules/.bin || npm ci --prefer-offline --no-audit --no-fund
       - run: python3 -m pip install --disable-pip-version-check playwright pillow
       - run: python3 -m playwright install chromium
-      - run: npm run build
       - name: Regression suite (shard ${{ matrix.shard }}/6)
         run: npm test

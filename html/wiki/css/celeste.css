@@ -501,3 +501,6 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding-top:16px;font-si
 
 /* v7.93.55：手机 Wiki 的提示框里长链接/长类名可折行，320 极窄屏不再整体右溢 */
 .callout, .callout a, .callout code, .lead, .card > summary { overflow-wrap: anywhere; }
+
+/* 章节懒渲染：屏幕外的 .sec 跳过布局/绘制（保留锚点与页内搜索；contain-intrinsic-size 防滚动条跳动） */
+.sec { content-visibility: auto; contain-intrinsic-size: auto 900px; }

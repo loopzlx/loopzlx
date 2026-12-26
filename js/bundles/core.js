@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:core v7.93.95 — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:core v8.0.0 — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/ui/achievements.js、js/app/ui/site-nav.js、js/app/oauth.js、js/app/ui/audio-player.js、js/app/main.js、js/app/ui/gallery.js、js/app/ui/cmdk.js */
 /* ==== js/app/ui/achievements.js ==== */
 /* achievements.js —— 跨模块成就系统
@@ -3903,6 +3903,9 @@ window.CyberAudioPlayer = (function () {
 
     function init() {
         try {
+            /* 头像加载失败时隐藏（原内联 onerror，CSP 收紧后改为事件监听） */
+            var heroAv = document.getElementById('hero-avatar');
+            if (heroAv) heroAv.addEventListener('error', function () { heroAv.style.display = 'none'; });
             if (window.LZXNav) window.LZXNav.render();
             initProjects();
             initFilters();

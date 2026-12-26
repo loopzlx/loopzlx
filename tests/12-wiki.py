@@ -34,6 +34,8 @@ async def main():
         ncard = await w.evaluate("()=>document.querySelectorAll('details.card').length")
         check("wiki 26 chapters", nsec >= 26, nsec)
         check("wiki 200+ cards", ncard >= 200, ncard)
+        check("Player.cs 源码已外置（不再内嵌在 HTML 里）", await w.evaluate("()=>!document.getElementById('playersrc')"))
+        check("playersrc.txt 可按需加载", await w.evaluate("async()=>{const r=await fetch('playersrc.txt');return r.ok && (await r.text()).length>10000}"))
         await w.fill("#q", "ultra"); await w.wait_for_timeout(500)
         vis = await w.evaluate("()=>[...document.querySelectorAll('details.card')].filter(c=>c.offsetParent!==null).length")
         check("wiki search filters cards", 0 < vis < ncard, vis)
