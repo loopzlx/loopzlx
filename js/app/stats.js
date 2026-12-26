@@ -1,4 +1,4 @@
-/* 访问量：本地模拟的「站内计数」，不联网、不写 cookie、不加载第三方统计脚本。
+/* 访问量：真实累计（免注册公共计数器）+ 本地模拟兜底，不写 cookie、不加载第三方统计脚本。
  * - 基准值 7678 浏览 / 73 独立访客，之后随访问继续增长；状态存在 localStorage，刷新、关页都不清零。
  * - 每打开一次首页 +1 浏览量；同一天里的多次访问只算一次独立访客（按本地日期切天）。
  * - 会话之间按时间自然增长（约每 50 分钟 +1 浏览、每 6 小时 +1 访客），久不访问也会有变化；
@@ -45,19 +45,51 @@
     }
 
     /* 2) 这次访问 */
+    var newDay = false;
     if (!offline) {
         st.pv += 1;
-        if (st.day !== dayKey()) { st.uv += 1; st.day = dayKey(); }
+        if (st.day !== dayKey()) { st.uv += 1; st.day = dayKey(); newDay = true; }
     }
     st.t = st.t || now;
 
     paint(st.pv, st.uv);
     save(st);
 
-    /* 3) 若配置了真实计数端点（<meta name="lzx-stats-api" content="https://…">），用服务端数字覆盖本地模拟。
-       端点不可用/没配置时保持本地模拟，断网、离线、自检都不受影响。 */
-    var meta = document.querySelector('meta[name="lzx-stats-api"]');
-    var API = (meta && meta.content) || window.LZX_STATS_API || '';
+    /* 3) 真实计数：免注册公共计数器（abacus），只发送一次计数字段的 GET，不带任何浏览数据、不落 cookie。
+       - 浏览量：每次打开 +1，全局合计，显示 = 基准 7678 + 全局计数；
+       - 独立访客：同一浏览器同一天只 +1 次（本地按日去重），显示 = 基准 73 + 全局计数；
+       - 请求失败（被墙、离线、限流）就保留上面的本地模拟，数字不会跳错也不会变 0。 */
+    var API = document.querySelector('meta[name="lzx-stats-api"]');
+    API = (API && API.content) || window.LZX_STATS_API || '';
+    var COUNTER = 'https://abacus.jasoncameron.dev/hit/loopzlx-site/';
+    var real = { pv: null, uv: null };
+
+    function paintReal() {
+        var pv = real.pv === null ? st.pv : BASE_PV + real.pv;
+        var uv = real.uv === null ? st.uv : BASE_UV + real.uv;
+        paint(pv, uv);
+        try { document.documentElement.setAttribute('data-lzx-stats', pv + '/' + uv); } catch (e) {}
+        if (real.pv !== null) { st.pv = pv; st.uv = uv; save(st); }
+    }
+    function bump(key) {
+        try {
+            fetch(COUNTER + key, { cache: 'no-store', mode: 'cors', keepalive: true })
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .then(function (j) {
+                    if (!j || typeof j.value !== 'number') return;
+                    real[key] = j.value;
+                    paintReal();
+                })
+                .catch(function () {});
+        } catch (e) {}
+    }
+    if (!offline && !API) {
+        bump('pv');
+        if (newDay) bump('uv');
+    }
+
+    /* 4) 若配置了自建端点（<meta name="lzx-stats-api" content="https://…">），用服务端数字覆盖。
+       端点不可用/没配置时保持上面两步的结果，断网、离线、自检都不受影响。 */
     if (API && !offline) {
         try {
             fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ day: dayKey() }), keepalive: true })

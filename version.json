@@ -1,7 +1,14 @@
 {
-  "version": "7.93.89",
+  "version": "7.93.90",
   "siteUrl": "https://loopzlx.github.io/",
   "changelog": [
+    {
+      "version": "7.93.90",
+      "date": "2026-12-26",
+      "note": "访问量接真实公共计数器（免注册、无 Cookie、失败自动回落本地模拟）",
+      "noteEn": "Real view counter via a signup-free public counter (no cookies), with local fallback",
+      "internal": true
+    },
     {
       "version": "7.93.89",
       "date": "2026-12-26",

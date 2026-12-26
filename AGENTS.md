@@ -998,5 +998,6 @@ std / catch 的拖尾以前无论有没有皮肤都画站点自己的「渐亮�
 
 ## 登录凭据与统计（v7.93.89 起）
 - 控制台「账号」面板有「仅本会话保存登录」开关（`lzx.gh.onlySession=1`）：勾上后 token 只写 `sessionStorage`，关标签页即失效。公用电脑/借人演示时打开。
-- 访问量默认仍是本地模拟（`js/app/stats.js` 基准 7678 / 73）。要换成真数：部署 `blog/worker/vercel/api/stats.js`（需 Vercel KV），然后在 `html/home/home.html` 里加 `<meta name="lzx-stats-api" content="https://<你的域名>/api/stats">`，前端会自动用服务端数字覆盖，端点不可用时回落到本地模拟。
+- 访问量走「真实累计 + 本地兜底」：`js/app/stats.js` 默认打免注册公共计数器 `https://abacus.jasoncameron.dev/hit/loopzlx-site/{pv|uv}`（只发计数 GET，无 cookie、无浏览数据），显示 = 基准 7678 / 73 + 全局计数；`uv` 同一浏览器同一天只 +1 次。请求失败（被墙/离线/限流）就保持本地模拟（按时间自然增长），数字不会掉 0。
+- 想换成自建：部署 `blog/worker/vercel/api/stats.js`（需 Vercel KV），在 `html/home/home.html` 加 `<meta name="lzx-stats-api" content="https://<你的域名>/api/stats">`，自建端点优先于公共计数器。
 - 测试公用工具在 `tests/helpers.py`（`wait_state` / `settle` / `canvas_rect` / `touch`）：新用例别再用固定 `wait_for_timeout` 等数据就绪。

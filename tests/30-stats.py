@@ -3,7 +3,8 @@ PORT = os.environ.get("PORT", "8770")
 OUT_DIR = os.environ.get("OUT_DIR", tempfile.gettempdir())
 #!/usr/bin/env python3
 """访问量自检：页脚右下角的计数从 7678 / 73 起步，按访问累加，并按时间自然增长。
-（纯本地实现：只读写 localStorage，不联网、不加载第三方脚本。）"""
+纯净环境（把公共计数器请求全部拦掉）= 纯本地模拟：只读写 localStorage。
+另有一组用假响应验证「公共计数器真数会覆盖本地模拟」。"""
 import asyncio
 from playwright.async_api import async_playwright
 
@@ -41,7 +42,8 @@ async def main():
 
         # 1) 全新浏览器：基准值 7678 / 73 → 这次访问 +1 浏览、+1 访客
         ctx = await b.new_context(viewport={"width": 1280, "height": 900})
-        await ctx.route("**busuanzi**", lambda r: r.abort())
+        for pat in ("**busuanzi**", "**abacus.jasoncameron.dev/**"):
+            await ctx.route(pat, lambda r: r.abort())
         a = await read(ctx)
         check("首访：浏览量 7678+1", a["pv"] == 7679, a["pv"])
         check("首访：独立访客 73+1", a["uv"] == 74, a["uv"])
@@ -79,6 +81,25 @@ async def main():
         d = await read(ctx)
         check("隔 3 小时：时间补涨 3 点浏览 + 本次访问", d["pv"] == 8000 + 3 + 1, f'8000 → {d["pv"]}')
 
+        # 5) 公共计数器可用时：显示基准 + 全局计数（这里是假响应 120）
+        ctx2 = await b.new_context(viewport={"width": 1280, "height": 900})
+        await ctx2.route("**abacus.jasoncameron.dev/**", lambda r: r.fulfill(
+            status=200, content_type="application/json", body='{"value":120}'))
+        pg2 = await ctx2.new_page()
+        await pg2.goto(BASE + "/load.html")
+        try:
+            await pg2.wait_for_function(
+                "() => document.getElementById('stat-pv').textContent.trim() === '7798'", timeout=8000)
+        except Exception:
+            pass
+        e = await pg2.evaluate("""() => ({
+            pv: parseInt(document.getElementById('stat-pv').textContent, 10),
+            uv: parseInt(document.getElementById('stat-uv').textContent, 10),
+        })""")
+        await ctx2.close()
+        check("全局计数覆盖：浏览量 = 7678 + 120", e["pv"] == 7678 + 120, e["pv"])
+        check("全局计数覆盖：访客 = 73 + 120", e["uv"] == 73 + 120, e["uv"])
+
         # 5) 离开很久（30 天）：补涨有上限
         page = await ctx.new_page()
         await page.goto(BASE + "/load.html")
@@ -101,14 +122,18 @@ async def main():
         check("重开浏览器后接着涨（不清零）", f["pv"] == e["pv"] + 1, f'{e["pv"]} → {f["pv"]}')
         check("手机宽度不溢出", f["right"] <= f["vw"], f'{f["right"]}/{f["vw"]}')
 
-        # 7) 不再加载第三方统计脚本
+        # 7) 不加载第三方统计脚本，只对本站计数器发一次 GET（测试里用假响应，不污染线上真实计数）
         reqs = []
         ctx3 = await b.new_context()
+        await ctx3.route("**abacus.jasoncameron.dev/**", lambda r: r.fulfill(
+            status=200, content_type="application/json", body='{"value":1}'))
         pg3 = await ctx3.new_page()
         pg3.on("request", lambda r: reqs.append(r.url))
         await pg3.goto(BASE + "/load.html")
         await pg3.wait_for_timeout(2500)
-        check("没有请求不蒜子 / 第三方统计", not any("busuanzi" in u for u in reqs), [u for u in reqs if "busuanzi" in u][:2])
+        check("不请求不蒜子等第三方统计脚本", not any("busuanzi" in u for u in reqs), [u for u in reqs if "busuanzi" in u][:2])
+        hits = [u.rsplit("/", 1)[-1] for u in reqs if "abacus.jasoncameron.dev" in u]
+        check("首访只打 pv + uv 两次计数（无多余请求）", sorted(hits) == ["pv", "uv"], hits)
         await ctx3.close()
 
         await ctx.close()
