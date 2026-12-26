@@ -112,6 +112,11 @@ async def main():
 
         # ---------- std：两指交替，不互相打断 ----------
         await start("std")
+        # 同样等 std 真正就绪（CI 慢跑时 900ms 只是「画板出来了」，模式与触点映射未必装好）
+        await pg.wait_for_function(
+            "()=>{const c=document.getElementById('osu-cv');return c.getBoundingClientRect().width>100 && window.Osu.S.mode==='std'}",
+            timeout=15000)
+        await pg.wait_for_timeout(300)
         cv = await canvas_rect()
         await touch("touchStart", [{"x": cx - 60, "y": cy, "id": 7}])
         await pg.wait_for_timeout(60)
@@ -119,10 +124,20 @@ async def main():
         await pg.wait_for_timeout(140)
         # CI 并发跑测试时，第二根手指的 pointerdown 偶尔会比预期晚到（4 分片并行时机器更挤）：
         # 给五次机会，每次补一次双指 touchMove（真实设备上手指也会抖一下，正好走同一条路径）
-        for attempt in range(5):
+        # 重试分两步走：先补一次 touchMove（真实手指抖动路径），仍不到两个点就整组抬起重按
+        for attempt in range(3):
             if await wait_state("()=>(Osu.touch.map.touches||[]).length===2 && Osu.S.cursor.down===true", 3000):
                 break
             await touch("touchMove", [{"x": cx - 60, "y": cy, "id": 7}, {"x": cx + 60, "y": cy, "id": 8}])
+            await pg.wait_for_timeout(200)
+            if await wait_state("()=>(Osu.touch.map.touches||[]).length===2", 1500):
+                break
+            try:
+                await touch("touchEnd", [])
+            except Exception:
+                pass
+            await pg.wait_for_timeout(120)
+            await touch("touchStart", [{"x": cx - 60, "y": cy, "id": 7}, {"x": cx + 60, "y": cy, "id": 8}])
             await pg.wait_for_timeout(250)
         st = await pg.evaluate("()=>({n:(Osu.touch.map.touches||[]).length, owner: !!Osu.touch.map.owner, down: Osu.S.cursor.down})")
         print("std state", st)

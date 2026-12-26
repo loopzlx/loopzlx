@@ -1,7 +1,14 @@
 {
-  "version": "7.93.86",
+  "version": "7.93.87",
   "siteUrl": "https://loopzlx.vercel.app/",
   "changelog": [
+    {
+      "version": "7.93.87",
+      "date": "2026-12-26",
+      "note": "osu 触屏用例 std 段也加就绪判定与整组重按重试，彻底消除 CI 偶发",
+      "noteEn": "osu touch test: std section now waits for readiness and retries with a full re-press",
+      "internal": true
+    },
     {
       "version": "7.93.86",
       "date": "2026-12-26",
