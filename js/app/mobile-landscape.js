@@ -1,4 +1,4 @@
-/* js/mobile-landscape.js —— 手机「强制横屏」
+/* js/app/mobile-landscape.js —— 手机「强制横屏」
    进入 osu / 蔚蓝时：能全屏就全屏，能锁方向就锁横屏（安卓 Chrome 有效）；
    iOS Safari 没有 Fullscreen / Orientation Lock API，退化成「请把手机横过来」提示层。
    开关落在 localStorage('site.landscape.v1')，默认开。 */

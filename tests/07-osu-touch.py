@@ -1,4 +1,4 @@
-# 手机触屏 osu 回归（多指）：PORT=8192 CHROMIUM=/usr/local/bin/chromium python3 tests/57-osu-touch.py
+# 手机触屏 osu 回归（多指）：PORT=8192 CHROMIUM=/usr/local/bin/chromium python3 tests/07-osu-touch.py
 import os, asyncio
 PORT = os.environ.get("PORT", "8192")
 from playwright.async_api import async_playwright

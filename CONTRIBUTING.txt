@@ -33,7 +33,7 @@ LOOPZLX 开发指南（给以后的自己）
   6. 成就          js/app/achievements.js：all-warp 的条件与说明，新成就写在 DEFS 里（需要 zh / en / desc / descEn）
   7. 存档          用到的 localStorage 键必须加进 js/app/savecode.js 的 KEYS 白名单，否则存档码不会带上它
   8. 构建          tools/build.mjs：为 foo-loader.js 加一行 ?v= 统一；然后 npm run build:all
-  9. 测试与文档    tests/ 里加一个脚本（抄 tests/20-shell.py）；更新 README.txt、CHANGELOG.txt、两份 Wiki 与 og 图
+  9. 测试与文档    tests/ 里加一个脚本（抄 tests/02-shell.py）；更新 README.txt、CHANGELOG.txt、两份 Wiki 与 og 图
 
 四、安全约定（不要破）
   · 来自存档码、分享链接、导入文件、外部接口的字符串，写入 innerHTML 前必须转义（各文件里的 esc()），能用 textContent 就用。

@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:deferred v7.93.79 — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:deferred v7.93.80 — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/app/stats.js、js/app/effects.js、js/app/preload.js、js/app/savecode.js */
 /* ==== js/app/stats.js ==== */
 /* 访问量：本地模拟的「站内计数」，不联网、不写 cookie、不加载第三方统计脚本。

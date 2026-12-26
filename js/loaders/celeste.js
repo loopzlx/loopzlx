@@ -18,7 +18,7 @@
         'js/celeste/celeste-boot.js',
         'js/celeste/celeste-editor.js'
     ];
-    var VER = '?v=7.93.79';
+    var VER = '?v=7.93.80';
 
     var loaded = false;
     var isOpen = false;
@@ -28,7 +28,7 @@
        所以在 loader 载入时就预加载，而不是等片段构建时才拉 */
     if (!window.MobileLandscape) {
         var mlScript = document.createElement('script');
-        mlScript.src = 'js/mobile-landscape.js' + VER;
+        mlScript.src = 'js/app/mobile-landscape.js' + VER;
         mlScript.onerror = function () { console.warn('[celeste] mobile-landscape 加载失败'); };
         document.head.appendChild(mlScript);
     }

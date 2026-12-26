@@ -51,7 +51,7 @@ for i in $(seq 1 25); do curl -s -o /dev/null -w "%{http_code}\n" "https://loopz
 
 ## 本地自测
 
-`api/login.js` 与 `callback.js` 是纯 CommonJS 函数，可在本地用 mock `req/res` 直接跑（见 `tests/92-maintenance.py` 或临时 node 脚本）。
+`api/login.js` 与 `callback.js` 是纯 CommonJS 函数，可在本地用 mock `req/res` 直接跑（写个临时 node 脚本即可）。
 
 ## 注意
 

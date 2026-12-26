@@ -12,9 +12,9 @@
     "en": "Blueprint"
   },
   "update": {
-    "version": "7.93.77",
-    "date": "2026-12-25",
-    "note": "修加载失败页双语同时显示：给页内 [hidden] 补上 display:none（原来一句提示的中英文会叠着出现）",
-    "noteEn": "Fix the failure screen showing both languages at once: page-local [hidden] now forces display:none"
+    "version": "7.93.80",
+    "date": "2026-12-26",
+    "note": "命名整理：回归用例重新编号 01–31（合并 88/89 重号）、node 单测归到 tests/unit/、页面脚本归到 js/pages|js/app、css/tool-shared.css、gamehub-lab.js；修复主页 GitHub 仓库卡片 ★0/空描述（字段长短名兼容 + 快照重抓）；加固并发下易抖的两个用例",
+    "noteEn": "Naming cleanup: regression specs renumbered 01-31 (duplicate 88/89 merged), node unit tests moved to tests/unit/, page scripts to js/pages|js/app, css/tool-shared.css, gamehub-lab.js; fix GitHub repo cards showing star 0 / empty description (short+long field compat, fresh snapshot); harden two flaky specs under parallel load"
   }
 }

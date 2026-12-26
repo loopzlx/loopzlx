@@ -47,7 +47,12 @@ async def main():
             if (!au) return null;
             au.muted = false; au.volume = 1;
             try { await au.play(); } catch (e) { return 'playfail:' + e.message; }
-            await new Promise(r => setTimeout(r, 1200));
+            /* 并发跑测试时网络音频缓冲会被抢，轮询到真正出声（最多 6s）再判定 */
+            const t0 = performance.now();
+            while (performance.now() - t0 < 6000) {
+                await new Promise(r => setTimeout(r, 200));
+                if (au.currentTime > 0.2) break;
+            }
             return { t: au.currentTime, paused: au.paused };
         }""")
         check("audio 能播放", isinstance(audio, dict) and audio and audio["t"] > 0.2, audio, net=True)

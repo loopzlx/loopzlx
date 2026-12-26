@@ -45,7 +45,7 @@ js/app/ · js/loaders/                主页、终端、存档工具箱、成就
 js/osu/ · js/celeste/ · js/gamehub/  三个游戏模块
 img/projects/                        「精选作品」封面（SVG，深/浅主题各一套）
 tools/                               build.mjs / build-tailwind.mjs / build-icons.mjs
-tests/                               Playwright 回归脚本（run.sh 按编号依次跑）
+tests/                               Playwright 回归脚本 01–31（run.sh 按编号依次跑）+ tests/unit/ node 单测
 version.json                         版本号与站点域名（siteUrl）—— 只在这里改
 ```
 

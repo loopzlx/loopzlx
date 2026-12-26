@@ -108,9 +108,9 @@ items.push(
     { t: 'Projects', tz: '作品', d: '8 个项目的详情与实现笔记', de: 'Case studies for 8 projects', k: 'page', a: { type: 'url', v: 'html/projects/projects.html' }, x: 'projects portfolio works 作品 项目 详情 作品集' },
 );
 
-/* ---------- 3.6 照片墙（10 张，从 js/photos.js 的 PHOTOS 读标题） ---------- */
+/* ---------- 3.6 照片墙（10 张，从 js/pages/photos.js 的 PHOTOS 读标题） ---------- */
 try {
-    const ph = fs.readFileSync(path.join(ROOT, 'js/photos.js'), 'utf8');
+    const ph = fs.readFileSync(path.join(ROOT, 'js/pages/photos.js'), 'utf8');
     let n = 0;
     for (const m of ph.matchAll(/\['(p\d+)',\s*\d+,\s*\d+,\s*'([^']+)',\s*'([^']+)'\]/g)) {
         n += 1;

@@ -35,29 +35,29 @@ if command -v node >/dev/null 2>&1; then
 fi
 if command -v node >/dev/null 2>&1; then
   echo "── osu accuracy mode regression"
-  node "$ROOT/tests/osu-accuracy-modes.js" || { echo "   ✗ osu accuracy mode test failed"; fail=1; }
+  node "$ROOT/tests/unit/osu-accuracy-modes.js" || { echo "   ✗ osu accuracy mode test failed"; fail=1; }
   echo "── osu rank rules regression"
-  node "$ROOT/tests/osu-rank-rules.js" || { echo "   ✗ osu rank rules test failed"; fail=1; }
+  node "$ROOT/tests/unit/osu-rank-rules.js" || { echo "   ✗ osu rank rules test failed"; fail=1; }
   echo "── osu mania hold-tail regression"
-  node "$ROOT/tests/osu-mania-hold-tail.js" || { echo "   ✗ osu mania hold-tail test failed"; fail=1; }
+  node "$ROOT/tests/unit/osu-mania-hold-tail.js" || { echo "   ✗ osu mania hold-tail test failed"; fail=1; }
   echo "── osu mania chord regression"
-  node "$ROOT/tests/osu-mania-chords.js" || { echo "   ✗ osu mania chord test failed"; fail=1; }
+  node "$ROOT/tests/unit/osu-mania-chords.js" || { echo "   ✗ osu mania chord test failed"; fail=1; }
   echo "── osu taiko big-note regression"
-  node "$ROOT/tests/osu-taiko-big-notes.js" || { echo "   ✗ osu taiko big-note test failed"; fail=1; }
+  node "$ROOT/tests/unit/osu-taiko-big-notes.js" || { echo "   ✗ osu taiko big-note test failed"; fail=1; }
   echo "── osu catch hyperdash regression"
-  node "$ROOT/tests/osu-catch-hyperdash.js" || { echo "   ✗ osu catch hyperdash test failed"; fail=1; }
+  node "$ROOT/tests/unit/osu-catch-hyperdash.js" || { echo "   ✗ osu catch hyperdash test failed"; fail=1; }
   echo "── osu catch stream / banana rain regression"
-  node "$ROOT/tests/osu-catch-streams.js" || { echo "   ✗ osu catch stream test failed"; fail=1; }
+  node "$ROOT/tests/unit/osu-catch-streams.js" || { echo "   ✗ osu catch stream test failed"; fail=1; }
   echo "── osu catch framerate cadence regression"
-  node "$ROOT/tests/osu-catch-framerate.js" || { echo "   ✗ osu catch framerate test failed"; fail=1; }
+  node "$ROOT/tests/unit/osu-catch-framerate.js" || { echo "   ✗ osu catch framerate test failed"; fail=1; }
   echo "── osu catch judgement boundary regression"
-  node "$ROOT/tests/osu-catch-boundaries.js" || { echo "   ✗ osu catch boundary test failed"; fail=1; }
+  node "$ROOT/tests/unit/osu-catch-boundaries.js" || { echo "   ✗ osu catch boundary test failed"; fail=1; }
   echo "── osu clock fallback regression"
-  node "$ROOT/tests/osu-clock-fallback.js" || { echo "   ✗ osu clock fallback test failed"; fail=1; }
+  node "$ROOT/tests/unit/osu-clock-fallback.js" || { echo "   ✗ osu clock fallback test failed"; fail=1; }
   echo "── osu std fidelity (CS/AR/HR/stacking/combo)"
-  node "$ROOT/tests/osu-std-fidelity.js" || { echo "   ✗ osu std fidelity test failed"; fail=1; }
+  node "$ROOT/tests/unit/osu-std-fidelity.js" || { echo "   ✗ osu std fidelity test failed"; fail=1; }
   echo "── osu replay clock regression"
-  node "$ROOT/tests/osu-replay-clock.js" || { echo "   ✗ osu replay clock test failed"; fail=1; }
+  node "$ROOT/tests/unit/osu-replay-clock.js" || { echo "   ✗ osu replay clock test failed"; fail=1; }
 fi
 
 # 用例之间互相独立（各自开浏览器、共用本地静态服务），可以并发跑；

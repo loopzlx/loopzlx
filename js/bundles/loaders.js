@@ -1,4 +1,4 @@
-/* LOOPZLX bundle:loaders v7.93.79 — 由 tools/build-bundles.mjs 生成，别手改。
+/* LOOPZLX bundle:loaders v7.93.80 — 由 tools/build-bundles.mjs 生成，别手改。
    源码：js/loaders/osu.js、js/loaders/gamehub.js、js/loaders/celeste.js、js/loaders/tools.js、js/loaders/blog.js、js/loaders/frames.js */
 /* ==== js/loaders/osu.js ==== */
 /* js/loaders/osu.js —— 把 html/osu/osu.html 片段以覆盖层方式注入主页，不跳转页面
@@ -21,7 +21,7 @@
     /* 强制横屏模块：loader 一载入就预加载（全屏必须趁用户点击的手势内触发） */
     if (!window.MobileLandscape) {
         var mlScript = document.createElement('script');
-        mlScript.src = 'js/mobile-landscape.js' + VER;
+        mlScript.src = 'js/app/mobile-landscape.js' + VER;
         mlScript.onerror = function () { console.warn('[osu] mobile-landscape 加载失败'); };
         document.head.appendChild(mlScript);
     }
@@ -240,7 +240,7 @@
     var APP_ROOT = 'html/gamehub/gamehub.html';
     var CSS_PATH = 'css/gamehub.css';
     var JS_PATH = 'js/gamehub/';
-    var SCRIPTS = ['gamehub-i18n.js', 'gamehub-core.js', 'game-2048.js', 'game-minesweeper.js', 'game-snake.js', 'game-lab.js', 'gamehub-lab-lang.js', 'game-wasm.js'];
+    var SCRIPTS = ['gamehub-i18n.js', 'gamehub-core.js', 'game-2048.js', 'game-minesweeper.js', 'game-snake.js', 'gamehub-lab.js', 'gamehub-lab-lang.js', 'game-wasm.js'];
 
     var loaded = false;
     var busy = false;
@@ -425,7 +425,7 @@
        所以在 loader 载入时就预加载，而不是等片段构建时才拉 */
     if (!window.MobileLandscape) {
         var mlScript = document.createElement('script');
-        mlScript.src = 'js/mobile-landscape.js' + VER;
+        mlScript.src = 'js/app/mobile-landscape.js' + VER;
         mlScript.onerror = function () { console.warn('[celeste] mobile-landscape 加载失败'); };
         document.head.appendChild(mlScript);
     }
@@ -555,7 +555,7 @@
 /* ==== js/loaders/tools.js ==== */
 /* js/loaders/tools.js —— Tools 工具箱覆盖层的开关与主题 / 语言同步
  *
- * 覆盖层 DOM 在 html/home/home.html（#tools-layer），样式 css/tools.css 首次打开时才加载；
+ * 覆盖层 DOM 在 html/home/home.html（#tools-layer），样式 css/tool-shared.css 首次打开时才加载；
  * 三个工具是 html/tools/ 下的独立页面，放在 iframe 里，点进去才设置 src。
  * 与 iframe 的通信（协议沿用旧版，工具页无需改动）：
  *   父 → 子  {type:'lzx-vpn-site-palette', theme, vars}   站点主题与配色变量
@@ -570,7 +570,7 @@
     if (!layer) return;
 
     var THEMES = ['theme-cyber', 'theme-sweet-pink', 'theme-sunset', 'theme-ocean', 'theme-paper'];
-    var CSS_HREF = 'css/tools.css?v=7.93.79';
+    var CSS_HREF = 'css/tool-shared.css?v=7.93.79';
     var home = document.getElementById('tools-home');
     var backBtn = document.getElementById('tools-back');
     var themeBtn = document.getElementById('tools-theme');

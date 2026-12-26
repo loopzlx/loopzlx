@@ -1,6 +1,6 @@
 /* js/loaders/tools.js —— Tools 工具箱覆盖层的开关与主题 / 语言同步
  *
- * 覆盖层 DOM 在 html/home/home.html（#tools-layer），样式 css/tools.css 首次打开时才加载；
+ * 覆盖层 DOM 在 html/home/home.html（#tools-layer），样式 css/tool-shared.css 首次打开时才加载；
  * 三个工具是 html/tools/ 下的独立页面，放在 iframe 里，点进去才设置 src。
  * 与 iframe 的通信（协议沿用旧版，工具页无需改动）：
  *   父 → 子  {type:'lzx-vpn-site-palette', theme, vars}   站点主题与配色变量
@@ -15,7 +15,7 @@
     if (!layer) return;
 
     var THEMES = ['theme-cyber', 'theme-sweet-pink', 'theme-sunset', 'theme-ocean', 'theme-paper'];
-    var CSS_HREF = 'css/tools.css?v=7.93.79';
+    var CSS_HREF = 'css/tool-shared.css?v=7.93.80';
     var home = document.getElementById('tools-home');
     var backBtn = document.getElementById('tools-back');
     var themeBtn = document.getElementById('tools-theme');

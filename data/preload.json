@@ -1,5 +1,5 @@
 {
- "generated": "7.93.79",
+ "generated": "7.93.80",
  "modules": {
   "osu": {
    "files": [
@@ -9,7 +9,6 @@
     "img/osu/mode-mania.jpg",
     "img/osu/mode-std.jpg",
     "img/osu/mode-taiko.jpg",
-    "js/mobile-landscape.js",
     "js/osu/osu-audio.js",
     "js/osu/osu-beatmap.js",
     "js/osu/osu-boot.js",
@@ -30,7 +29,7 @@
     "js/osu/osu-ui.js",
     "js/vendor/jszip.min.js"
    ],
-   "bytes": 1225638
+   "bytes": 1217550
   },
   "gamehub": {
    "files": [
@@ -40,13 +39,13 @@
     "html/gamehub/wasm/host.html",
     "html/gamehub/wasm/host.js",
     "js/gamehub/game-2048.js",
-    "js/gamehub/game-lab.js",
     "js/gamehub/game-minesweeper.js",
     "js/gamehub/game-snake.js",
     "js/gamehub/game-wasm.js",
     "js/gamehub/gamehub-core.js",
     "js/gamehub/gamehub-i18n.js",
-    "js/gamehub/gamehub-lab-lang.js"
+    "js/gamehub/gamehub-lab-lang.js",
+    "js/gamehub/gamehub-lab.js"
    ],
    "bytes": 212474
   },
@@ -80,7 +79,6 @@
     "css/tools/tool-page.css",
     "css/tools/type.css",
     "css/tools/unicode.css",
-    "css/tools.css",
     "html/tools/ascii.html",
     "html/tools/convert.html",
     "html/tools/desk.html",
@@ -107,7 +105,7 @@
     "js/vendor/jszip.min.js",
     "js/vendor/lame.min.js"
    ],
-   "bytes": 836718
+   "bytes": 820618
   },
   "glyph": {
    "files": [
@@ -147,10 +145,9 @@
     "img/photos/p27.webp",
     "img/photos/p28-480.webp",
     "img/photos/p28-960.webp",
-    "img/photos/p28.webp",
-    "js/photos.js"
+    "img/photos/p28.webp"
    ],
-   "bytes": 2167497
+   "bytes": 2132257
   },
   "blog": {
    "files": [

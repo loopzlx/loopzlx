@@ -38,7 +38,16 @@ async def run_case(p, country, label):
     await pg.route("**/get.geojs.io/**", geo)
     await pg.route(re.compile(r"\.m4a(\?|$)"), audio)
     await pg.goto(f"http://localhost:{PORT}/load.html")
-    await pg.wait_for_timeout(1800)
+    # IP 判定是异步的（页面里 1.6s 超时 + 结果回填后改 src），并发跑测试时容易踩在回填前，轮询等结果
+    want = "gh-proxy.com" if country == "CN" else "loopzlx.github.io/loopzlx-music/audio/"
+    try:
+        await pg.wait_for_function(
+            "(w)=>((document.getElementById('bg-audio')||{}).getAttribute"
+            " ? document.getElementById('bg-audio').getAttribute('src')||'' : '').includes(w)",
+            arg=want, timeout=8000)
+    except Exception:
+        pass
+    await pg.wait_for_timeout(200)
     src = await pg.evaluate("()=>document.getElementById('bg-audio').getAttribute('src')||''")
     cached = await pg.evaluate("()=>sessionStorage.getItem('lzx.cnip')")
 

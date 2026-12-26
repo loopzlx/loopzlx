@@ -215,7 +215,7 @@ try {
   const post = (pj.posts || []).filter((p) => !p.draft).sort((a, b) => String(b.date).localeCompare(String(a.date)))[0];
   if (post) recent.post = { slug: post.slug, title: post.title, date: post.date, minutes: post.minutes, category: post.category };
 } catch (e) {}
-const photoHits = [...rd('js/photos.js').matchAll(/\['(p\d+)',\s*\d+,\s*\d+,\s*'([^']+)',\s*'([^']+)'/g)];
+const photoHits = [...rd('js/pages/photos.js').matchAll(/\['(p\d+)',\s*\d+,\s*\d+,\s*'([^']+)',\s*'([^']+)'/g)];
 if (photoHits.length) {
   const m = photoHits[photoHits.length - 1];
   recent.photo = { id: m[1], zh: m[2], en: m[3] };

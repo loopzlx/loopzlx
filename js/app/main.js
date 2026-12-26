@@ -553,7 +553,10 @@
         if (!r.ok) throw new Error('http ' + r.status);
         const payload = await r.json();
         const all = Array.isArray(payload) ? payload : (payload.repos || []);
-        const v = (Array.isArray(all) ? all : []).filter(x => !x.fork && !x.archived).slice(0, 3).map(x => ({ name: x.name, desc: x.description || '', lang: x.language || '', stars: x.stargazers_count || 0, forks: x.forks_count || 0, url: x.html_url, pushed: x.pushed_at, home: x.homepage || '' }));
+        /* data/repos.json 由 tools/build-repos.mjs 生成，字段是短名（stars/forks/desc/lang/url/pushed/home）；
+           若哪天又改成 GitHub 原生长名（stargazers_count…），这里两边都兼容，不再出现 ★0 / 空描述 */
+        const pick = (x, short, long, dft) => (x[short] != null && x[short] !== '' ? x[short] : (x[long] != null ? x[long] : dft));
+        const v = (Array.isArray(all) ? all : []).filter(x => !x.fork && !x.archived).slice(0, 3).map(x => ({ name: x.name, desc: pick(x, 'desc', 'description', ''), lang: pick(x, 'lang', 'language', ''), stars: pick(x, 'stars', 'stargazers_count', 0), forks: pick(x, 'forks', 'forks_count', 0), url: pick(x, 'url', 'html_url', ''), pushed: pick(x, 'pushed', 'pushed_at', ''), home: pick(x, 'home', 'homepage', '') }));
         try { sessionStorage.setItem(K, JSON.stringify({ t: Date.now(), v })); } catch (e) {}
         return v;
     }

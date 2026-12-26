@@ -18,7 +18,7 @@
 | `assets/` `img/` | `assets/fonts` 本地 woff2；`img/osu`、`img/projects` 图片 |
 | `tools/` | 构建脚本：`build.mjs`（给资源加 `?v=` + 生成 `sw.js`）、`build-icons.mjs`、`build-tailwind.mjs`、`sw.template.js`、`icons/src/*.svg` |
 | `blog/` `content/blog/` `js/blog/` `css/blog.css` | **Blog 模块**（见 §12 与 `blog/README.md`）：独立页面，不碰主页 |
-| `tests/` | `run.sh` 总入口；`NN-*.py` 为 playwright 浏览器测试，`*.js` 为 node vm 单测 |
+| `tests/` | `run.sh` 总入口；`01-*.py` … `31-*.py` 为 playwright 浏览器测试（按功能域编 01–31 连号，新增用例接在 31 后面）；`unit/*.js` 为 node vm 单测（与浏览器用例分开，避免和源码同名混淆） |
 
 ## 2. 绝对不要手改的文件（改源头，再生成）
 - `sw.js` ← `tools/sw.template.js` + `node tools/build.mjs`
@@ -29,7 +29,7 @@
 ## 3. 新增 / 改名 / 删除 JS 文件的清单
 1. 改对应 loader 的脚本列表（`js/loaders/*.js`），主页脚本改 `load.html`。
 2. `tools/sw.template.js` 的预缓存列表（若该文件要离线可用）。
-3. `tests/run.sh` 里的 node 单测列表、`README.txt` 文件表、本文件目录地图。
+3. `tests/run.sh` 里的 node 单测列表（`tests/unit/*.js`，路径变了要改这里）、`README.txt` 文件表、本文件目录地图。
 4. `grep -rn "旧文件名"` 清掉所有残留引用，再 `npm run build`。
 
 ## 4. 主题系统
@@ -47,7 +47,7 @@
   1. **静态文案**：元素写 `data-i18n="key"`，字典是 `js/app/main.js` 顶部的 `UI_TEXT`（`key: [中文, 英文]`）。占位符用 `data-i18n-ph="key"`。
   2. **JS 拼出来的文案**（列表、卡片、状态行）：调 `biText(el, 中文, 英文)`，内部用 WeakMap 记住中英对，`setLang` 时统一回刷。模板字符串里临时写 `data-bi-zh` / `data-bi-en`，插入 DOM 后调 `hydrateBi(root)` 转成 `biText` 并清掉属性。
 - 切换时**只换文本节点**，保留元素里的图标 `<i>` 等子元素（`setNodeText` 已处理）；`UI_TEXT` 的英文值里不要带 HTML。
-- 旧的 `data-en` / `data-zh` 属性机制已在 7.38.1 删除，全仓 `grep -rn "data-en"` 应为 0（`tests/89-home-i18n.py` 会断言）。
+- 旧的 `data-en` / `data-zh` 属性机制已在 7.38.1 删除，全仓 `grep -rn "data-en"` 应为 0（`tests/26-home-i18n.py` 会断言）。
 - GameHub / osu 各有自己的字典（`gamehub-i18n.js` / `osu-i18n.js`，`data-i18n="key"`）。
 - Tools 独立工具页走统一双语层 `js/tools/tool-i18n.js`（`DICTS` + `TP()` / `TP.set()`，见 §15）；`toolkit` 自带 `T{en,zh}`，LAN Share / VPN 自带 `.lang-switch` / `#lang-zh`。
 - 语言存 `localStorage['lzx.lang']`，**缺省英文**（只有等于 `'zh'` 才是中文）。页面内切换后要写回这个键并发 `lzx-tools-request-lang`，别自己造私有键。
@@ -105,7 +105,7 @@
 **测试 / 截图**
 - 静态服务器在会话之间会被回收，跑测试前先 `curl -s -o /dev/null -w "%{http_code}" http://localhost:8770/load.html`，不是 200 就 `nohup python3 -m http.server 8770 &`。
 - 必须带 `CHROMIUM=/usr/local/bin/chromium` 运行，默认路径找不到浏览器。
-- 测试脚本前缀不统一：`tests/77-wiki.py` 打 `PASS`，`55/87/88` 打 `ok`，用 `grep -c "^ok"` 统计 77 会得到 0，别误判为失败。
+- 测试脚本前缀不统一：`tests/12-wiki.py` 打 `PASS`，`55/87/88` 打 `ok`，用 `grep -c "^ok"` 统计 77 会得到 0，别误判为失败。
 - 截图前先 `document.querySelectorAll('#preloader,#lzx-boot').forEach(e=>e.remove())` 再等 400ms，否则拍到启动屏。
 - 手机上下文用 `viewport={390,844}, is_mobile=True, has_touch=True, device_scale_factor=2`；判横向溢出用 `scrollWidth - clientWidth`。
 - Playwright `evaluate("function…")` 字符串会把函数当结果返回，写成 `()=>{…}`。
@@ -126,7 +126,7 @@ bash tests/run.sh     # 全部应为绿色（依赖外网的检查离线会自�
 
 ## 11b. 验收清单（改完必须逐条过）
 1. `npm run build:all`（含 `tools/check.mjs` 一致性校验，失败即停）；只改文章时 `npm run build` 即可。
-2. `bash tests/run.sh` 全绿；新增功能必须带测试（放 `tests/NN-*.py`，端口读 `PORT`）。
+2. `bash tests/run.sh` 全绿；新增功能必须带测试（放 `tests/NN-*.py`，端口读 `PORT`；编号取当前最大值 +1，别再出现跳号/重号）。
 3. 手机宽度 390px 打开 主页 / blog / admin / wiki / tools / gamehub，确认**无横向滚动**。
 4. 切换 Swiss 主题与 Cyber 主题各看一遍受影响页面。
 5. 域名只改 `version.json` 的 `siteUrl`，然后 `node tools/build.mjs`；**不要**在 html/js 里手写域名（`assets/og*.png` 里的文字除外，需手动重画）。
@@ -139,8 +139,8 @@ bash tests/run.sh     # 全部应为绿色（依赖外网的检查离线会自�
 - 评论 = GitHub Issues：`blog/data/config.json` 的 `comments.repo`；每篇文章一个 `[blog] <slug>` Issue。读匿名、写需访客 Token / 可选 OAuth Worker（`blog/worker/oauth-worker.js`）。**Client Secret 永远只放 Worker 环境变量**；Token 只进 sessionStorage/localStorage 的 `lzx.blog.gh`，**不得加入存档码白名单**。
 - 安全：Markdown 与评论 HTML 都过 DOMPurify；页面带严格 CSP（`connect-src` 只允许 `api.github.com`）。新增外部域名要同步改 CSP。
 - 主题 / 语言：沿用 `localStorage['theme']` 与 `['lzx.lang']`；文案在 `js/blog/blog-i18n.js`，中英文都要补。Swiss 的特殊覆盖在 `css/blog.css` 末尾 + `style.css` 的 `html.theme-paper` 段。
-- 约束：手机端 Tools 图标保持隐藏（`css/tools.css` 手机段），不要恢复。
-- 测试：`tests/84-blog.py` 用 playwright 拦截 `api.github.com` 模拟评论读写/限流/断网，改评论逻辑后必跑。
+- 约束：手机端 Tools 图标保持隐藏（`css/tool-shared.css` 手机段），不要恢复。
+- 测试：`tests/19-blog.py` 用 playwright 拦截 `api.github.com` 模拟评论读写/限流/断网，改评论逻辑后必跑。
 - 分享链接用 `blog/p/<slug>.html`（带 OG 标签后跳转，哈希路由对爬虫不可见）；分享图 `blog/og/<slug>.png` 由 `tools/build-og.mjs`（Playwright）生成，不要手改。
 - 评论每月备份：`.github/workflows/comments-backup.yml` → `backup` 分支；`tools/backup-comments.mjs`。
 - 阅读进度键 `lzx.blog.read` / `lzx.blog.pos` 属于存档码；后台 Token 备用登录只存 sessionStorage。
@@ -161,7 +161,7 @@ npm run build
 ```
 
 - 版本号只认 `version.json`；`CHANGELOG.txt` 是给人看的长流水，也要同步补一条。
-- 每次发版至少跑：`tests/89-home-i18n.py`（主页双语）、`tests/88-tools-i18n.py`（工具页）、`tests/87-tools-gamehub.py`（覆盖层）、`tests/55-play.py`（celeste + osu 冒烟），改了 wiki 再跑 `tests/77-wiki.py`。
+- 每次发版至少跑：`tests/26-home-i18n.py`（主页双语）、`tests/24-tools-i18n.py`（工具页）、`tests/22-tools-gamehub.py`（覆盖层）、`tests/05-play.py`（celeste + osu 冒烟），改了 wiki 再跑 `tests/12-wiki.py`。
 - 发布后回读 `curl -s https://loopzlx.github.io/version.json | head -2` 确认线上版本号真的变了，不要只看 push 成功。
 
 ## 14. 自适应层（`js/app/adaptive.js` + `css/adaptive.css`）
@@ -176,7 +176,7 @@ npm run build
 ## 15. 工具页双语层（`js/tools/tool-i18n.js`）
 
 - 覆盖范围：`desk / speed / songid / ascii / unicode / media` 走本层；`lan-share`、`vpn-node-manager` 有自己的开关（本层检测到即早退）；`toolkit` 用 `data-i` + 自己的一套 `T` 字典。
-- 新接一页的做法：① 在 `tool-i18n.js` 的 `DICTS` 里加一张「中文 → 英文」表并登记到 `DICTS`；② 页面在 `tool-shared.js` 之后引入 `tool-i18n.js`；③ 页面 JS 里所有**动态**文案改成 `TP('中文','English')` 或 `TP.set(el,'中文','English')`；④ 把页面加进 `tests/88-tools-i18n.py` 的 `PAGES`。
+- 新接一页的做法：① 在 `tool-i18n.js` 的 `DICTS` 里加一张「中文 → 英文」表并登记到 `DICTS`；② 页面在 `tool-shared.js` 之后引入 `tool-i18n.js`；③ 页面 JS 里所有**动态**文案改成 `TP('中文','English')` 或 `TP.set(el,'中文','English')`；④ 把页面加进 `tests/24-tools-i18n.py` 的 `PAGES`。
 - `TP.set` 会记住每个元素的中英对，切换语言时自动重刷，适合状态栏、进度、按钮文案；纯函数式的地方用 `TP()`。
 - 不要给中文按钮/选项加英文键之外的「语言名」翻译（`中文` / `EN` 这类保持原样）。
 - 切语言时本层会 `postMessage('lzx-tools-request-lang')` 给父页，覆盖层再把 `lzx-vpn-lang` 广播回所有 iframe——改协议要三处一起改（`tool-i18n.js`、`js/loaders/tools.js`、页面自带开关）。
@@ -199,7 +199,7 @@ npm run build
 - `html/gamehub/wasm/sw.js` 的 scope 就是 `html/gamehub/wasm/`，和站点根 `sw.js` 按 scope 分工，**不会被根 SW 覆盖**；它只拦 `<scope>/files/**`，响应带 `cache-control: no-store`（别去掉，否则重开旧包）。新增冷门后缀要补 `MIME` 表，缺了会按 `application/octet-stream` 回，`WebAssembly.instantiateStreaming` 会因此失败。
 - zip 会去掉公共顶层目录（`game/index.html` → `index.html`），entry 优先 `index.html`；文件表在 host 未就绪时排队，就绪后再推。
 - 最近玩过存 IndexedDB 库 `lzx-wasm`（只留 5 个），**不上传、不进存档码**；同源运行意味着包里的脚本能读本站 localStorage，UI 里已写明「只加载你信任的包」。
-- 测试：`tests/90-wasm-loader.py` 会现场造一个 zip，断言内层页面取到 `.wasm`、`content-type: application/wasm`、两个 SW scope 并存、手机无横向滚动。改这块必跑。
+- 测试：`tests/27-wasm-loader.py` 会现场造一个 zip，断言内层页面取到 `.wasm`、`content-type: application/wasm`、两个 SW scope 并存、手机无横向滚动。改这块必跑。
 
 ## 18. 站内阅读窗口（wiki / 工具页，7.41.1）
 
@@ -212,8 +212,8 @@ npm run build
 ## 19. 主题（7.42.0 起 5 个，此前 8 个）
 
 - 可选主题只有 5 个：`theme-cyber`（默认）、`theme-sweet-pink`、`theme-sunset`、`theme-ocean`、`theme-paper`（界面名 SWISS）。`hacker / sneaker / synthwave` 已从所有选择器撤下：`hacker` 与 cyber 同色系、`synthwave` 与 sweet-pink 撞色（色相 330° vs 340°）、`sneaker` 与 paper 都是浅色且只写了 29 条规则。
-- 三者的 CSS 变量块**故意保留**：`css/osu.css`（19 处）、`css/gamehub.css`、`css/tools.css` 的浅色/深色判断都在用 `theme-sneaker` 这个类名，删变量块会连带打断 osu 与 GameHub 的浅色分支。要真想删，先把那些判断改成 `theme-paper` 再动。
-- 选择器分布在 10 个地方，加/删主题要同步改完：`js/app/effects.js` 的 `THEMES`、`js/app/main.js` 的 `themes` 数组与 `/theme` 命令名单、`js/app/savecode.js`、`js/loaders/tools.js` 与 `js/tools/tool-shared.js` 的 `THEMES`、`html/home/home.html` 的 `[data-site-palette]` 按钮、`html/about/about.html` 与 `blog/index.html` 的 `<option>`、`html/tools/{toolkit,lan-share,vpn-node-manager}.html` 的内联数组、`css/tools.css` 的色板小方块、`css/style.css` 的 `.lzx-pk-prev[data-t]` 预览。
+- 三者的 CSS 变量块**故意保留**：`css/osu.css`（19 处）、`css/gamehub.css`、`css/tool-shared.css` 的浅色/深色判断都在用 `theme-sneaker` 这个类名，删变量块会连带打断 osu 与 GameHub 的浅色分支。要真想删，先把那些判断改成 `theme-paper` 再动。
+- 选择器分布在 10 个地方，加/删主题要同步改完：`js/app/effects.js` 的 `THEMES`、`js/app/main.js` 的 `themes` 数组与 `/theme` 命令名单、`js/app/savecode.js`、`js/loaders/tools.js` 与 `js/tools/tool-shared.js` 的 `THEMES`、`html/home/home.html` 的 `[data-site-palette]` 按钮、`html/about/about.html` 与 `blog/index.html` 的 `<option>`、`html/tools/{toolkit,lan-share,vpn-node-manager}.html` 的内联数组、`css/tool-shared.css` 的色板小方块、`css/style.css` 的 `.lzx-pk-prev[data-t]` 预览。
 - 启动期必须归一：`load.html` 头部、`index.html` 的 `MAP`、`js/blog/blog-theme-init.js`、`js/app/main.js` 都会先读 `localStorage.theme`，四处都用 5 个白名单过滤，旧存档里的 hacker/sneaker/synthwave 一律回落 cyber。少改一处就会出现「整站是 cyber，但某个页面记得旧主题」。
 - `theme-paper` 是瑞士风：`--glass-border:#0a0a0a` 是黑发丝线（故意的），`h2` 顶部那道横线 2px 也是风格的一部分，别再当 bug 拉粗或去掉。
 - wiki **不跟主题**：`html/wiki` 只用 `?t=dark|light` 与自己的 `html.light` 规则，是独立皮肤。改主题不用管 wiki，改 wiki 也不要指望它跟站内调色板联动。
@@ -233,7 +233,7 @@ npm run release -- --patch --note "中文" --noteEn "English" [--push]
 - **内链体检**（`tools/check-links.mjs`）：扫 29 个页面里的 `href`/`src`。三条容易误报的规则已经处理：`?v=` 缓存戳先剥掉；`#/post/xxx` 是博客 SPA 路由不算锚点；`html/` 下的片段页被注入到根页，相对路径按站点根再解析一次。目标页的 `id` / `name` / `data-sec` / `data-tab` 都算合法锚点（后台的 `#write` 就是 hash 路由）。任意一条平台报错就退出码 1，`npm run build` 会停下。
 - **双语体检**（`tools/check-i18n.mjs`）：从 `js/tools/tool-i18n.js` 抽出 9 张字典（408 条），再扫每个工具页正文与 `placeholder/title/aria-label`，找出「页面上有中文但字典里没有」的漏翻。白名单只有语言开关按钮名和示例文本（`中文`/`英文`/`Hello 世界 123`）。新增中文文案后忘记进字典，这里会先炸，不用等英文界面截图才发现。
 - **⌘K 命令面板**（`js/app/cmdk.js` + `tools/build-cmdk.mjs` → `data/cmdk.json`）：索引 26 个 wiki 章节 + 9 个工具 + 文章 + 核心页面。触发方式为 `⌘K` / `Ctrl+K` / `/`（非输入态）/ 导航栏搜索键 / 手机菜单首项。动作分四类：`wiki` 走 `window.LZXWiki.open(secId)`（`openWiki` 现在接受章节 id，拼成 `?embed=1&…#sec-x`，wiki 侧监听 `hashchange` 落位）、`tool` 走 `ToolsWarp.openTool(view)`、`game`/`blog` 点现有的 `[data-gamehub-open]`/`[data-blog-open]`、其余跳链接。索引里 `t/tz` 是英文/中文标题，`d/de` 是各自副标题，`k` 决定分组标签。
-- **主题矩阵测试**（`tests/theme-matrix.py`）：5 个主题 × 主页 / 工具覆盖层 / 博客，按截图平均像素差判定「切了确实变了」；再验 wiki 不跟随站内主题。工具覆盖层必须在 `load.html` 里用 `ToolsWarp.openTool('suite')` 打开，直接开 `html/tools/toolkit.html` 拿不到父页面注入的主题类，会误判成死主题。
+- **主题矩阵测试**（`tests/31-theme-matrix.py`）：5 个主题 × 主页 / 工具覆盖层 / 博客，按截图平均像素差判定「切了确实变了」；再验 wiki 不跟随站内主题。工具覆盖层必须在 `load.html` 里用 `ToolsWarp.openTool('suite')` 打开，直接开 `html/tools/toolkit.html` 拿不到父页面注入的主题类，会误判成死主题。
 - **一键发版**（`tools/release.mjs`）：升版本 → 写 changelog（首条在前，含 `note`/`noteEn`）→ `npm run build` → `git commit`。构建失败直接停，不提交。`--push` 需要 `GITHUB_TOKEN` 环境变量，脚本不存 token。
 - **Service Worker 分缓存**（`tools/sw.template.js`）：`lzx-v<版本>` 只放 HTML/JS/CSS/JSON（网络优先，activate 清旧版），`lzx-assets` 放图片字体（跨版本保留），`lzx-media` 放音频/WASM（跨版本保留，60 条封顶、先进先出）。改模板后必须 `npm run build` 重新生成 `sw.js`，不要直接改生成物。
 - 首页信息型小字已经从 8–9px 提到 9.5–10.5px（时钟、`PORTFOLIO 2026`、`OPEN FOR WORK`、更新列表版本号与日期、成就面板正文）。装饰性小字（`//`、`SCROLL`、序号）保持原样，别再一起放大。
@@ -363,7 +363,7 @@ npm run release -- --patch --note "中文" --noteEn "English" [--push]
 - **HUD 尺寸档**：`SET` 新键 `hudScale`（0 紧凑 / 1 标准 / 2 大号，数字才能过 `load()` 的 number 过滤），`SET.apply()` 给 `#osu-hud` 加 `hud-size-compact|large` 类；设置项在 GAMEPLAY 页。
 - **校准**：面板打开先回显当前 `hitOffset`，敲击时显示平均值 + 标准差，少于 3 下不给应用（`calib.need`）。
 - **TYPE 本地字体**：`#tfFont` 读成 ArrayBuffer → `new FontFace('LZXUserFontN', buf)` → `await face.load()` → `document.fonts.add()`，再 push 进 `FONTS` 当普通字体参与 tabs/样张/glyph/阶梯/代码；只在当前页有效，不落盘。
-- **测试坑**：竖屏打开 osu 会弹「把手机横过来玩」提示层，`#ml-hint` 会吃掉 CDP 的 touchStart，`tests/57-osu-touch.py` 已改为先移除提示层并 `MobileLandscape.setEnabled(false)`。
+- **测试坑**：竖屏打开 osu 会弹「把手机横过来玩」提示层，`#ml-hint` 会吃掉 CDP 的 touchStart，`tests/07-osu-touch.py` 已改为先移除提示层并 `MobileLandscape.setEnabled(false)`。
 
 ## 29. v7.53.x · osu 谱面分享卡 + 可落地深链（2026-12-13）
 
@@ -468,7 +468,7 @@ npm run release -- --patch --note "中文" --noteEn "English" [--push]
 - **滑条滑动音**：`A.slideOn(on)` 用 `loop=true` 的 BufferSource + 30ms `setTargetAtTime` 淡出 + 120ms 后 stop/disconnect；`osu-mode-standard.js` 的 `draw` 里维护 `slideLive`（`n.holding && t 在 [n.time, n.endTime]` 之间），帧末 `A.slideOn(slideLive)`；`G.quit` 里强制 `slideOn(false)`，防止退出后还在响。
 - **滑条球动画**：`MAP` 里 `sliderb0..9` 不再折叠成一张 `sliderb`，改为各自的 key；`osu-mode-standard.js` 新增 `ballKey(t)`，有 `sliderb0` 时按 8fps 轮播现有帧，否则回退单张 `sliderb`；滑条体铺图仍只用 `sliderb`。
 - **状态行**：设置里皮肤状态追加 `+ N 个音效`（EN `+ N sounds`），源数据 `Object.keys(pack.snd).length`。
-- 回归：`tests/57-osu-touch.py`、`tests/81-osz-import.py` 全 PASS（音频导入测试断言的是谱面音频，不受皮肤音效影响）。
+- 回归：`tests/07-osu-touch.py`、`tests/16-osz-import.py` 全 PASS（音频导入测试断言的是谱面音频，不受皮肤音效影响）。
 
 ### §42 皮肤第五轮：combo 数字图 + spinner 皮肤 + 转盘绘制窗口修复（7.66.0）
 
@@ -529,7 +529,7 @@ npm run release -- --patch --note "中文" --noteEn "English" [--push]
 - **圆圈数字层级**：`[General] HitCircleOverlayAboveNumber`（默认 true）现在真的决定绘制顺序——`skinnedDisc(ctx,x,y,r,color,alpha,noOverlay)` 不再固定叠 overlay，新增 `skinnedOverlay()` 与 `overlayAboveNumber()`，std 圆圈和滑条头都按值决定"数字在 overlay 上/下"。1×1 占位图依旧什么都不画。
 - **mania 列布局**：`M.layout(l)` 读 `[Mania]` 的 `ColumnWidth / ColumnStart / ColumnSpacing`（512 宽基准换算成 CSS px），超宽自动等比压缩；`M.laneBox(l,c)` 带 `M._layout/_layoutFor` 缓存，`hitPoint`、draw 里 9 处 `c*lw` 全换成 laneBox，`lw` 只留作 hint 宽度等比例用途。`[Mania]` 段数量对不上键数时整个回退等分，所以无 ini 的皮肤行为不变。
 - **HUD 去底板**：`.hud-scorewrap` 删掉斜切渐变底 + `border-left` 强调条 + `clip-path`，只留 padding；`.hud-acc-row` margin 9px→2px，精度数字紧贴分数正下方。现在分数就是一串皮肤数字压左上，跟原版一致。
-- 坑：`tests/57-osu-touch.py` 的 std 两指断言偶发 `n=0`（CDP touch 时序），重跑即过，不是代码回归。
+- 坑：`tests/07-osu-touch.py` 的 std 两指断言偶发 `n=0`（CDP touch 时序），重跑即过，不是代码回归。
 - 验收：导入 unko 后 `overlayAboveNumber=true`、mania `laneBox(0)={x:0,w:66.83}`（267 宽等分 4 列）；线上 `version.json=7.73.0`，三个改动文件线上可 grep 到。
 
 ## §49 7.74.0 四模式皮肤补完 + 暂停/结算 osu 化
@@ -926,7 +926,7 @@ std / catch 的拖尾以前无论有没有皮肤都画站点自己的「渐亮�
 - **局内左上 ✕ 删掉**：`html/osu/osu.html` 里 `#osu-btn-quit` 整条移除，`osu-ui.js` 的绑定加存在性判断；退出仍走暂停面板的 BACK 与顶栏返回。`#osu-play .osu-play-mode` 补 `margin-left:6px`，免得模式名贴到屏幕左边缘（原来那 10px 是靠按钮撑出来的）。
 - **下架四首歌**：`js/app/audio-player.js` 删掉 `BEAUTIFUL MOON FUNK` / `MONTAGEM SEM PARA (Slap House)` / `Sinos De Natal（我叫小白李 remix）` / `Sleepwalker` 四条；`loopzlx-music` 仓库 `git rm` 对应四个 m4a（`beautiful-moon-funk` / `montagem-sem-para` / `sinos-de-natal-remix` / `sleepwalker-young-god`）后推送，目录剩 72 个音频。站点侧只剩 74 条曲目（原先 78），歌单抽屉实测不再出现这四个标题。**歌名统一改短没有做**：只在回复里问了一句，等确认再动，避免把 70 多条标题批量改错。
 - **More 面板去图标**：`js/app/site-nav.js` 的 `desktopItem` / `mobileItem` 都不再插 `<i class="fas ...">`，桌面面板与手机汉堡菜单只留文字（`NAV` 数据里的 `icon` 字段保留，将来要恢复只改这两处）。实测 `#more-panel .more-item` 的 `<i>` 数量全为 0。
-- **瞄准练习下线**：`js/gamehub/game-lab.js` 删掉整段 `AIM`（约 90 行，含 `aimSpawn` / `aimFinish` / 靶场事件）；`gamehub.html` 去掉 `data-tab="aim"` 按钮与 `#p-aim` 面板；`gamehub-i18n.js` 卡片描述改「反应力 · 手速 · 序列记忆 / Reaction · click speed · sequence」；`lib/leaderboard` 去掉 `aim-20` 榜项，`savecode` 不再备份 `lz_aim_20`。实测反射区 tab 只剩 react / cps / seq / hist，`#p-aim` 不存在。
+- **瞄准练习下线**：`js/gamehub/gamehub-lab.js` 删掉整段 `AIM`（约 90 行，含 `aimSpawn` / `aimFinish` / 靶场事件）；`gamehub.html` 去掉 `data-tab="aim"` 按钮与 `#p-aim` 面板；`gamehub-i18n.js` 卡片描述改「反应力 · 手速 · 序列记忆 / Reaction · click speed · sequence」；`lib/leaderboard` 去掉 `aim-20` 榜项，`savecode` 不再备份 `lz_aim_20`。实测反射区 tab 只剩 react / cps / seq / hist，`#p-aim` 不存在。
 - **反应力"不准、有延迟"是计时起点错了**：`nextRound()` 原来先 `setStage('go', ...)`（内部 `innerHTML=...` 整块重建，触发一次布局 + 首帧绘制）再 `R.t0 = performance.now()`，相当于把浏览器渲染耗时算进了人的反应时间，成绩稳定偏慢。改法三件：`setStage` 不再重建节点，只切 class 与 `textContent`；到点后先上色、`void stage.offsetWidth` 强制同步布局把它排除掉、再在 `requestAnimationFrame` 里取 `t0`（≈绿色真正上屏的那一帧）；`hit()` 里 `Math.max(0, ...)` 兜住"比 t0 还早"的极端情况。实测页面内模拟 180~200ms 反应，读数 193ms（改前同类操作会到 220ms+）。
 - 需要重建 bundles：`site-nav` / `audio-player` / `leaderboard` / `savecode` 都在 `js/bundles/core.js` 里。
 
@@ -974,7 +974,7 @@ std / catch 的拖尾以前无论有没有皮肤都画站点自己的「渐亮�
 ## §81 · 7.91.11 std 长滑条不再中途消失 + 局内不再弹成就卡挡分数
 - **std "音符/滑条中途消失"（真 bug）**：`osu-mode-standard.js` 的绘制窗口写死 `from = bisect(S.notes, t - 0.45)`，只把"头在过去 0.45s 内"的物件算进视野。转盘当初单独打了补丁（`while (...) spinner`），滑条没有 —— 一条 3 秒的滑条滑到第 0.5 秒，头已经落后 0.5s，`from` 直接越过它，**整条连同球、箭头、进度全被抽掉**；`AT` 实测 102.6s 那条 102.1–105.1 的滑条期间画布上一个像素都没有。改法两层：① `from` 回退循环改成按类型判断（`spinner` / `slider` 只要 `t <= endTime` 就继续往前取）；② 滑条分支的守卫从 `if (n.judged || dt < -0.35) continue` 改成"只要还没到 endTime 就继续画"（miss 掉头的滑条原版也会画到尾巴），已在滑的滑条不再走 `bodyAlpha` 淡入（HD 下淡出会把整条压成 0 透明）；头已经过去时不再补画 approach circle。
 - **局内成就卡挡分数**：`js/app/achievements.js` 的 toast 固定叠在右上角，局内正好压住分数/准度。`toast()` 加一道闸：`#osu-play.is-on` 期间每 4s 重试、最多 24 次，退出局内再弹。
-- **回归测试**：新增 `tests/osu-slider-visibility.js`（stub ctx 数绘制调用）—— 头过去的滑条仍在画、miss 掉头的滑条画到 endTime、过 endTime 后归零、转盘整段可见。旧代码在这条测试上必挂（已 A/B 验证）。
+- **回归测试**：新增 `tests/unit/osu-slider-visibility.js`（stub ctx 数绘制调用）—— 头过去的滑条仍在画、miss 掉头的滑条画到 endTime、过 endTime 后归零、转盘整段可见。旧代码在这条测试上必挂（已 A/B 验证）。
 - **顺手核对（非 bug）**：带视频的谱面实测可用 —— 本地合成 30s mp4 挂 `item.videoUrl` 进局，`S.songTime 2.31` 时 `video.currentTime 2.39`、`readyState 4`，视频帧铺满背景且音符正常叠在上面；不带视频的谱面走 `bgCanvas` 背景图 + 暗度，四模式均正常。
 
 ## §82 · 7.91.12 去掉开局 3-2-1 + 谱面背景图用回谱面自己那张
