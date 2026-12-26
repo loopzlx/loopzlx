@@ -11,9 +11,14 @@ concurrency:
   cancel-in-progress: true
 
 # 并行结构（原先全部串在一个 job：build → a11y 44s → perf 17s → 回归 140s ≈ 4 分钟）：
-#   static    构建 + 一致性 / 体积预算 / 内链 / 双语
-#   a11y      无障碍审计    perf  性能门禁
-#   regression 浏览器回归，按 durations.json 均衡切 3 片并行
+#   static     构建 + 一致性 / 体积预算 / 内链 / 双语
+#   a11y       无障碍审计
+#   perf       性能门禁
+#   regression 浏览器回归，按 durations.json 均衡切 4 片并行
+#
+# 每个 job 的固定开销都做成缓存命中即跳过：
+#   node_modules 按 package-lock 哈希缓存，命中就不跑 npm ci；
+#   pip 走 setup-python 的 pip 缓存，playwright 浏览器走 ~/.cache/ms-playwright。
 jobs:
   static:
     runs-on: ubuntu-latest
@@ -22,7 +27,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 20, cache: npm }
-      - run: npm ci
+      - uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: nm-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Install deps (cache miss only)
+        run: test -d node_modules/.bin || npm ci --prefer-offline --no-audit --no-fund
       - name: Build + consistency / budgets / links / i18n
         run: npm run build
 
@@ -33,11 +43,19 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 20, cache: npm }
-      - run: npm ci
-      - run: npm run build
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: nm-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - uses: actions/cache@v4
         with: { path: ~/.cache/ms-playwright, key: "pw-v1-${{ runner.os }}" }
-      - run: python3 -m pip install playwright pillow && python3 -m playwright install chromium
+      - name: Install deps (cache miss only)
+        run: test -d node_modules/.bin || npm ci --prefer-offline --no-audit --no-fund
+      - run: python3 -m pip install --disable-pip-version-check playwright pillow
+      - run: python3 -m playwright install chromium
+      - run: npm run build
       - name: Accessibility audit
         run: npm run check:a11y
 
@@ -48,11 +66,19 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 20, cache: npm }
-      - run: npm ci
-      - run: npm run build
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: nm-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - uses: actions/cache@v4
         with: { path: ~/.cache/ms-playwright, key: "pw-v1-${{ runner.os }}" }
-      - run: python3 -m pip install playwright pillow && python3 -m playwright install chromium
+      - name: Install deps (cache miss only)
+        run: test -d node_modules/.bin || npm ci --prefer-offline --no-audit --no-fund
+      - run: python3 -m pip install --disable-pip-version-check playwright pillow
+      - run: python3 -m playwright install chromium
+      - run: npm run build
       - name: Performance audit (LCP / CLS)
         run: npm run check:perf
 
@@ -71,10 +97,18 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 20, cache: npm }
-      - run: npm ci
-      - run: npm run build
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: nm-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - uses: actions/cache@v4
         with: { path: ~/.cache/ms-playwright, key: "pw-v1-${{ runner.os }}" }
-      - run: python3 -m pip install playwright pillow && python3 -m playwright install chromium
+      - name: Install deps (cache miss only)
+        run: test -d node_modules/.bin || npm ci --prefer-offline --no-audit --no-fund
+      - run: python3 -m pip install --disable-pip-version-check playwright pillow
+      - run: python3 -m playwright install chromium
+      - run: npm run build
       - name: Regression suite (shard ${{ matrix.shard }}/4)
         run: npm test
