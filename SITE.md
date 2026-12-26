@@ -103,6 +103,6 @@ PORT=8771 CHROMIUM=/path/to/chrome OUT_DIR=./out bash tests/run.sh
 
 ## 更多
 
-- 更新记录：[`CHANGELOG.txt`](CHANGELOG.txt)（含 v7.0.0 之前的完整历史）
-- 开发约定：[`CONTRIBUTING.txt`](CONTRIBUTING.txt)
+- 更新记录：站内 `/changelog`（数据来自 `version.json` 的 `changelog` 数组，旧的 txt 流水已删除）
+- 开发约定：`AGENTS.md`（原 CONTRIBUTING.txt 已并入并删除）
 - **给 AI 助手 / 自动化改代码的人：请先读 [`AGENTS.md`](AGENTS.md)。**

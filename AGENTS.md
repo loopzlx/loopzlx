@@ -1,7 +1,7 @@
 # AGENTS.md —— 给 AI 助手 / 自动化改代码的人看的注意事项
 
 > 本站 = 纯静态站（无后端、无打包器运行时）。改之前先读完这一页，能少踩 90% 的坑。
-> 版本号只认 `version.json`；改完要在 `CHANGELOG.txt` 记一条。
+> 版本号与更新记录只认 `version.json`（`changelog` 数组由 `tools/release.mjs` 写入）；`CHANGELOG.txt` 已删除。
 
 ## 1. 目录地图
 
@@ -160,7 +160,7 @@ npm run build
 # 5. 等 GitHub Pages：status=built 且 version.json 已更新
 ```
 
-- 版本号只认 `version.json`；`CHANGELOG.txt` 是给人看的长流水，也要同步补一条。
+- 版本号与更新记录只认 `version.json`；`node tools/release.mjs` 会自动写一条，不要再手工维护 txt 流水。
 - 每次发版至少跑：`tests/26-home-i18n.py`（主页双语）、`tests/24-tools-i18n.py`（工具页）、`tests/22-tools-gamehub.py`（覆盖层）、`tests/05-play.py`（celeste + osu 冒烟），改了 wiki 再跑 `tests/12-wiki.py`。
 - 发布后回读 `curl -s https://loopzlx.github.io/version.json | head -2` 确认线上版本号真的变了，不要只看 push 成功。
 

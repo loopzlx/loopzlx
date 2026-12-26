@@ -1,6 +1,12 @@
 {
-  "version": "7.93.81",
+  "version": "7.93.82",
   "items": [
+    {
+      "version": "7.93.82",
+      "date": "2026-12-26",
+      "note": "清理仓库冗余：删除历史 CHANGELOG.txt / CONTRIBUTING.txt 与 12 月的临时上传图；版本记录统一改由 version.json 维护",
+      "noteEn": "Repo cleanup: removed legacy CHANGELOG.txt / CONTRIBUTING.txt and a stale December upload; version history now lives in version.json only"
+    },
     {
       "version": "7.93.80",
       "date": "2026-12-26",
@@ -12,12 +18,6 @@
       "date": "2026-12-25",
       "note": "修加载失败页双语同时显示：给页内 [hidden] 补上 display:none（原来一句提示的中英文会叠着出现）",
       "noteEn": "Fix the failure screen showing both languages at once: page-local [hidden] now forces display:none"
-    },
-    {
-      "version": "7.93.76",
-      "date": "2026-12-25",
-      "note": "加载失败页改成和 404 同一套极简版式：大号 !、一句说明、灰色技术细节（home.html · HTTP 503 之类）、重试 / 镜像站、一条细线和一句提示；去掉了原来的 KERNEL PANIC 霓虹 + 扫描线 + glitch。另外 9 秒还没就绪会提示「仍在加载」，15 秒还没就绪自动落到失败页并可一键重试",
-      "noteEn": "Load-failure screen now matches the 404 page: a large !, one line of plain text, a dim technical detail, Retry / Mirror, an hr and a short hint — the neon KERNEL PANIC glitch screen is gone. If the app is not ready at 9s it shows a still-loading hint; at 15s it drops to the failure screen with a one-tap retry"
     }
   ]
 }

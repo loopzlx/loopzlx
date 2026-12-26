@@ -12,9 +12,9 @@
     "en": "Blueprint"
   },
   "update": {
-    "version": "7.93.80",
+    "version": "7.93.82",
     "date": "2026-12-26",
-    "note": "命名整理：回归用例重新编号 01–31（合并 88/89 重号）、node 单测归到 tests/unit/、页面脚本归到 js/pages|js/app、css/tool-shared.css、gamehub-lab.js；修复主页 GitHub 仓库卡片 ★0/空描述（字段长短名兼容 + 快照重抓）；加固并发下易抖的两个用例",
-    "noteEn": "Naming cleanup: regression specs renumbered 01-31 (duplicate 88/89 merged), node unit tests moved to tests/unit/, page scripts to js/pages|js/app, css/tool-shared.css, gamehub-lab.js; fix GitHub repo cards showing star 0 / empty description (short+long field compat, fresh snapshot); harden two flaky specs under parallel load"
+    "note": "清理仓库冗余：删除历史 CHANGELOG.txt / CONTRIBUTING.txt 与 12 月的临时上传图；版本记录统一改由 version.json 维护",
+    "noteEn": "Repo cleanup: removed legacy CHANGELOG.txt / CONTRIBUTING.txt and a stale December upload; version history now lives in version.json only"
   }
 }
