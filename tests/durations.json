@@ -1,6 +1,6 @@
 {
-  "_comment": "各浏览器用例在 CI（4 vCPU）上的实测秒数，用于并发时按「长的先跑」排程（LPT），新增用例可不填（默认 15s）。",
-  "theme-matrix.py": 110,
+  "_comment": "各浏览器用例在 CI（4 vCPU，含 2026-12 提速后的实测）上的实测秒数，用于并发时按「长的先跑」排程（LPT），新增用例可不填（默认 15s）。",
+  "theme-matrix.py": 45,
   "88-tools-i18n.py": 32,
   "75-judge-view.py": 28,
   "66-replay-controls.py": 27,

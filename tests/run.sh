@@ -6,6 +6,7 @@
 #      CHROMIUM=/path/to/chrome bash tests/run.sh   指定浏览器可执行文件（默认用 playwright 自带的）
 #      OUT_DIR=./out bash tests/run.sh   截图输出目录（默认系统临时目录）
 #      TEST_JOBS=3 bash tests/run.sh     并发跑 3 个浏览器用例（默认 1；CI 里自动用 3）
+#      SHARD_INDEX=2 SHARD_TOTAL=3       只跑分片 2（CI 上把用例摊到多个 job，按 durations.json 均衡分配）
 set -u
 export PORT="${PORT:-8770}"
 export OUT_DIR="${OUT_DIR:-${TMPDIR:-/tmp}}"
@@ -67,52 +68,75 @@ if [ "$TEST_JOBS" = "0" ]; then
 fi
 
 run_one() {
-  local f="$1" name out code
+  local f="$1" name out code t0
   name="$(basename "$f")"
+  t0=$(date +%s)
   out="$(python3 "$f" 2>&1)"; code=$?
   printf '%s\n' "$out" > "$LOGDIR/$name.log"
   printf '%s' "$code" > "$LOGDIR/$name.code"
+  printf '%s' "$(( $(date +%s) - t0 ))" > "$LOGDIR/$name.secs"
 }
-export -f run_one
 
-if [ "$TEST_JOBS" -gt 1 ] 2>/dev/null; then
-  LOGDIR="$OUT_DIR/lzx-test-logs"
-  rm -rf "$LOGDIR"; mkdir -p "$LOGDIR"
-  export LOGDIR
-  echo "[run] 并发 ${TEST_JOBS} 个浏览器用例"
-  # 长的先派（LPT）：耗时见 tests/durations.json，避免最后只剩一个 100 秒的用例在跑
-  python3 - "$ROOT" <<'PYORDER' > "$LOGDIR/order.txt"
+# 分片：把用例按 durations.json 的耗时做 LPT 均衡，SHARD_INDEX 从 1 开始
+select_shard() {
+  python3 - "$ROOT" "${SHARD_INDEX:-1}" "${SHARD_TOTAL:-1}" <<'PYSHARD'
 import json, os, sys
-root = sys.argv[1]
-tpath = os.path.join(root, "tests", "durations.json")
+root, idx, total = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
 try:
-    w = json.load(open(tpath, encoding="utf-8"))
+    w = json.load(open(os.path.join(root, "tests", "durations.json"), encoding="utf-8"))
 except Exception:
     w = {}
 files = [f for f in os.listdir(os.path.join(root, "tests")) if f.endswith(".py")]
-files.sort(key=lambda f: (-float(w.get(f, 15)), f))
+files.sort(key=lambda f: (-float(w.get(f, 15) or 15), f))
+loads, bins = [0.0] * total, [[] for _ in range(total)]
 for f in files:
-    print(os.path.join(root, "tests", f))
-PYORDER
-  xargs -r -P "$TEST_JOBS" -I{} bash -c 'run_one "$@"' _ {} < "$LOGDIR/order.txt"
-  for f in "$ROOT"/tests/*.py; do
+    i = min(range(total), key=lambda k: loads[k])
+    bins[i].append(f); loads[i] += float(w.get(f, 15) or 15)
+if total > 1:
+    sys.stderr.write("[run] shard %d/%d: %d files, ~%.0fs (all: %s)\n" % (
+        idx, total, len(bins[idx - 1]), loads[idx - 1],
+        " ".join("%.0f" % x for x in loads)))
+for f in bins[idx - 1]:
+    print(f)
+PYSHARD
+}
+export -f run_one
+
+LOGDIR="$OUT_DIR/lzx-test-logs"
+rm -rf "$LOGDIR"; mkdir -p "$LOGDIR"
+export LOGDIR
+
+# 本次要跑的用例清单（分片时只是全集的一部分；顺序按 durations.json 长的在前）
+select_shard | sed "s#^#$ROOT/tests/#" > "$LOGDIR/list.txt"
+total_secs=0
+
+if [ "$TEST_JOBS" -gt 1 ] 2>/dev/null; then
+  echo "[run] 并发 ${TEST_JOBS} 个浏览器用例"
+  xargs -r -P "$TEST_JOBS" -I{} bash -c 'run_one "$@"' _ {} < "$LOGDIR/list.txt"
+  while IFS= read -r f; do
     name="$(basename "$f")"
-    echo "── $name"
+    secs="$(cat "$LOGDIR/$name.secs" 2>/dev/null || echo '?')"
+    total_secs=$(( total_secs + ${secs//[^0-9]/0} ))
+    echo "── $name (${secs}s)"
     [ -f "$LOGDIR/$name.log" ] && tail -n 14 "$LOGDIR/$name.log"
     code="$(cat "$LOGDIR/$name.code" 2>/dev/null || echo 1)"
     if [ "$code" != "0" ] || grep -qE '^FAIL|Traceback' "$LOGDIR/$name.log"; then
       fail=1; echo "   ✗ $name failed"
     fi
-  done
+  done < "$LOGDIR/list.txt"
 else
-  for f in "$ROOT"/tests/*.py; do
+  while IFS= read -r f; do
+    t0=$(date +%s)
     echo "── $(basename "$f")"
     out="$(python3 "$f" 2>&1)"; code=$?
+    secs=$(( $(date +%s) - t0 )); total_secs=$(( total_secs + secs ))
     echo "$out" | tail -n 14
+    echo "   (${secs}s)"
     if [ "$code" != "0" ] || echo "$out" | grep -qE '^FAIL|Traceback'; then fail=1; echo "   ✗ $(basename "$f") failed"; fi
-  done
+  done < "$LOGDIR/list.txt"
 fi
 
+echo "[run] 用例累计 ${total_secs}s"
 echo
 if [ "$fail" = "0" ]; then echo "[run] all passed."; else echo "[run] some checks FAILED."; fi
 exit "$fail"
