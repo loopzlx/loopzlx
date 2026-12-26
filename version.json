@@ -1,7 +1,14 @@
 {
-  "version": "7.93.92",
+  "version": "7.93.93",
   "siteUrl": "https://loopzlx.github.io/",
   "changelog": [
+    {
+      "version": "7.93.93",
+      "date": "2026-12-26",
+      "note": "用例不再硬编码文章篇数（改为读 posts.json 现算），首页双语用例跟随 PORT",
+      "noteEn": "Tests read post counts from posts.json; home i18n test follows PORT",
+      "internal": true
+    },
     {
       "version": "7.93.92",
       "date": "2026-12-26",

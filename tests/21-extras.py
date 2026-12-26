@@ -13,9 +13,11 @@ async def main():
         pg.on("pageerror", lambda e: errs.append(str(e)))
         await ctx.route("https://api.github.com/**", lambda r: r.fulfill(status=404, headers={"access-control-allow-origin": "*"}, body="{}"))
         await ctx.route("https://loopzlx-oauth.vercel.app/**", lambda r: r.fulfill(status=200, headers={"access-control-allow-origin": "*", "content-type": "application/json"}, body="{}"))
-        # 归档
+        # 归档（篇数从 posts.json 现算，加文章不会把用例搞红）
+        ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        n_pub = len([x for x in json.load(open(os.path.join(ROOT, "blog/data/posts.json"), encoding="utf-8"))["posts"] if not x["draft"]])
         await pg.goto(B + "/blog/index.html#/archive"); await pg.wait_for_selector(".bl-archive")
-        ok(await pg.locator(".bl-arch li").count() == 6 and await pg.locator(".bl-archive .bl-chip").count() >= 5, "归档页：6 篇 + 标签")
+        ok(await pg.locator(".bl-arch li").count() == n_pub and await pg.locator(".bl-archive .bl-chip").count() >= 5, f"归档页：{n_pub} 篇 + 标签")
         # 列表里的归档入口
         await pg.goto(B + "/blog/index.html#/"); await pg.wait_for_selector(".bl-card")
         ok(await pg.locator('.bl-listhead a[href="#/archive"]').count() == 1, "列表有归档入口")

@@ -43,9 +43,16 @@ async def main():
         await ctx.route("https://api.github.com/**", gh)
         await ctx.route("https://avatars.githubusercontent.com/**", lambda r: r.fulfill(status=200, content_type="image/gif", body=bytes.fromhex("47494638396101000100800000000000ffffff21f90401000000002c00000000010001000002024401003b")))
 
-        # —— 列表
+        # —— 列表（篇数从 posts.json 现算，别硬编码，否则加文章就红）
+        ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        posts = [p for p in json.load(open(os.path.join(ROOT, "blog/data/posts.json"), encoding="utf-8"))["posts"] if not p["draft"]]
+        try:
+            per = json.load(open(os.path.join(ROOT, "blog/data/config.json"), encoding="utf-8")).get("perPage") or 8
+        except Exception:
+            per = 8
+        want_cards = min(len(posts), per) - 1   # 第一张是置顶/最新的大图卡，剩下的才是 .bl-card
         await pg.goto(BASE); await pg.wait_for_selector(".bl-card")
-        ok(await pg.locator(".bl-card").count() == 5, "列表 5 篇已发布文章")
+        ok(await pg.locator(".bl-card").count() == want_cards, f"列表首页 {want_cards} 张卡片（共 {len(posts)} 篇 / 每页 {per}）")
         ok(await pg.evaluate("()=>{const f=document.querySelector('.bl-feature h2');return !!f && /你好/.test(f.textContent) && document.querySelectorAll('.bl-pin').length>=1}"), "置顶排在最前")
         await pg.fill("#bl-q", "typographic"); await pg.press("#bl-q", "Enter"); await pg.wait_for_timeout(300)
         ok(await pg.locator(".bl-card").count() == 1, "搜索 typographic → 1 篇")

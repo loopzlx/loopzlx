@@ -2,7 +2,7 @@
 import asyncio, sys, os
 from playwright.async_api import async_playwright
 
-BASE = os.environ.get("BASE", "http://localhost:8770")
+BASE = os.environ.get("BASE") or "http://localhost:" + os.environ.get("PORT", "8770")
 
 async def snapshot(pg):
     return await pg.evaluate("""() => {
