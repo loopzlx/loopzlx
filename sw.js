@@ -79,6 +79,7 @@ var CORE = [
   "./js/bundles/loaders.js",
   "./js/changelog/changelog.js",
   "./js/loaders/frames.js",
+  "./LICENSE",
   "./load.html",
   "./manifest.json",
   "./offline.html",
